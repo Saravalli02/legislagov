@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v71">
+<meta name="lg-versao" content="lg-v72">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -619,6 +619,8 @@ header .logo img.lg-pilar{position:static!important;inset:auto!important;width:1
 :root[data-tema=escuro] .ped-p.on{background:#2b2410}
 .ped-qt{text-align:center}.ped-qt small{display:block;font-size:.7rem;color:var(--mut)}.ped-qt input{width:76px;text-align:center;font-weight:800;font-size:1.1rem;padding:6px}
 @media(max-width:800px){.aulas-g{grid-template-columns:1fr!important}}
+.pc-t{width:100%;border-collapse:collapse}.pc-t th{text-align:left;font-size:.78rem;color:var(--mut);text-transform:uppercase;padding:6px}.pc-t td{padding:8px 6px;border-top:1px solid var(--line)}.pc-t .n{text-align:right;white-space:nowrap}
+.pc-d{cursor:pointer}.pc-d:hover{background:#0000000a}.pc-d small{color:var(--mut)}.pc-x{background:#0000000a;padding:8px 10px!important}.pc-tot td{font-weight:800;border-top:2px solid var(--txt)!important}
 </style>
 <script>/* LegislaGov Açougue: mesmo sistema, cores amarelas (troca os vermelhos do tema) */
 (function(){var a=/^\/acougue/i.test(location.pathname)||/^acougue\./i.test(location.hostname)||/[#?&]acougue\b/i.test(location.href),t=null;
@@ -1021,7 +1023,7 @@ function erro(e){console.error(e);const c=e&&e.code;
   else toast('⚠️ Não foi possível salvar agora. Tente de novo.');}
 
 /* ================= dados ================= */
-const S={produtos:{},mesas:{},vendas:{},movimentos:{},fila:{},estado:{},config:{},clientes:{},reservas:{}};
+const S={produtos:{},mesas:{},vendas:{},movimentos:{},fila:{},estado:{},config:{},clientes:{},reservas:{},gastos:{}};
 const SINGLE={estado:'atual',config:'geral'};
 const GARCOM=location.hash==='#garcom'||/garcom/i.test(location.pathname);
 /* usuário com função Garçom só usa o app do garçom */
@@ -2729,7 +2731,7 @@ function relResumoHtml(id){const m=S.movimentos[id];if(!m)return '';
   <table>${PAGS.map(([k])=>linha(k,pag[k]||0)).join('')}${outros.map(k=>linha(k,pag[k])).join('')}</table>
   ${pag['Débito']!=null||pag['Crédito']!=null?`<hr><table>${linha('Cartão (débito + crédito)',cart)}</table>`:''}<hr>
   <table>${linha('RECEITA TOTAL DO DIA',tot,true)}<tr><td>Vendas</td><td class="n">${nv}</td></tr>${nv?`<tr><td>Ticket médio</td><td class="n">${brl(tot/nv)}</td></tr>`:''}
-  ${rcb.length?linha('Contas de clientes recebidas',rcb.reduce((x,r)=>x+r.valor,0)):''}${(m.cancelamentos||[]).length?`<tr><td>Cancelamentos</td><td class="n">${m.cancelamentos.length}</td></tr>`:''}</table>
+  ${rcb.length?linha('Contas de clientes recebidas',rcb.reduce((x,r)=>x+r.valor,0)):''}${(()=>{const tg=linhasGastosDia(m).reduce((x,g)=>x+(+g.valor||0),0);return tg?linha('Gastos do dia',tg)+linha('SALDO (receita − gastos)',tot-tg,true):''})()}${(m.cancelamentos||[]).length?`<tr><td>Cancelamentos</td><td class="n">${m.cancelamentos.length}</td></tr>`:''}</table>
   <hr><div class="c" style="font-size:.78rem">Relatório detalhado (A4): Relatórios › Relatório do dia</div></div>`}
 function imprimirResumo(id){const m=S.movimentos[id];if(!m)return;imprimir(relResumoHtml(id),'resumo-'+dt(m.abertura).slice(0,10).replace(/\//g,'-'))}
 function aposFechar(id){imprimirResumo(id);
@@ -2790,6 +2792,7 @@ ${pgs.map(([k,o])=>`<tr><td>${esc(k)}</td><td class="n">${o.n}</td><td class="n"
 ${pag['Débito']&&pag['Crédito']?`<tr><td><i>Cartão (débito + crédito)</i></td><td class="n">${pag['Débito'].n+pag['Crédito'].n}</td><td class="n"><i>${brl(cartao)}</i></td></tr>`:''}
 <tr class="tot"><td>Total recebido</td><td class="n">${vs.length}</td><td class="n">${brl(tot)}</td></tr></table>
 ${dvs.length?`<p style="font-size:9.5pt">Inclui ${dvs.length} devolução(ões) no valor de ${brl(tdv)} (vendas brutas: ${brl(tvd)}).</p>`:''}
+${(()=>{const gs=linhasGastosDia(m),tg=gs.reduce((x,g)=>x+(+g.valor||0),0);return gs.length?`<h2>Gastos do dia</h2><table><tr><th>Dia</th><th>O que foi</th><th>Tipo</th><th class="n">Valor</th></tr>${gs.map(g=>`<tr><td>${dmy(g.data).slice(0,5)}</td><td>${esc(g.desc)}</td><td>${esc(g.cat||'')}${g.pag?' · '+esc(g.pag):''}</td><td class="n">${brl(+g.valor||0)}</td></tr>`).join('')}<tr class="tot"><td colspan="3">Total de gastos</td><td class="n">${brl(tg)}</td></tr><tr class="tot"><td colspan="3">Saldo do dia (recebido ${brl(tot)} − gastos ${brl(tg)})</td><td class="n">${brl(tot-tg)}</td></tr></table>`:''})()}
 ${rcb.length?`<h2>Contas de clientes recebidas</h2><table><tr><th>Cliente</th><th>Forma</th><th class="n">Valor</th></tr>${rcb.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.forma)}</td><td class="n">${brl(x.valor)}</td></tr>`).join('')}<tr class="tot"><td colspan="2">Total recebido de contas</td><td class="n">${brl(rcb.reduce((s,x)=>s+x.valor,0))}</td></tr></table>`:''}
 ${cns.length?`<h2>${ACG?'Cancelamentos':'Mesas canceladas'} (${cns.length})</h2><table><tr><th>Hora</th><th>${ACG?'O que foi':'Mesa'}</th><th>Motivo</th><th class="n">Valor</th></tr>${cns.map(x=>`<tr><td>${hr(x.hora)}</td><td>${esc(x.rotulo)}</td><td>${esc(x.motivo||'')}</td><td class="n">${brl(x.total)}</td></tr>`).join('')}</table>`:''}
 <div class="rod"><span>Gerado em ${dt(new Date().toISOString())}</span><span>GR Software · grsoftware.com.br</span></div>
@@ -2889,7 +2892,7 @@ const ICG={fat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
   alerta:'<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
   etq:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>'};
 const gIc=(k,cls='')=>`<span class="g-ic ${cls}">${ICG[k]}</span>`;
-function relAbas(){const a=st.relAba||'gerencial';return `<div class="g-abas">${[['gerencial','📈 Gerencial'],['despesas','💸 Despesas e custos'],['dia','🗓️ Relatório do dia']].map(([k,t])=>`<button class="${a===k?'act':''}" onclick="st.relAba='${k}';render(true)">${t}</button>`).join('')}</div>`}
+function relAbas(){const a=st.relAba||'gerencial';return `<div class="g-abas">${[['gerencial','📈 Gerencial'],['despesas','💸 Gastos e prestação de contas'],['dia','🗓️ Relatório do dia']].map(([k,t])=>`<button class="${a===k?'act':''}" onclick="st.relAba='${k}';render(true)">${t}</button>`).join('')}</div>`}
 function vGerencial(){
   const hoje=new Date(),ym=st.gerMes||(hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0'));
   const meses=[...new Set([ym,...Object.values(S.vendas||{}).map(v=>String(v.data||'').slice(0,7)).filter(Boolean)])].sort().reverse();
@@ -2939,27 +2942,103 @@ function vGerencial(){
       ${res0('Faturar no mínimo por dia',pe?brl(pe/(G.diasMes||26)):'—',fat&&pe?`já faturado: ${pct(fat/pe*100)} do ponto de equilíbrio`:'')}
       ${res0('Margem de contribuição',pct(mc),fat&&cmv?'das vendas do mês':'média dos produtos')}</section>
   </div>`}
-function vDespesas(){const ds=despesas(),G=gest(),t=totDesp();
-  return `${relAbas()}<div class="row" style="margin:4px 0 14px"><h2 style="margin:0;flex:1">💸 Despesas e custos fixos</h2><button class="btn acc" onclick="formDespesa()">➕ Nova despesa</button></div>
-  <div class="g-tops"><div class="g-top">${gIc('pizza')}<div><small>Total por mês</small><b>${brl(t)}</b></div></div><div class="g-top">${gIc('relo')}<div><small>Por dia aberto</small><b>${brl(t/(G.diasMes||26))}</b></div></div><div class="g-top">${gIc('lista')}<div><small>Despesas</small><b>${ds.length}</b></div></div></div>
-  <div class="g-grid"><section class="g-card g-w2"><div class="g-hd">${gIc('lista')}<h3>Despesas fixas do mês</h3></div>
-    ${ds.length?ds.slice().sort((a,b)=>(+b.valor||0)-(+a.valor||0)).map(d=>`<div class="g-desp" onclick="formDespesa('${d.id}')"><div><b>${esc(d.nome)}</b><small>${esc(d.cat||'Outros')}</small></div><span>${t?pct((+d.valor||0)/t*100):''}</span><b>${brl(+d.valor||0)}</b></div>`).join(''):'<p class="g-vazio">Nenhuma despesa ainda. Ex.: Aluguel R$ 3.000, Equipe R$ 6.500, Energia R$ 1.200.</p>'}</section>
-  <section class="g-card"><div class="g-hd">${gIc('calc')}<h3>Como calcular</h3></div>
+const GASTO_CATS=['Bebidas','Mercado','Carnes','Fornecedor','Funcionários','Combustível','Gás','Manutenção','Outros'];
+const GASTO_PAG=['Dinheiro do caixa','Pix','Cartão','Outro'];
+const gastosL=()=>Object.values(S.gastos||{}).filter(g=>g&&g.data&&!g.apagado);
+const ymd=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const dmy=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+const SEMANA=['dom','seg','ter','qua','qui','sex','sáb'];
+const diaSem=s=>SEMANA[new Date(s+'T12:00:00').getDay()];
+/* recebido (vendas) e gastos por dia num mês "AAAA-MM" */
+function contasMes(ym){const dias={};const dia=d=>dias[d]||(dias[d]={rec:0,gas:0,nv:0,pag:{},gastos:[]});
+  Object.values(S.vendas||{}).forEach(v=>{if(!v.data)return;const d=ymd(v.data);if(d.slice(0,7)!==ym)return;const o=dia(d);o.rec+=v.total||0;if(!v.devolucao)o.nv++;const k=v.pagamento||'Outro';o.pag[k]=(o.pag[k]||0)+(v.total||0)});
+  gastosL().forEach(g=>{if(g.data.slice(0,7)!==ym)return;const o=dia(g.data);o.gas+=+g.valor||0;o.gastos.push(g)});
+  const l=Object.entries(dias).sort((a,b)=>a[0].localeCompare(b[0]));
+  const rec=l.reduce((x,[,o])=>x+o.rec,0),gas=l.reduce((x,[,o])=>x+o.gas,0);
+  const cat={};l.forEach(([,o])=>o.gastos.forEach(g=>cat[g.cat||'Outros']=(cat[g.cat||'Outros']||0)+(+g.valor||0)));
+  return {l,rec,gas,saldo:rec-gas,cat}}
+function vDespesas(){const ds=despesas(),t=totDesp(),hoje=new Date(),ym=st.gMes||ymd(hoje).slice(0,7);
+  const meses=[...new Set([ym,ymd(hoje).slice(0,7),...Object.values(S.vendas||{}).map(v=>v.data?ymd(v.data).slice(0,7):''),...gastosL().map(g=>g.data.slice(0,7))].filter(Boolean))].sort().reverse();
+  const C=contasMes(ym),nomeMes=m=>new Date(m+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const cats=Object.entries(C.cat).sort((a,b)=>b[1]-a[1]);
+  return `${relAbas()}<div class="row" style="margin:4px 0 14px;align-items:center;flex-wrap:wrap"><h2 style="margin:0;flex:1">💸 Gastos e prestação de contas</h2>
+    <select style="width:auto" onchange="st.gMes=this.value;render(true)">${meses.map(m=>`<option value="${m}" ${m===ym?'selected':''}>${nomeMes(m)}</option>`).join('')}</select>
+    <button class="btn" onclick="imprimirContas('${ym}')">📄 Imprimir prestação de contas</button><button class="btn acc" onclick="formGasto()">➕ Lançar gasto</button></div>
+  <div class="g-tops"><div class="g-top">${gIc('pizza')}<div><small>Recebido no mês</small><b>${brl(C.rec)}</b></div></div><div class="g-top">${gIc('lista')}<div><small>Gastos do mês</small><b>${brl(C.gas)}</b></div></div>
+    <div class="g-top">${gIc('calc')}<div><small>Saldo (recebido − gastos)</small><b style="color:${C.saldo<0?'var(--erro,#c0392b)':'#1f7a45'}">${brl(C.saldo)}</b></div></div></div>
+  <div class="g-grid"><section class="g-card g-w2"><div class="g-hd">${gIc('relo')}<h3>Dia a dia — ${nomeMes(ym)}</h3></div>
+    ${C.l.length?`<table class="pc-t"><tr><th>Dia</th><th class="n">Recebido</th><th class="n">Gastos</th><th class="n">Saldo do dia</th></tr>
+    ${C.l.map(([d,o])=>`<tr class="pc-d" onclick="st.gDia=st.gDia==='${d}'?null:'${d}';render(true)"><td><b>${dmy(d).slice(0,5)}</b> <small>${diaSem(d)}</small></td><td class="n">${brl(o.rec)}</td><td class="n">${o.gas?brl(o.gas):'—'}</td><td class="n"><b style="color:${o.rec-o.gas<0?'var(--erro,#c0392b)':'inherit'}">${brl(o.rec-o.gas)}</b></td></tr>
+      ${st.gDia===d?`<tr><td colspan="4" class="pc-x">${o.gastos.length?o.gastos.map(g=>`<div class="g-desp" onclick="formGasto('${g.id}')"><div><b>${esc(g.desc)}</b><small>${esc(g.cat||'Outros')}${g.pag?' · '+esc(g.pag):''}</small></div><span></span><b>${brl(+g.valor||0)}</b></div>`).join(''):'<small style="color:var(--mut)">Nenhum gasto lançado neste dia.</small>'}
+        <button class="btn" style="margin-top:6px" onclick="event.stopPropagation();formGasto(null,'${d}')">➕ Lançar gasto neste dia</button></td></tr>`:''}`).join('')}
+    <tr class="pc-tot"><td>Total do mês</td><td class="n">${brl(C.rec)}</td><td class="n">${brl(C.gas)}</td><td class="n">${brl(C.saldo)}</td></tr></table>
+    <p class="g-nota">Toque num dia para ver e lançar os gastos daquele dia.</p>`:'<p class="g-vazio">Nada neste mês ainda. Lance os gastos do dia (bebidas, mercado, funcionários, combustível…) em ➕ Lançar gasto.</p>'}</section>
+  <section class="g-card"><div class="g-hd">${gIc('pizza')}<h3>Gastos por tipo</h3></div>
+    ${cats.length?cats.map(([c,v])=>`<div class="g-desp"><div><b>${esc(c)}</b></div><span>${C.gas?pct(v/C.gas*100):''}</span><b>${brl(v)}</b></div>`).join(''):'<p class="g-vazio">Sem gastos lançados neste mês.</p>'}</section>
+  <section class="g-card g-w2"><div class="g-hd">${gIc('lista')}<h3>Custos fixos do mês (aluguel, salários…)</h3><button class="btn" style="margin-left:auto" onclick="formDespesa()">➕ Custo fixo</button></div>
+    <p class="g-nota" style="margin-top:0">Só o que se paga todo mês, sempre igual. Compras e gastos do dia a dia vão em <b>➕ Lançar gasto</b>. Usados no Gerencial para calcular o ponto de equilíbrio.</p>
+    ${ds.length?ds.slice().sort((a,b)=>(+b.valor||0)-(+a.valor||0)).map(d=>`<div class="g-desp" onclick="formDespesa('${d.id}')"><div><b>${esc(d.nome)}</b><small>${esc(d.cat||'Outros')}</small></div><span>${t?pct((+d.valor||0)/t*100):''}</span><b>${brl(+d.valor||0)}</b></div>`).join('')+`<div class="g-desp"><div><b>Total fixo por mês</b></div><span></span><b>${brl(t)}</b></div><div class="g-desp"><div><b>Saldo depois dos custos fixos</b><small>saldo do mês − custos fixos</small></div><span></span><b style="color:${C.saldo-t<0?'var(--erro,#c0392b)':'#1f7a45'}">${brl(C.saldo-t)}</b></div>`:'<p class="g-vazio">Nenhum custo fixo. Ex.: Aluguel, salários fixos.</p>'}</section>
+  ${(()=>{const G=gest();return `<section class="g-card"><div class="g-hd">${gIc('calc')}<h3>Como calcular</h3></div>
     <label>Margem de lucro que quer (%)</label><input id="gma" inputmode="decimal" value="${G.margemAlvo}">
     <label>Dias abertos por mês</label><input id="gdm" inputmode="numeric" value="${G.diasMes}">
     <label>Horas abertas por dia</label><input id="ghd" inputmode="numeric" value="${G.horasDia}">
-    <button class="btn ok" style="margin-top:12px;width:100%" onclick="salvarGestao()">💾 Salvar</button>
-    <p class="g-nota">A margem que quer vale para todos os produtos que não têm margem própria (em Mais opções do produto). É ela que mostra “Margem alcançada”.</p></section></div>`}
+    <button class="btn ok" style="margin-top:12px;width:100%" onclick="salvarGestao()">💾 Salvar</button></section>`})()}</div>`}
+function formGasto(id,dia){const g=id?(S.gastos||{})[id]||{}:{data:dia||ymd(new Date()),desc:'',cat:'Mercado',valor:'',pag:'Dinheiro do caixa'};
+  const chips=(lst,cur,inp)=>`<div class="fp-cats">${lst.map(c=>`<button type="button" class="${cur===c?'on':''}" onclick="$('#${inp}').value='${c}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${c}</button>`).join('')}</div>`;
+  abrirModal(`<h2>${id?'✏️ Editar gasto':'➕ Lançar gasto'}</h2>
+  <label>Dia</label><input id="gd" type="date" value="${g.data}" max="${ymd(new Date())}">
+  <label>O que foi</label><input id="gn" maxlength="60" value="${esc(g.desc||'')}" placeholder="Ex.: Serv Festa Grill, Santa Rosa, combustível" onblur="padCampo(this)">
+  <label>Tipo</label><input type="hidden" id="gc" value="${esc(g.cat||'Outros')}">${chips(GASTO_CATS,g.cat||'Outros','gc')}
+  <label>Valor R$</label><input id="gv" inputmode="decimal" value="${g.valor||''}" placeholder="0,00">
+  <label>Pago com</label><input type="hidden" id="gp" value="${esc(g.pag||'')}">${chips(GASTO_PAG,g.pag||'','gp')}
+  <div class="row" style="margin-top:14px">${id?`<button class="btn" onclick="apagarGasto('${id}')">🗑️</button>`:''}<button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" style="flex:2" onclick="salvarGasto('${id||''}')">💾 Salvar</button></div>`);
+  setTimeout(()=>{const n=$('#gn');if(n&&!id)n.focus()},50)}
+function salvarGasto(id){const desc=padNome($('#gn').value)||$('#gc').value,valor=Math.round(num($('#gv').value)*100)/100,data=$('#gd').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data))return toast('Escolha o dia.');if(!(valor>0))return toast('Informe o valor.');
+  const x={id:id||uid(),data,desc,cat:$('#gc').value,valor,pag:$('#gp').value,em:new Date().toISOString()};
+  put('gastos',x.id,x);st.gMes=data.slice(0,7);st.gDia=data;fecharModal();toast('✅ Gasto lançado');render(true)}
+function apagarGasto(id){confirmar('Apagar este gasto?',()=>{mutate('gastos',id,g=>g?null:ABORT);fecharModal();toast('Gasto apagado')})}
+function linhasGastosDia(m){const a=ymd(m.abertura),f=ymd(m.fechamento||new Date());return gastosL().filter(g=>g.data>=a&&g.data<=f).sort((x,y)=>x.data.localeCompare(y.data))}
+function imprimirContas(ym){const C=contasMes(ym),c=S.config||{},nm=(x=>x[0].toUpperCase()+x.slice(1))(new Date(ym+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})),t=totDesp(),ds=despesas();
+  const ord=PAGS.map(x=>x[0]),pagT={};C.l.forEach(([,o])=>Object.entries(o.pag).forEach(([k,v])=>pagT[k]=(pagT[k]||0)+v));
+  const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Prestação de contas ${ym}</title><style>
+@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;font-size:10.5pt}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #111;padding-bottom:8px;margin-bottom:12px}.cab h1{font-size:17pt;margin:0}.cab .d{text-align:right}.cab .d b{font-size:14pt;display:block}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.cards div{border:1px solid #bbb;border-radius:6px;padding:8px 10px}.cards small{display:block;color:#555;font-size:8.5pt;text-transform:uppercase}.cards b{font-size:14pt}
+h2{font-size:12pt;margin:16px 0 6px;padding-bottom:3px;border-bottom:1px solid #999}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:8.5pt;color:#444;text-transform:uppercase;border-bottom:1.5px solid #111;padding:4px 6px}
+td{padding:3px 6px;border-bottom:1px solid #e3e3e3}.n{text-align:right;white-space:nowrap}th.n{text-align:right}.sub td{font-size:9pt;color:#444;border:0;padding-top:0}.sub td:first-child{padding-left:22px}.tot td{border-top:2px solid #111;font-weight:700;font-size:11pt}tr{page-break-inside:avoid}.neg{color:#b00}
+.ass{margin-top:40px;display:flex;gap:40px}.ass div{flex:1;border-top:1px solid #111;padding-top:4px;text-align:center;font-size:9pt}.rod{margin-top:18px;font-size:8pt;color:#666;display:flex;justify-content:space-between}
+</style></head><body><div class="cab"><div><h1>Prestação de contas do mês</h1><div>${esc(c.razao||'')}</div></div><div class="d"><b>${nm}</b>recebido, gastos e saldo</div></div>
+<div class="cards"><div><small>Recebido</small><b>${brl(C.rec)}</b></div><div><small>Gastos</small><b>${brl(C.gas)}</b></div><div><small>Saldo</small><b class="${C.saldo<0?'neg':''}">${brl(C.saldo)}</b></div></div>
+<h2>Dia a dia</h2><table><tr><th>Dia</th><th class="n">Recebido</th><th class="n">Gastos</th><th class="n">Saldo do dia</th></tr>
+${C.l.map(([d,o])=>`<tr><td><b>${dmy(d)}</b> ${diaSem(d)}</td><td class="n">${brl(o.rec)}</td><td class="n">${o.gas?brl(o.gas):'—'}</td><td class="n ${o.rec-o.gas<0?'neg':''}">${brl(o.rec-o.gas)}</td></tr>${o.gastos.map(g=>`<tr class="sub"><td>↳ ${esc(g.desc)} <i>(${esc(g.cat||'Outros')}${g.pag?', '+esc(g.pag):''})</i></td><td></td><td class="n">${brl(+g.valor||0)}</td><td></td></tr>`).join('')}`).join('')}
+<tr class="tot"><td>Total do mês</td><td class="n">${brl(C.rec)}</td><td class="n">${brl(C.gas)}</td><td class="n">${brl(C.saldo)}</td></tr></table>
+<h2>Recebido por forma de pagamento</h2><table>${Object.entries(pagT).sort((a,b)=>(ord.indexOf(a[0])+99)%99-(ord.indexOf(b[0])+99)%99).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${brl(v)}</td></tr>`).join('')}<tr class="tot"><td>Total recebido</td><td class="n">${brl(C.rec)}</td></tr></table>
+<h2>Gastos por tipo</h2><table>${Object.entries(C.cat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${brl(v)}</td></tr>`).join('')||'<tr><td>Nenhum gasto lançado</td><td></td></tr>'}<tr class="tot"><td>Total de gastos</td><td class="n">${brl(C.gas)}</td></tr></table>
+${ds.length?`<h2>Custos fixos do mês</h2><table>${ds.map(d=>`<tr><td>${esc(d.nome)}</td><td class="n">${brl(+d.valor||0)}</td></tr>`).join('')}<tr class="tot"><td>Saldo depois dos custos fixos (${brl(C.saldo)} − ${brl(t)})</td><td class="n ${C.saldo-t<0?'neg':''}">${brl(C.saldo-t)}</td></tr></table>`:''}
+<div class="ass"><div>Responsável</div><div>Conferido por</div></div><div class="rod"><span>Gerado em ${dt(new Date().toISOString())}</span><span>GR Software · grsoftware.com.br</span></div></body></html>`;
+  imprimirA4Html(html,'prestacao-de-contas-'+ym)}
+function imprimirA4Html(html,nome,depois){const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+  const d=fr.contentWindow.document;d.open();d.write(html);d.close();const tit=document.title;document.title=nome;
+  let feito=false;const fim=()=>{if(feito)return;feito=true;document.title=tit;setTimeout(()=>fr.remove(),1000);depois&&depois()};fr.contentWindow.onafterprint=fim;
+  setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('Não consegui abrir a impressão: '+e.message)}setTimeout(fim,1500)},300)}
 function salvarGestao(){const g={margemAlvo:Math.max(0,Math.min(95,num($('#gma').value)||25)),diasMes:Math.max(1,Math.min(31,Math.round(num($('#gdm').value))||26)),horasDia:Math.max(1,Math.min(24,Math.round(num($('#ghd').value))||10))};
   mutate('config','geral',c=>({...(c||{}),gestao:g}));toast('✅ Salvo')}
 function formDespesa(id){const d=id?despesas().find(x=>x.id===id)||{}:{nome:'',cat:'Aluguel',valor:''};
   abrirModal(`<h2>${id?'✏️ Editar':'➕ Nova'} despesa</h2><label>Nome</label><input id="dn" maxlength="60" value="${esc(d.nome||'')}" placeholder="Ex.: Aluguel do salão" onblur="padCampo(this)">
   <label>Tipo</label><input type="hidden" id="dc" value="${esc(d.cat||'Outros')}"><div class="fp-cats">${DESP_CATS.map(c=>`<button type="button" class="${(d.cat||'Outros')===c?'on':''}" onclick="$('#dc').value='${c}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${c}</button>`).join('')}</div>
   <label>Valor por mês R$</label><input id="dv" inputmode="decimal" value="${d.valor||''}" placeholder="0,00">
+  ${id?`<div class="cx-box" style="margin-top:12px;padding:10px;border:1px dashed var(--line);border-radius:12px"><b>Não é custo fixo?</b><br><small style="color:var(--mut)">Se foi uma compra ou pagamento de um dia (bebidas, mercado, combustível…), mova para os gastos do dia.</small>
+    <div class="row" style="margin-top:6px;align-items:center"><input id="dmd" type="date" style="width:auto" value="${ymd(new Date())}"><button class="btn" onclick="moverParaGasto('${id}')">➡️ Mover para gastos do dia</button></div></div>`:''}
   <div class="row" style="margin-top:14px">${id?`<button class="btn" onclick="apagarDespesa('${id}')">🗑️</button>`:''}<button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" style="flex:2" onclick="salvarDespesa('${id||''}')">💾 Salvar</button></div>`);
   setTimeout(()=>{const n=$('#dn');if(n&&!id)n.focus()},50)}
 function salvarDespesa(id){const nome=padNome($('#dn').value)||$('#dc').value,valor=Math.round(num($('#dv').value)*100)/100;if(!(valor>0))return toast('Informe o valor por mês.');
   const x={id:id||uid(),nome,cat:$('#dc').value,valor};mutate('config','geral',c=>{c=c||{};const l=(Array.isArray(c.despesas)?c.despesas:[]).filter(y=>y.id!==x.id);return {...c,despesas:[...l,x]}});fecharModal();toast('✅ Despesa salva')}
+function moverParaGasto(id){const d=despesas().find(x=>x.id===id),data=$('#dmd').value;if(!d)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(data))return toast('Escolha o dia.');
+  const mapa={'Equipe (salários)':'Funcionários','Gás':'Gás','Manutenção':'Manutenção'},n=(d.nome||'').toLowerCase();
+  const cat=mapa[d.cat]||(/combust|gasolin|etanol|diesel/.test(n)?'Combustível':/funcion|diarist|salari/.test(n)?'Funcionários':/bebid|cerve|refri/.test(n)?'Bebidas':/mercad|super/.test(n)?'Mercado':'Outros');
+  const x={id:uid(),data,desc:d.nome,cat,valor:+d.valor||0,pag:'',em:new Date().toISOString()};put('gastos',x.id,x);
+  mutate('config','geral',c=>({...(c||{}),despesas:(Array.isArray((c||{}).despesas)?c.despesas:[]).filter(y=>y.id!==id)}));st.gMes=data.slice(0,7);st.gDia=data;fecharModal();toast('✅ Movido para os gastos de '+dmy(data))}
 function apagarDespesa(id){mutate('config','geral',c=>({...(c||{}),despesas:(Array.isArray((c||{}).despesas)?c.despesas:[]).filter(y=>y.id!==id)}));fecharModal();toast('Despesa apagada')}
 
 /* ---------- AJUSTES ---------- */
