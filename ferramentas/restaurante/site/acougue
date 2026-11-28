@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v72">
+<meta name="lg-versao" content="lg-v73">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -1309,14 +1309,18 @@ function ajustarTela(){try{
   const at=$('#atalhos'),rod=at&&getComputedStyle(at).display!=='none'?at.offsetHeight:0;
   document.querySelectorAll('#view [data-fit]').forEach(el=>{if(!telaGrande()){el.style.height='';return}
     const h=Math.max(380,Math.floor(innerHeight-el.getBoundingClientRect().top-rod-14));el.style.height=h+'px'});
+  /* a altura do cartão muda conforme o nome do produto (1 ou 2 linhas). Guardamos a MAIOR altura já vista para este
+     tamanho de tela: assim a quantidade por página só diminui e para de "piscar" entre duas páginas diferentes. */
+  const tam=innerWidth+'x'+innerHeight;if(st._tam!==tam){st._tam=tam;st._chMax={}}
+  const altMax=(k,els)=>{let m=st._chMax[k]||0;els.forEach(e=>{m=Math.max(m,e.offsetHeight||0)});st._chMax[k]=m;return m||60};
   document.querySelectorAll('#view [data-pgk]').forEach(g=>{const k=g.dataset.pgk,c=g.firstElementChild;let n=20;
-    if(c&&telaGrande()){const cs=getComputedStyle(g),cols=cs.display==='grid'?cs.gridTemplateColumns.split(' ').length:1,gap=parseFloat(cs.rowGap)||10,ch=c.offsetHeight||60,
+    if(c&&telaGrande()){const cs=getComputedStyle(g),cols=cs.display==='grid'?cs.gridTemplateColumns.split(' ').length:1,gap=parseFloat(cs.rowGap)||10,ch=altMax(k,[...g.children]),
       livre=innerHeight-g.getBoundingClientRect().top-rod-66;n=cols*Math.max(2,Math.floor((livre+gap)/(ch+gap)))}
-    if(n!==st['por_'+k]&&!(st['_aj_'+k]>3)){st['por_'+k]=n;st['_aj_'+k]=(st['_aj_'+k]||0)+1;setTimeout(()=>{render(true);st['_aj_'+k]=0},0)}});
+    if(n!==st['por_'+k]&&!(st['_aj_'+k]>3)){st['por_'+k]=n;st['_aj_'+k]=(st['_aj_'+k]||0)+1;clearTimeout(st['_ajt_'+k]);st['_ajt_'+k]=setTimeout(()=>{st['_aj_'+k]=0},3000);setTimeout(()=>render(true),0)}});
   if(view==='produtos'){const g=$('#view .pc2-grid'),c=g&&g.querySelector('.pc2');let n=12;
-    if(g&&c&&telaGrande()){const cols=getComputedStyle(g).gridTemplateColumns.split(' ').length,gap=14,ch=c.offsetHeight,
+    if(g&&c&&telaGrande()){const cols=getComputedStyle(g).gridTemplateColumns.split(' ').length,gap=14,ch=altMax('pc2',[...g.querySelectorAll('.pc2')]),
       livre=innerHeight-g.getBoundingClientRect().top-rod-66;n=cols*Math.max(1,Math.floor((livre+gap)/(ch+gap)))}
-    if(n!==st.pPor){st.pPor=n;render(true)}}
+    if(n!==st.pPor&&!(st._ajP>3)){st.pPor=n;st._ajP=(st._ajP||0)+1;clearTimeout(st._ajPt);st._ajPt=setTimeout(()=>{st._ajP=0},3000);render(true)}}
 }catch(e){}}
 addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(view==='produtos')st.pPor=0;ajustarTela()},150)});
 const diaLocal=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
