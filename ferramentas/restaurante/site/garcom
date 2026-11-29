@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v73">
+<meta name="lg-versao" content="lg-v74">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -1373,8 +1373,7 @@ function vMesas(){
   if(st.aba==='caixa')return h+vPdv();
   h+=`<div class="mesas-wrap so-mesas"><div class="mesas-col"><p style="color:var(--mut);margin:-4px 0 12px;font-size:.85rem" id="dica">Dica: digite o número da mesa e aperte Enter para abrir.</p><div class="stats">
    <div class="stat s1"><span class="st-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="8.6" r="2.7"/><path d="M2 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6z"/><path d="M14.6 19.5c0-1.9-.6-3.5-1.7-4.6.9-.5 2-.8 3.1-.8 2.9 0 5 1.9 5 5.4z"/></svg></span><div><small>Mesas ocupadas</small><b>${ocup} de ${NM()}</b></div></div>
-   <div class="stat s2"><span class="st-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><ellipse cx="9" cy="6.5" rx="6" ry="2.6"/><path d="M3 6.5v3c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6v-3c0 1.4-2.7 2.6-6 2.6S3 7.9 3 6.5z"/><path d="M3 11v3c0 1.4 2.7 2.6 6 2.6.8 0 1.6-.1 2.3-.2v-3.2c-.7.1-1.5.2-2.3.2-3.3 0-6-1.2-6-2.4z"/><ellipse cx="17" cy="13.5" rx="5" ry="2.2"/><path d="M12 13.5v2.6c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-2.6c0 1.2-2.2 2.2-5 2.2s-5-1-5-2.2z"/><path d="M12 17.6v2.4c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-2.4c0 1.2-2.2 2.2-5 2.2s-5-1-5-2.2z"/></svg></span><div><small>Em aberto nas mesas</small><b>${brl(aberto)}</b></div></div>
-   <div class="stat s3"><span class="st-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><rect x="3" y="14" width="3.6" height="7" rx="1"/><rect x="8.6" y="10.5" width="3.6" height="10.5" rx="1"/><rect x="14.2" y="12.5" width="3.6" height="8.5" rx="1"/><path d="M16.2 3.2h5.2v5.2l-1.9-1.9-4.4 4.4-1.5-1.5 4.4-4.4z"/></svg></span><div><small>Vendido hoje</small><b>${brl(vendDia)}</b></div></div></div><div class="mesas">`;
+   <div class="stat s2"><span class="st-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><ellipse cx="9" cy="6.5" rx="6" ry="2.6"/><path d="M3 6.5v3c0 1.4 2.7 2.6 6 2.6s6-1.2 6-2.6v-3c0 1.4-2.7 2.6-6 2.6S3 7.9 3 6.5z"/><path d="M3 11v3c0 1.4 2.7 2.6 6 2.6.8 0 1.6-.1 2.3-.2v-3.2c-.7.1-1.5.2-2.3.2-3.3 0-6-1.2-6-2.4z"/><ellipse cx="17" cy="13.5" rx="5" ry="2.2"/><path d="M12 13.5v2.6c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-2.6c0 1.2-2.2 2.2-5 2.2s-5-1-5-2.2z"/><path d="M12 17.6v2.4c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2v-2.4c0 1.2-2.2 2.2-5 2.2s-5-1-5-2.2z"/></svg></span><div><small>Em aberto nas mesas</small><b>${brl(aberto)}</b></div></div></div><div class="mesas">`;
   for(let i=1;i<=NM();i++){const t=totMesa(i),mm=mesa(i);
     h+=`<button class="mesa ${t>0?'ocupada':''} ${mm.conta?'conta':''}" onclick="abrirMesa(${i})">${mm.conta?'<span class="flag">🧾 CONTA</span>':''}<span class="ic">${t>0?MESA_OC:MESA_LIVRE}</span><b>${i}</b><span class="mv">${t>0?brl(t):'Livre'}</span>${mm.garcom&&t>0?`<small class="gnm">👤 ${esc(mm.garcom)}</small>`:''}</button>`}
   return h+'</div></div></div>';
