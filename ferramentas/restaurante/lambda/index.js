@@ -245,6 +245,34 @@ const mk=base=>async e=>{
   const st=base(ss.cli);
   if(p==='/qz-assinar'&&m==='POST'){const b=corpo(e),d=String(b.d||'');if(!d||d.length>20000)return J(400,{erro:'dados'});
     const x=await qzCert(base(LEGADO));return{statusCode:200,headers:{'content-type':'text/plain','cache-control':'no-store'},body:CR.sign('sha512',Buffer.from(d),x.chave).toString('base64')}}
+  if(p==='/importar'&&m==='POST'){if(ss.garcom)return J(403,{erro:'O app do garçom não importa produtos.'});
+    const b=corpo(e),img=String(b.img||''),txt=String(b.texto||'').slice(0,60000),tipo=String(b.tipo||'restaurante');
+    if(!img&&!txt)return J(400,{erro:'Mande uma foto ou o texto do cardápio.'});if(img.length>5600000)return J(413,{erro:'Foto grande demais.'});
+    // limite: 60 leituras por dia por comércio
+    const dia=new Date().toISOString().slice(0,10),lk='imp|'+dia,lim=await st.privGet(lk)||{n:0};if(lim.n>=60)return J(429,{erro:'Limite de leituras de hoje atingido. Tente amanhã.'});await st.privPut(lk,{n:lim.n+1});
+    let linhas=null,itens=null,motor='';
+    const bytes=img?Buffer.from(img.replace(/^data:[^,]+,/,''),'base64'):null;
+    if(bytes){try{const X=require('@aws-sdk/client-textract'),tx=new X.TextractClient({region:'us-east-1'});
+      const r=await tx.send(new X.DetectDocumentTextCommand({Document:{Bytes:bytes}}));
+      const ls=(r.Blocks||[]).filter(k=>k.BlockType==='LINE').map(k=>({t:k.Text,x:k.Geometry.BoundingBox.Left,y:k.Geometry.BoundingBox.Top,h:k.Geometry.BoundingBox.Height,w:k.Geometry.BoundingBox.Width}));
+      // junta em linhas da página (mesma altura) e coloca da esquerda para a direita; cardápio em 2 colunas: lê cada coluna inteira
+      const meio=ls.length?ls.reduce((a,k)=>a+k.x+k.w/2,0)/ls.length:0.5,col2=ls.filter(k=>k.x>0.5).length>ls.length*0.3&&ls.filter(k=>k.x+k.w<0.5).length>ls.length*0.3;
+      const grupos=col2?[ls.filter(k=>k.x+k.w/2<0.5),ls.filter(k=>k.x+k.w/2>=0.5)]:[ls];const out=[];
+      for(const g of grupos){g.sort((a,b)=>a.y-b.y||a.x-b.x);let lin=[],y0=-1,hh=0.01;
+        for(const k of g){if(lin.length&&Math.abs(k.y-y0)>Math.max(hh,k.h)*0.6){out.push(lin.sort((a,b)=>a.x-b.x).map(z=>z.t).join('   '));lin=[]}if(!lin.length){y0=k.y;hh=k.h}lin.push(k)}
+        if(lin.length)out.push(lin.sort((a,b)=>a.x-b.x).map(z=>z.t).join('   '));out.push('')}
+      linhas=out;motor='ocr'}catch(x){console.log('textract',x.name,x.message)}}
+    // leitura inteligente (Claude no Amazon Bedrock), quando liberada na conta; se não, o caixa monta pelas linhas
+    try{const B=require('@aws-sdk/client-bedrock-runtime'),br=new B.BedrockRuntimeClient({region:'us-east-1'});
+      const pr='Você recebe o cardápio de um '+(tipo==='acougue'?'açougue':'restaurante/lanchonete')+' (foto ou texto). Extraia TODOS os produtos à venda. Responda SÓ com JSON no formato {"itens":[{"nome":"","cat":"","preco":0,"desc":""}]}. '
+        +'nome: como no cardápio, com tamanho se houver variações (ex.: "Pizza Calabresa (Grande)"); cat: a seção do cardápio (ex.: Lanches, Pizzas, Bebidas, Porções); preco: número em reais (sem R$); desc: ingredientes/descrição curta ou vazio. '
+        +'Se um item tiver vários preços por tamanho, crie um item por tamanho. Não invente produtos nem preços; se o preço não estiver legível, use 0.';
+      const content=bytes&&bytes.length<3700000?[{image:{format:/^\x89PNG/.test(bytes.slice(0,4).toString('latin1'))?'png':'jpeg',source:{bytes}}},{text:pr}]:[{text:pr+'\n\nCARDÁPIO:\n'+(txt||(linhas||[]).join('\n')).slice(0,60000)}];
+      const r=await br.send(new B.ConverseCommand({modelId:process.env.IA_MODELO||'us.anthropic.claude-haiku-4-5-20251001-v1:0',messages:[{role:'user',content}],inferenceConfig:{maxTokens:8000,temperature:0}}));
+      const t=(((r.output||{}).message||{}).content||[]).map(c=>c.text||'').join(''),i=t.indexOf('{'),f=t.lastIndexOf('}');
+      const j=JSON.parse(t.slice(i,f+1));if(Array.isArray(j.itens)){itens=j.itens.slice(0,800).map(x=>({nome:String(x.nome||'').slice(0,80),cat:String(x.cat||'').slice(0,40),preco:+x.preco||0,desc:String(x.desc||'').slice(0,300)})).filter(x=>x.nome);motor='ia'}
+    }catch(x){console.log('bedrock',x.name,String(x.message).slice(0,160))}
+    return J(200,{ok:1,motor,itens,linhas})}
   if(m==='GET'&&p==='/eu')return J(200,{cliente:ss.cli,tipo:ss.tipo,nome:ss.nome});
   if(m==='GET'&&p==='/sync'){
     const s=+(q.since||0),r=await st.since(s,1500);
