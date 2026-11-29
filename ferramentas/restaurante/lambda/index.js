@@ -256,7 +256,8 @@ const mk=base=>async e=>{
       const r=await tx.send(new X.DetectDocumentTextCommand({Document:{Bytes:bytes}}));
       const ls=(r.Blocks||[]).filter(k=>k.BlockType==='LINE').map(k=>({t:k.Text,x:k.Geometry.BoundingBox.Left,y:k.Geometry.BoundingBox.Top,h:k.Geometry.BoundingBox.Height,w:k.Geometry.BoundingBox.Width}));
       // junta em linhas da página (mesma altura) e coloca da esquerda para a direita; cardápio em 2 colunas: lê cada coluna inteira
-      const meio=ls.length?ls.reduce((a,k)=>a+k.x+k.w/2,0)/ls.length:0.5,col2=ls.filter(k=>k.x>0.5).length>ls.length*0.3&&ls.filter(k=>k.x+k.w<0.5).length>ls.length*0.3;
+      // 2 colunas só quando há TEXTO (não só preços) dos dois lados; preço alinhado à direita fica na mesma linha do nome
+      const tx_=k=>(k.t.replace(/R\$/g,'').match(/[A-Za-z\u00c0-\u00fa]/g)||[]).length>=3,tl=ls.filter(tx_),col2=tl.length>6&&tl.filter(k=>k.x>0.5).length>tl.length*0.3&&tl.filter(k=>k.x+k.w<0.5).length>tl.length*0.3;
       const grupos=col2?[ls.filter(k=>k.x+k.w/2<0.5),ls.filter(k=>k.x+k.w/2>=0.5)]:[ls];const out=[];
       for(const g of grupos){g.sort((a,b)=>a.y-b.y||a.x-b.x);let lin=[],y0=-1,hh=0.01;
         for(const k of g){if(lin.length&&Math.abs(k.y-y0)>Math.max(hh,k.h)*0.6){out.push(lin.sort((a,b)=>a.x-b.x).map(z=>z.t).join('   '));lin=[]}if(!lin.length){y0=k.y;hh=k.h}lin.push(k)}
