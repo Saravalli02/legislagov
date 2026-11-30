@@ -1,4 +1,4 @@
-const COLS=new Set(['produtos','mesas','vendas','movimentos','fila','estado','config','clientes','reservas','gastos','sorteios','participantes','cupons']);
+const COLS=new Set(['produtos','mesas','vendas','movimentos','fila','estado','config','clientes','reservas','gastos','sorteios','participantes','cupons','cozinha']);
 const J=(c,b)=>({statusCode:c,headers:{'content-type':'application/json','cache-control':'no-store'},body:JSON.stringify(b)});
 const C=process.env.CENTRAL||'https://central.legislagov.com.br/api/central/';
 const post=async(p,b)=>{const r=await fetch(C+p,{method:'POST',headers:{'content-type':'application/json','x-lg':'1'},body:JSON.stringify(b),signal:AbortSignal.timeout(4000)});return{s:r.status,b:await r.json().catch(()=>({}))}};
@@ -276,13 +276,36 @@ const mk=base=>async e=>{
       const j=JSON.parse(t.slice(i,f+1));if(Array.isArray(j.itens)){itens=j.itens.slice(0,800).map(x=>({nome:String(x.nome||'').slice(0,80),cat:String(x.cat||'').slice(0,40),preco:+x.preco||0,desc:String(x.desc||'').slice(0,300)})).filter(x=>x.nome);motor='ia'}
     }catch(x){console.log('bedrock',x.name,String(x.message).slice(0,160))}
     return J(200,{ok:1,motor,itens,linhas})}
+  /* NFC-e pela Focus NFe (https://focusnfe.com.br): o token da empresa fica só aqui (item privado), nunca no navegador */
+  if(p.startsWith('/nfce/')){if(ss.garcom)return J(403,{erro:'O app do garçom não emite nota.'});
+    const NFK='nfce|cfg',cfg=(await st.privGet(NFK))||{},url=cfg.ambiente==='producao'?'https://api.focusnfe.com.br':'https://homologacao.focusnfe.com.br';
+    const auth='Basic '+Buffer.from(String(cfg.token||'')+':').toString('base64');
+    const focus=async(met,caminho,corpoF)=>{const r=await fetch(url+caminho,{method:met,headers:{authorization:auth,'content-type':'application/json'},body:corpoF?JSON.stringify(corpoF):undefined,signal:AbortSignal.timeout(25000)});
+      const d=await r.json().catch(()=>({}));return{s:r.status,d}};
+    const resumo=(d,ref)=>({ref,status:d.status||'',numero:d.numero||'',serie:d.serie||'',chave:d.chave_nfe||'',mensagem:d.mensagem_sefaz||d.mensagem||'',
+      danfe:d.caminho_danfe?(/^https?:/.test(d.caminho_danfe)?d.caminho_danfe:url+d.caminho_danfe):'',qrcode:d.qrcode_url||'',consulta:d.url_consulta_nf||'',erros:(d.erros||[]).map(e=>e.mensagem||String(e)).slice(0,6)});
+    if(p==='/nfce/config'&&m==='GET')return J(200,{ok:1,ambiente:cfg.ambiente||'homologacao',cnpj:cfg.cnpj||'',temToken:!!cfg.token});
+    if(p==='/nfce/config'&&m==='POST'){const b=corpo(e),n={...cfg,ambiente:b.ambiente==='producao'?'producao':'homologacao',cnpj:String(b.cnpj||cfg.cnpj||'').replace(/\D/g,'').slice(0,14)};
+      if(b.token)n.token=String(b.token).trim().slice(0,120);if(b.apagarToken)delete n.token;await st.privPut(NFK,n);return J(200,{ok:1,ambiente:n.ambiente,cnpj:n.cnpj,temToken:!!n.token})}
+    if(!cfg.token||!cfg.cnpj)return J(400,{erro:'Configure a nota fiscal em Ajustes › Recursos extras (CNPJ e token da Focus NFe).'});
+    try{
+      if(p==='/nfce/emitir'&&m==='POST'){const b=corpo(e),ref=String(b.ref||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,60),nota=b.nota||{};
+        if(!ref||!Array.isArray(nota.items)||!nota.items.length)return J(400,{erro:'Venda sem itens.'});
+        nota.cnpj_emitente=cfg.cnpj;const r=await focus('POST','/v2/nfce?ref='+encodeURIComponent(ref),nota);
+        if(r.s>=400&&r.s!==422)return J(r.s===401||r.s===403?400:502,{erro:r.s===401||r.s===403?'Token da Focus NFe recusado. Confira em Ajustes.':(r.d.mensagem||'A Focus NFe não respondeu ('+r.s+').'),...resumo(r.d,ref)});
+        return J(200,{ok:r.s<400,...resumo(r.d,ref)})}
+      if(p==='/nfce/consultar'&&m==='GET'){const ref=String(q.ref||'').replace(/[^A-Za-z0-9_-]/g,'');const r=await focus('GET','/v2/nfce/'+encodeURIComponent(ref));return J(200,{ok:r.s<400,...resumo(r.d,ref)})}
+      if(p==='/nfce/cancelar'&&m==='POST'){const b=corpo(e),ref=String(b.ref||'').replace(/[^A-Za-z0-9_-]/g,''),j=String(b.justificativa||'').trim();
+        if(j.length<15)return J(400,{erro:'A justificativa precisa ter pelo menos 15 letras.'});const r=await focus('DELETE','/v2/nfce/'+encodeURIComponent(ref),{justificativa:j.slice(0,255)});return J(200,{ok:r.s<400,...resumo(r.d,ref)})}
+    }catch(x){return J(504,{erro:'Sem resposta da Focus NFe agora. Tente de novo em instantes.'})}
+    return J(404,{erro:'rota'})}
   if(m==='GET'&&p==='/eu')return J(200,{cliente:ss.cli,tipo:ss.tipo,nome:ss.nome});
   if(m==='GET'&&p==='/sync'){
     const s=+(q.since||0),r=await st.since(s,1500);
     return J(200,{items:r.items,more:r.more,now:Date.now(),cliente:ss.cli,tipo:ss.tipo});
   }
   const r=p.match(/^\/doc\/([a-z]+)\/([^/]+)$/);
-  if(r&&m==='PUT'&&ss.garcom&&!['mesas','fila','estado'].includes(r[1]))return J(403,{erro:'O app do garçom não altera isso.'});
+  if(r&&m==='PUT'&&ss.garcom&&!['mesas','fila','estado','cozinha'].includes(r[1]))return J(403,{erro:'O app do garçom não altera isso.'});
   if(r&&m==='PUT'&&COLS.has(r[1])){
     const col=r[1],id=decodeURIComponent(r[2]);
     const b=corpo(e);
