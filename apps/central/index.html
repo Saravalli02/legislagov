@@ -86,6 +86,11 @@ h2{font-size:13px;margin:40px 0 12px;color:var(--sub);font-weight:600;letter-spa
 .demo-l .acoes{grid-row:1/4;grid-column:2;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .st{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
 .st.on{background:var(--ok-bg);color:var(--ok)}.st.off{background:var(--chip);color:var(--sub)}
+.fbadge{font-style:normal;background:#e5484d;color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;margin-left:6px}.fbadge[hidden]{display:none}
+.ffil{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.fl{display:flex;flex-direction:column;gap:10px}
+.fm.nova{border-left:4px solid #e5484d}.fm-top{display:flex;gap:12px;align-items:flex-start}.fm-top small{display:block;color:var(--sub);margin-top:2px}.fm-ic{font-size:1.6rem;line-height:1}
+.fm-msg{white-space:pre-wrap;background:var(--fundo);border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin:10px 0}.fm-resp{white-space:pre-wrap;border-left:3px solid var(--ok);padding:6px 10px;margin:0 0 10px;color:var(--sub)}.fm-resp small{display:block;font-weight:700}
+.fm .acoes{display:flex;gap:8px;flex-wrap:wrap}
 .vazio{border:1px dashed var(--linha);border-radius:14px;padding:24px;text-align:center;color:var(--sub);background:var(--papel)}
 .entrar{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px}
 .entrar form{background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:30px;width:100%;max-width:390px;display:flex;flex-direction:column;gap:13px;box-shadow:var(--sombra)}
@@ -215,6 +220,7 @@ input,select{height:46px;border:1px solid var(--linha);border-radius:10px;paddin
 [data-tema=escuro] .esc button.act{background:#12321f}
 @media (max-width:560px){.esc{grid-template-columns:1fr}}</style>
 <style>.emst{color:var(--sub,#6b7280)}.emst.ok{color:#1f8a4c}.emst.esp{color:#b7791f}</style>
+<script src="https://grsoftware.com.br/lgseg.js" defer></script>
 </head>
 <body>
 <div id="app"><p style="padding:30px;text-align:center;color:#5d6b7b">Carregando…</p></div>
@@ -227,7 +233,7 @@ async function api(acao,{metodo='GET',corpo=null}={}){
   const r=await fetch('/api/central/'+acao,{method:metodo,cache:'no-store',headers:Object.assign({'Content-Type':'application/json','X-LG':'1'},TOKEN?{Authorization:'Bearer '+TOKEN}:{}),body:corpo?JSON.stringify(corpo):undefined});
   let d={};try{d=await r.json()}catch(e){}
   if(r.status===401&&acao!=='entrar'){TOKEN='';try{localStorage.removeItem('lgc_token')}catch(e){}P=null;MSG='Sua sessão terminou. Entre de novo.';tela();throw new Error('sessao')}
-  if(!r.ok){const e=new Error(d.erro||('Erro '+r.status));e.status=r.status;throw e}
+  if(!r.ok){const e=new Error(d.erro||('Erro '+r.status));e.status=r.status;e.dados=d;throw e}
   return d;
 }
 const quando=t=>{const d=new Date(t*1000);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
@@ -262,7 +268,7 @@ function gruposSist(){
     if(g==='sites')return `<h2 class="g-tit">${t}</h2><div class="sites">${l.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`;
     return `<h2 class="g-tit">${t}</h2><div class="sist">${l.map(cartaoSist).join('')}</div>`}).join('')}
 
-const ABAS_C=[['legislagov','em-camara.png','LegislaGov'],['gr','gr-emblema.webp','GR'],['personalizados','⭐','Personalizados'],['admin','⚙️','Administração']];
+const ABAS_C=[['legislagov','em-camara.png','LegislaGov'],['gr','gr-emblema.webp','GR'],['personalizados','⭐','Personalizados'],['mensagens','💬','Mensagens'],['admin','⚙️','Administração']];
 let ABA=(()=>{let a='legislagov';try{a=localStorage.getItem('lgc-aba')||a}catch(e){}a={restaurante:'gr',acougue:'gr',rural:'personalizados'}[a]||a;return ABAS_C.some(x=>x[0]===a)?a:'legislagov'})();
 const APR={legislagov:{t:'Apresentação LegislaGov',d:'PDF com 7 páginas: protocolo, tramitação, vereador, site e transparência, tudo integrado e pacotes.',img:'https://grsoftware.com.br/apresentacao/legislagov-capa.jpg',pdf:'https://grsoftware.com.br/apresentacao/legislagov.pdf',
     msg:'Olá! Segue a apresentação da LegislaGov, o sistema da GR Software para Câmaras Municipais (protocolo, tramitação, Portal do Vereador, site e Portal da Transparência):'},
@@ -272,6 +278,64 @@ function cartaoApr(k){const a=APR[k];return `<section class="apr"><img src="${a.
   <div class="apr-bt"><a class="btn" href="${a.pdf}" target="_blank" rel="noopener" download>⬇️ Baixar PDF</a>${a.jpg?`<a class="btn" href="${a.jpg}" target="_blank" rel="noopener" download>🖼️ Baixar imagem</a>`:''}
   <a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(a.msg+'\n'+(a.jpg||a.pdf)+(a.jpg?'\n\nEm PDF: '+a.pdf:'')+'\n\nGR Software · grsoftware.com.br · WhatsApp (17) 98187-4267')}">💬 Enviar no WhatsApp</a>
   <button class="btn" data-cplink="${a.pdf}">🔗 Copiar link</button></div></div></section>`}
+/* ===================== 💬 Mensagens — Fale com o desenvolvedor (todos os sistemas) ===================== */
+let FALE=null,FFILTRO='nova';
+const FICO={ajuda:'🙋',erro:'🐞',sugestao:'💡',outro:'💬'};
+const FST={nova:['Nova','off susp'],lida:['Lida','off'],respondida:['Respondida','on'],arquivada:['Arquivada','off']};
+async function carregarFale(){try{FALE=await api('admin/fale')}catch(e){return}const n=FALE.novas||0;
+  document.querySelectorAll('.stab[data-aba="mensagens"]').forEach(b=>{let s=b.querySelector('.fbadge');if(!s){s=document.createElement('i');s.className='fbadge';b.appendChild(s)}s.textContent=n;s.hidden=!n});
+  if(ABA==='mensagens'){const p=$('#painel');if(p){p.innerHTML=painelMensagens();ligarMensagens()}}}
+function painelMensagens(){if(!FALE)return '<div class="vazio">Carregando as mensagens…</div>';
+  const it=FALE.itens||[],c=k=>k==='todas'?it.length:it.filter(x=>x.status===k).length;
+  const l=FFILTRO==='todas'?it:it.filter(x=>x.status===FFILTRO);
+  return `<p class="sub">Mensagens enviadas pelo botão verde <b>“Fale com o desenvolvedor”</b> de todos os sistemas. Quem deixa e-mail recebe na hora a resposta automática de “recebemos”. Responda pelo WhatsApp ou por e-mail usando as respostas prontas.</p>
+  <div class="ffil">${[['nova','Novas'],['lida','Lidas'],['respondida','Respondidas'],['arquivada','Arquivadas'],['todas','Todas']].map(([k,t])=>`<button class="btn ${FFILTRO===k?'pri':''}" data-ff="${k}">${t} (${c(k)})</button>`).join('')}
+  <button class="btn" id="fMod" style="margin-left:auto">⚙️ Respostas prontas</button></div>
+  <div class="fl">${l.length?l.map(x=>`<section class="horta fm ${x.status}"><div class="fm-top"><span class="fm-ic">${FICO[x.tipo]||'💬'}</span><div style="flex:1;min-width:0"><b>${esc(x.nome)}</b><span class="st ${FST[x.status][1]}">${FST[x.status][0]}</span>
+      <small>${esc(x.tipoNome)} · ${esc(x.sistemaNome)}${x.cliente?' · '+esc(x.cliente):''} · ${quando(x.quando)}</small>
+      <small>📞 ${esc(x.contato)}</small></div></div>
+      <p class="fm-msg">${esc(x.mensagem)}</p>
+      ${x.resposta?`<div class="fm-resp"><small>Resposta${x.por?' de '+esc(x.por):''} em ${quando(x.respondido)}:</small>${esc(x.resposta)}</div>`:''}
+      <div class="acoes"><button class="btn pri" data-fr="${x.id}">✍️ Responder</button>${x.status==='nova'?`<button class="btn" data-fs="${x.id}" data-v="lida">👁️ Marcar como lida</button>`:''}
+      ${x.status!=='arquivada'?`<button class="btn" data-fs="${x.id}" data-v="arquivada">🗄️ Arquivar</button>`:`<button class="btn" data-fs="${x.id}" data-v="lida">↩️ Desarquivar</button>`}<button class="btn" data-fa="${x.id}">🗑️</button></div></section>`).join('')
+    :`<div class="vazio">${FFILTRO==='nova'?'Nenhuma mensagem nova. 🎉':'Nada aqui.'}</div>`}</div>`}
+function ligarMensagens(){document.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{FFILTRO=b.dataset.ff;$('#painel').innerHTML=painelMensagens();ligarMensagens()});
+  const m=$('#fMod');if(m)m.onclick=telaModelos;
+  document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=async()=>{try{await api('admin/fale/acao',{metodo:'POST',corpo:{id:b.dataset.fs,acao:'status',status:b.dataset.v}})}catch(e){}carregarFale()});
+  document.querySelectorAll('[data-fa]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta mensagem? Não dá para desfazer.'))return;try{await api('admin/fale/acao',{metodo:'POST',corpo:{id:b.dataset.fa,acao:'apagar'}})}catch(e){}carregarFale()});
+  document.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>responderFale(b.dataset.fr))}
+const preencheFale=(t,x)=>t.replace(/\{nome\}/g,(x.nome||'').split(' ')[0]||'tudo bem').replace(/\{sistema\}/g,x.sistemaNome||'sistema');
+function responderFale(id){const x=(FALE.itens||[]).find(y=>y.id===id);if(!x)return;const mods=FALE.modelos||[];
+  const pad=mods.find(m=>m.id===({erro:'erro-vendo',sugestao:'sug-avaliar',ajuda:'ajuda'}[x.tipo]))||mods[0]||{texto:''};
+  const fone=(x.fone||'').replace(/\D/g,''),wa=fone.length>11?fone:'55'+fone;
+  modal(`<h2>✍️ Responder ${esc(x.nome)}</h2><p class="dica"><b>${esc(x.tipoNome)}</b> · ${esc(x.sistemaNome)} · ${esc(x.contato)}</p>
+    <div class="fm-msg" style="margin:0 0 10px">${esc(x.mensagem)}</div>
+    <label>Resposta pronta<select id="frM">${mods.map(m=>`<option value="${esc(m.id)}" ${m.id===pad.id?'selected':''}>${esc(m.nome)}</option>`).join('')}</select></label>
+    <label>Mensagem<textarea id="frT" rows="7">${esc(preencheFale(pad.texto||'',x))}</textarea></label>
+    <div id="frE" class="msg"></div>
+    <div class="rod" style="flex-wrap:wrap">${fone.length>=10?`<button class="btn pri" id="frW">📲 Enviar no WhatsApp</button>`:''}${x.email?`<button class="btn pri" id="frEm">✉️ Enviar por e-mail</button>`:''}
+    <button class="btn" id="frS">Só marcar como respondida</button><button class="btn" id="frC">Cancelar</button></div>`,f=>{
+    $('#frM',f).onchange=()=>{const m=mods.find(y=>y.id===$('#frM',f).value);if(m)$('#frT',f).value=preencheFale(m.texto,x)};
+    const marca=async(email)=>{const t=$('#frT',f).value.trim();if(!t){$('#frE',f).textContent='Escreva a resposta.';return false}
+      try{const r=await api('admin/fale/acao',{metodo:'POST',corpo:{id,acao:'responder',texto:t,email:!!email}});if(email)toastC(r.email?'✉️ E-mail enviado':'Não consegui enviar o e-mail agora.');return true}catch(e){$('#frE',f).textContent=e.message;return false}};
+    const w=$('#frW',f);if(w)w.onclick=async()=>{const t=$('#frT',f).value.trim();if(!t)return;window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(t),'_blank','noopener');if(await marca(false)){fechar();carregarFale()}};
+    const em=$('#frEm',f);if(em)em.onclick=async()=>{em.disabled=true;if(await marca(true)){fechar();carregarFale()}else em.disabled=false};
+    $('#frS',f).onclick=async()=>{if(await marca(false)){fechar();carregarFale()}};$('#frC',f).onclick=fechar;
+    if(x.status==='nova')api('admin/fale/acao',{metodo:'POST',corpo:{id,acao:'status',status:'lida'}}).then(()=>{x.status='lida'}).catch(()=>{})})}
+function toastC(t){let d=$('#toastC');if(!d){d=document.createElement('div');d.id='toastC';d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#17181c;color:#fff;padding:10px 18px;border-radius:12px;z-index:9999;font-weight:600';document.body.appendChild(d)}d.textContent=t;clearTimeout(d._h);d._h=setTimeout(()=>d.remove(),3000)}
+function telaModelos(){let L=JSON.parse(JSON.stringify(FALE.modelos||[]));
+  const desenha=f=>{$('#mdL',f).innerHTML=L.map((m,i)=>`<div class="horta" style="margin-bottom:8px"><label>Nome<input data-mn="${i}" value="${esc(m.nome)}" maxlength="60"></label><label>Texto<textarea data-mt="${i}" rows="4">${esc(m.texto)}</textarea></label><button class="btn" data-mx="${i}">🗑️ Remover</button></div>`).join('');
+    f.querySelectorAll('[data-mn]').forEach(e=>e.oninput=()=>L[e.dataset.mn].nome=e.value);f.querySelectorAll('[data-mt]').forEach(e=>e.oninput=()=>L[e.dataset.mt].texto=e.value);
+    f.querySelectorAll('[data-mx]').forEach(e=>e.onclick=()=>{L.splice(+e.dataset.mx,1);desenha(f)})};
+  modal(`<h2>⚙️ Respostas prontas</h2><p class="dica">Use <b>{nome}</b> para o primeiro nome da pessoa e <b>{sistema}</b> para o nome do sistema. A primeira (“Recebido”) é a resposta automática por e-mail.</p>
+    <div id="mdL"></div><button class="btn" id="mdA">➕ Nova resposta</button>
+    <div class="rod"><button class="btn" id="mdC">Cancelar</button><button class="btn pri" id="mdS">💾 Salvar</button></div>`,f=>{desenha(f);
+    $('#mdA',f).onclick=()=>{L.push({id:'',nome:'Nova resposta',texto:'Olá, {nome}! '});desenha(f)};$('#mdC',f).onclick=fechar;
+    $('#mdS',f).onclick=async()=>{try{const r=await api('admin/fale/modelos',{metodo:'POST',corpo:{modelos:L}});FALE.modelos=r.modelos;fechar();toastC('✅ Respostas salvas')}catch(e){}}})}
+async function telaTermos(){let d;try{d=await api('admin/termos')}catch(e){return}const a=d.aceites||[];
+  modal(`<h2>📄 Aceites dos Termos de uso</h2><p class="dica">Versão atual: <b>${esc(d.versao)}</b>. Cada pessoa aceita no primeiro acesso de cada sistema (e de novo quando a versão muda). Fica guardado data, hora, IP e navegador. <a href="https://grsoftware.com.br/termos/" target="_blank" rel="noopener">Ver os termos</a></p>
+    <div class="uns">${a.length?a.map(x=>`<div class="un" style="cursor:default"><b>${esc(x.nome||x.conta)}</b><small>${esc(x.sistema)} · versão ${esc(x.versao)} · ${quando(x.quando)} · IP ${esc(x.ip||'—')}</small></div>`).join(''):'<div class="vazio">Ninguém aceitou ainda. Os aceites aparecem aqui a partir do próximo login de cada pessoa.</div>'}</div>
+    <div class="rod"><button class="btn" id="tmC">Fechar</button></div>`,f=>{$('#tmC',f).onclick=fechar})}
 function painelAdmin(ativas,velhas){return `<h2>Administração</h2>
     ${cartaoAdmin()}
     <h2>Demonstrações ativas</h2>
@@ -283,7 +347,10 @@ function painelAdmin(ativas,velhas){return `<h2>Administração</h2>
       <div class="acoes"><button class="btn ${P.aparelhosPend?'demo':''}" id="apBt">Ver aparelhos e acessos</button></div></div></section>
     <section class="horta"><div class="hl"><div><b>Endereços (IP) bloqueados</b><span class="st ${P.bloqueados?'off susp':'on'}">${P.bloqueados?P.bloqueados+' bloqueado(s) agora':'nenhum agora'}</span>
       <small>O servidor bloqueia sozinho quem erra senha muitas vezes ou faz acessos demais: 1 hora na 1ª vez, 24 horas na 2ª e 7 dias da 3ª em diante. Aqui você vê, desbloqueia ou bloqueia para sempre.</small></div>
-      <div class="acoes"><button class="btn" id="segBt">Ver e gerenciar</button></div></div></section>`}
+      <div class="acoes"><button class="btn" id="segBt">Ver e gerenciar</button></div></div></section>
+    <section class="horta" style="margin-top:12px"><div class="hl"><div><b>Termos de uso e “não sou um robô”</b><span class="st on">ligado</span>
+      <small>No primeiro acesso cada pessoa aceita os Termos de uso (fica guardado data, hora, IP e versão). Depois de 2 senhas erradas, o login pede os números da imagem.</small></div>
+      <div class="acoes"><button class="btn" id="tmBt">Ver aceites</button></div></div></section>`}
 const TILE=(id,ic,t,d,cls='')=>`<button class="tile ${cls}" data-t="${id}"><span class="ti">${ic}</span><span class="tt"><b>${t}</b><small>${d}</small></span></button>`;
 function painelSist(k){const S_=id=>P.sistemas.find(x=>x.id===id);
   if(k==='legislagov'){const l=P.sistemas.filter(x=>x.grupo==='camaras'),st=P.sistemas.filter(x=>x.grupo==='sites');
@@ -359,14 +426,14 @@ async function tela(){
     <h1>Olá, ${esc(nome)}.</h1>
     ${faixaAdmin()}
     <nav class="stabs" role="tablist">${ABAS_C.map(([k,ic,t])=>`<button class="stab ${k===ABA?'on':''}" data-aba="${k}" role="tab">${/\.(png|webp)$/.test(ic)?`<img src="${ic}" alt="">`:`<span class="se">${ic}</span>`}<b>${t}</b></button>`).join('')}</nav>
-    <div id="painel">${ABA==='admin'?painelAdmin(ativas,velhas):painelSist(ABA)}</div>
+    <div id="painel">${ABA==='admin'?painelAdmin(ativas,velhas):ABA==='mensagens'?painelMensagens():painelSist(ABA)}</div>
     <p class="fim">LegislaGov · CNPJ 70.200.706/0001-82 · este site não é governamental.</p>
   </main>`;
   ligarTema();ligarPainel();const sg=$('#segBt');if(sg)sg.onclick=telaSeguranca;const ap=$('#apBt');if(ap)ap.onclick=()=>telaAparelhos();
   $('#inicioBt').onclick=e=>{e.preventDefault();fechar();tela().then(()=>scrollTo(0,0))};
   document.querySelectorAll('[data-adm]').forEach(b=>b.onclick=()=>telaAdmin(b.dataset.adm));document.querySelectorAll('[data-aulas]').forEach(b=>b.onclick=()=>telaAulas());
   if(/^#(sistemas|admin)/.test(location.hash)){const ab=location.hash.slice(1)==='admin'?'avisos':'sistemas';history.replaceState(null,'',location.pathname);telaAdmin(ab);return}
-  avisoAoEntrar();
+  avisoAoEntrar();carregarFale();if(ABA==='mensagens')ligarMensagens();const tm=$('#tmBt');if(tm)tm.onclick=telaTermos;
   $('#sairBt').onclick=sair;$('#senhaBt').onclick=trocarSenha;
   document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>novaDemo(b.dataset.demo));
   document.querySelectorAll('[data-clientes]').forEach(b=>b.onclick=()=>telaRural());
@@ -1028,8 +1095,9 @@ function telaEntrar(){
     <p class="dica" style="text-align:center">Este site não é governamental.</p></form></div>`;
   ligarTema();
   $('#fe').onsubmit=async e=>{e.preventDefault();const bt=$('#eb');bt.disabled=true;
-    try{const r=await api('entrar',{metodo:'POST',corpo:{usuario:$('#eu').value.trim(),senha:$('#es').value}});TOKEN=r.token;try{localStorage.setItem('lgc_token',TOKEN)}catch(x){}MSG='';tela()}
-    catch(x){$('#em').textContent=x.message;bt.disabled=false}};
+    try{const r=await api('entrar',{metodo:'POST',corpo:{usuario:$('#eu').value.trim(),senha:$('#es').value,...(window.LGSEG?LGSEG.extra:{})}});if(window.LGSEG)LGSEG.limpar();TOKEN=r.token;try{localStorage.setItem('lgc_token',TOKEN)}catch(x){}MSG='';tela()}
+    catch(x){if(window.LGSEG&&x.dados&&x.dados.precisaCaptcha){bt.disabled=false;if(await LGSEG.trata(x.dados))return $('#fe').onsubmit(e)}
+      $('#em').textContent=x.message;bt.disabled=false}};
 }
 tela();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

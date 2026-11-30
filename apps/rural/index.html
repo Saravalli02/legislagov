@@ -196,6 +196,7 @@ html[data-tema=escuro] table.carga td{border-color:var(--borda)}
 html[data-tema=escuro] body.bloq,html[data-tema=escuro]:has(body.bloq){background:var(--fundo)}
 html[data-tema=escuro] body.bloq header{background:var(--card);color:var(--txt)}
 </style>
+<script src="https://grsoftware.com.br/lgseg.js" defer></script>
 </head>
 <body>
 <header>
@@ -535,8 +536,10 @@ function ligarLogin(){
   const fl=$('#fLogin');if(fl){setTimeout(()=>{const u=$('#lUsu');if(u&&!u.value)u.focus()},60);
     fl.onsubmit=async ev=>{ev.preventDefault();const usuario=$('#lUsu').value.trim(),senha=$('#lSen').value;if(!usuario||!senha){msg('Digite o usuário e a senha.');return}
       const bt=$('#entrarBt');bt.disabled=true;msg('');
-      try{const r=await api('entrar',{metodo:'POST',corpo:{usuario,senha,e:EMP||undefined,codigo:($('#lCod')||{value:''}).value}});logado(r);toast('Olá, '+(r.sessao.nome||usuario))}
-      catch(e){if(e.dados&&e.dados.precisaCodigo){$('#lCodW').hidden=false;msg(e.message);$('#lCod').value='';$('#lCod').focus();bt.textContent='Confirmar e entrar';bt.disabled=false;return}
+      try{const r=await api('entrar',{metodo:'POST',corpo:{usuario,senha,e:EMP||undefined,codigo:($('#lCod')||{value:''}).value,...(window.LGSEG?LGSEG.extra:{})}});if(window.LGSEG)LGSEG.limpar();logado(r);toast('Olá, '+(r.sessao.nome||usuario))}
+      catch(e){if(window.LGSEG&&e.dados&&(e.dados.precisaTermos||e.dados.precisaCaptcha)){bt.disabled=false;if(await LGSEG.trata(e.dados))return fl.onsubmit(ev);
+          if(e.dados.precisaTermos){msg('Para usar o sistema é preciso aceitar os Termos de uso.');return}}
+        if(e.dados&&e.dados.precisaCodigo){$('#lCodW').hidden=false;msg(e.message);$('#lCod').value='';$('#lCod').focus();bt.textContent='Confirmar e entrar';bt.disabled=false;return}
         msg(e.status?e.message:'Sem internet. Tente de novo quando conectar.');$('#lSen').value='';$('#lSen').focus();bt.disabled=false}}}
 }
 
@@ -1716,5 +1719,8 @@ function fx(){document.querySelectorAll(SEL).forEach(function(i){if(!i.src)retur
   if(lento)alvo.classList.add('lento');alvo.style.setProperty('--m','url("'+i.src+'")')})}
 window.grFx=fx;fx();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fx);
 var ag=0;new MutationObserver(function(){if(!ag){ag=1;requestAnimationFrame(function(){ag=0;fx()})}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']})})();</script>
+<style>body:has(.fundo-modal) #lgs-fab{display:none!important}</style>
+<script>/* botão verde "Fale com o desenvolvedor" */
+document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>({sistema:'rural',cliente:typeof EMP!=='undefined'?EMP:'',nome:(typeof ui!=='undefined'&&ui.sess&&ui.sess.nome)||''}),{lado:'esq',baixo:84}));</script>
 </body>
 </html>

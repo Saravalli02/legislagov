@@ -126,6 +126,7 @@ h1{font-size:24px;margin:0 0 2px;letter-spacing:-.01em}
 .rod{text-align:center;color:var(--sub);font-size:13px;margin-top:22px}
 </style>
 <style>/* sem tracinho piscando fora dos campos (modo "cursor de texto" do navegador) */html,body{caret-color:transparent}input,textarea,select,[contenteditable],[contenteditable] *{caret-color:auto}</style>
+<script src="https://grsoftware.com.br/lgseg.js" defer></script>
 </head>
 <body>
 <div id="app"></div>
@@ -143,7 +144,7 @@ async function api(acao,{metodo='GET',corpo=null,q=''}={}){
   const r=await fetch(API+acao+(q?'?'+q:''),{method:metodo,cache:'no-store',headers:Object.assign({'Content-Type':'application/json'},TOKEN?{Authorization:'Bearer '+TOKEN}:{}),body:corpo?JSON.stringify(corpo):undefined});
   let d={};try{d=await r.json()}catch(e){}
   if(r.status===401&&TOKEN&&!['entrar','primeiro'].includes(acao)){sairLocal();toast('Sua sessão terminou. Entre de novo.');throw new Error('sessao')}
-  if(!r.ok){const e=new Error(d.erro||('Erro '+r.status));e.status=r.status;throw e}
+  if(!r.ok){const e=new Error(d.erro||('Erro '+r.status));e.status=r.status;e.dados=d;throw e}
   return d;
 }
 const fmtTam=mb=>mb>=1024?(mb/1024).toFixed(2).replace('.',',')+' GB':mb>=1?mb.toFixed(2).replace('.',',')+' MB':(mb*1024).toFixed(2).replace('.',',')+' KB';
@@ -198,9 +199,11 @@ function ligarEntrada(){
       if(E.entrada.primeiroAcesso){const nome=$('#eNome').value.trim();if(!nome||!usuario){msg.textContent='Preencha o nome e o usuário.';return}
         if(senha.length<8){msg.textContent='A senha precisa ter pelo menos 8 caracteres.';return}if(senha!==$('#eSen2').value){msg.textContent='As senhas não são iguais.';return}
         r=await api('primeiro',{metodo:'POST',corpo:{nome,usuario,senha}})}
-      else{if(!usuario||!senha){msg.textContent='Digite o usuário e a senha.';return}r=await api('entrar',{metodo:'POST',corpo:{usuario,senha}})}
+      else{if(!usuario||!senha){msg.textContent='Digite o usuário e a senha.';return}r=await api('entrar',{metodo:'POST',corpo:{usuario,senha,codigo:($('#eCod')||{value:''}).value,...(window.LGSEG?LGSEG.extra:{})}});if(window.LGSEG)LGSEG.limpar()}
       TOKEN=r.token;try{localStorage.setItem('lge_token',TOKEN)}catch(e){}carregar();
-    }catch(e){msg.textContent=e.status?e.message:'Sem conexão. Tente de novo.';$('#eSen').value=''}};
+    }catch(e){if(window.LGSEG&&e.dados&&(e.dados.precisaTermos||e.dados.precisaCaptcha)){if(await LGSEG.trata(e.dados))return f.onsubmit(ev);
+        if(e.dados.precisaTermos){msg.textContent='Para usar o sistema é preciso aceitar os Termos de uso.';return}}
+      msg.textContent=e.status?e.message:'Sem conexão. Tente de novo.';$('#eSen').value=''}};
 }
 function sairLocal(){TOKEN='';E.sess=null;E.caixas=[];E.entrada=null;try{localStorage.removeItem('lge_token')}catch(e){}render()}
 
@@ -510,5 +513,7 @@ render();
 if(TOKEN&&!NOVA)carregar();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script>/* botão verde "Fale com o desenvolvedor" */
+document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>({sistema:'email',cliente:(typeof E!=='undefined'&&E.sess&&(E.sess.org||E.sess.orgNome))||'',nome:(typeof E!=='undefined'&&E.sess&&E.sess.nome)||''}),{lado:'esq'}));</script>
 </body>
 </html>

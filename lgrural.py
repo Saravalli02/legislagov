@@ -878,11 +878,16 @@ def rota(h, metodo):
             with lgapi._trava:
                 c = _db()
                 if acao == "entrar" and metodo == "POST":   # o usuário já diz de qual horta é
+                    import lgacesso, lgseg
+                    sk = {**corpo, "usuario": f"{empresa}/{corpo.get('usuario') or ''}"}
+                    pc = lgseg.portao("rural", sk, _ip(h))
+                    if pc:
+                        return _resp(h, *pc)
                     cod, r = entrar(c, empresa, corpo.get("usuario"), corpo.get("senha"))
-                    import lgacesso
                     cod, r = lgacesso.porta_login(c, h, "rural", cod, r, _ip(h),
                                                   lambda s: f"{s.get('nome')} ({s.get('usuario')}) · horta {r.get('empresa') or empresa}", _resumo,
-                                                  corpo.get("codigo"))
+                                                  corpo.get("codigo"), corpo.get("aceite"))
+                    cod, r = lgseg.depois("rural", sk, _ip(h), cod, r)
                     lgapi.registrar("rural:" + (r.get("empresa") or empresa or "?"), str(corpo.get("usuario"))[:40], "Rural: entrou" if cod == 200 else "Rural: aparelho não liberado" if cod == 403 else "Rural: senha errada", "", _ip(h))
                     if cod in (401, 429):
                         lgapi._falha_ip(_ip(h), None, "Rural")

@@ -263,7 +263,12 @@
     const btn = document.querySelector('#login-form button[type=submit]'); if (btn) btn.disabled = true;
     try {
       const codEl = document.getElementById('login-codigo');
-      const d = await api('/api/login', { usuario, senha, codigo: codEl ? codEl.value : '', ...(SYNC.entrada ? { camara: camEsc } : {}) });
+      const d = await api('/api/login', { usuario, senha, codigo: codEl ? codEl.value : '', ...(SYNC.entrada ? { camara: camEsc } : {}), ...(window.LGSEG ? LGSEG.extra : {}) });
+      if (window.LGSEG && (d.precisaTermos || d.precisaCaptcha)) {   // aceite dos Termos de uso / "não sou um robô"
+        if (btn) btn.disabled = false;
+        if (await LGSEG.trata(d)) return entrar();
+        return erro(d.precisaTermos ? 'Para usar o sistema é preciso aceitar os Termos de uso.' : (d.erro || 'Confirme que você não é um robô.'));
+      }
       if (d.precisaCodigo) {
         // primeiro acesso com e-mail cadastrado: confirma com o código de 6 números que chegou no e-mail
         let c = codEl;
@@ -280,6 +285,7 @@
         return erro(d.erro);
       }
       if (!d.ok) return erro(d.erro || 'Não foi possível entrar.');
+      if (window.LGSEG) LGSEG.limpar();
       if (SYNC.entrada) {
         try { if ((document.getElementById('login-lembrar') || {}).checked) orig.set.call(LS, LEMBRAR, camEsc); else orig.rem.call(LS, LEMBRAR); } catch (e) { }
         if (camEsc !== SYNC.camara) {   // outra Câmara: recarrega já dentro dela (dados, nome e site da Câmara certa)

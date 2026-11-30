@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="../assets/sincronia.js?v=202611252203"></script>
+<script src="../assets/sincronia.js?v=202611301400"></script>
 <script src="../assets/carregando.js?v=202611252203"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
@@ -432,6 +432,7 @@ input::placeholder,textarea::placeholder {color:#8498b4!important;}
 /* tabela de logs sem fundo verde */
 .admin-card .docket tbody tr:hover { background:#141b29!important; }
 </style>
+<script src="https://grsoftware.com.br/lgseg.js" defer></script>
 </head>
 <body>
 
@@ -3264,4 +3265,6 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.blo
 <script src="lgsg-seguranca.js?v=202611252203"></script>
 <script src="lgsc-site.js?v=202611252203"></script>
 <script src="lgtr-treinamento.js?v=202611252203"></script>
+<script>/* botão verde "Fale com o desenvolvedor" */
+document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>{const S=window.LG_SYNC||{},e=S.eu||{};return{sistema:'camara',cliente:S.camaraNome||S.camara||'',nome:e.nome||''}},{lado:'esq'}));</script>
 </body></html>

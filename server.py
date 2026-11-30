@@ -568,12 +568,23 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(200, {"ok": True, "ocupados": lgapi.cargos_ocupados(camara)})
             if caminho == "/api/login" and metodo == "POST":
                 d = self._corpo(20_000)
+                import lgacesso, lgseg
+                sk = {**d, "usuario": f"{camara}/{d.get('usuario') or ''}"}
+                with lgapi._trava:
+                    pc = lgseg.portao("camara", sk, ip)
+                if pc:
+                    return self._json(*pc)
                 usr, erro = lgapi.login(camara, d.get("usuario", ""), d.get("senha", ""), ip)
                 if not usr:
-                    return self._json(401, {"ok": False, "erro": erro})
-                import lgacesso
+                    with lgapi._trava:
+                        cod, r = lgseg.depois("camara", sk, ip, 401, {"ok": False, "erro": erro})
+                    return self._json(cod, r)
                 with lgapi._trava:
+                    lgseg.depois("camara", sk, ip, 200, {})
                     em = lgacesso.email_porta(lgapi._db(), "camara", "camara:" + usr["id"], usr.get("nome") or usr["usuario"], d.get("codigo"))
+                    if not em and str(d.get("usuario", "")).strip().lower() not in lgacesso.MASTERS:
+                        em = lgseg.termos_porta("camara", "camara:" + usr["id"], d.get("aceite"), ip, self.headers.get("User-Agent", ""),
+                                                f"{usr.get('nome') or usr['usuario']} · {camara}")
                 if em:
                     return self._json(em[0], em[1])
                 return self._json(200, {"ok": True, "id": usr["id"], "provisoria": usr.get("perfil") != "admin" and (bool(usr.get("trocarSenha")) or str(d.get("senha", "")) in ("123456", "admin123"))},

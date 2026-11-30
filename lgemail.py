@@ -603,9 +603,14 @@ def rota(h, metodo):
                 cod, r = primeiro(c, corpo.get("nome"), corpo.get("usuario"), corpo.get("senha"))
                 return _resp(h, cod, r)
             if acao == "entrar" and metodo == "POST":
+                import lgacesso, lgseg
+                pc = lgseg.portao("email", corpo, ip)
+                if pc:
+                    return _resp(h, *pc)
                 cod, r = entrar(c, corpo.get("usuario"), corpo.get("senha"))
-                import lgacesso
-                cod, r = lgacesso.porta_login(c, h, "email", cod, r, ip, lambda s: f"{s.get('nome')} ({s.get('usuario')}) · e-mails {s.get('org') or ''}", _resumo)
+                cod, r = lgacesso.porta_login(c, h, "email", cod, r, ip, lambda s: f"{s.get('nome')} ({s.get('usuario')}) · e-mails {s.get('org') or ''}", _resumo,
+                                              corpo.get("codigo"), corpo.get("aceite"))
+                cod, r = lgseg.depois("email", corpo, ip, cod, r)
                 lgapi.registrar("email", str(corpo.get("usuario"))[:40], "E-mail: entrou" if cod == 200 else "E-mail: senha errada", "", ip)
                 if cod in (401, 429):
                     lgapi._falha_ip(ip, None, "E-mails")

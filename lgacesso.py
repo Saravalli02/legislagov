@@ -248,7 +248,7 @@ def _ponte_entrar(c, cod):
                  "tipo": tipo_cliente(c, r["cliente"]), "perfil": "adm", "unidade": cl["nome"] if cl else r["cliente"]}
 
 
-def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None, ponte=None):
+def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None, ponte=None, aceite=None):
     if ponte:
         return _ponte_entrar(c, ponte)
     login = str(login or "").strip().lower()
@@ -280,6 +280,10 @@ def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None,
     em = email_porta(c, "restaurante", "restaurante:" + u["id"], u["nome"], codigo)
     if em:
         return em
+    import lgseg
+    tm = lgseg.termos_porta("restaurante", "restaurante:" + u["id"], aceite, ip, ua, f"{u['nome']} ({u['usuario']})")
+    if tm:
+        return tm
     cl = c.execute("SELECT nome FROM ct_clientes WHERE sistema='restaurante' AND id=?", (u["cliente"],)).fetchone()
     barra = porta(c, "restaurante", "restaurante:" + u["id"], f"{u['nome']} ({u['usuario']}) · {cl['nome'] if cl else u['cliente']}", dev, ip, ua)
     if barra:
@@ -543,7 +547,7 @@ def dev_do_pedido(h):
     return d
 
 
-def porta_login(c, h, sistema, cod, r, ip, rotulo_fn, resumo_fn, codigo=None):
+def porta_login(c, h, sistema, cod, r, ip, rotulo_fn, resumo_fn, codigo=None, aceite=None):
     """Chamado depois de um login 200: confere o aparelho; se não puder, desfaz a sessão e devolve o recusa."""
     if cod != 200 or not r.get("token"):
         return cod, r
@@ -551,7 +555,9 @@ def porta_login(c, h, sistema, cod, r, ip, rotulo_fn, resumo_fn, codigo=None):
     uid = s.get("uid") or s.get("id")
     if not uid or str(uid).startswith("master:") or str(s.get("usuario", "")) in MASTERS:
         return cod, r
+    import lgseg
     barra = email_porta(c, sistema, f"{sistema}:{uid}", s.get("nome") or s.get("usuario") or "", codigo) or \
+        lgseg.termos_porta(sistema, f"{sistema}:{uid}", aceite, ip, h.headers.get("User-Agent", ""), rotulo_fn(s)) or \
         porta(c, sistema, f"{sistema}:{uid}", rotulo_fn(s), dev_do_pedido(h), ip, h.headers.get("User-Agent", ""))
     if barra:
         tabela, col = {"rural": ("rural_sess", "token"), "email": ("em_sess", "token")}[sistema]

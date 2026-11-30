@@ -379,7 +379,7 @@ def rota(h, metodo):
     q = {k: v[0] for k, v in parse_qs(h.path.split("?", 1)[1] if "?" in h.path else "").items()}
     corpo = {}
     if metodo == "POST":
-        if h.headers.get("X-LG") != "1":
+        if h.headers.get("X-LG") != "1" and acao != "fale":   # "fale" vem de outros sites (sem cookie, sem login)
             return _resp(h, 403, {"ok": False, "erro": "Requisição recusada."})
         tam = int(h.headers.get("Content-Length", "0") or 0)
         if tam > 50_000:
@@ -423,9 +423,18 @@ def rota(h, metodo):
             with lgapi._trava:
                 rc = lgacesso._db()
                 if acao == "rest/entrar":
-                    return _resp(h, *lgacesso.rest_entrar(rc, corpo.get("usuario"), corpo.get("senha"), corpo.get("tipo"),
-                                                          corpo.get("dev"), str(corpo.get("ip") or "")[:64], str(corpo.get("ua") or "")[:300],
-                                                          corpo.get("codigo"), corpo.get("ponte")))
+                    import lgseg
+                    rip = str(corpo.get("ip") or "")[:64]
+                    if not corpo.get("ponte"):
+                        pc = lgseg.portao("restaurante", corpo, rip)
+                        if pc:
+                            return _resp(h, *pc)
+                    cod, r = lgacesso.rest_entrar(rc, corpo.get("usuario"), corpo.get("senha"), corpo.get("tipo"),
+                                                  corpo.get("dev"), rip, str(corpo.get("ua") or "")[:300],
+                                                  corpo.get("codigo"), corpo.get("ponte"), corpo.get("aceite"))
+                    if not corpo.get("ponte"):
+                        cod, r = lgseg.depois("restaurante", corpo, rip, cod, r)
+                    return _resp(h, cod, r)
                 if acao in ("rest/plano", "rest/chave"):   # o caixa vê o plano e ativa uma chave (pela sessão do usuário)
                     import lgassin
                     cod, ss = lgacesso.rest_sessao(rc, str(corpo.get("token") or ""))
@@ -449,6 +458,17 @@ def rota(h, metodo):
                     m = lgenvio.retirar(corpo.get("id"))
                     return _resp(h, 200 if m else 404, {"ok": bool(m), **({k: m[k] for k in ("para", "assunto", "texto", "de")} if m else {})})
             return _resp(h, 404, {"ok": False})
+        if acao == "captcha" and metodo == "GET":   # imagem nova (botão "trocar imagem" das telas de login)
+            import lgseg
+            with lgapi._trava:
+                return _resp(h, 200, {"ok": True, "captcha": lgseg.captcha_novo()}, cors=True)
+        if acao == "termos" and metodo == "GET":
+            import lgseg
+            return _resp(h, 200, {"ok": True, **lgseg.termos_info()}, cors=True)
+        if acao == "fale" and metodo == "POST":   # Fale com o desenvolvedor (todos os sistemas)
+            import lgseg
+            with lgapi._trava:
+                return _resp(h, *lgseg.fale_receber(corpo, ip, h.headers.get("User-Agent", "")), cors=True)
         if acao == "licenca" and metodo == "GET":
             # consultado pelo servidor do LegislaGov Restaurante (e futuros sistemas fora deste servidor)
             import lgacesso
@@ -489,7 +509,12 @@ def rota(h, metodo):
         with lgapi._trava:
             c = _db()
             if acao == "entrar" and metodo == "POST":
+                import lgseg
+                pc = lgseg.portao("central", corpo, ip)
+                if pc:
+                    return _resp(h, *pc)
                 cod, r = entrar(c, corpo.get("usuario"), corpo.get("senha"), ip)
+                cod, r = lgseg.depois("central", corpo, ip, cod, r)
                 if cod in (401, 429):
                     lgapi._falha_ip(ip, None, "Central")
                 return _resp(h, cod, r)
@@ -522,6 +547,20 @@ def rota(h, metodo):
                     return _resp(h, *lgaulas.salvar_aula(c, corpo))
                 if acao == "admin/aulas/aula/excluir" and metodo == "POST":
                     return _resp(h, *lgaulas.excluir_aula(c, corpo.get("id")))
+            # ---- Fale com o desenvolvedor (mensagens dos sistemas) e aceites dos Termos de uso
+            if acao.startswith("admin/fale") or acao == "admin/termos":
+                import lgseg
+                if acao == "admin/fale" and metodo == "GET":
+                    return _resp(h, 200, lgseg.fale_lista())
+                if acao == "admin/fale/acao" and metodo == "POST":
+                    cod, r = lgseg.fale_acao(corpo, s["usuario"])
+                    if cod == 200 and corpo.get("acao") in ("responder", "apagar"):
+                        _log(c, s["usuario"], "Mensagem " + ("respondida" if corpo.get("acao") == "responder" else "apagada"), str(corpo.get("id")), ip)
+                    return _resp(h, cod, r)
+                if acao == "admin/fale/modelos" and metodo == "POST":
+                    return _resp(h, 200, {"ok": True, "modelos": lgseg.salvar_modelos(corpo.get("modelos"))})
+                if acao == "admin/termos" and metodo == "GET":
+                    return _resp(h, 200, {"ok": True, "versao": lgseg.TERMOS_VERSAO, "aceites": lgseg.termos_lista()})
             if acao == "demos/encerrar" and metodo == "POST":
                 return _resp(h, *encerrar_demo(c, s, corpo.get("id"), ip))
             # ---- aparelhos autorizados por usuário (até 3) e registro de acessos com IP
