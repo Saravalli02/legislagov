@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GR Clínica</title>
+<meta name="theme-color" content="#6d4fd8">
+<link rel="icon" href="icone.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--p:#6d4fd8;--p2:#8b6cf0;--pc:#efeafd;--bg:#f5f4fb;--card:#fff;--txt:#1d1b2e;--mut:#6b6884;--line:#e7e4f3;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--blue:#2563eb;--r:16px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--p)}
+.hidden{display:none!important}
+/* layout */
+#app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside.side{background:#fff;border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.marca{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}.marca svg{width:34px;height:34px}.marca b{font-size:1.05rem;display:block}.marca small{color:var(--mut);font-size:.75rem}
+.side button.m{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:left;font-weight:600;color:#3c3955}
+.side button.m:hover{background:var(--pc)}.side button.m.on{background:var(--pc);color:var(--p)}.side button.m i{font-style:normal;width:22px;text-align:center;font-size:1.05rem}
+.side .rodape{margin-top:auto;font-size:.8rem;color:var(--mut);padding:10px 8px;border-top:1px solid var(--line)}
+header.top{display:flex;align-items:center;gap:12px;padding:12px 22px;background:linear-gradient(90deg,var(--p),var(--p2));color:#fff;position:sticky;top:0;z-index:5}
+header.top .busca{flex:1;max-width:520px;position:relative}header.top .busca input{width:100%;border:0;border-radius:12px;padding:10px 14px 10px 38px;background:rgba(255,255,255,.2);color:#fff;outline:none}
+header.top .busca input::placeholder{color:#ece7ff}header.top .busca:before{content:"🔎";position:absolute;left:12px;top:9px;font-size:.95rem}
+header.top .busca .res{position:absolute;top:44px;left:0;right:0;background:#fff;color:var(--txt);border-radius:12px;box-shadow:0 12px 30px #0003;overflow:hidden}
+header.top .busca .res button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:10px 14px;cursor:pointer}header.top .busca .res button:hover{background:var(--pc)}
+.top .eu{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:600}.top .av{width:34px;height:34px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-weight:800}
+.top .menu-bt{display:none;background:none;border:0;color:#fff;font-size:1.4rem;cursor:pointer}
+main{padding:22px;max-width:1280px;width:100%}
+.demo-faixa{background:#fff7e0;color:#7a5200;border-bottom:1px solid #f3dd9b;padding:8px 22px;font-size:.9rem}
+h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.15rem;margin:0 0 10px}h3{font-size:1rem;margin:0 0 10px}
+.mut{color:var(--mut)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 1px 2px #1d1b2e0a}
+.g2{display:grid;grid-template-columns:2fr 1fr;gap:18px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--p2)}.btn.p{background:var(--p);border-color:var(--p);color:#fff}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.err{color:var(--err)}
+.btn.sm{padding:6px 10px;font-size:.85rem;border-radius:10px}.btn:disabled{opacity:.5;cursor:not-allowed}
+label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px;color:#3c3955}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--p2);box-shadow:0 0 0 3px #8b6cf022}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+/* início */
+.banner{border-radius:20px;padding:22px 26px;background:linear-gradient(120deg,#efeafd,#e3f0ff);display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.banner b{font-size:1.2rem;color:#3a2a8c}.banner .tag{display:inline-block;background:var(--p);color:#fff;border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:700;margin:6px 0}
+.kpi{border-radius:14px;padding:14px 16px;color:#fff;cursor:pointer;position:relative;min-height:92px}.kpi small{opacity:.9;font-weight:600}.kpi b{display:block;font-size:1.9rem;line-height:1.1;margin-top:4px}.kpi span{font-size:.8rem;opacity:.85}
+.kpi.a{background:#7c5cdb}.kpi.c{background:#2f80ed}.kpi.t{background:#16a34a}.kpi.f{background:#e0832b}
+.kpi.l{background:#fff;color:var(--txt);border:1px solid var(--line)}
+.lista>div{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.lista>div:last-child{border:0}
+.hr{font-weight:800;color:var(--p);min-width:52px}.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:700}
+.st-agendado{background:#ede9fe;color:#5b21b6}.st-confirmado{background:#dbeafe;color:#1d4ed8}.st-atendido{background:#dcfce7;color:#166534}.st-faltou{background:#fee2e2;color:#991b1b}.st-cancelado{background:#f1f1f4;color:#6b6884;text-decoration:line-through}.st-chegou{background:#fef3c7;color:#92400e}
+.tarefa{display:flex;gap:10px;align-items:center;padding:7px 0}.tarefa input{width:18px;height:18px;accent-color:var(--p)}.tarefa.f span{text-decoration:line-through;color:var(--mut)}
+/* agenda */
+.ag-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.ag-top .data{font-weight:800;font-size:1.1rem;min-width:240px;text-align:center}
+.ag{display:grid;border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:auto;max-height:calc(100vh - 210px)}
+.ag .cab{position:sticky;top:0;background:#fff;z-index:2;padding:10px;font-weight:700;border-bottom:1px solid var(--line);border-left:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.ag .cab i{width:10px;height:10px;border-radius:50%;display:inline-block}.ag .cab small{display:block;font-weight:500;color:var(--mut)}
+.ag .h{font-size:.78rem;color:var(--mut);text-align:right;padding:2px 8px;border-top:1px solid var(--line);height:44px}
+.ag .sl{border-top:1px solid var(--line);border-left:1px solid var(--line);height:44px;cursor:pointer;position:relative}.ag .sl:hover{background:#faf8ff}
+.ag .ev{position:absolute;left:4px;right:4px;top:2px;border-radius:10px;padding:5px 8px;font-size:.8rem;color:#fff;overflow:hidden;z-index:1;cursor:pointer;box-shadow:0 2px 6px #0002}
+.ag .ev b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ag .ev.faltou,.ag .ev.cancelado{opacity:.45}.ag .ev .s{position:absolute;right:6px;top:5px}
+.agora{position:absolute;left:0;right:0;border-top:2px solid var(--err);z-index:3;pointer-events:none}
+/* tabelas */
+table.t{width:100%;border-collapse:collapse}table.t th{text-align:left;font-size:.78rem;color:var(--mut);text-transform:uppercase;padding:8px;border-bottom:1px solid var(--line)}
+table.t td{padding:10px 8px;border-bottom:1px solid var(--line)}table.t tr.cl{cursor:pointer}table.t tr.cl:hover{background:#faf8ff}.n{text-align:right;white-space:nowrap}
+.ab{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:14px 0}.ab button{border:0;background:none;padding:10px 14px;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}.ab button.on{color:var(--p);border-color:var(--p)}
+.evol{border-left:3px solid var(--p2);padding:8px 12px;margin:10px 0;background:#faf8ff;border-radius:0 12px 12px 0}.evol small{color:var(--mut)}
+.receita{color:var(--ok);font-weight:700}.despesa{color:var(--err);font-weight:700}
+/* modal / toast */
+#bg{position:fixed;inset:0;background:#1d1b2e88;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+#md{background:#fff;border-radius:20px;width:min(640px,100%);padding:22px;box-shadow:0 30px 80px #0005}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d1b2e;color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
+.sug{border:1px solid var(--line);border-radius:12px;margin-top:4px;overflow:hidden}.sug button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:8px 12px;cursor:pointer}.sug button:hover{background:var(--pc)}
+/* login */
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+#login .l{background:linear-gradient(140deg,#1f1442,#6d4fd8 70%,#a48bff);color:#fff;padding:60px;display:flex;flex-direction:column;justify-content:center}
+#login .l h1{font-size:2.8rem;line-height:1.1;color:#f0eaff;margin:0}#login .l h1 span{color:#cdbbff}#login .l p{font-size:1.15rem;opacity:.9;max-width:460px}
+#login .l ul{padding:0;list-style:none;margin:20px 0 0}#login .l li{margin:8px 0;font-weight:600}
+#login .r{display:flex;align-items:center;justify-content:center;padding:30px}#login form{width:min(380px,100%)}
+.err{color:var(--err);font-weight:600;min-height:1.2em;margin-top:8px}
+@media(max-width:1000px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}#login{grid-template-columns:1fr}#login .l{padding:30px}#login .l h1{font-size:2rem}}
+@media(max-width:820px){#app{grid-template-columns:1fr}aside.side{position:fixed;left:-260px;width:250px;z-index:40;transition:.2s;box-shadow:0 0 40px #0003}aside.side.on{left:0}.top .menu-bt{display:block}main{padding:14px}.f2,.f3{grid-template-columns:1fr}}
+@media print{body *{visibility:hidden}#printA,#printA *{visibility:visible}#printA{position:absolute;left:0;top:0;width:100%}}
+#printA{display:none}@media print{#printA{display:block}}
+.doc{font:14px/1.6 Georgia,serif;padding:30px 40px;color:#000}.doc h2{text-align:center;letter-spacing:.1em}.doc .ass{margin-top:80px;text-align:center}.doc .ass hr{width:260px;margin:0 auto 4px}
+</style>
+</head>
+<body>
+<div id="login" class="hidden"></div>
+<div id="app" class="hidden">
+  <aside class="side" id="side"></aside>
+  <div><div id="faixa"></div><header class="top"><button class="menu-bt" onclick="$('#side').classList.toggle('on')">☰</button>
+    <div class="busca"><input id="bq" placeholder="Buscar paciente…" autocomplete="off" oninput="buscaTopo()"><div class="res" id="bres"></div></div>
+    <div class="eu"><span id="euNome"></span><div class="av" id="euAv"></div></div></header>
+  <main id="view"></main></div>
+</div>
+<div id="bg" class="hidden" onclick="if(event.target===this)fechar()"><div id="md"></div></div>
+<div id="toast"></div><div id="printA"></div>
+<script src="https://grsoftware.com.br/lgseg.js" defer></script>
+<script>
+const API='/api/clinica/';const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});const num=v=>+String(v??'').replace(/\./g,'').replace(',','.')||0;
+const N=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const uid=p=>(p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dBR=s=>s?new Date(String(s).length===10?s+'T12:00':s).toLocaleDateString('pt-BR'):'—';
+const soDig=s=>String(s||'').replace(/\D/g,'');const ls=(k,v)=>{try{v===undefined?0:v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
+const EMP=new URLSearchParams(location.search).get('e')||'';
+let TOK=ls('cl-tok'),SESS=null,S={},SEQ=0,DEMO=false,view='inicio',st={dia:ymd(new Date()),mes:ymd(new Date()).slice(0,7),pac:null,pacAba:'dados',prof:''};
+const COLS=['config','profissionais','procedimentos','pacientes','agenda','evolucoes','financeiro','tarefas'];
+const ST={agendado:'Agendado',confirmado:'Confirmado',chegou:'Chegou',atendido:'Atendido',faltou:'Faltou',cancelado:'Cancelado'};
+const PERFIS={adm:'Administrador',recepcao:'Recepção',prof:'Profissional'};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
+function abrir(h){$('#md').innerHTML=h;$('#bg').classList.remove('hidden');setTimeout(()=>{const x=$('#md input:not([type=checkbox]),#md select,#md textarea');if(x&&!x.dataset.nf)x.focus()},30)}
+function fechar(){$('#bg').classList.add('hidden');$('#md').innerHTML=''}
+async function api(a,o={}){const r=await fetch(API+a,{method:o.metodo||'GET',headers:{'content-type':'application/json',...(TOK?{authorization:'Bearer '+TOK}:{})},body:o.corpo?JSON.stringify(o.corpo):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.erro||'Erro '+r.status);e.dados=d;e.cod=r.status;throw e}return d}
+/* ---------- dados ---------- */
+const L=c=>Object.values(S[c]||{});const cfg=()=>(S.config||{}).geral||{};const pode=c=>SESS&&!({recepcao:['evolucoes'],prof:['financeiro']}[SESS.perfil]||[]).includes(c);
+const pac=id=>(S.pacientes||{})[id];const prof=id=>(S.profissionais||{})[id];const proc=id=>(S.procedimentos||{})[id];
+let fila=[],enviando=false;
+function put(col,obj){S[col]=S[col]||{};S[col][obj.id]=obj;fila.push({col,id:obj.id,json:obj});enviar();render()}
+function apagar(col,id){if(S[col])delete S[col][id];fila.push({col,id,apagar:true});enviar();render()}
+async function enviar(){if(enviando||!fila.length)return;enviando=true;const docs=fila.splice(0,200);
+  try{const r=await api('gravar',{metodo:'POST',corpo:{docs}});SEQ=Math.max(SEQ,r.seq||0)}catch(e){if(e.cod===401)return sair(true);fila.unshift(...docs);toast('Sem conexão: tentando salvar de novo…');setTimeout(()=>{enviando=false;enviar()},5000);return}
+  enviando=false;if(fila.length)enviar()}
+async function carregar(){const d=await api('dados');SESS=d.sessao;DEMO=d.demo;SEQ=d.seq;S={};COLS.forEach(c=>{S[c]={};(d.cols[c]||[]).forEach(o=>S[c][o.id]=o)});
+  if(SESS.perfil==='prof'&&SESS.prof)st.prof=SESS.prof}
+async function puxar(){if(!TOK||!SESS||fila.length)return;try{const d=await api('mudancas?desde='+SEQ);if(d.docs.length){d.docs.forEach(x=>{S[x.col]=S[x.col]||{};if(x.apagado)delete S[x.col][x.id];else S[x.col][x.id]=x.json});if($('#bg').classList.contains('hidden'))render()}SEQ=d.seq}catch(e){if(e.cod===401)sair(true)}}
+setInterval(puxar,12000);
+/* ---------- login ---------- */
+async function telaLogin(){$('#app').classList.add('hidden');const el=$('#login');el.classList.remove('hidden');let ent={};try{ent=await api('entrada'+(EMP?'?e='+encodeURIComponent(EMP):''))}catch(e){ent={erro:e.message}}
+  el.innerHTML=`<div class="l"><div class="row" style="gap:12px;margin-bottom:30px">${LOGO}<b style="font-size:1.3rem">GR Clínica</b></div><h1>Sua clínica,<br><span>toda a gestão em um só lugar.</span></h1>
+    <p>Agenda, pacientes, prontuário, financeiro e confirmação pelo WhatsApp — no computador e no celular.</p>
+    <ul><li>📅 Agenda por profissional com confirmação em um toque</li><li>🗂️ Prontuário e histórico de cada paciente</li><li>💰 Recebimentos, despesas e faturamento do mês</li><li>🎂 Aniversariantes e lembretes automáticos</li></ul></div>
+  <div class="r"><form id="fl" onsubmit="return false"><h2 style="font-size:1.4rem">${ent.primeiroAcesso?'Criar o administrador':'Entrar'}${ent.nome?' · '+esc(ent.nome):''}</h2>
+    ${ent.primeiroAcesso?'<label>Seu nome</label><input id="lNome" required>':''}
+    <label>Usuário</label><input id="lUs" autocomplete="username" required><label>Senha</label><input id="lSe" type="password" autocomplete="${ent.primeiroAcesso?'new-password':'current-password'}" required>
+    <div class="err" id="lErr">${esc(ent.erro||'')}</div><button class="btn p" style="width:100%;margin-top:10px;padding:13px">${ent.primeiroAcesso?'Criar e entrar':'Entrar'}</button>
+    ${EMP?'':`<div style="text-align:center;margin:22px 0 8px" class="mut">ou</div><button type="button" class="btn" style="width:100%;padding:13px" onclick="entrarDemo(this)">✨ Ver a demonstração (clínica de exemplo)</button>
+    <p class="mut" style="font-size:.8rem;text-align:center">A demonstração cria uma clínica só sua, com pacientes fictícios. Fica disponível por 3 dias.</p>`}
+    <p class="mut" style="font-size:.8rem;text-align:center;margin-top:24px">GR Software · <a href="https://grsoftware.com.br/termos/" target="_blank" rel="noopener">Termos de uso</a></p></form></div>`;
+  const f=$('#fl');f.onsubmit=async ev=>{ev&&ev.preventDefault();$('#lErr').textContent='';const b=f.querySelector('button.p');b.disabled=true;
+    try{let r;if(ent.primeiroAcesso)r=await api('primeiro',{metodo:'POST',corpo:{e:EMP,nome:$('#lNome').value,usuario:$('#lUs').value,senha:$('#lSe').value}});
+      else r=await api('entrar',{metodo:'POST',corpo:{e:EMP||undefined,usuario:$('#lUs').value,senha:$('#lSe').value,...(window.LGSEG?LGSEG.extra:{})}});
+      if(window.LGSEG)LGSEG.limpar();await logado(r)}
+    catch(e){b.disabled=false;if(window.LGSEG&&e.dados&&(e.dados.precisaTermos||e.dados.precisaCaptcha)){if(await LGSEG.trata(e.dados))return f.onsubmit();return}$('#lErr').textContent=e.message}};}
+async function entrarDemo(b){b.disabled=true;b.textContent='Preparando a clínica de exemplo…';try{await logado(await api('demo',{metodo:'POST'}))}catch(e){b.disabled=false;b.textContent='✨ Ver a demonstração';toast(e.message)}}
+async function logado(r){TOK=r.token;ls('cl-tok',TOK);await iniciar()}
+async function sair(expirou){try{if(!expirou)await api('sair',{metodo:'POST'})}catch(e){}TOK=null;ls('cl-tok',null);SESS=null;if(expirou)toast('Sua sessão terminou. Entre de novo.');telaLogin()}
+async function iniciar(){if(!TOK)return telaLogin();try{await carregar()}catch(e){if(e.cod===401)return sair(true);$('#login').classList.remove('hidden');$('#login').innerHTML=`<div style="padding:40px">Sem conexão com o servidor. <button class="btn" onclick="iniciar()">Tentar de novo</button></div>`;return}
+  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#euNome').textContent=SESS.nome;$('#euAv').textContent=(SESS.nome||'?').trim()[0].toUpperCase();
+  $('#faixa').innerHTML=DEMO?`<div class="demo-faixa">✨ <b>Demonstração</b> — clínica de exemplo com pacientes fictícios. Pode mexer à vontade. Para contratar: <a href="https://wa.me/5517991407554" target="_blank" rel="noopener">fale com a GR Software</a>.</div>`:'';
+  ir(location.hash.slice(1)||'inicio')}
+/* ---------- navegação ---------- */
+const MENU=[['inicio','🏠','Início'],['agenda','📅','Agenda'],['pacientes','👥','Pacientes'],['financeiro','💰','Financeiro','financeiro'],['cadastros','🗂️','Profissionais e serviços'],['relatorios','📊','Relatórios','financeiro'],['ajustes','⚙️','Ajustes']];
+function ir(v){view=MENU.some(m=>m[0]===v)||v==='paciente'?v:'inicio';if(view!=='paciente')history.replaceState(null,'','#'+view);$('#side').classList.remove('on');render();scrollTo(0,0)}
+function menu(){$('#side').innerHTML=`<div class="marca">${LOGO}<div><b>${esc(cfg().nome||'GR Clínica')}</b><small>GR Clínica</small></div></div>`+
+  MENU.filter(m=>!m[3]||pode(m[3])).map(([k,i,n])=>`<button class="m ${view===k||(k==='pacientes'&&view==='paciente')?'on':''}" onclick="ir('${k}')"><i>${i}</i>${n}</button>`).join('')+
+  `<div class="rodape">${esc(SESS.nome)} · ${PERFIS[SESS.perfil]||''}<br><a href="#" onclick="sair();return false">Sair</a></div>`}
+function render(){if(!SESS)return;menu();const V={inicio:vInicio,agenda:vAgenda,pacientes:vPacientes,paciente:vPaciente,financeiro:vFin,cadastros:vCad,relatorios:vRel,ajustes:vAjustes};
+  try{$('#view').innerHTML=(V[view]||vInicio)()}catch(e){console.error(e);$('#view').innerHTML='<div class="card">Erro ao mostrar esta tela: '+esc(e.message)+'</div>'}if(view==='agenda')setTimeout(rolarAgora,20)}
+function buscaTopo(){const q=N($('#bq').value);const r=$('#bres');if(!q){r.innerHTML='';return}
+  r.innerHTML=L('pacientes').filter(p=>N(p.nome).includes(q)||soDig(p.telefone).includes(soDig(q))&&soDig(q).length>3||(p.cpf&&soDig(p.cpf).startsWith(soDig(q))&&soDig(q).length>3)).slice(0,7)
+    .map(p=>`<button onclick="$('#bq').value='';$('#bres').innerHTML='';abrirPac('${p.id}')"><b>${esc(p.nome)}</b> <small class="mut">${esc(p.telefone||'')}</small></button>`).join('')||'<button disabled>Nenhum paciente</button>'}
+/* ---------- utilidades de agenda ---------- */
+const agDia=d=>L('agenda').filter(a=>a.inicio.slice(0,10)===d).sort((a,b)=>a.inicio.localeCompare(b.inicio));
+const idade=n=>{if(!n)return '';const d=new Date(n+'T12:00'),h=new Date();let i=h.getFullYear()-d.getFullYear();if(h.getMonth()<d.getMonth()||h.getMonth()===d.getMonth()&&h.getDate()<d.getDate())i--;return i};
+function quandoTxt(a){const d=new Date(a.inicio),h=new Date(),am=new Date();am.setDate(h.getDate()+1);const dia=ymd(d)===ymd(h)?'hoje':ymd(d)===ymd(am)?'amanhã':'no dia '+d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});return `${dia}, às ${hm(d)}`}
+function waLink(tel,txt){const f=soDig(tel);return 'https://wa.me/'+(f?(f.length<=11?'55'+f:f):'')+'?text='+encodeURIComponent(txt)}
+function msgConfirma(a){const p=pac(a.paciente)||{},pr=prof(a.prof)||{};return (cfg().msgConfirma||'Olá, {nome}! Confirmando sua consulta {quando} com {profissional}.').replace('{nome}',(p.nome||'').split(' ')[0]).replace('{clinica}',cfg().nome||'clínica').replace('{quando}',quandoTxt(a)).replace('{profissional}',pr.nome||'')}
+/* ---------- INÍCIO ---------- */
+function vInicio(){const h=new Date(),hoje=ymd(h),ag=agDia(hoje).filter(a=>!st.prof||a.prof===st.prof),c=k=>ag.filter(a=>a.status===k).length;
+  const sauda=h.getHours()<12?'Bom dia':h.getHours()<18?'Boa tarde':'Boa noite';const mes=hoje.slice(0,7);
+  const novos=L('pacientes').filter(p=>(p.criado||'').slice(0,7)===mes).length,fat=L('financeiro').filter(f=>f.tipo==='receita'&&f.pago&&(f.data||'').slice(0,7)===mes).reduce((s,f)=>s+(+f.valor||0),0);
+  const am=new Date();am.setDate(am.getDate()+1);const aman=agDia(ymd(am)).filter(a=>a.status==='agendado');
+  const md=x=>x?x.slice(5):'';const semana=[0,1,2,3,4,5,6].map(i=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d).slice(5)});
+  const aniv=L('pacientes').filter(p=>p.nascimento&&semana.includes(md(p.nascimento))).sort((a,b)=>semana.indexOf(md(a.nascimento))-semana.indexOf(md(b.nascimento)));
+  const prox=ag.filter(a=>['agendado','confirmado','chegou'].includes(a.status)&&new Date(a.inicio)>=new Date(Date.now()-30*60000)).slice(0,6);
+  const tar=L('tarefas').sort((a,b)=>(a.feito-b.feito)||String(b.criado).localeCompare(a.criado)).slice(0,8);
+  return `<div class="row" style="margin-bottom:16px"><div><h1>${sauda}, ${esc((SESS.nome||'').split(' ')[0])}!</h1><p class="mut" style="margin:0">${h.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div><span class="sp"></span><button class="btn p" onclick="novoAg()">➕ Novo agendamento</button></div>
+  ${aman.length?`<div class="banner"><div style="font-size:2.4rem">💬</div><div style="flex:1"><b>${aman.length} paciente(s) de amanhã ainda sem confirmar</b><br><span class="tag">CONFIRMAÇÃO PELO WHATSAPP</span><div class="mut">Mande a mensagem pronta em um toque e marque como confirmado.</div></div><button class="btn p" onclick="confirmarAmanha()">Confirmar agora</button></div>`:''}
+  <div class="g2"><div>
+    <div class="card"><div class="row" style="margin-bottom:12px"><h2 style="margin:0">📅 Agendamentos de hoje</h2><span class="sp"></span>${selProf()}</div>
+      <div class="g4"><div class="kpi a" onclick="ir('agenda')"><small>Agendados</small><b>${c('agendado')}</b><span>para hoje</span></div><div class="kpi c" onclick="ir('agenda')"><small>Confirmados</small><b>${c('confirmado')+c('chegou')}</b><span>para hoje</span></div>
+      <div class="kpi t" onclick="ir('agenda')"><small>Atendidos</small><b>${c('atendido')}</b><span>hoje</span></div><div class="kpi f" onclick="ir('agenda')"><small>Faltaram</small><b>${c('faltou')}</b><span>hoje</span></div></div>
+      <h3 style="margin-top:18px">Próximos</h3><div class="lista">${prox.length?prox.map(itemAg).join(''):'<p class="mut">Nenhum atendimento pendente hoje.</p>'}</div></div>
+    <div class="card" style="margin-top:18px"><div class="row"><h2 style="margin:0">✅ Tarefas</h2><span class="sp"></span></div>
+      <form class="row" style="margin:10px 0" onsubmit="event.preventDefault();const i=this.t;if(i.value.trim()){put('tarefas',{id:uid('t'),texto:i.value.trim(),feito:false,criado:new Date().toISOString()});}"><input name="t" placeholder="Nova tarefa…" style="flex:1"><button class="btn">Adicionar</button></form>
+      ${tar.map(t=>`<div class="tarefa ${t.feito?'f':''}"><input type="checkbox" ${t.feito?'checked':''} onchange="put('tarefas',{...S.tarefas['${t.id}'],feito:this.checked})"><span style="flex:1">${esc(t.texto)}</span><button class="btn sm" onclick="apagar('tarefas','${t.id}')">✕</button></div>`).join('')||'<p class="mut">Sem tarefas.</p>'}</div></div>
+  <div><div class="card"><h2>👥 Pacientes</h2><div class="g2" style="grid-template-columns:1fr 1fr;gap:10px"><div class="kpi l" onclick="ir('pacientes')"><small class="mut">Cadastrados</small><b style="color:var(--p)">${L('pacientes').length}</b></div><div class="kpi l"><small class="mut">Novos no mês</small><b style="color:var(--p)">${novos}</b></div></div>
+    ${pode('financeiro')?`<div class="kpi l" style="margin-top:10px" onclick="ir('financeiro')"><small class="mut">Faturamento do mês (recebido)</small><b style="color:var(--ok)">${brl(fat)}</b></div>`:''}</div>
+    <div class="card" style="margin-top:18px"><h2>🎂 Aniversariantes da semana</h2>${aniv.length?aniv.map(p=>{const hj=md(p.nascimento)===hoje.slice(5);return `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>${esc(p.nome)}</b><br><small class="mut">${hj?'🎉 hoje':dBR(hoje.slice(0,4)+'-'+md(p.nascimento))} · faz ${idade(p.nascimento)+(hj?0:1)} anos</small></div>${p.telefone?`<a class="btn sm" target="_blank" rel="noopener" href="${waLink(p.telefone,`Olá, ${p.nome.split(' ')[0]}! 🎉 A equipe da ${cfg().nome||'clínica'} deseja um feliz aniversário, muita saúde e alegria! 🎂`)}">Parabéns 💬</a>`:''}</div>`}).join(''):'<p class="mut">Ninguém faz aniversário nesta semana.</p>'}</div></div></div>`}
+function selProf(){if(SESS.perfil==='prof'&&SESS.prof)return '';return `<select style="width:auto" onchange="st.prof=this.value;render()"><option value="">Todos os profissionais</option>${L('profissionais').map(p=>`<option value="${p.id}" ${st.prof===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select>`}
+function itemAg(a){const p=pac(a.paciente)||{},pr=prof(a.prof)||{},s=proc(a.proc)||{};return `<div style="cursor:pointer" onclick="verAg('${a.id}')"><span class="hr">${a.inicio.slice(11,16)}</span><div style="flex:1;min-width:0"><b>${esc(p.nome||'—')}</b><br><small class="mut">${esc(s.nome||'')} · ${esc(pr.nome||'')}</small></div><span class="pill st-${a.status}">${ST[a.status]}</span></div>`}
+function confirmarAmanha(){const am=new Date();am.setDate(am.getDate()+1);const l=agDia(ymd(am)).filter(a=>a.status==='agendado');
+  abrir(`<h2>💬 Confirmar os pacientes de amanhã</h2><p class="mut">Toque em <b>WhatsApp</b> para abrir a mensagem pronta. Quando o paciente responder, marque <b>Confirmado</b>.</p><div class="lista">${l.map(a=>{const p=pac(a.paciente)||{};return `<div><span class="hr">${a.inicio.slice(11,16)}</span><div style="flex:1"><b>${esc(p.nome)}</b><br><small class="mut">${esc(p.telefone||'sem telefone')}</small></div>${p.telefone?`<a class="btn sm" target="_blank" rel="noopener" href="${waLink(p.telefone,msgConfirma(a))}">WhatsApp</a>`:''}<button class="btn sm ok" onclick="mudaSt('${a.id}','confirmado');confirmarAmanha()">Confirmado</button></div>`}).join('')||'<p>Todos confirmados! 🎉</p>'}</div><div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" onclick="fechar()">Fechar</button></div>`)}
+/* ---------- AGENDA ---------- */
+function vAgenda(){const d=new Date(st.dia+'T12:00'),c=cfg(),iv=+c.intervalo||30;const [ha,ma]=(c.abre||'08:00').split(':').map(Number),[hf,mf]=(c.fecha||'18:00').split(':').map(Number);
+  const slots=[];for(let m=ha*60+ma;m<hf*60+mf;m+=iv)slots.push(m);
+  let profs=L('profissionais').sort((a,b)=>a.nome.localeCompare(b.nome));if(st.prof)profs=profs.filter(p=>p.id===st.prof);
+  const ag=agDia(st.dia);const H=44;
+  const col=p=>{const evs=ag.filter(a=>a.prof===p.id);return slots.map((m,i)=>{const hh=`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+    const es=evs.filter(a=>{const t=+a.inicio.slice(11,13)*60+ +a.inicio.slice(14,16);return t>=m&&t<m+iv});
+    return `<div class="sl" style="grid-column:${profs.indexOf(p)+2};grid-row:${i+2}" onclick="if(event.target===this)novoAg('${st.dia}T${hh}','${p.id}')">${es.map((a,k)=>{const pc=pac(a.paciente)||{},s=proc(a.proc)||{},t=+a.inicio.slice(11,13)*60+ +a.inicio.slice(14,16);
+      return `<div class="ev ${a.status}" style="background:${p.cor||'#7c5cdb'};top:${2+(t-m)/iv*H}px;height:${Math.max(24,(a.duracao||iv)/iv*H-4)}px;${es.length>1?`left:${4+k*(100/es.length)}%;right:auto;width:${100/es.length-3}%`:''}" onclick="verAg('${a.id}')" title="${esc(pc.nome)}"><b>${a.inicio.slice(11,16)} ${esc(pc.nome||'')}</b>${esc(s.nome||'')}<span class="s">${{confirmado:'✔️',atendido:'✅',faltou:'✖️',chegou:'🟡',cancelado:'⊘'}[a.status]||''}</span></div>`}).join('')}</div>`}).join('')};
+  return `<div class="ag-top"><h1 style="margin:0">Agenda</h1><span class="sp"></span><button class="btn" onclick="mvDia(-1)">‹</button><div class="data">${d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</div><button class="btn" onclick="mvDia(1)">›</button>
+    <button class="btn" onclick="st.dia=ymd(new Date());render()">Hoje</button><input type="date" value="${st.dia}" style="width:auto" onchange="if(this.value){st.dia=this.value;render()}">${selProf()}<button class="btn p" onclick="novoAg()">➕ Agendar</button></div>
+  ${profs.length?`<div class="ag" id="agg" style="grid-template-columns:64px repeat(${profs.length},minmax(180px,1fr));grid-template-rows:auto repeat(${slots.length},${H}px)">
+    <div class="cab" style="grid-column:1;border-left:0"></div>${profs.map((p,i)=>`<div class="cab" style="grid-column:${i+2}"><i style="background:${p.cor||'#7c5cdb'}"></i><div>${esc(p.nome)}<small>${esc(p.especialidade||'')} · ${ag.filter(a=>a.prof===p.id&&a.status!=='cancelado').length} atend.</small></div></div>`).join('')}
+    ${slots.map((m,i)=>`<div class="h" style="grid-column:1;grid-row:${i+2}">${pad(Math.floor(m/60))}:${pad(m%60)}</div>`).join('')}${profs.map(col).join('')}</div>`
+  :`<div class="card">Cadastre os profissionais em <a href="#" onclick="ir('cadastros');return false">Profissionais e serviços</a> para usar a agenda.</div>`}`}
+function mvDia(n){const d=new Date(st.dia+'T12:00');d.setDate(d.getDate()+n);if(d.getDay()===0&&!cfg().domingo)d.setDate(d.getDate()+n);st.dia=ymd(d);render()}
+function rolarAgora(){const g=$('#agg');if(!g||st.dia!==ymd(new Date()))return;const c=cfg(),iv=+c.intervalo||30,[ha,ma]=(c.abre||'08:00').split(':').map(Number),n=new Date(),m=n.getHours()*60+n.getMinutes()-(ha*60+ma);
+  if(m<0)return;const y=40+m/iv*44;g.scrollTop=Math.max(0,y-120);const l=document.createElement('div');l.className='agora';l.style.top=y+'px';l.style.gridColumn='1/-1';l.style.gridRow='1';l.style.position='absolute';g.style.position='relative';g.appendChild(l)}
+function novoAg(ini,pr){const ag={id:'',paciente:'',prof:pr||st.prof||(SESS.prof||''),proc:'',inicio:ini||(st.dia+'T'+(cfg().abre||'08:00')),duracao:+cfg().intervalo||30,valor:0,status:'agendado',obs:''};formAg(ag)}
+function formAg(a){const pc=pac(a.paciente);
+  abrir(`<h2>${a.id?'Editar':'Novo'} agendamento</h2>
+  <label>Paciente</label><input id="aPq" value="${esc(pc?pc.nome:'')}" placeholder="Nome ou telefone do paciente" autocomplete="off" oninput="sugPac()"><input type="hidden" id="aP" value="${esc(a.paciente)}"><div class="sug" id="aPs"></div>
+  <div class="f2"><div><label>Profissional</label><select id="aPr" onchange="filtraProc()">${L('profissionais').map(p=>`<option value="${p.id}" ${a.prof===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div>
+  <div><label>Procedimento / serviço</label><select id="aS" onchange="const s=proc(this.value);if(s){$('#aD').value=s.duracao||30;$('#aV').value=String(s.valor||0).replace('.',',')}"><option value="">—</option>${L('procedimentos').map(s=>`<option value="${s.id}" data-p="${s.prof||''}" ${a.proc===s.id?'selected':''}>${esc(s.nome)} · ${brl(s.valor)}</option>`).join('')}</select></div></div>
+  <div class="f3"><div><label>Data</label><input id="aDt" type="date" value="${a.inicio.slice(0,10)}"></div><div><label>Hora</label><input id="aH" type="time" value="${a.inicio.slice(11,16)}" step="300"></div><div><label>Duração (min)</label><input id="aD" type="number" min="5" step="5" value="${a.duracao}"></div></div>
+  <div class="f2"><div><label>Valor (R$)</label><input id="aV" inputmode="decimal" value="${String(a.valor||0).replace('.',',')}"></div><div><label>Situação</label><select id="aSt">${Object.entries(ST).map(([k,n])=>`<option value="${k}" ${a.status===k?'selected':''}>${n}</option>`).join('')}</select></div></div>
+  <label>Observação</label><input id="aO" value="${esc(a.obs||'')}">
+  <div class="err" id="aErr"></div>
+  <div class="row" style="margin-top:14px">${a.id?`<button class="btn err" onclick="if(confirm('Apagar este agendamento?')){apagar('agenda','${a.id}');fechar()}">Apagar</button>`:''}<span class="sp"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn p" onclick="salvarAg('${a.id}')">Salvar</button></div>`);
+  window._agEd=a}
+function sugPac(){const q=N($('#aPq').value);$('#aP').value='';const l=q?L('pacientes').filter(p=>N(p.nome).includes(q)||soDig(q).length>3&&soDig(p.telefone).includes(soDig(q))).slice(0,6):[];
+  $('#aPs').innerHTML=l.map(p=>`<button type="button" onclick="$('#aP').value='${p.id}';$('#aPq').value=S.pacientes['${p.id}'].nome;$('#aPs').innerHTML=''">${esc(p.nome)} <small class="mut">${esc(p.telefone||'')}</small></button>`).join('')+(q?`<button type="button" onclick="pacRapido()">➕ Cadastrar “${esc($('#aPq').value)}” como novo paciente</button>`:'')}
+function pacRapido(){const nome=$('#aPq').value.trim();if(!nome)return;const tel=prompt('Telefone / WhatsApp de '+nome+':','')||'';const p={id:uid('c'),nome,telefone:tel,criado:new Date().toISOString(),lgpd:false};put('pacientes',p);$('#aP').value=p.id;$('#aPs').innerHTML='';toast('Paciente cadastrado. Complete o cadastro depois.')}
+function filtraProc(){}
+function conflito(a){return L('agenda').find(x=>x.id!==a.id&&x.prof===a.prof&&!['cancelado','faltou'].includes(x.status)&&x.inicio.slice(0,10)===a.inicio.slice(0,10)&&(()=>{const t=s=>+s.slice(11,13)*60+ +s.slice(14,16);const a1=t(a.inicio),a2=a1+(+a.duracao||30),b1=t(x.inicio),b2=b1+(+x.duracao||30);return a1<b2&&b1<a2})())}
+function salvarAg(id){const a={...(window._agEd||{}),id:id||uid('a'),paciente:$('#aP').value,prof:$('#aPr').value,proc:$('#aS').value,inicio:$('#aDt').value+'T'+$('#aH').value,duracao:Math.max(5,+$('#aD').value||30),valor:num($('#aV').value),status:$('#aSt').value,obs:$('#aO').value.trim()};
+  if(!a.paciente)return $('#aErr').textContent='Escolha o paciente (ou cadastre um novo pela lista).';if(!a.prof)return $('#aErr').textContent='Escolha o profissional.';if(!$('#aDt').value||!$('#aH').value)return $('#aErr').textContent='Informe data e hora.';
+  const cf=conflito(a);if(cf&&!window._agForca){window._agForca=1;return $('#aErr').innerHTML=`⚠️ Já tem ${esc((pac(cf.paciente)||{}).nome||'alguém')} às ${cf.inicio.slice(11,16)} com esse profissional. Clique em Salvar de novo para agendar mesmo assim (encaixe).`}
+  window._agForca=0;put('agenda',a);fechar();toast('✅ Agendamento salvo');st.dia=a.inicio.slice(0,10)}
+function verAg(id){const a=S.agenda[id];if(!a)return;const p=pac(a.paciente)||{},pr=prof(a.prof)||{},s=proc(a.proc)||{};const rec=L('financeiro').find(f=>f.agenda===id);
+  abrir(`<div class="row"><h2 style="margin:0;flex:1">${esc(p.nome||'Paciente')}</h2><span class="pill st-${a.status}">${ST[a.status]}</span></div>
+  <p class="mut" style="margin:6px 0 14px">${new Date(a.inicio).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})} às ${a.inicio.slice(11,16)} · ${a.duracao} min<br>${esc(s.nome||'')} com <b>${esc(pr.nome||'')}</b>${a.valor?' · '+brl(a.valor):''}${a.obs?'<br>Obs.: '+esc(a.obs):''}${p.alergias?`<br><b style="color:var(--err)">⚠️ Alergia: ${esc(p.alergias)}</b>`:''}</p>
+  <div class="row">${['confirmado','chegou','atendido','faltou','cancelado'].map(k=>`<button class="btn sm ${a.status===k?'p':''}" onclick="mudaSt('${id}','${k}');verAg('${id}')">${ST[k]}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px">${p.telefone?`<a class="btn" target="_blank" rel="noopener" href="${waLink(p.telefone,msgConfirma(a))}">💬 Confirmar no WhatsApp</a>`:''}
+    <button class="btn" onclick="fechar();abrirPac('${a.paciente}')">🗂️ Ficha do paciente</button>${pode('evolucoes')&&SESS.perfil!=='recepcao'?`<button class="btn" onclick="novaEvol('${a.paciente}','${id}')">📝 Registrar atendimento</button>`:''}
+    ${pode('financeiro')?(rec?`<span class="pill st-atendido">💰 Recebido ${brl(rec.valor)} (${esc(rec.forma)})</span>`:`<button class="btn ok" onclick="receber('${id}')">💰 Receber</button>`):''}</div>
+  <div class="row" style="margin-top:16px"><button class="btn" onclick="formAg(S.agenda['${id}'])">✏️ Editar / remarcar</button><span class="sp"></span><button class="btn" onclick="fechar()">Fechar</button></div>`)}
+function mudaSt(id,s){put('agenda',{...S.agenda[id],status:s});toast(ST[s])}
+const FORMAS=['Pix','Dinheiro','Cartão de débito','Cartão de crédito','Convênio','Boleto','Transferência'];
+function receber(id){const a=S.agenda[id],s=proc(a.proc)||{};abrir(`<h2>💰 Receber atendimento</h2><p class="mut">${esc((pac(a.paciente)||{}).nome)} · ${esc(s.nome||'Atendimento')}</p>
+  <div class="f2"><div><label>Valor</label><input id="rV" inputmode="decimal" value="${String(a.valor||s.valor||0).replace('.',',')}"></div><div><label>Forma</label><select id="rF">${FORMAS.map(f=>`<option>${f}</option>`).join('')}</select></div></div>
+  <label class="row" style="font-weight:600;margin-top:12px"><input type="checkbox" id="rA" checked style="width:18px"> Marcar o atendimento como “Atendido”</label>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" onclick="verAg('${id}')">Voltar</button><button class="btn ok" onclick="confReceber('${id}')">Confirmar</button></div>`)}
+function confReceber(id){const a=S.agenda[id],s=proc(a.proc)||{},v=num($('#rV').value);put('financeiro',{id:'f'+id,tipo:'receita',descricao:s.nome||'Atendimento',valor:v,data:ymd(new Date()),forma:$('#rF').value,pago:true,paciente:a.paciente,agenda:id,prof:a.prof});
+  if($('#rA').checked)put('agenda',{...a,status:'atendido'});toast('💰 Recebido '+brl(v));verAg(id)}
+/* ---------- PACIENTES ---------- */
+function vPacientes(){const q=N(st.pq||'');const l=L('pacientes').filter(p=>!q||N(p.nome).includes(q)||soDig(p.telefone).includes(soDig(q))&&soDig(q)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  const ult={};L('agenda').forEach(a=>{if(a.status==='atendido'&&(!ult[a.paciente]||a.inicio>ult[a.paciente]))ult[a.paciente]=a.inicio});
+  return `<div class="row" style="margin-bottom:14px"><h1 style="margin:0">Pacientes</h1><span class="mut">${L('pacientes').length} cadastrados</span><span class="sp"></span><input placeholder="🔎 Buscar por nome ou telefone" value="${esc(st.pq||'')}" style="max-width:320px" oninput="st.pq=this.value;render();const x=document.querySelector('main input');x.focus();x.setSelectionRange(99,99)"><button class="btn p" onclick="formPac()">➕ Novo paciente</button></div>
+  <div class="card" style="padding:6px 12px"><table class="t"><thead><tr><th>Nome</th><th>Idade</th><th>Telefone</th><th>Convênio</th><th>Última consulta</th></tr></thead><tbody>
+  ${l.map(p=>`<tr class="cl" onclick="abrirPac('${p.id}')"><td><b>${esc(p.nome)}</b>${p.alergias?' <span title="Alergia" style="color:var(--err)">⚠️</span>':''}</td><td>${idade(p.nascimento)}</td><td>${esc(p.telefone||'')}</td><td>${esc(p.convenio||'')}</td><td>${ult[p.id]?dBR(ult[p.id]):'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Nenhum paciente.</td></tr>'}</tbody></table></div>`}
+function formPac(id){const p=id?S.pacientes[id]:{id:'',nome:'',cpf:'',nascimento:'',telefone:'',email:'',endereco:'',cidade:'',convenio:'Particular',carteirinha:'',alergias:'',obs:'',lgpd:false};
+  abrir(`<h2>${id?'Editar':'Novo'} paciente</h2><label>Nome completo *</label><input id="pN" value="${esc(p.nome)}">
+  <div class="f3"><div><label>CPF</label><input id="pC" value="${esc(p.cpf||'')}" inputmode="numeric"></div><div><label>Nascimento</label><input id="pNa" type="date" value="${esc(p.nascimento||'')}"></div><div><label>Telefone / WhatsApp</label><input id="pT" value="${esc(p.telefone||'')}" inputmode="tel"></div></div>
+  <div class="f2"><div><label>E-mail</label><input id="pE" type="email" value="${esc(p.email||'')}"></div><div><label>Cidade</label><input id="pCi" value="${esc(p.cidade||'')}"></div></div>
+  <label>Endereço</label><input id="pEn" value="${esc(p.endereco||'')}">
+  <div class="f2"><div><label>Convênio</label><input id="pCv" list="cvs" value="${esc(p.convenio||'')}"><datalist id="cvs">${[...new Set(['Particular',...L('pacientes').map(x=>x.convenio).filter(Boolean)])].map(c=>`<option>${esc(c)}</option>`).join('')}</datalist></div><div><label>Nº da carteirinha</label><input id="pCa" value="${esc(p.carteirinha||'')}"></div></div>
+  <label>Alergias</label><input id="pA" value="${esc(p.alergias||'')}" placeholder="Deixe em branco se não tiver"><label>Observações</label><textarea id="pO" rows="2">${esc(p.obs||'')}</textarea>
+  <label class="row" style="font-weight:600;margin-top:12px"><input type="checkbox" id="pL" ${p.lgpd?'checked':''} style="width:18px"> O paciente autorizou o uso dos dados para o atendimento (LGPD)</label>
+  <div class="row" style="margin-top:14px">${id&&SESS.perfil==='adm'?`<button class="btn err" onclick="if(confirm('Apagar o cadastro deste paciente?')){apagar('pacientes','${id}');fechar();ir('pacientes')}">Apagar</button>`:''}<span class="sp"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn p" onclick="salvarPac('${id||''}')">Salvar</button></div>`)}
+function salvarPac(id){const nome=$('#pN').value.trim();if(!nome)return toast('Informe o nome.');const old=id?S.pacientes[id]:{};
+  const p={...old,id:id||uid('c'),nome,cpf:$('#pC').value.trim(),nascimento:$('#pNa').value,telefone:$('#pT').value.trim(),email:$('#pE').value.trim(),cidade:$('#pCi').value.trim(),endereco:$('#pEn').value.trim(),convenio:$('#pCv').value.trim(),carteirinha:$('#pCa').value.trim(),alergias:$('#pA').value.trim(),obs:$('#pO').value.trim(),lgpd:$('#pL').checked,criado:old.criado||new Date().toISOString()};
+  put('pacientes',p);fechar();toast('✅ Paciente salvo');if(!id)abrirPac(p.id)}
+function abrirPac(id){st.pac=id;st.pacAba='dados';view='paciente';$('#side').classList.remove('on');render();scrollTo(0,0)}
+function vPaciente(){const p=pac(st.pac);if(!p)return '<div class="card">Paciente não encontrado.</div>';const ags=L('agenda').filter(a=>a.paciente===p.id).sort((a,b)=>b.inicio.localeCompare(a.inicio));
+  const evs=L('evolucoes').filter(e=>e.paciente===p.id).sort((a,b)=>b.data.localeCompare(a.data)),fin=L('financeiro').filter(f=>f.paciente===p.id).sort((a,b)=>b.data.localeCompare(a.data));
+  const abas=[['dados','Dados'],['historico','Consultas ('+ags.length+')'],...(pode('evolucoes')?[['prontuario','Prontuário ('+evs.length+')']]:[]),...(pode('financeiro')?[['fin','Financeiro']]:[])];
+  const corpo={dados:()=>`<div class="g2" style="grid-template-columns:1fr 1fr"><div><p><b>CPF:</b> ${esc(p.cpf||'—')}<br><b>Nascimento:</b> ${dBR(p.nascimento)} ${p.nascimento?'('+idade(p.nascimento)+' anos)':''}<br><b>Telefone:</b> ${esc(p.telefone||'—')}<br><b>E-mail:</b> ${esc(p.email||'—')}</p></div>
+      <div><p><b>Endereço:</b> ${esc(p.endereco||'—')}${p.cidade?' · '+esc(p.cidade):''}<br><b>Convênio:</b> ${esc(p.convenio||'—')} ${p.carteirinha?'· nº '+esc(p.carteirinha):''}<br><b>Alergias:</b> ${p.alergias?`<b style="color:var(--err)">${esc(p.alergias)}</b>`:'nenhuma informada'}<br><b>LGPD:</b> ${p.lgpd?'✅ autorizou':'⚠️ falta a autorização'}</p></div></div>${p.obs?`<p><b>Obs.:</b> ${esc(p.obs)}</p>`:''}`,
+    historico:()=>`<div class="lista">${ags.map(a=>`<div style="cursor:pointer" onclick="verAg('${a.id}')"><span class="hr" style="min-width:92px">${dBR(a.inicio)}</span><div style="flex:1">${a.inicio.slice(11,16)} · ${esc((proc(a.proc)||{}).nome||'')} · ${esc((prof(a.prof)||{}).nome||'')}</div><span class="pill st-${a.status}">${ST[a.status]}</span></div>`).join('')||'<p class="mut">Nenhuma consulta.</p>'}</div>`,
+    prontuario:()=>`${SESS.perfil!=='recepcao'?`<div class="row"><button class="btn p" onclick="novaEvol('${p.id}')">📝 Nova evolução</button><button class="btn" onclick="documento('${p.id}','atestado')">📄 Atestado</button><button class="btn" onclick="documento('${p.id}','receita')">💊 Receituário</button><button class="btn" onclick="documento('${p.id}','declaracao')">🕘 Declaração de comparecimento</button></div>`:''}
+      ${evs.map(e=>`<div class="evol"><small>${new Date(e.data).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc((prof(e.prof)||{}).nome||e.autor||'')}</small><div>${esc(e.texto).replace(/\n/g,'<br>')}</div></div>`).join('')||'<p class="mut">Nenhuma evolução registrada.</p>'}
+      <p class="mut" style="font-size:.8rem">🔒 O prontuário só aparece para os profissionais e o administrador. A recepção não vê.</p>`,
+    fin:()=>`<table class="t"><tr><th>Data</th><th>Descrição</th><th>Forma</th><th class="n">Valor</th></tr>${fin.map(f=>`<tr><td>${dBR(f.data)}</td><td>${esc(f.descricao)}</td><td>${esc(f.forma||'')}</td><td class="n receita">${brl(f.valor)}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nada lançado.</td></tr>'}</table>`};
+  return `<div class="row" style="margin-bottom:12px"><button class="btn" onclick="ir('pacientes')">‹ Pacientes</button><span class="sp"></span></div>
+  <div class="card"><div class="row"><div style="width:56px;height:56px;border-radius:50%;background:var(--pc);color:var(--p);display:grid;place-items:center;font-weight:800;font-size:1.4rem">${esc(p.nome[0])}</div>
+    <div style="flex:1"><h1 style="margin:0">${esc(p.nome)}</h1><span class="mut">${p.nascimento?idade(p.nascimento)+' anos · ':''}${esc(p.convenio||'')}</span></div>
+    ${p.telefone?`<a class="btn" target="_blank" rel="noopener" href="${waLink(p.telefone,'Olá, '+p.nome.split(' ')[0]+'! ')}">💬 WhatsApp</a>`:''}<button class="btn" onclick="novoAg();setTimeout(()=>{$('#aP').value='${p.id}';$('#aPq').value=S.pacientes['${p.id}'].nome},50)">📅 Agendar</button><button class="btn" onclick="formPac('${p.id}')">✏️ Editar</button></div>
+    <div class="ab">${abas.map(([k,n])=>`<button class="${st.pacAba===k?'on':''}" onclick="st.pacAba='${k}';render()">${n}</button>`).join('')}</div>${(corpo[st.pacAba]||corpo.dados)()}</div>`}
+function novaEvol(pid,ag){const p=pac(pid);abrir(`<h2>📝 Evolução · ${esc(p.nome)}</h2>${p.alergias?`<p style="color:var(--err);font-weight:700">⚠️ Alergia: ${esc(p.alergias)}</p>`:''}
+  <label>Profissional</label><select id="eP">${L('profissionais').map(x=>`<option value="${x.id}" ${(SESS.prof||(S.agenda[ag]||{}).prof)===x.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
+  <label>Anotação do atendimento</label><textarea id="eT" rows="8" placeholder="Queixa, exame, conduta, orientações…"></textarea>
+  <label class="row" style="font-weight:600"><input type="checkbox" id="eA" ${ag?'checked':''} style="width:18px"> Marcar a consulta como atendida</label>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn p" onclick="salvarEvol('${pid}','${ag||''}')">Salvar no prontuário</button></div>`)}
+function salvarEvol(pid,ag){const t=$('#eT').value.trim();if(!t)return toast('Escreva a anotação.');put('evolucoes',{id:uid('e'),paciente:pid,prof:$('#eP').value,data:new Date().toISOString().slice(0,16),agenda:ag||'',texto:t,autor:SESS.nome});
+  if(ag&&$('#eA').checked&&S.agenda[ag])put('agenda',{...S.agenda[ag],status:'atendido'});fechar();toast('✅ Salvo no prontuário')}
+function documento(pid,tipo){const p=pac(pid),pr=L('profissionais').find(x=>x.id===SESS.prof)||L('profissionais')[0]||{};const tt={atestado:'Atestado',receita:'Receituário',declaracao:'Declaração de comparecimento'}[tipo];
+  const pad_={atestado:`Atesto, para os devidos fins, que ${p.nome} esteve sob meus cuidados profissionais nesta data, devendo permanecer afastado(a) de suas atividades por ___ dia(s).`,receita:'Uso:\n\n1. \n\n2. ',declaracao:`Declaro que ${p.nome} compareceu a esta clínica no dia ${new Date().toLocaleDateString('pt-BR')}, das ___:___ às ___:___, para atendimento.`}[tipo];
+  abrir(`<h2>📄 ${tt}</h2><label>Profissional</label><select id="dP">${L('profissionais').map(x=>`<option value="${x.id}" ${pr.id===x.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select><label>Texto</label><textarea id="dT" rows="8">${esc(pad_)}</textarea>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn p" onclick="imprimirDoc('${pid}','${tt}')">🖨️ Imprimir</button></div>`)}
+function imprimirDoc(pid,tt){const p=pac(pid),pr=prof($('#dP').value)||{},c=cfg();$('#printA').innerHTML=`<div class="doc"><div style="text-align:center;border-bottom:1px solid #000;padding-bottom:8px"><b style="font-size:18px">${esc(c.nome||'')}</b><br>${esc(c.endereco||'')} · ${esc(c.telefone||'')}</div>
+  <h2>${esc(tt.toUpperCase())}</h2><p><b>Paciente:</b> ${esc(p.nome)}${p.cpf?' · CPF '+esc(p.cpf):''}</p><p style="white-space:pre-wrap">${esc($('#dT').value)}</p><p>${esc(c.cidade||'')}${c.cidade?', ':''}${new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}.</p>
+  <div class="ass"><hr>${esc(pr.nome||'')}<br>${esc(pr.especialidade||'')} ${pr.conselho?'· '+esc(pr.conselho):''}</div></div>`;fechar();setTimeout(()=>print(),100)}
+/* ---------- FINANCEIRO ---------- */
+function vFin(){if(!pode('financeiro'))return '';const l=L('financeiro').filter(f=>(f.data||'').slice(0,7)===st.mes).sort((a,b)=>b.data.localeCompare(a.data));
+  const rec=l.filter(f=>f.tipo==='receita'&&f.pago).reduce((s,f)=>s+(+f.valor||0),0),des=l.filter(f=>f.tipo==='despesa').reduce((s,f)=>s+(+f.valor||0),0),
+    ar=l.filter(f=>f.tipo==='receita'&&!f.pago).reduce((s,f)=>s+(+f.valor||0),0),ap=l.filter(f=>f.tipo==='despesa'&&!f.pago).reduce((s,f)=>s+(+f.valor||0),0);
+  const pend=L('agenda').filter(a=>a.status==='atendido'&&a.valor>0&&a.inicio.slice(0,7)===st.mes&&!L('financeiro').some(f=>f.agenda===a.id));
+  const mesTx=mesNome(st.mes);
+  return `<div class="row" style="margin-bottom:14px"><h1 style="margin:0">Financeiro</h1><span class="sp"></span><button class="btn" onclick="mvMes(-1)">‹</button><b style="min-width:150px;text-align:center;">${mesTx}</b><button class="btn" onclick="mvMes(1)">›</button>
+    <button class="btn" onclick="formFin('receita')">➕ Receita</button><button class="btn p" onclick="formFin('despesa')">➖ Despesa</button></div>
+  <div class="g4"><div class="kpi t"><small>Recebido</small><b>${brl(rec)}</b></div><div class="kpi f"><small>Despesas</small><b>${brl(des)}</b>${ap?`<span>${brl(ap)} a pagar</span>`:''}</div><div class="kpi ${rec-des>=0?'c':'f'}"><small>Saldo do mês</small><b>${brl(rec-des)}</b></div><div class="kpi a"><small>A receber</small><b>${brl(ar+pend.reduce((s,a)=>s+a.valor,0))}</b><span>${pend.length} atendimento(s) sem receber</span></div></div>
+  ${pend.length?`<div class="card" style="margin-top:18px;border-color:#f3dd9b;background:#fffbeb"><h3>⏳ Atendidos e ainda não recebidos</h3><div class="lista">${pend.map(a=>`<div><span class="hr" style="min-width:90px">${dBR(a.inicio)}</span><div style="flex:1">${esc((pac(a.paciente)||{}).nome)} · ${esc((proc(a.proc)||{}).nome||'')}</div><b>${brl(a.valor)}</b><button class="btn sm ok" onclick="receber('${a.id}')">Receber</button></div>`).join('')}</div></div>`:''}
+  <div class="card" style="margin-top:18px;padding:6px 12px"><table class="t"><thead><tr><th>Data</th><th>Descrição</th><th>Forma</th><th>Situação</th><th class="n">Valor</th><th></th></tr></thead><tbody>
+  ${l.map(f=>`<tr><td>${dBR(f.data)}</td><td>${esc(f.descricao)}${f.paciente?' <small class="mut">· '+esc((pac(f.paciente)||{}).nome||'')+'</small>':''}</td><td>${esc(f.forma||'')}</td><td>${f.pago?'<span class="pill st-atendido">pago</span>':`<button class="btn sm" onclick="put('financeiro',{...S.financeiro['${f.id}'],pago:true})">Marcar pago</button>`}</td><td class="n ${f.tipo}">${f.tipo==='despesa'?'−':''}${brl(f.valor)}</td><td class="n"><button class="btn sm" onclick="formFin('${f.tipo}','${f.id}')">✏️</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Nada lançado neste mês.</td></tr>'}</tbody></table></div>`}
+const mesNome=m=>{const t=new Date(m+'-15').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)};
+function mvMes(n){const d=new Date(st.mes+'-15');d.setMonth(d.getMonth()+n);st.mes=ymd(d).slice(0,7);render()}
+function formFin(tipo,id){const f=id?S.financeiro[id]:{tipo,descricao:'',valor:0,data:ymd(new Date()),forma:'Pix',pago:true};
+  abrir(`<h2>${tipo==='receita'?'➕ Receita':'➖ Despesa'}</h2><label>Descrição</label><input id="fD" value="${esc(f.descricao)}" placeholder="${tipo==='despesa'?'Ex.: Aluguel, material, energia':'Ex.: Consulta, pacote de sessões'}">
+  <div class="f3"><div><label>Valor</label><input id="fV" inputmode="decimal" value="${String(f.valor||'').replace('.',',')}"></div><div><label>Data / vencimento</label><input id="fDt" type="date" value="${f.data}"></div><div><label>Forma</label><select id="fF">${FORMAS.map(x=>`<option ${f.forma===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <label class="row" style="font-weight:600;margin-top:12px"><input type="checkbox" id="fP" ${f.pago?'checked':''} style="width:18px"> Já foi ${tipo==='receita'?'recebido':'pago'}</label>
+  <div class="row" style="margin-top:14px">${id?`<button class="btn err" onclick="apagar('financeiro','${id}');fechar()">Apagar</button>`:''}<span class="sp"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn p" onclick="salvarFin('${tipo}','${id||''}')">Salvar</button></div>`)}
+function salvarFin(tipo,id){const v=num($('#fV').value),d=$('#fD').value.trim();if(!d||!(v>0))return toast('Preencha descrição e valor.');put('financeiro',{...(id?S.financeiro[id]:{}),id:id||uid('f'),tipo,descricao:d,valor:v,data:$('#fDt').value,forma:$('#fF').value,pago:$('#fP').checked});fechar();toast('✅ Lançado')}
+/* ---------- RELATÓRIOS ---------- */
+function vRel(){const ag=L('agenda').filter(a=>a.inicio.slice(0,7)===st.mes),fin=L('financeiro').filter(f=>(f.data||'').slice(0,7)===st.mes&&f.tipo==='receita'&&f.pago);
+  const porProf=L('profissionais').map(p=>{const a=ag.filter(x=>x.prof===p.id);return {p,at:a.filter(x=>x.status==='atendido').length,fal:a.filter(x=>x.status==='faltou').length,tot:a.filter(x=>x.status!=='cancelado').length,v:fin.filter(f=>f.prof===p.id).reduce((s,f)=>s+f.valor,0)}});
+  const porForma={};fin.forEach(f=>porForma[f.forma]=(porForma[f.forma]||0)+f.valor);const porProc={};ag.filter(a=>a.status==='atendido').forEach(a=>{const n=(proc(a.proc)||{}).nome||'Outro';porProc[n]=(porProc[n]||0)+1});
+  const tf=ag.filter(a=>['atendido','faltou'].includes(a.status)),falt=tf.length?Math.round(ag.filter(a=>a.status==='faltou').length/tf.length*100):0;const mx=Math.max(1,...Object.values(porProc));
+  return `<div class="row" style="margin-bottom:14px"><h1 style="margin:0">Relatórios</h1><span class="sp"></span><button class="btn" onclick="mvMes(-1)">‹</button><b style="min-width:150px;text-align:center;">${mesNome(st.mes)}</b><button class="btn" onclick="mvMes(1)">›</button></div>
+  <div class="g4"><div class="kpi a"><small>Agendamentos</small><b>${ag.filter(a=>a.status!=='cancelado').length}</b></div><div class="kpi t"><small>Atendidos</small><b>${ag.filter(a=>a.status==='atendido').length}</b></div><div class="kpi f"><small>Taxa de faltas</small><b>${falt}%</b></div><div class="kpi c"><small>Recebido</small><b>${brl(fin.reduce((s,f)=>s+f.valor,0))}</b></div></div>
+  <div class="g2" style="margin-top:18px"><div class="card"><h2>Por profissional</h2><table class="t"><tr><th>Profissional</th><th class="n">Agend.</th><th class="n">Atendidos</th><th class="n">Faltas</th><th class="n">Recebido</th></tr>${porProf.map(x=>`<tr><td>${esc(x.p.nome)}</td><td class="n">${x.tot}</td><td class="n">${x.at}</td><td class="n">${x.fal}</td><td class="n">${brl(x.v)}</td></tr>`).join('')}</table>
+    <h2 style="margin-top:20px">Procedimentos realizados</h2>${Object.entries(porProc).sort((a,b)=>b[1]-a[1]).map(([n,q])=>`<div style="margin:8px 0"><div class="row"><span style="flex:1">${esc(n)}</span><b>${q}</b></div><div style="height:8px;background:var(--pc);border-radius:9px"><div style="height:8px;border-radius:9px;background:var(--p);width:${q/mx*100}%"></div></div></div>`).join('')||'<p class="mut">Nada no mês.</p>'}</div>
+  <div class="card"><h2>Recebido por forma</h2><table class="t">${Object.entries(porForma).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${brl(v)}</td></tr>`).join('')||'<tr><td class="mut">Nada recebido.</td></tr>'}</table></div></div>`}
+/* ---------- CADASTROS ---------- */
+const CORES=['#7c5cdb','#1f9d8a','#e0832b','#2f80ed','#d6457f','#3fa34d','#8e44ad','#c0392b'];
+function vCad(){const adm=SESS.perfil==='adm';return `<h1>Profissionais e serviços</h1><div class="g2" style="grid-template-columns:1fr 1fr;margin-top:14px">
+  <div class="card"><div class="row"><h2 style="margin:0;flex:1">👩‍⚕️ Profissionais</h2>${adm?'<button class="btn p sm" onclick="formProf()">➕ Novo</button>':''}</div>
+    <div class="lista">${L('profissionais').map(p=>`<div ${adm?`style="cursor:pointer" onclick="formProf('${p.id}')"`:''}><i style="width:14px;height:14px;border-radius:50%;background:${p.cor}"></i><div style="flex:1"><b>${esc(p.nome)}</b><br><small class="mut">${esc(p.especialidade||'')} ${p.conselho?'· '+esc(p.conselho):''}</small></div></div>`).join('')||'<p class="mut">Nenhum profissional.</p>'}</div></div>
+  <div class="card"><div class="row"><h2 style="margin:0;flex:1">🩺 Procedimentos e valores</h2>${adm?'<button class="btn p sm" onclick="formProc()">➕ Novo</button>':''}</div>
+    <table class="t"><tr><th>Serviço</th><th class="n">Duração</th><th class="n">Valor</th></tr>${L('procedimentos').sort((a,b)=>a.nome.localeCompare(b.nome)).map(s=>`<tr class="${adm?'cl':''}" ${adm?`onclick="formProc('${s.id}')"`:''}><td>${esc(s.nome)}<br><small class="mut">${esc((prof(s.prof)||{}).nome||'Todos')}</small></td><td class="n">${s.duracao} min</td><td class="n">${brl(s.valor)}</td></tr>`).join('')}</table></div></div>`}
+function formProf(id){const p=id?S.profissionais[id]:{nome:'',especialidade:'',conselho:'',cor:CORES[L('profissionais').length%CORES.length]};
+  abrir(`<h2>${id?'Editar':'Novo'} profissional</h2><label>Nome</label><input id="rN" value="${esc(p.nome)}" placeholder="Ex.: Dra. Ana Lima"><div class="f2"><div><label>Especialidade</label><input id="rE" value="${esc(p.especialidade||'')}"></div><div><label>Conselho (CRM, CRO…)</label><input id="rC" value="${esc(p.conselho||'')}"></div></div>
+  <label>Cor na agenda</label><div class="row">${CORES.map(c=>`<button type="button" onclick="document.querySelectorAll('.cb').forEach(b=>b.style.outline='');this.style.outline='3px solid #1d1b2e';window._cor='${c}'" class="cb" style="width:34px;height:34px;border-radius:50%;border:0;background:${c};cursor:pointer;${p.cor===c?'outline:3px solid #1d1b2e':''}"></button>`).join('')}</div>
+  <div class="row" style="margin-top:14px">${id?`<button class="btn err" onclick="if(confirm('Remover este profissional?')){apagar('profissionais','${id}');fechar()}">Remover</button>`:''}<span class="sp"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn p" onclick="const n=$('#rN').value.trim();if(!n)return toast('Informe o nome');put('profissionais',{...(S.profissionais['${id}']||{}),id:'${id}'||uid('p'),nome:n,especialidade:$('#rE').value.trim(),conselho:$('#rC').value.trim(),cor:window._cor||'${p.cor}'});window._cor=null;fechar()">Salvar</button></div>`)}
+function formProc(id){const s=id?S.procedimentos[id]:{nome:'',duracao:30,valor:0,prof:''};
+  abrir(`<h2>${id?'Editar':'Novo'} procedimento</h2><label>Nome</label><input id="sN" value="${esc(s.nome)}"><div class="f3"><div><label>Duração (min)</label><input id="sD" type="number" value="${s.duracao}"></div><div><label>Valor</label><input id="sV" inputmode="decimal" value="${String(s.valor).replace('.',',')}"></div><div><label>Profissional</label><select id="sP"><option value="">Todos</option>${L('profissionais').map(p=>`<option value="${p.id}" ${s.prof===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></div></div>
+  <div class="row" style="margin-top:14px">${id?`<button class="btn err" onclick="apagar('procedimentos','${id}');fechar()">Apagar</button>`:''}<span class="sp"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn p" onclick="const n=$('#sN').value.trim();if(!n)return toast('Informe o nome');put('procedimentos',{id:'${id}'||uid('s'),nome:n,duracao:+$('#sD').value||30,valor:num($('#sV').value),prof:$('#sP').value});fechar()">Salvar</button></div>`)}
+/* ---------- AJUSTES ---------- */
+function vAjustes(){const c=cfg(),adm=SESS.perfil==='adm';return `<h1>Ajustes</h1><div class="g2" style="grid-template-columns:1fr 1fr;margin-top:14px">
+  <div class="card"><h2>🏥 Dados da clínica</h2>${adm?'':'<p class="mut">Só o administrador altera.</p>'}
+    <label>Nome da clínica</label><input id="cN" value="${esc(c.nome||'')}" ${adm?'':'disabled'}><div class="f2"><div><label>Telefone</label><input id="cT" value="${esc(c.telefone||'')}" ${adm?'':'disabled'}></div><div><label>Cidade</label><input id="cC" value="${esc(c.cidade||'')}" ${adm?'':'disabled'}></div></div>
+    <label>Endereço</label><input id="cE" value="${esc(c.endereco||'')}" ${adm?'':'disabled'}>
+    <div class="f3"><div><label>Abre</label><input id="cA" type="time" value="${c.abre||'08:00'}" ${adm?'':'disabled'}></div><div><label>Fecha</label><input id="cF" type="time" value="${c.fecha||'18:00'}" ${adm?'':'disabled'}></div><div><label>Intervalo da agenda</label><select id="cI" ${adm?'':'disabled'}>${[10,15,20,30,40,45,60].map(n=>`<option value="${n}" ${+c.intervalo===n?'selected':''}>${n} min</option>`).join('')}</select></div></div>
+    <label>Mensagem de confirmação (WhatsApp)</label><textarea id="cM" rows="3" ${adm?'':'disabled'}>${esc(c.msgConfirma||'')}</textarea><small class="mut">Use {nome}, {clinica}, {quando} e {profissional}.</small>
+    ${adm?`<div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn p" onclick="put('config',{...cfg(),id:'geral',nome:$('#cN').value.trim(),telefone:$('#cT').value.trim(),cidade:$('#cC').value.trim(),endereco:$('#cE').value.trim(),abre:$('#cA').value,fecha:$('#cF').value,intervalo:+$('#cI').value,msgConfirma:$('#cM').value});toast('✅ Salvo')">Salvar</button></div>`:''}</div>
+  <div><div class="card"><h2>🔐 Minha conta</h2><p>${esc(SESS.nome)} · ${PERFIS[SESS.perfil]}</p><div class="row"><button class="btn" onclick="trocarSenha()">Trocar minha senha</button><button class="btn err" onclick="sair()">Sair</button></div></div>
+    ${adm?`<div class="card" style="margin-top:18px"><div class="row"><h2 style="margin:0;flex:1">👥 Usuários</h2><button class="btn p sm" onclick="formUs()">➕ Novo</button></div><p class="mut" style="font-size:.85rem">Recepção não vê o prontuário. Profissional não vê o financeiro.</p><div id="usL" class="lista">Carregando…</div></div>`:''}
+    ${SESS.uid&&String(SESS.uid).startsWith('master:')?`<div class="card" style="margin-top:18px"><h2>🛠️ GR Software</h2><p class="mut">Criar uma clínica nova (cliente).</p><div class="f2"><div><label>Código (link)</label><input id="ncC" placeholder="ex.: clinica-vida"></div><div><label>Nome</label><input id="ncN"></div></div><button class="btn p" style="margin-top:10px" onclick="novaClinica()">Criar clínica</button><div id="ncR"></div></div>`:''}</div></div>`}
+let USERS=[];async function carregarUs(){if(SESS.perfil!=='adm')return;try{USERS=(await api('usuarios')).usuarios}catch(e){USERS=[]}const el=$('#usL');if(el)el.innerHTML=USERS.map(u=>`<div style="cursor:pointer" onclick="formUs('${u.id}')"><div style="flex:1"><b>${esc(u.nome)}</b><br><small class="mut">${esc(u.usuario)} · ${PERFIS[u.perfil]}${u.prof?' · '+esc((prof(u.prof)||{}).nome||''):''}</small></div></div>`).join('')||'<p class="mut">Nenhum.</p>'}
+const _r0=render;render=function(){_r0();if(view==='ajustes')carregarUs()};
+function formUs(id){const u=id?USERS.find(x=>x.id===id):{nome:'',usuario:'',perfil:'recepcao',prof:''};
+  abrir(`<h2>${id?'Editar':'Novo'} usuário</h2><label>Nome</label><input id="uN" value="${esc(u.nome)}"><div class="f2"><div><label>Usuário (para entrar)</label><input id="uU" value="${esc(u.usuario)}" autocapitalize="none"></div><div><label>Perfil</label><select id="uP">${Object.entries(PERFIS).map(([k,n])=>`<option value="${k}" ${u.perfil===k?'selected':''}>${n}</option>`).join('')}</select></div></div>
+  <label>É qual profissional? (para perfil Profissional)</label><select id="uR"><option value="">—</option>${L('profissionais').map(p=>`<option value="${p.id}" ${u.prof===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select>
+  <label>${id?'Nova senha (deixe em branco para manter)':'Senha (mínimo 8)'}</label><input id="uS" type="password" autocomplete="new-password"><div class="err" id="uErr"></div>
+  <div class="row" style="margin-top:14px">${id?`<button class="btn err" onclick="remUs('${id}')">Remover</button>`:''}<span class="sp"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn p" onclick="salvarUs('${id||''}')">Salvar</button></div>`)}
+async function salvarUs(id){try{await api('usuarios',{metodo:'POST',corpo:{id,nome:$('#uN').value,usuario:$('#uU').value,perfil:$('#uP').value,prof:$('#uR').value,senha:$('#uS').value}});fechar();toast('✅ Usuário salvo');carregarUs()}catch(e){$('#uErr').textContent=e.message}}
+async function remUs(id){if(!confirm('Remover este usuário?'))return;try{await api('usuarios',{metodo:'POST',corpo:{acao:'remover',id}});fechar();carregarUs()}catch(e){toast(e.message)}}
+function trocarSenha(){abrir(`<h2>Trocar minha senha</h2><label>Senha atual</label><input id="sA" type="password"><label>Nova senha</label><input id="sN2" type="password" autocomplete="new-password"><div class="err" id="sErr"></div>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" onclick="fechar()">Cancelar</button><button class="btn p" onclick="api('minha-senha',{metodo:'POST',corpo:{atual:$('#sA').value,nova:$('#sN2').value}}).then(()=>{fechar();toast('✅ Senha trocada')}).catch(e=>$('#sErr').textContent=e.message)">Salvar</button></div>`)}
+async function novaClinica(){try{const r=await api('nova-clinica',{metodo:'POST',corpo:{codigo:$('#ncC').value,nome:$('#ncN').value}});$('#ncR').innerHTML=`<p>✅ Criada. Link para o cliente criar o administrador: <a href="${r.link}" target="_blank">${r.link}</a></p>`}catch(e){$('#ncR').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+const LOGO=`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#6d4fd8"/><path d="M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z" fill="#fff"/></svg>`;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
+document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>({sistema:'clinica',cliente:EMP||(SESS&&cfg().nome)||'',nome:(SESS&&SESS.nome)||''}),{lado:'dir'}));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+iniciar();
+</script>
+</body>
+</html>
