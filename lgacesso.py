@@ -301,7 +301,7 @@ def rest_sessao(c, token):
         return 200, {"ok": False}
     if r["uid"].startswith("master:"):
         return 200, {"ok": True, "ativo": not bloqueado("restaurante", r["cliente"]), "nome": MASTERS.get(r["uid"][7:], r["uid"][7:] or "GR") + " (GR · suporte)",
-                     "cliente": r["cliente"], "tipo": tipo_cliente(c, r["cliente"]), "perfil": "adm"}
+                     "cliente": r["cliente"], "tipo": tipo_cliente(c, r["cliente"]), "perfil": "adm", "gr": True}
     u = c.execute("SELECT * FROM ct_rest_usuarios WHERE id=?", (r["uid"],)).fetchone()
     if not u:
         return 200, {"ok": False}

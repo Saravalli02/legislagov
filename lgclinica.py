@@ -33,7 +33,7 @@ import lgapi
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
 ARQ_EMPRESAS = os.path.join(PASTA, "ferramentas", "aws", "clinica.txt")
-COLS = ("config", "profissionais", "procedimentos", "pacientes", "agenda", "evolucoes", "financeiro", "tarefas")
+COLS = ("config", "profissionais", "procedimentos", "convenios", "pacientes", "agenda", "evolucoes", "financeiro", "tarefas")
 SEM = {"recepcao": {"evolucoes"}, "prof": {"financeiro"}, "adm": set()}
 PERFIS = {"adm": "Administrador", "recepcao": "Recepção", "prof": "Profissional"}
 SESSAO_DIAS = 30
@@ -335,6 +335,14 @@ def semear_demo(c, e):
         pid = f"s{i + 1}"
         pids.append((pid, n, d, v, pr))
         _put(c, e, "procedimentos", {"id": pid, "nome": n, "duracao": d, "valor": v, "prof": pr}, "demo")
+    convs = {"v1": {"id": "v1", "nome": "Unimed (exemplo)", "ans": "", "codPrest": "12345", "portal": "https://www.unimed.coop.br/", "prazo": 30, "retorno": 30, "autoriza": True,
+                    "precos": {"s1": 95, "s2": 0, "s7": 45, "s8": 60}, "tuss": {"s1": "10101012"}},
+             "v2": {"id": "v2", "nome": "Odontoprev (exemplo)", "ans": "", "codPrest": "98765", "portal": "https://www.odontoprev.com.br/", "prazo": 45, "retorno": 0, "autoriza": True,
+                    "precos": {"s3": 40, "s4": 70, "s5": 90}, "tuss": {}}}
+    for v in convs.values():
+        _put(c, e, "convenios", v, "demo")
+    conv_proc = {"v1": {"s1", "s2", "s7", "s8"}, "v2": {"s3", "s4", "s5"}}
+    conv_pac = {}
     pacs = []
     for i, n in enumerate(NOMES):
         nasc = datetime(rnd.randint(1958, 2016), rnd.randint(1, 12), rnd.randint(1, 28))
@@ -347,7 +355,9 @@ def semear_demo(c, e):
         pid = f"c{i + 1}"
         pacs.append(pid)
         _put(c, e, "pacientes", {"id": pid, "nome": n, "nascimento": nasc.strftime("%Y-%m-%d"), "telefone": f"(17) 9{rnd.randint(8100, 9999)}-{rnd.randint(1000, 9999)}",
-                                 "convenio": rnd.choice(["Particular", "Particular", "Unimed", "Odontoprev"]), "cidade": "Neves Paulista",
+                                 "convenio": conv_pac.setdefault(f"c{i + 1}", rnd.choice(["", "", "v1", "v2"])), "cidade": "Neves Paulista",
+                                 "carteirinha": str(rnd.randint(10 ** 15, 10 ** 16 - 1)) if conv_pac[f"c{i + 1}"] else "", "plano": "Enfermaria" if conv_pac[f"c{i + 1}"] == "v1" else "",
+                                 "validade": (hoje + timedelta(days=rnd.randint(40, 700))).strftime("%Y-%m-%d") if conv_pac[f"c{i + 1}"] else "",
                                  "alergias": rnd.choice(["", "", "Dipirona", "Penicilina"]), "criado": (hoje - timedelta(days=rnd.randint(5, 400))).isoformat(),
                                  "obs": "", "lgpd": True}, "demo")
     n = 0
@@ -369,9 +379,19 @@ def semear_demo(c, e):
                     st = rnd.choice(["agendado", "agendado", "confirmado"])
                 n += 1
                 aid = f"a{n}"
+                cv = conv_pac.get(pac, "")
+                cv = cv if cv and proc[0] in conv_proc[cv] else ""
+                guia = str(rnd.randint(10 ** 8, 10 ** 9)) if cv else ""
+                valor = convs[cv]["precos"][proc[0]] if cv else proc[3]
                 _put(c, e, "agenda", {"id": aid, "paciente": pac, "prof": p["id"], "proc": proc[0], "inicio": ini.strftime("%Y-%m-%dT%H:%M"),
-                                      "duracao": proc[2], "valor": proc[3], "status": st, "obs": ""}, "demo")
-                if st == "atendido" and proc[3] and not (dia >= -3 and rnd.random() < 0.2):   # alguns ficam "a receber"
+                                      "duracao": proc[2], "valor": valor, "status": st, "obs": "", "conv": cv,
+                                      "guia": guia, "senha": str(rnd.randint(10 ** 6, 10 ** 7)) if cv and dia >= -1 else "",
+                                      "aut": "autorizada" if cv else ""}, "demo")
+                if cv and st == "atendido" and valor:
+                    _put(c, e, "financeiro", {"id": "f" + aid, "tipo": "receita", "descricao": proc[1], "valor": valor, "data": ini.strftime("%Y-%m-%d"),
+                                              "competencia": ini.strftime("%Y-%m"), "forma": "Convênio", "pago": False, "convenio": cv, "fst": "afaturar",
+                                              "guia": guia, "paciente": pac, "agenda": aid, "prof": p["id"]}, "demo")
+                elif st == "atendido" and proc[3] and not (dia >= -3 and rnd.random() < 0.2):   # alguns ficam "a receber"
                     _put(c, e, "financeiro", {"id": "f" + aid, "tipo": "receita", "descricao": proc[1], "valor": proc[3], "data": ini.strftime("%Y-%m-%d"),
                                               "forma": rnd.choice(["Pix", "Cartão de crédito", "Cartão de débito", "Dinheiro"]), "pago": True,
                                               "paciente": pac, "agenda": aid, "prof": p["id"]}, "demo")

@@ -68,7 +68,7 @@ SISTEMAS = [
      "abrir": ["Abrir o caixa da papelaria", "https://papelaria.grsoftware.com.br/"],
      "acessos": [{"nome": "Instalar o app", "tipo": "celular", "url": "https://papelaria.grsoftware.com.br/", "qr": True}],
      "acoes": ["clientes-comercio", "aulas"], "demo": False},
-    {"id": "clinica", "grupo": "comercio", "nome": "GR Clínica", "icone": "em-clinica.svg", "cor": "#6d4fd8",
+    {"id": "clinica", "grupo": "personalizados", "nome": "GR Clínica", "icone": "em-clinica.svg", "cor": "#6d4fd8",
      "desc": "Agenda por profissional, pacientes, prontuário, financeiro e confirmação pelo WhatsApp.",
      "abrir": ["Abrir a demonstração da clínica", "https://clinica.grsoftware.com.br/"],
      "acessos": [{"nome": "Instalar o app", "tipo": "celular", "url": "https://clinica.grsoftware.com.br/", "qr": True}], "demo": False},

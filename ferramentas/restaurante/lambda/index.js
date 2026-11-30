@@ -40,7 +40,7 @@ const sessao=async(t,base)=>{if(!t)return{v:0};const c=SES.get(t),n=Date.now();i
     const a=await cliAtivo(o.cli);const s=!a?{v:3}:{v:a.ativo?1:2,cli:o.cli,tipo:a.tipo,nome:x.nome,garcom:true};
     if(SES.size>500)SES.clear();if(s.v!==3)SES.set(t,{t:n,s});return s}
   try{const r=await post('rest/sessao',{token:t});
-    const s=r.s!==200?(c?c.s:{v:3}):!r.b.ok?{v:0}:{v:r.b.ativo?1:2,cli:CLI_RE.test(r.b.cliente||'')?r.b.cliente:LEGADO,tipo:r.b.tipo==='acougue'?'acougue':'restaurante',nome:r.b.nome||''};
+    const s=r.s!==200?(c?c.s:{v:3}):!r.b.ok?{v:0}:{v:r.b.ativo?1:2,cli:CLI_RE.test(r.b.cliente||'')?r.b.cliente:LEGADO,tipo:r.b.tipo==='acougue'?'acougue':'restaurante',nome:r.b.nome||'',gr:!!r.b.gr};
     if(SES.size>500)SES.clear();SES.set(t,{t:n,s});return s}
   catch(e){return c?c.s:{v:3}}};
 // ---- cardápio digital (público, sem login): lê só o que o restaurante marcou para o cardápio
@@ -302,7 +302,7 @@ const mk=base=>async e=>{
   if(m==='GET'&&p==='/eu')return J(200,{cliente:ss.cli,tipo:ss.tipo,nome:ss.nome});
   if(m==='GET'&&p==='/sync'){
     const s=+(q.since||0),r=await st.since(s,1500);
-    return J(200,{items:r.items,more:r.more,now:Date.now(),cliente:ss.cli,tipo:ss.tipo});
+    return J(200,{items:r.items,more:r.more,now:Date.now(),cliente:ss.cli,tipo:ss.tipo,gr:!!ss.gr});
   }
   const r=p.match(/^\/doc\/([a-z]+)\/([^/]+)$/);
   if(r&&m==='PUT'&&ss.garcom&&!['mesas','fila','estado','cozinha'].includes(r[1]))return J(403,{erro:'O app do garçom não altera isso.'});

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v84">
+<meta name="lg-versao" content="lg-v85">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -621,6 +621,9 @@ header .logo img.lg-pilar{position:static!important;inset:auto!important;width:1
 @media(max-width:800px){.aulas-g{grid-template-columns:1fr!important}}
 .pc-t{width:100%;border-collapse:collapse}.pc-t th{text-align:left;font-size:.78rem;color:var(--mut);text-transform:uppercase;padding:6px}.pc-t td{padding:8px 6px;border-top:1px solid var(--line)}.pc-t .n{text-align:right;white-space:nowrap}
 .pc-d{cursor:pointer}.pc-d:hover{background:#0000000a}.pc-d small{color:var(--mut)}.pc-x{background:#0000000a;padding:8px 10px!important}.pc-tot td{font-weight:800;border-top:2px solid var(--txt)!important}
+body.tela-fixa{overflow:hidden!important;padding-bottom:0!important}.pdv-tab th{position:sticky;top:0;background:var(--card,#fff);z-index:1}
+@media (max-height:820px){.pdv-tab td{padding:6px 10px}.pdv-tab .acs .btn{padding:4px 9px}.pdv-tab th{padding:5px 10px}.pdv-main{padding:12px!important}.pap-serv{margin:6px 0 2px}.pap-serv .btn{padding:4px 9px;font-size:.8rem}}
+@media (max-height:680px){.pdv-busca input{padding-top:8px!important;padding-bottom:8px!important;font-size:1.05rem!important}.pdv-tab table{font-size:.92rem}}body.tela-fixa #view{margin-bottom:0!important}
 /* papelaria */
 .pap img.lg-pilar{filter:hue-rotate(185deg) saturate(1.1)}
 .pap-serv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}.pap-serv>span{font-weight:800;font-size:.85rem;color:var(--mut);margin-right:4px}
@@ -1120,14 +1123,18 @@ const segK=()=>{const k=(S.config||{}).segmento;return SEGS[k]&&(SEGS[k].f==='c'
 const SEG=()=>SEGS[segK()];
 Object.assign(CATIC,{Hambúrgueres:'🍔','Pizzas doces':'🍫',Hortifrúti:'🥬',Frios:'🧀',Padaria:'🥖',Limpeza:'🧽',Higiene:'🧴',Pães:'🥖',Bolos:'🎂',Frutas:'🍎',Verduras:'🥬',Legumes:'🥕',Temperos:'🌿',
   Escolar:'🎒',Escritório:'🖇️',Papéis:'📄',Artes:'🎨',Presentes:'🎁',Informática:'💾',Roupas:'👕',Calçados:'👟',Acessórios:'👜',Utilidades:'🧺',Rações:'🦴',Brinquedos:'🧸'});
-function escolherSeg(k){const g=SEGS[k];if(!g)return;mutate('config','geral',c=>{c={...(c||{})};c.segmento=k;
+function escolherSeg(k,auto){const g=SEGS[k];if(!g)return;if(!auto&&!window.LG_GR&&(S.config||{}).segmento)return segTravado();mutate('config','geral',c=>{c={...(c||{})};c.segmento=k;
     if(g.cats){const ex=new Set(c.catsExtra||[]);g.cats.forEach(x=>{if(!TODAS_CATS.includes(x))ex.add(x)});c.catsExtra=[...ex];
       const usadas=new Set(Object.values(S.produtos||{}).map(p=>p.cat));c.categorias=[...new Set([...g.cats,...[...usadas].filter(Boolean)])]}
     return c});catsExtra();fecharModal();toast(`${g.e} Pronto: sistema ajustado para ${g.n}`);lsSet('lg-seg',k);if(ACG&&(k==='papelaria')!==!!window.LG_PAP)setTimeout(()=>location.reload(),900);else setTimeout(()=>render(true),200)}
-function cartaoSegmento(){const k=segK();return `<div class="card"><h3>🏷️ Tipo de comércio</h3><p style="color:var(--mut);margin:0 0 10px;font-size:.9rem">O tipo ajusta o nome do sistema, as categorias dos produtos e os ícones${ACG?', e mostra ou esconde a balança':''}.</p>
+function segTravado(){abrirModal(`<div style="text-align:center"><div style="font-size:2.6rem">🔒</div><h2>Tipo de comércio travado</h2><p>O tipo do sistema (${esc(SEG().e+' '+SEG().n)}) foi definido pela GR Software no seu link e não muda por aqui, para ninguém trocar sem querer.</p><p class="mut">Precisa mudar? Fale com a GR Software pelo botão verde “Fale com o desenvolvedor”.</p></div><button class="btn" style="width:100%;margin-top:10px" onclick="fecharModal()">Entendi</button>`)}
+function cartaoSegmento(){const k=segK();if(!window.LG_GR&&(S.config||{}).segmento)return `<div class="card"><h3>🏷️ Tipo de comércio</h3><div class="row" style="align-items:center;gap:12px"><span style="font-size:2rem">${SEG().e}</span><div style="flex:1"><b style="font-size:1.1rem">${esc(SEG().n)}</b><br><small style="color:var(--mut)">🔒 Definido pela GR Software. Só a GR troca o tipo, entrando pela Central.</small></div></div></div>`;
+  return `<div class="card"><h3>🏷️ Tipo de comércio${window.LG_GR?' <small style="color:var(--mut);font-weight:600">· liberado porque você entrou como GR</small>':''}</h3><p style="color:var(--mut);margin:0 0 10px;font-size:.9rem">O tipo ajusta o nome do sistema, as categorias dos produtos e os ícones${ACG?', e mostra ou esconde a balança':''}.</p>
   <div class="seg-g">${Object.entries(SEGS).filter(([,g])=>(g.f==='c')===ACG).map(([kk,g])=>`<button class="seg ${kk===k?'on':''}" onclick="escolherSeg('${kk}')"><span>${g.e}</span><b>${g.n}</b></button>`).join('')}</div></div>`}
 function perguntarSeg(){if(GARCOM||!apiKey||(S.config||{}).segmento||Object.keys(S.produtos||{}).length||window.__segP)return;window.__segP=1;
-  if(ACG&&window.LG_PAP){escolherSeg('papelaria');setTimeout(()=>abrirModal(`<div style="text-align:center"><div style="font-size:3rem">✏️</div><h2>Bem-vindo à GR Papelaria!</h2><p>Quer começar com <b>produtos de exemplo</b> (material escolar, papéis, escritório, cópias e 2 listas escolares) para conhecer o sistema?</p></div><div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Não, começar vazio</button><button class="btn ok" style="flex:1" onclick="fecharModal();carregarExemploPap()">📦 Sim, carregar exemplos</button></div>`),1200);return}
+  {const q=new URLSearchParams(location.search).get('seg');if(q&&SEGS[q]&&(SEGS[q].f==='c')===ACG&&q!=='papelaria'){escolherSeg(q,1);return}}
+  if(!window.LG_GR&&!(ACG&&window.LG_PAP))return;   /* o tipo é escolhido pela GR (Central) ou vem do link; o cliente não escolhe */
+  if(ACG&&window.LG_PAP){escolherSeg('papelaria',1);setTimeout(()=>abrirModal(`<div style="text-align:center"><div style="font-size:3rem">✏️</div><h2>Bem-vindo à GR Papelaria!</h2><p>Quer começar com <b>produtos de exemplo</b> (material escolar, papéis, escritório, cópias e 2 listas escolares) para conhecer o sistema?</p></div><div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Não, começar vazio</button><button class="btn ok" style="flex:1" onclick="fecharModal();carregarExemploPap()">📦 Sim, carregar exemplos</button></div>`),1200);return}
   abrirModal(`<h2>👋 Bem-vindo! Que tipo de comércio é este?</h2><p style="color:var(--mut)">Assim o sistema já vem com as categorias e os ícones certos. Dá para trocar depois em Ajustes › Meu comércio.</p>
   <div class="seg-g">${Object.entries(SEGS).filter(([,g])=>(g.f==='c')===ACG).map(([kk,g])=>`<button class="seg" onclick="escolherSeg('${kk}')"><span>${g.e}</span><b>${g.n}</b></button>`).join('')}</div>
   <p style="margin-top:12px;color:var(--mut);font-size:.88rem">Dica: em <b>Ajustes › Importação</b> você manda o cardápio ou a lista de produtos (foto, Excel, PDF…) e o sistema cadastra tudo.</p>`)}
@@ -1209,7 +1216,7 @@ async function apiSync(){if(syncing||!apiKey)return;syncing=true;
   try{let since=Math.max(0,lastTs-5000),r;
     do{r=await apiFetch('/sync?since='+since);
       if(r.status===401){pedirChave();return}if(r.status!==200)throw 0;
-      if(r.body.cliente)lsSet('lg-cli',r.body.cliente);
+      if(r.body.cliente)lsSet('lg-cli',r.body.cliente);window.LG_GR=!!r.body.gr;
       if(r.body.tipo&&r.body.tipo!==TIPO){lsSet('lg-tipo',r.body.tipo);location.reload();return}
       for(const it of r.body.items){apiApply(it);if(it.ts>lastTs)lastTs=it.ts}
       since=lastTs-1}while(r.body.more);
@@ -1442,8 +1449,13 @@ function pagerHtml(v,pg,np,tot){const ir=k=>`${v}=${k};render(true);scrollTo(0,0
 const telaGrande=()=>innerWidth>900&&innerHeight>=520;
 function ajustarTela(){try{
   const at=$('#atalhos'),rod=at&&getComputedStyle(at).display!=='none'?at.offsetHeight:0;
-  document.querySelectorAll('#view [data-fit]').forEach(el=>{if(!telaGrande()){el.style.height='';return}
-    const h=Math.max(380,Math.floor(innerHeight-el.getBoundingClientRect().top-rod-14));el.style.height=h+'px'});
+  const fits=document.querySelectorAll('#view [data-fit]');document.body.classList.toggle('tela-fixa',!!fits.length&&telaGrande());
+  fits.forEach(el=>{if(!telaGrande()){el.style.height='';return}
+    const h=Math.max(360,Math.floor(innerHeight-el.getBoundingClientRect().top-rod-10));el.style.height=h+'px'});
+  {const tb=document.querySelector('#view .pdv-tab'),nv=tb&&tb.querySelector('tr.novo');if(tb&&nv){const r=nv.getBoundingClientRect(),t=tb.getBoundingClientRect();if(r.bottom>t.bottom||r.top<t.top)tb.scrollTop+=r.bottom-t.bottom+8}}
+  /* o painel do lado (total, receber, botões) sempre cabe inteiro: se faltar altura, ele diminui (zoom) em vez de criar barra de rolagem */
+  document.querySelectorAll('#view .pdv-lado').forEach(l=>{l.style.zoom='';if(!telaGrande())return;const sh=l.scrollHeight,ch=l.clientHeight;
+    if(sh>ch+1){l.style.zoom=Math.max(.6,Math.floor(ch/sh*100)/100);if(l.scrollHeight>l.clientHeight+1)l.style.zoom=Math.max(.55,(+l.style.zoom)-.04)}});
   /* a altura do cartão muda conforme o nome do produto (1 ou 2 linhas). Guardamos a MAIOR altura já vista para este
      tamanho de tela: assim a quantidade por página só diminui e para de "piscar" entre duas páginas diferentes. */
   const tam=innerWidth+'x'+innerHeight;if(st._tam!==tam){st._tam=tam;st._chMax={}}
