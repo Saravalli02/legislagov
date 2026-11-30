@@ -40,6 +40,12 @@ main{max-width:1120px;margin:0 auto;padding:34px 24px 70px}
 .stab.on{background:var(--forte);color:var(--fundo)}.stab.on b{color:var(--fundo)}
 #painel{margin-top:10px}#painel .sub{margin:14px 0 4px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
+.coms{display:grid;gap:10px}.com{display:flex;align-items:center;gap:14px;border:1px solid var(--linha);background:var(--papel);border-radius:16px;padding:14px 16px;border-left:5px solid var(--cor)}
+.com img{width:40px;height:40px;border-radius:10px;flex:none}.com-tx{flex:1;min-width:0;display:flex;flex-direction:column}.com-tx b{font-size:16px;color:var(--forte)}.com-tx small{color:var(--sub);font-size:12.5px}
+.com .btn{white-space:nowrap}.tst{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;color:var(--sub);font-size:13.5px}
+.apr{display:flex;gap:18px;align-items:center;margin-top:24px;border:1px solid var(--linha);background:var(--papel);border-radius:18px;padding:16px}.apr img{width:220px;border-radius:12px;flex:none;box-shadow:0 6px 20px #0002}
+.apr-tx{display:flex;flex-direction:column;gap:6px}.apr-tx b{font-size:16px;color:var(--forte)}.apr-tx small{color:var(--sub)}.apr-bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.apr-bt a.btn{text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:640px){.com{flex-wrap:wrap}.com .btn{flex:1}.apr{flex-direction:column;align-items:stretch}.apr img{width:100%}}
 .tile{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--linha);background:var(--papel);border-radius:16px;padding:16px;cursor:pointer;color:var(--tinta);transition:transform .12s,border-color .12s}
 .tile:hover{border-color:var(--cor);transform:translateY(-2px)}.tile .ti{font-size:28px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--cor) 14%,transparent);flex:none}
 .tile .tt{display:flex;flex-direction:column;gap:2px}.tile b{font-size:15px;color:var(--forte)}.tile small{font-size:12.5px;color:var(--sub)}
@@ -256,8 +262,16 @@ function gruposSist(){
     if(g==='sites')return `<h2 class="g-tit">${t}</h2><div class="sites">${l.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`;
     return `<h2 class="g-tit">${t}</h2><div class="sist">${l.map(cartaoSist).join('')}</div>`}).join('')}
 
-const ABAS_C=[['legislagov','em-camara.png','LegislaGov'],['restaurante','em-restaurante.png','GR Restaurante'],['acougue','em-acougue.png','GR Comércio'],['rural','em-rural.png','GR Rural'],['admin','⚙️','Administração']];
-let ABA=(()=>{try{return localStorage.getItem('lgc-aba')||'legislagov'}catch(e){return 'legislagov'}})();
+const ABAS_C=[['legislagov','em-camara.png','LegislaGov'],['gr','gr-emblema.webp','GR'],['personalizados','⭐','Personalizados'],['admin','⚙️','Administração']];
+let ABA=(()=>{let a='legislagov';try{a=localStorage.getItem('lgc-aba')||a}catch(e){}a={restaurante:'gr',acougue:'gr',rural:'personalizados'}[a]||a;return ABAS_C.some(x=>x[0]===a)?a:'legislagov'})();
+const APR={legislagov:{t:'Apresentação LegislaGov',d:'PDF com 7 páginas: protocolo, tramitação, vereador, site e transparência, tudo integrado e pacotes.',img:'https://grsoftware.com.br/apresentacao/legislagov-capa.jpg',pdf:'https://grsoftware.com.br/apresentacao/legislagov.pdf',
+    msg:'Olá! Segue a apresentação da LegislaGov, o sistema da GR Software para Câmaras Municipais (protocolo, tramitação, Portal do Vereador, site e Portal da Transparência):'},
+  gr:{t:'Flyer GR Software',d:'Restaurante, açougue, mercearia, papelaria e personalizados. Em PDF e em imagem (boa para o WhatsApp).',img:'https://grsoftware.com.br/apresentacao/gr-sistemas-mini.jpg',pdf:'https://grsoftware.com.br/apresentacao/gr-sistemas.pdf',jpg:'https://grsoftware.com.br/apresentacao/gr-sistemas.jpg',
+    msg:'Olá! Conheça os sistemas da GR Software para o seu comércio (restaurante, açougue, mercearia, papelaria ou sob medida):'}};
+function cartaoApr(k){const a=APR[k];return `<section class="apr"><img src="${a.img}" alt="" loading="lazy"><div class="apr-tx"><b>📣 ${a.t}</b><small>${a.d}</small>
+  <div class="apr-bt"><a class="btn" href="${a.pdf}" target="_blank" rel="noopener" download>⬇️ Baixar PDF</a>${a.jpg?`<a class="btn" href="${a.jpg}" target="_blank" rel="noopener" download>🖼️ Baixar imagem</a>`:''}
+  <a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(a.msg+'\n'+(a.jpg||a.pdf)+(a.jpg?'\n\nEm PDF: '+a.pdf:'')+'\n\nGR Software · grsoftware.com.br · WhatsApp (17) 98187-4267')}">💬 Enviar no WhatsApp</a>
+  <button class="btn" data-cplink="${a.pdf}">🔗 Copiar link</button></div></div></section>`}
 function painelAdmin(ativas,velhas){return `<h2>Administração</h2>
     ${cartaoAdmin()}
     <h2>Demonstrações ativas</h2>
@@ -273,21 +287,31 @@ function painelAdmin(ativas,velhas){return `<h2>Administração</h2>
 const TILE=(id,ic,t,d,cls='')=>`<button class="tile ${cls}" data-t="${id}"><span class="ti">${ic}</span><span class="tt"><b>${t}</b><small>${d}</small></span></button>`;
 function painelSist(k){const S_=id=>P.sistemas.find(x=>x.id===id);
   if(k==='legislagov'){const l=P.sistemas.filter(x=>x.grupo==='camaras'),st=P.sistemas.filter(x=>x.grupo==='sites');
-    return `<p class="sub">Sistema das Câmaras Municipais: painel da Câmara, e-mails institucionais e área restrita.</p><div class="sist">${l.map(cartaoSist).join('')}</div>
+    return `<p class="sub">Sistema das Câmaras Municipais. A Câmara pode contratar só o <b>sistema</b>, só <b>e-mails + site</b> ou o <b>pacote completo</b> — tudo é administrado aqui.</p><div class="sist">${l.map(cartaoSist).join('')}</div>
+    ${cartaoApr('legislagov')}
     ${st.length?`<h2 class="g-tit">Sites</h2><div class="sites">${st.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`:''}`}
-  if(k==='rural'){const x=S_('rural');return `<p class="sub">App das hortas e produtores: vendedores, pedidos e entregas.</p><div class="sist">${x?cartaoSist(x):''}</div>`}
-  const nm=k==='acougue'?'açougue':'restaurante',x=S_(k)||{cor:'#d32f2f'};
-  return `<p class="sub">${k==='acougue'?'Caixa de balcão para <b>açougue, mercearia, padaria, papelaria, hortifrúti, loja e pet shop</b> — o tipo é escolhido no primeiro acesso e ajusta nome, categorias e ícones.':'Restaurante, pizzaria, lanchonete, bar e cafeteria (o tipo é escolhido no primeiro acesso).'} Ao abrir o caixa, você escolhe <b>em qual comércio</b> entrar — ou cria um <b>ambiente de teste vazio</b>.</p>
-  <div class="tiles" style="--cor:${esc(x.cor||'#d32f2f')}">
-    ${TILE('caixa','🧾','Abrir o caixa','Escolha o comércio ou um teste vazio','prim')}
-    ${k==='restaurante'?TILE('garcom','📱','App do garçom','Link e QR code de cada comércio'):TILE('pedido','📱','Pedido digital','Link de cada açougue')}
-    ${k==='restaurante'?TILE('cardapio','📖','Cardápio digital','Link e QR code de cada comércio'):''}
+  if(k==='personalizados'){const x=S_('rural');return `<p class="sub">Sistemas feitos sob medida para clientes que pediram algo próprio.</p><div class="sist">${x?cartaoSist(x):''}</div>`}
+  setTimeout(carregarComercios,0);
+  return `<p class="sub">A base GR serve para restaurante, pizzaria, lanchonete, açougue, mercearia, padaria, papelaria, loja e pet shop. O tipo é definido <b>dentro do sistema</b> de cada comércio.</p>
+  <h2 class="g-tit">Comércios</h2><div id="comLista" class="coms"><div class="vazio">Carregando os comércios…</div></div>
+  <div class="tst"><span>🧪 Ambiente de teste vazio:</span><button class="btn" data-teste="restaurante">🍽️ Restaurante</button><button class="btn" data-teste="acougue">🛒 Comércio (açougue, mercearia…)</button></div>
+  <h2 class="g-tit">Ferramentas</h2>
+  <div class="tiles" style="--cor:#d32f2f">
     ${TILE('clientes','👥','Clientes e usuários','Comércios, senhas, planos e acesso')}
     ${TILE('venda','⚡','Venda rápida','Cria o comércio, o usuário e envia o acesso')}
     ${TILE('chaves','🔑','Chaves de acesso','Teste 7 dias, mensal e anual')}
     ${TILE('aulas','🎬','Videoaulas','Códigos de acesso e aulas')}
+    ${TILE('whats','💬','Robô do WhatsApp','Atendimento automático do cardápio')}
     ${TILE('kit','🖨️','Kit de impressão','Instalador da impressora térmica')}
-  </div>`}
+  </div>
+  ${cartaoApr('gr')}`}
+async function carregarComercios(){const el=document.getElementById('comLista');if(!el)return;let l;try{l=((await api('admin/sistemas')).restaurante||[]).filter(x=>!/^Teste /.test(x.nome))}catch(e){el.innerHTML='<div class="vazio">Não consegui carregar.</div>';return}
+  el.innerHTML=l.length?l.map(x=>{const tp=(x.tipo||'restaurante')==='acougue'?'GR Comércio':'GR Restaurante',a=x.assin||{};
+    return `<div class="com" style="--cor:${tp==='GR Comércio'?'#e0a21b':'#d32f2f'}"><img src="${tp==='GR Comércio'?'em-acougue.png':'em-restaurante.png'}" alt=""><div class="com-tx"><b>${esc(x.nome)}</b><small>${tp}${x.responsavel?' · '+esc(x.responsavel):''}${a.planoNome&&a.plano?' · '+esc(a.planoNome)+(a.venceTxt&&a.plano!=='cortesia'?' até '+esc(a.venceTxt):''):''}${x.bloqueado?' · 🔒 suspenso':''}</small></div>
+      <button class="btn" data-links="${esc(x.id)}" title="Links do garçom, cardápio e pedido">🔗 Links</button><button class="btn pri" data-acessar="${esc(x.id)}">Acessar o sistema ↗</button></div>`}).join(''):'<div class="vazio">Nenhum comércio ainda. Use “Venda rápida”.</div>';
+  el.querySelectorAll('[data-acessar]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('admin/rest/abrir',{metodo:'POST',corpo:{cliente:b.dataset.acessar}});window.open(r.url,'_blank','noopener')}catch(e){}b.disabled=false});
+  el.querySelectorAll('[data-links]').forEach(b=>b.onclick=()=>{const x=l.find(y=>y.id===b.dataset.links),tipo=(x.tipo||'restaurante');
+    modal(`<h2>🔗 Links · ${esc(x.nome)}</h2><div class="uns">${tipo==='acougue'?`<button class="un" data-ac="pedido"><b>📱 Pedido digital</b><small>link para os clientes pedirem</small></button>`:`<button class="un" data-ac="garcom"><b>📱 App do garçom</b><small>link e QR code</small></button><button class="un" data-ac="cardapio"><b>📖 Cardápio digital</b><small>link e QR code</small></button>`}</div><div class="rod"><button class="btn" id="cn">Fechar</button></div>`,f=>{$('#cn',f).onclick=fechar;f.querySelectorAll('[data-ac]').forEach(c=>c.onclick=()=>usarUnidade(tipo,c.dataset.ac,x))})})}
 async function unidades(tipo){const d=await api('admin/sistemas');return (d.restaurante||[]).filter(x=>(x.tipo||'restaurante')===tipo)}
 async function escolherUnidade(tipo,titulo,acao){let l;try{l=await unidades(tipo)}catch(e){return}
   const real=l.filter(x=>!/^Teste /.test(x.nome)),tst=l.filter(x=>/^Teste /.test(x.nome));
@@ -316,8 +340,10 @@ async function telaChaves(){let d;try{d=await api('admin/chaves')}catch(e){retur
       $('#chCp',f).onclick=async()=>{try{await navigator.clipboard.writeText(r.chave)}catch(e){}$('#chCp',f).textContent='✅ Copiada'}}catch(e){}});
     f.querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{try{await api('admin/chaves/revogar',{metodo:'POST',corpo:{final:b.dataset.rv}});telaChaves()}catch(e){}})})}
 function ligarPainel(){document.querySelectorAll('.stab').forEach(b=>b.onclick=()=>{ABA=b.dataset.aba;try{localStorage.setItem('lgc-aba',ABA)}catch(e){}tela()});
-  const tipo=ABA==='acougue'?'acougue':'restaurante';
-  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const t=b.dataset.t;
+  const tipo='restaurante';
+  document.querySelectorAll('[data-teste]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('admin/rest/teste',{metodo:'POST',corpo:{tipo:b.dataset.teste}});window.open(r.url,'_blank','noopener')}catch(e){}b.disabled=false});
+  document.querySelectorAll('[data-cplink]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cplink)}catch(e){}b.textContent='✅ Link copiado'});
+  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='whats'){telaWhatsApp();return}
     if(t==='caixa')escolherUnidade(tipo,'🧾 Abrir o caixa','caixa');else if(t==='garcom')escolherUnidade(tipo,'📱 App do garçom','garcom');
     else if(t==='pedido')escolherUnidade(tipo,'📱 Pedido digital','pedido');else if(t==='cardapio')escolherUnidade(tipo,'📖 Cardápio digital','cardapio');
     else if(t==='clientes'){SISABA='restaurante';telaAdmin('sistemas')}else if(t==='venda')vendaRapida();else if(t==='chaves')telaChaves();else if(t==='aulas')telaAulas();
