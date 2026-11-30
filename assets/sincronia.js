@@ -9,7 +9,7 @@
   'use strict';
   const PAINEL = /\/painel(\/|$)/.test(location.pathname);
   const LOCAIS = /^(site_(tema|fonte|cookies|contraste)|lg_contraste|lgv31_.*|lgv27_theme_v1|lgtr_.*|lg_brasao_v1|lgtv_cache_v1|lg_previa_.*|legislagov_v7_rascunho_.*|lgc_seguindo_v1|lg_area|lgp_escolher|lgvr_como|legislagov_session_v1|lg_camara_session_v3|lg_camara_lembrar|lgsync_.*)$/;
-  const ENVIO_PUBLICO = ['lgo_v1', 'site_mensagens', 'site_inscricoes', 'lgc_inscricoes_v1'];
+  const ENVIO_PUBLICO = ['lgo_v1', 'site_mensagens', 'site_inscricoes', 'lgc_inscricoes_v1', 'lgtl_v1'];
   const USUARIOS = 'lg_camara_local_users_v3', SESSAO = 'lg_camara_session_v3';
   const ST = Storage.prototype, orig = { get: ST.getItem, set: ST.setItem, rem: ST.removeItem, key: ST.key };
   const LS = window.localStorage;

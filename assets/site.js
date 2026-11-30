@@ -203,7 +203,7 @@ function montarRodape() {
       </ul></div>
       <div><h3>Acesso rápido</h3><ul>
         <li><a href="transparencia.html">Portal da Transparência</a></li><li><a href="${CONFIG.esic}"${alvo(CONFIG.esic)}>e-SIC</a></li>
-        <li><a href="sessoes.html">Sessões</a></li><li><a href="noticias.html">Notícias</a></li><li><a href="${CONFIG.leis}">Leis municipais</a></li>
+        <li><a href="sessoes.html">Sessões</a></li><li><a href="tribuna.html">Tribuna Livre</a></li><li><a href="noticias.html">Notícias</a></li><li><a href="${CONFIG.leis}">Leis municipais</a></li>
       </ul></div>
       <div><h3>Receba as notícias</h3>
         <p style="margin:0">Cadastre seu e-mail para receber o resumo das sessões.</p>

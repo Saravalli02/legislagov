@@ -48,6 +48,11 @@
     const d = dataDoVideo(v); const num = /(\d+)\s*[ªa°o]?\s*sess/i.exec(v.titulo || '');
     return pl.find(s => dia(s.quando) === d) || (num ? pl.find(s => String(s.numero) === num[1] && new Date(s.quando).getFullYear() === new Date(v.publicado).getFullYear()) : null) || null;
   }
+  /* segundo do vídeo em que cada item da pauta começou a ser votado (hora da votação − hora em que o vídeo começa; 1 min e meio antes, para pegar a discussão) */
+  function inicioDoVideo(v, s) { const a = ajustes()[v.id] || {}; const base = new Date(s.abertura || s.quando);
+    if (/^\d{1,2}:\d{2}$/.test(a.inicio || '')) { const [h, m] = a.inicio.split(':').map(Number); const d = new Date(s.abertura || s.quando); d.setHours(h, m, 0, 0); return d; } return base; }
+  window.lgtvSegItem = function (v, s, i) { if (!v || !s || !i || !i.inicioVotacao) return null; const t = Math.round((new Date(i.inicioVotacao) - inicioDoVideo(v, s)) / 1000) - 90; return t >= 0 && t < 6 * 3600 ? t : t < 0 && t > -90 ? 0 : null; };
+  window.lgtvFmtSeg = t => { const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
   window.lgtvVideoDaSessao = function (s) { return videos().find(v => { const x = sessaoDoVideo(v); return x && x.id === s.id; }) || null; };
 
   /* ---------- resumo automático ---------- */
@@ -115,13 +120,13 @@
     const comp = lsj('lgv_camara_v1', { vereadores: [] });
     app.innerHTML = `<div class="cab-pag"><div class="wrap"><nav class="trilha" aria-label="Você está em"><a href="index.html">Início</a><span aria-hidden="true">›</span><a href="pagina.html?p=tv">TV Câmara</a><span aria-hidden="true">›</span><span>Vídeo</span></nav><p class="pp-cab-tipo">TV Câmara · ${dBR(v.publicado)}</p><h1>${E(v.titulo)}</h1></div></div>
       <div class="wrap conteudo pp-det"><div>
-        <div class="tv-grande" id="tv-player"><iframe src="${embed(v.id)}" title="${E(v.titulo)}" allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+        <div class="tv-grande" id="tv-player"><iframe src="${embed(v.id, +P('t') || 0)}" title="${E(v.titulo)}" allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
         ${caps.length ? `<h2 class="pp-h2">Capítulos</h2><ol class="tv-caps">${caps.map(c => `<li><button type="button" onclick="lgtvPular(${c.s})"><time>${E(c.t)}</time><span>${E(c.nome)}</span></button></li>`).join('')}</ol>` : ''}
         ${(() => { const a = ajustes()[v.id] || {}; const f = v.fala || {}; const t = a.falaAprovada ? (a.falaTexto || f.resumo || '') : ''; if (!t) return '';
           const html = mdSimples(t);
           return `<h2 class="pp-h2">O que foi falado</h2><div class="tv-resumo tv-fala">${html}<p class="nota">Resumo feito com inteligência artificial a partir das legendas do vídeo e revisado pela Câmara. Na dúvida, vale o vídeo e a ata.</p></div>`; })()}
         <h2 class="pp-h2">Resumo</h2><div class="tv-resumo">${E(resumo(v)).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('')}</div>
-        ${s && s.itens.length ? `<h2 class="pp-h2">Pauta e resultados</h2><ol class="pl-itens">${s.itens.map(i => { const p = prots.find(x => x.id === i.pid) || {}; return `<li><a href="proposituras.html?id=${encodeURIComponent(i.pid)}"><b>${E(p.numero || '')}</b> ${E(p.ementa || '')}</a>${i.resultado ? ` <span class="pl-res ${/Aprovado|derrubado/.test(i.resultado) ? 'ok' : 'er'}">${E(i.resultado)}${i.placar ? ` (${i.placar.sim} × ${i.placar.nao})` : ''}</span>` : ''}${i.nominal && i.nominal.length ? `<details class="pl-nom"><summary>Votos de cada vereador</summary><ul>${i.nominal.map(x => `<li><span>${E(x.nome)}</span><b>${E(x.voto)}</b></li>`).join('')}</ul></details>` : ''}</li>`; }).join('')}</ol>` : ''}
+        ${s && s.itens.length ? `<h2 class="pp-h2">Pauta e resultados</h2><ol class="pl-itens">${s.itens.map(i => { const p = prots.find(x => x.id === i.pid) || {}; return `<li><a href="proposituras.html?id=${encodeURIComponent(i.pid)}"><b>${E(p.numero || '')}</b> ${E(p.ementa || '')}</a>${(() => { const t = window.lgtvSegItem(v, s, i); return t != null ? ` <button type="button" class="tv-mom" onclick="lgtvPular(${t})">▶ Ver este momento (${lgtvFmtSeg(t)})</button>` : ''; })()}${i.resultado ? ` <span class="pl-res ${/Aprovado|derrubado/.test(i.resultado) ? 'ok' : 'er'}">${E(i.resultado)}${i.placar ? ` (${i.placar.sim} × ${i.placar.nao})` : ''}</span>` : ''}${i.nominal && i.nominal.length ? `<details class="pl-nom"><summary>Votos de cada vereador</summary><ul>${i.nominal.map(x => `<li><span>${E(x.nome)}</span><b>${E(x.voto)}</b></li>`).join('')}</ul></details>` : ''}</li>`; }).join('')}</ol>` : ''}
         <div class="acoes"><a class="btn" href="${E(v.url)}" target="_blank" rel="noopener">${I('youtube')} Ver no YouTube</a><a class="btn btn-claro" href="pagina.html?p=tv">${I('esq')} Todos os vídeos</a></div></div>
         <aside class="pp-ficha"><h2>Dados</h2><dl><dt>Publicado</dt><dd>${dBR(v.publicado)}</dd>${v.views != null ? `<dt>Visualizações</dt><dd>${Number(v.views).toLocaleString('pt-BR')}</dd>` : ''}${s ? `<dt>Sessão</dt><dd>${E(s.titulo)}</dd>${Object.keys(s.presenca || {}).length ? `<dt>Presentes</dt><dd>${Object.keys(s.presenca).map(id => E(((comp.vereadores || []).find(x => x.id === id) || {}).nome || '')).join(', ')}</dd>` : ''}` : ''}</dl>
           ${s && s.ata && s.ata.status !== 'rascunho' ? `<button type="button" class="btn btn-claro" onclick="lgcAta && lgcAta('${E(s.id)}')">${I('doc')} Ler a ata</button>` : ''}
@@ -137,6 +142,7 @@
   .tv-play:hover .tv-btn,.tv-play:focus-visible .tv-btn{background:#c4302b}.tv-play:focus-visible{outline:3px solid var(--ouro,#d4a017);outline-offset:3px}
   .tv-info{padding:12px 4px 4px}.tv-info small{display:flex;gap:6px;align-items:center;color:var(--suave,#6b7280);font-size:12.5px}.tv-info small .ic{width:14px;height:14px}.tv-info a{color:inherit;text-decoration:none}.tv-info b{display:block;margin:4px 0;font-size:16px;line-height:1.3}.tv-info p{margin:0;font-size:14px;color:var(--suave,#4b5563)}
   .tv .rodape-tv{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tv-mom{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin:4px 6px 0 0;padding:4px 10px;border-radius:20px;background:#c4302b;color:#fff;font-size:12.5px;font-weight:700}.tv-mom:hover{background:#a52520}
   .tv-grande{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin-bottom:8px}
   .tv-caps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}.tv-caps button{all:unset;cursor:pointer;display:flex;gap:12px;padding:8px 10px;border-radius:8px;width:100%;box-sizing:border-box}.tv-caps button:hover,.tv-caps button:focus-visible{background:var(--creme,#f5f2ea)}.tv-caps time{font-variant-numeric:tabular-nums;font-weight:700;color:#c4302b;min-width:64px}
   .tv-resumo p,.tv-resumo li{font-size:16px;line-height:1.65}.tv-fala{border-left:3px solid var(--ouro,#d4a017);padding-left:16px}.tv-fala h3{font-size:16px;margin:16px 0 6px}

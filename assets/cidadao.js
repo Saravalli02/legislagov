@@ -88,6 +88,44 @@
     const d = ouv(); const i = d.itens.find(x => x.protocolo === prot); i.recurso = { data: new Date().toISOString(), motivo }; i.status = 'aberto'; i.categoria = 'Recurso — ' + (i.categoria || ''); i.resposta = null; lss(OUV, d); consulta(prot);
   };
 
+  /* ================= Tribuna Livre (tribuna.html) ================= */
+  const TLS = 'lgtl_v1';
+  const TL_REG = { ativo: true, tempo: 5, oradores: 2, prazoDias: 2, intervaloDias: 90, texto: 'A Tribuna Livre é o espaço para o cidadão falar durante a sessão ordinária, conforme a Resolução da Câmara que a instituiu. O orador deve respeitar o tema inscrito, o tempo e o Regimento Interno, e responde pelo que disser.' };
+  const cpfOk = v => { const c = String(v || '').replace(/\D/g, ''); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false; let s = 0; for (let i = 0; i < 9; i++) s += +c[i] * (10 - i); let d = (s * 10) % 11 % 10; if (d !== +c[9]) return false; s = 0; for (let i = 0; i < 10; i++) s += +c[i] * (11 - i); return (s * 10) % 11 % 10 === +c[10]; };
+  function montarTribuna() {
+    const app = document.getElementById('tribuna-app'); if (!app) return;
+    const pub = lsj('lgs_site_tribuna_v1', {}) || {}; const r = { ...TL_REG, ...(pub.cfg || {}) }; const agenda = (pub.agenda || []).filter(a => new Date(a.quando) > new Date(Date.now() - 864e5));
+    const lim = new Date(); lim.setDate(lim.getDate() + (+r.prazoDias || 0));
+    const ses = ((lsj('lgpl_v1', { sessoes: [] }) || {}).sessoes || []).filter(s => s.status !== 'encerrada' && new Date(s.quando) > lim && !/solene/i.test(s.tipo || s.titulo || '')).sort((a, b) => new Date(a.quando) - new Date(b.quando)).slice(0, 8);
+    const fmt = q => new Date(q).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }) + ', ' + new Date(q).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    app.innerHTML = `<div class="cab-pag"><div class="wrap">${trilha('<span>Participação</span>', '<span>Tribuna Livre</span>')}<h1>Tribuna Livre</h1><p>Inscreva-se para falar ao Plenário durante a sessão, sobre assunto de interesse da cidade.</p></div></div>
+      <div class="wrap conteudo"><div class="duas-col">
+        <aside class="lateral"><h3>Como funciona</h3><ul class="lista"><li><b>${r.tempo} minutos</b> para cada orador.</li><li>Até <b>${r.oradores} orador(es)</b> por sessão, pela ordem de inscrição.</li><li>Inscrição até <b>${r.prazoDias} dia(s) antes</b> da sessão.</li>${+r.intervaloDias ? `<li>A mesma pessoa pode voltar à Tribuna depois de <b>${r.intervaloDias} dias</b>.</li>` : ''}<li>A Secretaria confere a inscrição e confirma por telefone ou e-mail.</li></ul>
+          <p class="nota">${E(r.texto)}</p>
+          <h3>Próximos oradores</h3>${agenda.length ? `<ul class="tl-agenda">${agenda.map(a => `<li><b>${E(a.nome)}</b>${a.entidade ? ' · ' + E(a.entidade) : ''}<span>${E(a.tema)}</span><small>${E(a.sessao)} · ${new Date(a.quando).toLocaleDateString('pt-BR')}</small></li>`).join('')}</ul>` : '<p class="nota">Nenhum orador confirmado ainda.</p>'}</aside>
+        <div id="tl-corpo">${!r.ativo ? '<div class="aviso">As inscrições para a Tribuna Livre estão suspensas no momento. Fale com a Secretaria da Câmara.</div>' : `
+          <form class="form" id="form-tl"><label>Nome completo *<input name="nome" required autocomplete="name" maxlength="120"></label><label>CPF *<input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label>
+          <label>Telefone / WhatsApp *<input name="telefone" type="tel" required autocomplete="tel" maxlength="20"></label><label>E-mail<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+          <label class="cheio">Endereço (rua, número e bairro) *<input name="endereco" required maxlength="160" autocomplete="street-address"></label>
+          <label class="cheio">Representa alguma entidade? (associação, sindicato, clube…)<input name="entidade" maxlength="120" placeholder="Deixe em branco se fala em nome próprio"></label>
+          <label class="cheio">Tema da fala *<input name="tema" required maxlength="140"></label><label class="cheio">Resumo do que pretende falar *<textarea name="resumo" required rows="5" maxlength="1500"></textarea></label>
+          <label class="cheio">Sessão em que gostaria de falar<select name="sessao"><option value="">A próxima com vaga</option>${ses.map(s => `<option>${E(s.titulo)} — ${E(fmt(s.quando))}</option>`).join('')}</select></label>
+          <label class="cheio ouv-anon"><input type="checkbox" name="decl" required> Declaro que as informações são verdadeiras e que vou respeitar o tempo, o tema inscrito e o Regimento Interno da Câmara.</label>
+          <label class="cheio ouv-anon"><input type="checkbox" name="lgpd" required> Autorizo a Câmara a usar estes dados para a minha inscrição. Só o meu nome e o tema aparecem no site e na sessão.</label>
+          <p class="cheio tl-erro" role="alert" style="color:#842029"></p><div class="cheio"><button class="btn" type="submit">Enviar inscrição</button></div></form>`}
+          ${window.LG_SYNC && LG_SYNC.ativo ? '' : '<div class="aviso" style="margin-top:18px">Versão de demonstração: a inscrição fica neste navegador e aparece no painel da Câmara aberto neste mesmo computador.</div>'}</div></div></div>`;
+    const f = document.getElementById('form-tl'); if (!f) return;
+    f.cpf.oninput = () => { const d = f.cpf.value.replace(/\D/g, '').slice(0, 11); f.cpf.value = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/(\d{3})-?(\d{1,2})$/, '$1-$2').replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/, '$1-$2'); };
+    f.onsubmit = e => { e.preventDefault(); const er = f.querySelector('.tl-erro'); er.textContent = '';
+      if (!cpfOk(f.cpf.value)) { er.textContent = 'Confira o CPF.'; f.cpf.focus(); return; }
+      if (String(f.telefone.value).replace(/\D/g, '').length < 10) { er.textContent = 'Informe o telefone com DDD.'; f.telefone.focus(); return; }
+      const ano = new Date().getFullYear(), rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const it = { id: 'tl' + Date.now().toString(36) + rnd, protocolo: `TL-${ano}-${rnd}`, nome: f.nome.value.trim(), cpf: f.cpf.value.trim(), telefone: f.telefone.value.trim(), email: f.email.value.trim(), endereco: f.endereco.value.trim(), entidade: f.entidade.value.trim(), tema: f.tema.value.trim(), resumo: f.resumo.value.trim(), sessaoDesejada: f.sessao.value, status: 'pendente', data: new Date().toISOString() };
+      const l = lsj(TLS, []); l.push(it); lss(TLS, Array.isArray(l) ? l : [it]);
+      document.getElementById('tl-corpo').innerHTML = `<div class="sucesso ouv-ok"><b>Recebemos sua inscrição na Tribuna Livre.</b><p>Protocolo: <strong class="ouv-prot">${E(it.protocolo)}</strong></p><p>A Secretaria vai conferir e entrar em contato pelo telefone ${E(it.telefone)} para confirmar a data. Quando for confirmada, seu nome aparece em “Próximos oradores”.</p></div>`;
+      scrollTo({ top: 0, behavior: 'smooth' }); };
+  }
+
   /* ================= Leis municipais ================= */
   function montarLeis() {
     const app = document.getElementById('leis-app'); if (!app || !window.lgLeisTodas) return;
@@ -132,7 +170,7 @@
     const l = (d.sessoes || []).filter(s => s.convocacao).sort((a, b) => new Date(b.quando) - new Date(a.quando));
     if (!l.length) { el.innerHTML = ''; return; }
     el.innerHTML = `<h2 class="pp-h2">Pautas e resultados</h2>${l.map(s => `<details class="pl-sessao"${s.status !== 'encerrada' ? ' open' : ''}><summary><b>${E(s.titulo)}</b><span>${new Date(s.quando).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })} · ${new Date(s.quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span><em class="pl-st ${s.status}">${{ convocada: 'Pauta publicada', aberta: 'Em andamento', encerrada: 'Realizada' }[s.status] || ''}</em></summary>
-      <ol class="pl-itens">${s.itens.map(i => { const p = Pr(i.pid); return `<li><a href="proposituras.html?id=${encodeURIComponent(i.pid)}"><b>${E(p.numero || '')}</b> ${E(p.ementa || '')}</a>${i.resultado ? `<span class="pl-res ${/Aprovado|derrubado/.test(i.resultado) ? 'ok' : 'er'}">${E(i.resultado)}${i.placar ? ` (${i.placar.sim} × ${i.placar.nao})` : ''}</span>` : ''}${i.nominal && i.nominal.length ? `<details class="pl-nom"><summary>Votos de cada vereador</summary><ul>${i.nominal.map(v => `<li><span>${E(v.nome)}</span><b>${E(v.voto)}</b></li>`).join('')}</ul></details>` : ''}</li>`; }).join('')}</ol>
+      <ol class="pl-itens">${s.itens.map(i => { const p = Pr(i.pid); return `<li><a href="proposituras.html?id=${encodeURIComponent(i.pid)}"><b>${E(p.numero || '')}</b> ${E(p.ementa || '')}</a>${(() => { const vv = window.lgtvVideoDaSessao && lgtvVideoDaSessao(s), t = vv && window.lgtvSegItem ? lgtvSegItem(vv, s, i) : null; return t != null ? ` <a class="tv-mom" href="video.html?v=${encodeURIComponent(vv.id)}&t=${t}">▶ Ver no vídeo (${lgtvFmtSeg(t)})</a>` : ''; })()}${i.resultado ? `<span class="pl-res ${/Aprovado|derrubado/.test(i.resultado) ? 'ok' : 'er'}">${E(i.resultado)}${i.placar ? ` (${i.placar.sim} × ${i.placar.nao})` : ''}</span>` : ''}${i.nominal && i.nominal.length ? `<details class="pl-nom"><summary>Votos de cada vereador</summary><ul>${i.nominal.map(v => `<li><span>${E(v.nome)}</span><b>${E(v.voto)}</b></li>`).join('')}</ul></details>` : ''}</li>`; }).join('')}</ol>
       ${s.status === 'encerrada' ? `<p class="pl-pres"><b>Presença:</b> ${Object.keys(s.presenca || {}).length} vereadores.</p>` : ''}${(() => { const v = window.lgtvVideoDaSessao && lgtvVideoDaSessao(s); return v ? `<a class="btn" href="video.html?v=${encodeURIComponent(v.id)}">${I('video')} Assistir à sessão</a> ` : ''; })()}${s.ata && s.ata.status !== 'rascunho' ? `<button type="button" class="btn btn-claro" onclick="lgcAta('${E(s.id)}')">${I('doc')} Ler a ata</button>` : ''}</details>`).join('')}`;
   }
   window.lgcMontarPlenario = montarPlenario;
@@ -159,9 +197,10 @@
   .pl-itens{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px}.pl-itens a{color:inherit}.pl-res{display:inline-block;margin-left:8px;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:20px}.pl-res.ok{background:#d9f2e3;color:#1d7a46}.pl-res.er{background:#f8d7da;color:#842029}
   .pl-nom{margin-top:6px}.pl-nom summary{font-size:13px;cursor:pointer}.pl-nom ul{list-style:none;padding:0;margin:6px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 12px;font-size:13.5px}.pl-nom li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--linha,#ddd)}
   .pl-pres{font-size:14px;margin:10px 0}
+  .tl-agenda{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}.tl-agenda li{border-left:3px solid var(--ouro,#b8860b);padding-left:10px}.tl-agenda span{display:block}.tl-agenda small{color:var(--suave,#5b6670)}
   @media(max-width:700px){.lei-em{margin-left:0!important}.ouv-cons dl{grid-template-columns:1fr}}`;
   document.head.appendChild(css);
 
-  document.addEventListener('DOMContentLoaded', () => { montarOuvidoria(); montarLeis(); montarPlenario(); });
-  addEventListener('storage', e => { if (e.key === 'lgpl_v1' || /^legislagov_protocolos/.test(e.key || '')) montarPlenario(); if (e.key === 'lgll_v1') montarLeis(); });
+  document.addEventListener('DOMContentLoaded', () => { montarOuvidoria(); montarLeis(); montarPlenario(); montarTribuna(); });
+  addEventListener('storage', e => { if (e.key === 'lgpl_v1' || /^legislagov_protocolos/.test(e.key || '')) montarPlenario(); if (e.key === 'lgll_v1') montarLeis(); if (e.key === 'lgs_site_tribuna_v1') montarTribuna(); });
 })();

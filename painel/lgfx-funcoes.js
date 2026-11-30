@@ -27,7 +27,7 @@
   const equipe = () => ['adm', 'procurador', 'secretaria'].includes(perfil());
 
   /* ================= telas ================= */
-  const VIEWS = { livro: 'livro', oficios: 'oficios', ouvidoria: 'ouvidoria', relatorio: 'relatorio', respostas: 'verRespostas', calendario: 'calendario', pntp: 'pntp', videos: 'siteVideos' };
+  const VIEWS = { livro: 'livro', oficios: 'oficios', ouvidoria: 'ouvidoria', relatorio: 'relatorio', respostas: 'verRespostas', calendario: 'calendario', pntp: 'pntp', videos: 'siteVideos', tribuna: 'tribuna' };
   function criarView(id) {
     const main = document.querySelector('#app main') || document.querySelector('main'); if (!main || document.getElementById('view-lgfx-' + id)) return;
     main.insertAdjacentHTML('beforeend', `<section class="view lgt lgvr lgfx" id="view-lgfx-${id}" style="display:none"></section>`);
@@ -39,7 +39,7 @@
     if (!VIEWS[k]) return; criarView(k); tela = k; alvo = id || '';
     gotoShared('lgfx-' + k); if (window.lgv31Mark) lgv31Mark(VIEWS[k]); scrollTo(0, 0); desenhar();
   };
-  function desenhar() { const f = { livro: tLivro, oficios: tOficios, ouvidoria: tOuvidoria, relatorio: tRelatorio, respostas: tRespostas, calendario: tCalendario, pntp: tPntp, videos: tVideos }[tela]; if (f && $('#view-lgfx-' + tela)) f($('#view-lgfx-' + tela)); }
+  function desenhar() { const f = { livro: tLivro, oficios: tOficios, ouvidoria: tOuvidoria, relatorio: tRelatorio, respostas: tRespostas, calendario: tCalendario, pntp: tPntp, videos: tVideos, tribuna: tTribuna }[tela]; if (f && $('#view-lgfx-' + tela)) f($('#view-lgfx-' + tela)); }
   const redesenhar = () => { if (tela && $('#view-lgfx-' + tela)?.style.display === 'block') desenhar(); };
 
   /* =====================================================================
@@ -527,6 +527,7 @@
         <label class="lgfx-sw"><input type="checkbox" ${c.youtubeNoticias === false ? '' : 'checked'} ${pode ? '' : 'disabled'} onchange="lgfxYtNoticias(this.checked)"> Publicar os vídeos também em Notícias</label></div>
       ${l.length ? `<div class="lgfx-yt">${l.slice(0, 30).map(v => { const a = aj[v.id] || {}; const auto = window.lgtvResumo ? lgtvResumo({ ...v }) : ''; const sAuto = window.lgtvDataDoVideo ? lgtvDataDoVideo(v) : '';
         return `<article class="lgt-card ${a.oculto ? 'oculto' : ''}"><img src="${esc(v.thumb)}" alt="" loading="lazy"><div><b>${esc(v.titulo)}</b><small>${new Date(v.publicado).toLocaleString('pt-BR')}${v.views != null ? ` · ${Number(v.views).toLocaleString('pt-BR')} visualizações` : ''}</small>
+          <label><span class="lgt-rot">Horário em que o vídeo começa (para o “Ver este momento” de cada item da pauta)</span><input type="time" value="${esc(a.inicio || '')}" ${pode ? '' : 'disabled'} onchange="lgfxYt('${esc(v.id)}','inicio',this.value)"><small class="lgfx-dica">Deixe em branco se a gravação começou na abertura da sessão. Ex.: a sessão abriu às 19:00 e a gravação começou às 18:55 → 18:55.</small></label>
           <label><span class="lgt-rot">Sessão</span><select ${pode ? '' : 'disabled'} onchange="lgfxYt('${esc(v.id)}','sessao',this.value)"><option value="">Automático (pela data ${sAuto ? sAuto.split('-').reverse().join('/') : ''})</option>${sessoes.map(x => `<option value="${x.id}" ${a.sessao === x.id ? 'selected' : ''}>${esc(x.titulo)} · ${new Date(x.quando).toLocaleDateString('pt-BR')}</option>`).join('')}</select></label>
           <label><span class="lgt-rot">Resumo no site ${a.resumo ? '(editado)' : '(automático)'}</span><textarea rows="4" ${pode ? '' : 'disabled'} onchange="lgfxYt('${esc(v.id)}','resumo',this.value)">${esc(a.resumo || auto)}</textarea></label>
           ${blocoFala(v, a, d, pode)}
@@ -554,12 +555,77 @@
   window.lgfxYtNoticias = v => { const c = ler('lgt_site_cfg_v1', {}) || {}; c.youtubeNoticias = !!v; gravar('lgt_site_cfg_v1', c); UI().aviso(v ? 'Os vídeos aparecem também em Notícias.' : 'Os vídeos não aparecem mais em Notícias.'); };
 
   /* =====================================================================
+     10) TRIBUNA LIVRE — Comunicação › Tribuna Livre
+     O cidadão se inscreve pelo site (tribuna.html). A Secretaria confere, aprova para uma sessão
+     ou recusa com motivo. Os aprovados aparecem no site (só nome e tema). As regras ficam editáveis
+     aqui (tempo, oradores por sessão, prazo, intervalo) conforme a Resolução da Câmara.
+     ===================================================================== */
+  const TL = 'lgtl_v1', TLP = 'lgs_site_tribuna_v1';
+  const TL_PADRAO = { ativo: true, tempo: 5, oradores: 2, prazoDias: 2, intervaloDias: 90, texto: 'A Tribuna Livre é o espaço para o cidadão falar durante a sessão ordinária, conforme a Resolução da Câmara que a instituiu. O orador deve respeitar o tema inscrito, o tempo e o Regimento Interno, e responde pelo que disser.' };
+  const tlCfg = () => ({ ...TL_PADRAO, ...((ler(TLP, {}) || {}).cfg || {}) });
+  const tlLista = () => { const l = ler(TL, []); return Array.isArray(l) ? l : []; };
+  const tlSessoes = () => (window.lgplDados ? lgplDados().sessoes : []).filter(s => new Date(s.quando) > new Date(Date.now() - 864e5)).sort((a, b) => new Date(a.quando) - new Date(b.quando));
+  function tlPublicar() { const pub = ler(TLP, {}) || {}; const ses = window.lgplDados ? lgplDados().sessoes : [];
+    pub.agenda = tlLista().filter(i => i.status === 'aprovada').map(i => { const s = ses.find(x => x.id === i.sessaoId) || {}; const n = String(i.nome || '').trim().split(/\s+/); return { nome: n.length > 1 ? n[0] + ' ' + n[n.length - 1] : n[0], tema: i.tema, entidade: i.entidade || '', sessao: s.titulo || '', quando: s.quando || i.sessaoQuando || '' }; })
+      .filter(x => x.quando && new Date(x.quando) > new Date(Date.now() - 864e5)).sort((a, b) => new Date(a.quando) - new Date(b.quando));
+    pub.cfg = tlCfg(); gravar(TLP, pub); }
+  let abaTL = 'pendentes';
+  function tTribuna(el) {
+    const l = tlLista().slice().sort((a, b) => String(b.data).localeCompare(String(a.data))), c = tlCfg(), pode = equipe();
+    const pend = l.filter(i => !i.status || i.status === 'pendente'), apr = l.filter(i => i.status === 'aprovada'), out = l.filter(i => ['recusada', 'realizada', 'cancelada'].includes(i.status));
+    const lista = abaTL === 'pendentes' ? pend : abaTL === 'aprovadas' ? apr : out; const ses = window.lgplDados ? lgplDados().sessoes : [];
+    el.innerHTML = cab('Tribuna Livre', 'Inscrições feitas pelo site para falar na sessão', `<a class="lgt-btn" href="../tribuna.html" target="_blank" rel="noopener">${ic('externo')} Ver no site</a>`) +
+      regra(`Regras em uso: ${c.oradores} orador(es) por sessão, ${c.tempo} minutos cada, inscrição até ${c.prazoDias} dia(s) antes da sessão e o mesmo cidadão só pode voltar depois de ${c.intervaloDias} dias. Confira com a Resolução que instituiu a Tribuna Livre e ajuste abaixo.`) +
+      `<div class="lgvr-kpis"><div><b>${pend.length}</b><span>esperando análise</span></div><div><b>${apr.length}</b><span>aprovadas</span></div><div><b>${l.filter(i => i.status === 'realizada').length}</b><span>já falaram</span></div></div>
+      <div class="lgf-abas" role="tablist">${[['pendentes', 'Esperando análise', pend.length], ['aprovadas', 'Aprovadas', apr.length], ['outras', 'Recusadas e realizadas', out.length]].map(([k, n, q]) => `<button type="button" role="tab" aria-selected="${abaTL === k}" onclick="lgfxAbaTL('${k}')">${n} <b>${q}</b></button>`).join('')}</div>
+      ${lista.length ? `<div class="lgt-tabela-wrap"><table class="lgt-tabela"><thead><tr><th>Protocolo</th><th>Quem</th><th>Tema</th><th>Sessão</th><th class="acoes-col"></th></tr></thead><tbody>${lista.map(i => { const s = ses.find(x => x.id === i.sessaoId); return `<tr><td><b>${esc(i.protocolo)}</b><small>${dBR(i.data)}</small></td>
+        <td>${esc(i.nome)}<small>${esc(i.telefone || '')}${i.entidade ? ' · ' + esc(i.entidade) : ''}</small></td><td><b>${esc(i.tema)}</b><small>${esc(String(i.resumo || '').slice(0, 140))}</small></td>
+        <td>${s ? esc(s.titulo) + '<small>' + new Date(s.quando).toLocaleDateString('pt-BR') + '</small>' : i.sessaoDesejada ? '<small>pediu: ' + esc(i.sessaoDesejada) + '</small>' : '—'}${i.status === 'recusada' && i.motivo ? '<small>Motivo: ' + esc(i.motivo) + '</small>' : ''}</td>
+        <td class="acoes-col"><button class="lgt-mini" type="button" onclick="lgfxTL('${esc(i.id)}')">${pode && (i.status === 'pendente' || !i.status || i.status === 'aprovada') ? 'Analisar' : 'Ver'}</button></td></tr>`; }).join('')}</tbody></table></div>`
+      : `<p class="lgt-p">${abaTL === 'pendentes' ? 'Nenhuma inscrição esperando. As inscrições feitas no site aparecem aqui.' : 'Nada aqui.'}</p>`}
+      <details class="lgt-card" style="margin-top:16px" ${pode ? '' : 'hidden'}><summary><b>Regras da Tribuna Livre (aparecem no site)</b></summary>
+        <div class="lgt-campos" style="padding:12px 0"><label><span>Inscrições abertas no site</span><select id="tl-at"><option value="1" ${c.ativo ? 'selected' : ''}>Sim</option><option value="0" ${c.ativo ? '' : 'selected'}>Não (suspensas)</option></select></label>
+        <label><span>Minutos por orador</span><input id="tl-tp" type="number" min="1" max="60" value="${c.tempo}"></label><label><span>Oradores por sessão</span><input id="tl-or" type="number" min="1" max="20" value="${c.oradores}"></label>
+        <label><span>Inscrição até quantos dias antes da sessão</span><input id="tl-pz" type="number" min="0" max="30" value="${c.prazoDias}"></label><label><span>Dias até o mesmo cidadão falar de novo</span><input id="tl-iv" type="number" min="0" max="365" value="${c.intervaloDias}"></label>
+        <label class="cheio"><span>Texto das regras (cite a Resolução)</span><textarea id="tl-tx" rows="4">${esc(c.texto)}</textarea></label></div>
+        <button class="lgt-btn primario" type="button" onclick="lgfxTLRegras()">Salvar regras</button></details>`;
+  }
+  window.lgfxAbaTL = k => { abaTL = k; desenhar(); };
+  window.lgfxTLRegras = function () { if (!equipe()) return; const pub = ler(TLP, {}) || {};
+    pub.cfg = { ativo: $('#tl-at').value === '1', tempo: Math.max(1, +$('#tl-tp').value || 5), oradores: Math.max(1, +$('#tl-or').value || 2), prazoDias: Math.max(0, +$('#tl-pz').value || 0), intervaloDias: Math.max(0, +$('#tl-iv').value || 0), texto: $('#tl-tx').value.trim() || TL_PADRAO.texto };
+    gravar(TLP, pub); tlPublicar(); UI().aviso('Regras salvas e publicadas no site.'); desenhar(); };
+  window.lgfxTL = function (id) {
+    const i = tlLista().find(x => x.id === id); if (!i) return; const pode = equipe() && (i.status === 'pendente' || !i.status || i.status === 'aprovada'); const c = tlCfg();
+    const ses = tlSessoes(); const cont = sid => tlLista().filter(x => x.status === 'aprovada' && x.sessaoId === sid && x.id !== id).length;
+    const ultima = tlLista().filter(x => x.id !== id && x.status === 'realizada' && String(x.cpf || '').replace(/\D/g, '') && String(x.cpf).replace(/\D/g, '') === String(i.cpf || '').replace(/\D/g, '')).sort((a, b) => String(b.realizadaEm).localeCompare(String(a.realizadaEm)))[0];
+    const fone = String(i.telefone || '').replace(/\D/g, ''), wa = fone.length >= 10 ? 'https://wa.me/' + (fone.length > 11 ? fone : '55' + fone) : '';
+    UI().abrirModal(`<form class="lgt-form" novalidate><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Tribuna Livre · ${esc(i.protocolo)}</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
+      <div class="lgvr-det"><p class="lgvr-tipo-l">${dBR(i.data)} · ${esc(i.nome)} · CPF ${esc(i.cpf || '—')} · ${esc(i.telefone || '')}${i.email ? ' · ' + esc(i.email) : ''}</p>
+      <p class="lgt-p">${esc(i.endereco || '')}${i.entidade ? '<br>Representa: <b>' + esc(i.entidade) + '</b>' : ''}</p><h3>${esc(i.tema)}</h3><p class="lgt-p">${esc(i.resumo || '').replace(/\n/g, '<br>')}</p>
+      ${i.sessaoDesejada ? `<p class="lgt-p">Sessão que pediu: <b>${esc(i.sessaoDesejada)}</b></p>` : ''}${ultima ? `<p class="lgt-p" style="color:#e2aa1c">⚠️ Já falou na Tribuna em ${dBR(ultima.realizadaEm)} (intervalo mínimo: ${c.intervaloDias} dias).</p>` : ''}</div>
+      ${pode ? `<div class="lgt-campos"><label class="cheio"><span>Sessão em que vai falar</span><select name="ses"><option value="">— escolha —</option>${ses.map(s => `<option value="${esc(s.id)}" ${i.sessaoId === s.id ? 'selected' : ''}>${esc(s.titulo)} · ${new Date(s.quando).toLocaleDateString('pt-BR')} (${cont(s.id)}/${c.oradores} oradores)</option>`).join('')}</select></label>
+        <label class="cheio"><span>Motivo (se recusar)</span><input name="mot" maxlength="200" placeholder="Ex.: fora do prazo; tema de interesse particular; vagas da sessão preenchidas"></label></div>` : ''}
+      <p class="lgt-erro" role="alert"></p><div class="lgt-modal-rod">${wa ? `<a class="lgt-btn" target="_blank" rel="noopener" href="${wa}?text=${encodeURIComponent('Olá, ' + String(i.nome).split(' ')[0] + '! Aqui é da Câmara Municipal sobre a sua inscrição na Tribuna Livre (' + i.protocolo + ').')}">WhatsApp</a>` : ''}
+        <button type="button" class="lgt-btn" onclick="lgtFechar()">Fechar</button>${pode ? `<button type="button" class="lgt-btn" onclick="lgfxTLAcao('${esc(id)}','recusada')">Recusar</button>${i.status === 'aprovada' ? `<button type="button" class="lgt-btn" onclick="lgfxTLAcao('${esc(id)}','realizada')">Já falou</button>` : ''}<button type="button" class="lgt-btn primario" onclick="lgfxTLAcao('${esc(id)}','aprovada')">${i.status === 'aprovada' ? 'Trocar a sessão' : 'Aprovar'}</button>` : ''}</div></form>`);
+  };
+  window.lgfxTLAcao = function (id, st) {
+    if (!equipe()) return; const f = $('#lgt-modal form'); const l = tlLista(); const i = l.find(x => x.id === id); if (!i) return; const c = tlCfg();
+    if (st === 'aprovada') { const sid = f.ses.value; if (!sid) { f.querySelector('.lgt-erro').textContent = 'Escolha a sessão.'; return; }
+      const ja = l.filter(x => x.status === 'aprovada' && x.sessaoId === sid && x.id !== id).length; if (ja >= c.oradores) { f.querySelector('.lgt-erro').textContent = `Esta sessão já tem ${ja} orador(es) (limite ${c.oradores}).`; return; }
+      const s = (window.lgplDados ? lgplDados().sessoes : []).find(x => x.id === sid) || {}; i.sessaoId = sid; i.sessaoQuando = s.quando || ''; }
+    if (st === 'recusada') { const m = f.mot ? f.mot.value.trim() : ''; if (!m) { f.querySelector('.lgt-erro').textContent = 'Escreva o motivo da recusa.'; return; } i.motivo = m; }
+    if (st === 'realizada') i.realizadaEm = new Date().toISOString();
+    i.status = st; i.analisadoPor = (usuario() || {}).nome || ''; i.analisadoEm = new Date().toISOString();
+    gravar(TL, l); tlPublicar(); UI().fecharModal(); UI().aviso(st === 'aprovada' ? 'Inscrição aprovada. Avise o cidadão pelo WhatsApp.' : st === 'recusada' ? 'Inscrição recusada.' : 'Registrado.'); window.lgavAtualizar && lgavAtualizar(); desenhar(); };
+
+  /* =====================================================================
      pendências para o sino (Transparência, Ouvidoria/e-SIC)
      ===================================================================== */
   window.lgfxPendencias = function () {
     const out = [];
     if (false) try { calendario().filter(x => x.prox && x.dias <= 7).forEach(x => out.push({ dest: ['area:transparencia'], chave: `cal:${x.id}:${x.prox.toISOString().slice(0, 10)}`, titulo: `Publicar: ${x.nome}`, texto: x.base, prazo: { cor: x.cor, txt: x.dias < 0 ? `atrasado desde ${dBR(x.prox.toISOString())}` : x.dias === 0 ? 'vence hoje' : `vence em ${x.dias} dias`, cfg: { nome: x.nome } }, acao: "lgfxAbrir('calendario')", area: 'transparencia' })); } catch (e) { }
     try { ouv().itens.filter(i => i.status !== 'respondido').forEach(i => { const pz = prazoOuv(i); out.push({ dest: ['perfil:secretaria', 'perfil:procurador'], chave: `ouv:${i.protocolo}`, titulo: `${i.canal === 'esic' ? 'Pedido de informação' : 'Ouvidoria'}: ${i.protocolo}`, texto: i.assunto, prazo: pz ? { ...pz, cfg: { nome: 'Resposta' } } : null, acao: "lgfxAbrir('ouvidoria')", area: 'legislativo' }); }); } catch (e) { }
+    try { tlLista().filter(i => !i.status || i.status === 'pendente').forEach(i => out.push({ dest: ['perfil:secretaria', 'perfil:procurador'], chave: `tl:${i.id}`, titulo: `Tribuna Livre: ${i.nome}`, texto: i.tema, abrir: () => window.lgfxAbrir && lgfxAbrir('tribuna') })); } catch (e) { }
     return out;
   };
 

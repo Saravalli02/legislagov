@@ -49,7 +49,7 @@ LOCAIS = re.compile(r"^(site_(tema|fonte|cookies|contraste)|lg_contraste|lgv31_.
 PUBLICAS = re.compile(r"^(lg_seed_perfis_v2|lgv_camara_v1|lgv11_agenda_v1|lgt_site_noticias_v1|lgt_transp_v1|lgt_publicadores_v1|lgt_site_cfg_v1|"
                       r"lgs_site_[a-z]+_v1|lgpl_v1|lgll_v1|legislagov_protocolos_v2_.*|lgo_v1)$")
 # o site pode acrescentar itens (não pode ler o conteúdo completo)
-ENVIO_PUBLICO = {"lgo_v1", "site_mensagens", "site_inscricoes", "lgc_inscricoes_v1"}
+ENVIO_PUBLICO = {"lgo_v1", "site_mensagens", "site_inscricoes", "lgc_inscricoes_v1", "lgtl_v1"}
 # só administrador / Procuradoria gravam
 SO_GESTOR = {"lgt_areas_v1", "lg_ips_confiaveis_v1"}
 CAMPOS_PESSOAIS = {"nome", "email", "telefone", "cpf", "endereco", "anexo", "anexos", "arquivo", "contato", "ip", "origemIp"}
@@ -1528,6 +1528,8 @@ def _regra(chave, q):
         return q.gestor
     if chave == "lgf_v1":
         return q.edita("financeiro")
+    if chave in ("lgtl_v1", "lgs_site_tribuna_v1"):   # Tribuna Livre: Secretaria (legislativo) aprova e publica a agenda
+        return q.edita("legislativo", "site") or q.presidente
     if chave in ("lgt_site_noticias_v1", "lgt_site_cfg_v1") or re.fullmatch(r"lgs_site_[a-z]+_v1", chave):
         return q.edita("site")
     if chave == "lgt_transp_v1":
@@ -1820,6 +1822,14 @@ def envio_publico(camara, chave, itens, ip):
     else:
         atual = atual if isinstance(atual, list) else []
         for it in itens:
+            if chave == "lgtl_v1":   # Tribuna Livre: o site só inscreve; aprovação é da Secretaria
+                if not isinstance(it, dict):
+                    continue
+                it = {k: str(it.get(k, ""))[:1500] for k in ("id", "protocolo", "nome", "cpf", "telefone", "email", "endereco", "entidade", "tema", "resumo", "sessaoDesejada", "data")}
+                it["status"] = "pendente"
+                it["origemIp"] = ip
+                if any(isinstance(x, dict) and x.get("id") == it["id"] for x in atual):
+                    continue
             if it not in atual:
                 atual.append(it)
     gravar(camara, chave, json.dumps(atual, ensure_ascii=False), None, "site")
