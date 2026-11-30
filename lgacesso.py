@@ -175,7 +175,7 @@ def painel(c):
     return out
 
 
-TIPOS = {"restaurante": "Restaurante", "acougue": "Açougue"}
+TIPOS = {"restaurante": "Restaurante (pizzaria, lanchonete, bar…)", "acougue": "Comércio (açougue, mercearia, papelaria…)"}
 
 
 def _tipo(r):

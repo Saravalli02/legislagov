@@ -256,7 +256,7 @@ function gruposSist(){
     if(g==='sites')return `<h2 class="g-tit">${t}</h2><div class="sites">${l.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`;
     return `<h2 class="g-tit">${t}</h2><div class="sist">${l.map(cartaoSist).join('')}</div>`}).join('')}
 
-const ABAS_C=[['legislagov','em-camara.png','LegislaGov'],['restaurante','em-restaurante.png','GR Restaurante'],['acougue','em-acougue.png','GR Açougue'],['rural','em-rural.png','GR Rural'],['admin','⚙️','Administração']];
+const ABAS_C=[['legislagov','em-camara.png','LegislaGov'],['restaurante','em-restaurante.png','GR Restaurante'],['acougue','em-acougue.png','GR Comércio'],['rural','em-rural.png','GR Rural'],['admin','⚙️','Administração']];
 let ABA=(()=>{try{return localStorage.getItem('lgc-aba')||'legislagov'}catch(e){return 'legislagov'}})();
 function painelAdmin(ativas,velhas){return `<h2>Administração</h2>
     ${cartaoAdmin()}
@@ -277,7 +277,7 @@ function painelSist(k){const S_=id=>P.sistemas.find(x=>x.id===id);
     ${st.length?`<h2 class="g-tit">Sites</h2><div class="sites">${st.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`:''}`}
   if(k==='rural'){const x=S_('rural');return `<p class="sub">App das hortas e produtores: vendedores, pedidos e entregas.</p><div class="sist">${x?cartaoSist(x):''}</div>`}
   const nm=k==='acougue'?'açougue':'restaurante',x=S_(k)||{cor:'#d32f2f'};
-  return `<p class="sub">Tudo do GR ${k==='acougue'?'Açougue':'Restaurante'} num lugar só. Ao abrir o caixa, você escolhe <b>em qual comércio</b> entrar — ou cria um <b>ambiente de teste vazio</b>.</p>
+  return `<p class="sub">${k==='acougue'?'Caixa de balcão para <b>açougue, mercearia, padaria, papelaria, hortifrúti, loja e pet shop</b> — o tipo é escolhido no primeiro acesso e ajusta nome, categorias e ícones.':'Restaurante, pizzaria, lanchonete, bar e cafeteria (o tipo é escolhido no primeiro acesso).'} Ao abrir o caixa, você escolhe <b>em qual comércio</b> entrar — ou cria um <b>ambiente de teste vazio</b>.</p>
   <div class="tiles" style="--cor:${esc(x.cor||'#d32f2f')}">
     ${TILE('caixa','🧾','Abrir o caixa','Escolha o comércio ou um teste vazio','prim')}
     ${k==='restaurante'?TILE('garcom','📱','App do garçom','Link e QR code de cada comércio'):TILE('pedido','📱','Pedido digital','Link de cada açougue')}
@@ -642,7 +642,7 @@ const SISINFO=[['camara','LegislaGov Câmara','em-camara.png','#22b8e6','Cada C�
   ['rural','GR Rural','em-rural.png','#3fae4f','Cada horta é um cliente. O administrador da horta e os vendedores aparecem embaixo.'],
   ['restaurante','GR Restaurante / Açougue','em-restaurante.png','#d32f2f','Base única: cada cliente é um restaurante ou um açougue, com os próprios dados. Quem compra entra com usuário e senha criados aqui.'],
   ['email','Painel de e-mails','em-email.png','#7a4fd6','Cada órgão é um cliente.']];
-const TIPOCOM={restaurante:'Restaurante',acougue:'Açougue'};
+const TIPOCOM={restaurante:'Restaurante',acougue:'Comércio'};
 let SISABA=(()=>{try{return localStorage.getItem('lg-central-sis')||'camara'}catch(e){return 'camara'}})();
 const chave=(on,txt,cl)=>`<button type="button" class="sw ${cl||''}" role="switch" aria-checked="${on}"><i></i>${txt||(on?'Ativo':'Bloqueado')}</button>`;
 async function carregarSistemas(){

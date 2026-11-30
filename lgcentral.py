@@ -605,7 +605,7 @@ def rota(h, metodo):
                 if acao == "admin/rest/teste" and metodo == "POST":
                     tipo = corpo.get("tipo") if corpo.get("tipo") in lgacesso.TIPOS else "restaurante"
                     from datetime import datetime as _dt
-                    nome = "Teste " + {"acougue": "açougue", "restaurante": "restaurante"}.get(tipo, tipo) + " " + _dt.now(lgassin.BR).strftime("%d/%m %H:%M")
+                    nome = "Teste " + {"acougue": "comércio", "restaurante": "restaurante"}.get(tipo, tipo) + " " + _dt.now(lgassin.BR).strftime("%d/%m %H:%M")
                     cod, r = lgacesso.salvar_cliente(ac, {"sistema": "restaurante", "nome": nome, "tipo": tipo, "responsavel": "GR (teste)", "obs": "ambiente de teste"})
                     if cod != 200:
                         return _resp(h, cod, r)
