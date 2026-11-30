@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v81">
+<meta name="lg-versao" content="lg-v82">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -3629,7 +3629,7 @@ function gRender(){
   if(g.tela==='mesas')h+=gMesas();
   else if(g.tela==='mesa')h+=gMesa();
   else if(g.tela==='carrinho')h+=gCarrinho();
-  else if(g.tela==='fechar')h+=gFechar();
+  else if(g.tela==='fechar'){g.tela='mesa';h+=gConta()}   /* garçom não fecha mesa: só o caixa recebe */
   return h;
 }
 function gLogin(){const gs=S.config.garcons||[];
@@ -3704,7 +3704,7 @@ function gConta(){const n=g.mesa,m=mesa(n),its=m.itens||[],tot=totItens(its);
   <div class="total"><span>Total</span><span>${brl(tot)}</span></div></div>
   ${m.conta?`<div class="aviso" style="margin-top:10px">🧾 Conta pedida por ${esc(m.conta.por)} às ${hr(m.conta.hora)}.</div>`:''}
   <button class="btn pri big" style="margin-top:12px" onclick="gPedirConta()">🖨️ Pedir conta — imprime no caixa</button>
-  <button class="btn acc big" style="margin-top:8px" onclick="st.pag=null;st.cpf='';st.nota=false;gGo('fechar')">💳 Fechar pelo app (maquininha)</button>
+  <p style="margin:10px 2px 0;color:var(--mut);font-size:.9rem;text-align:center">💳 O pagamento e o fechamento da mesa são feitos no caixa.</p>
   ${(m.pedidos||[]).length?`<h3 style="margin-top:18px">Pedidos enviados</h3>${m.pedidos.slice().reverse().map(p=>`<div class="pedlog"><b>${hr(p.hora)} · ${esc(p.por)}</b> — ${p.itens.map(i=>i.qtd+'x '+esc(i.nome)+(i.obs?` <span class="obs-it">📝 ${esc(i.obs)}</span>`:'')).join(', ')}${p.obs?`<br><i>📝 ${esc(p.obs)}</i>`:''}</div>`).join('')}`:''}</div>`;
   return h}
 function resumoHtml(n,titulo){const its=mesa(n).itens||[],pg=mesa(n).pagos||[];return `<div class="cupom">${cupomCab()}<hr><div class="c tk-n">${titulo||'FECHAMENTO DE CONTA'}</div>${isDel(n)&&mesa(n).tipo!=='local'?'<div class="c tk-v">PARA VIAGEM</div>':''}<div class="c">${esc(rotulo(n))} · ${dt(new Date().toISOString())}${mesa(n).garcom?'<br>Garçom: '+esc(mesa(n).garcom):''}</div><hr>${tabelaItens(its)}${pg.length?`<hr><div class="c">JÁ PAGO</div><table>${pg.map(i=>`<tr><td><s>${fq(i)} ${esc(i.nome)}</s></td><td class="n"><s>${brl(vIt(i))}</s></td></tr>`).join('')}<tr><td>Total já pago</td><td class="n">${brl(totItens(pg))}</td></tr></table>`:''}<hr>
@@ -3720,7 +3720,7 @@ function gFechar(){const n=g.mesa,its=mesa(n).itens||[],tot=totItens(its);
   ${st.pag==='Dinheiro'?blocoTroco(tot):''}${blocoCPF()}
   <label class="chk"><input type="checkbox" ${g.imprimirCaixa?'checked':''} onchange="g.imprimirCaixa=this.checked"><span>Imprimir o recibo no caixa</span></label>
   <button class="btn ok big" style="margin-top:12px" ${st.pag?'':'disabled'} onclick="gFinalizar()">✅ Pagamento aprovado — Finalizar</button></div>`}
-async function gFinalizar(){const u=gUser(),n=g.mesa;
+async function gFinalizar(){if(GARCOM)return toast('O fechamento da mesa é feito no caixa.');const u=gUser(),n=g.mesa;
   const v=await fecharComanda(n,{pag:st.pag,cpf:st.cpf,nota:st.nota,por:u.nome});if(!v)return;
   if(g.imprimirCaixa)put('fila',uid(),{tipo:'recibo',rotulo:v.rotulo,por:u.nome,html:cupomVenda(v),ts:Date.now()});
   g.carts[n]={};saveCarts();gGo('mesas');
