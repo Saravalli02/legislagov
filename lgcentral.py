@@ -639,18 +639,19 @@ def rota(h, metodo):
                     cod = lgacesso.ponte_criar(ac, s["usuario"], cli)
                     _log(c, s["usuario"], "Entrou no caixa pelo suporte", k["nome"], ip)
                     app = str(corpo.get("app") or "")
-                    base = "https://acougue.grsoftware.com.br/" if (k["tipo"] or "") == "acougue" else "https://restaurante.grsoftware.com.br/"
+                    base = ("https://papelaria.grsoftware.com.br/" if "papelaria" in (k["nome"] or "").lower() else "https://acougue.grsoftware.com.br/") if (k["tipo"] or "") == "acougue" else "https://restaurante.grsoftware.com.br/"
                     return _resp(h, 200, {"ok": True, "url": base + "?entrar=" + cod, "nome": k["nome"]})
                 if acao == "admin/rest/teste" and metodo == "POST":
-                    tipo = corpo.get("tipo") if corpo.get("tipo") in lgacesso.TIPOS else "restaurante"
+                    pap = corpo.get("tipo") == "papelaria"   # papelaria = comércio aberto no endereço papelaria.
+                    tipo = "acougue" if pap else (corpo.get("tipo") if corpo.get("tipo") in lgacesso.TIPOS else "restaurante")
                     from datetime import datetime as _dt
-                    nome = "Teste " + {"acougue": "comércio", "restaurante": "restaurante"}.get(tipo, tipo) + " " + _dt.now(lgassin.BR).strftime("%d/%m %H:%M")
+                    nome = "Teste " + ("papelaria" if pap else {"acougue": "comércio", "restaurante": "restaurante"}.get(tipo, tipo)) + " " + _dt.now(lgassin.BR).strftime("%d/%m %H:%M")
                     cod, r = lgacesso.salvar_cliente(ac, {"sistema": "restaurante", "nome": nome, "tipo": tipo, "responsavel": "GR (teste)", "obs": "ambiente de teste"})
                     if cod != 200:
                         return _resp(h, cod, r)
                     lgassin.renovar(ac, r["id"], "cortesia")
                     p = lgacesso.ponte_criar(ac, s["usuario"], r["id"])
-                    base = "https://acougue.grsoftware.com.br/" if tipo == "acougue" else "https://restaurante.grsoftware.com.br/"
+                    base = "https://papelaria.grsoftware.com.br/" if pap else "https://acougue.grsoftware.com.br/" if tipo == "acougue" else "https://restaurante.grsoftware.com.br/"
                     _log(c, s["usuario"], "Criou ambiente de teste", nome, ip)
                     return _resp(h, 200, {"ok": True, "url": base + "?entrar=" + p, "nome": nome, "cliente": r["id"]})
             if acao in ("admin/assin/venda", "admin/assin/renovar") and metodo == "POST":

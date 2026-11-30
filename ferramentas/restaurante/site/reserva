@@ -78,7 +78,7 @@ function tela(){const L=D.loja;
       ${p.porKg?'<div class="pr peso">Por peso · paga na retirada</div>':`<div class="pr">${brl(p.preco)}</div>`}
       <div class="rs ${ac?'acabou':p.resta<=3?'pouco':''}">${ac?'Acabou':p.resta<=3?`Só restam ${p.resta}`:`Disponíveis: ${p.resta}`}</div></div>
       ${ac?'':`<div class="qt">${q?`<button onclick="mudar('${p.id}',-1)" aria-label="Menos">−</button><span>${q}</span>`:''}<button class="mais" onclick="mudar('${p.id}',1)" aria-label="Mais" ${q>=p.resta?'disabled':''}>+</button></div>`}</div>`}).join('')}
-    <p class="rod">Pedido digital · GR Açougue</p></main>
+    <p class="rod">Pedido digital · GR Software</p></main>
   ${D.ativo&&nItens()?`<div class="barra"><div class="q"><b>${nItens()} item(ns)</b><small>${fixo()?brl(fixo())+(temPeso()?' + itens por peso':''):'Itens por peso: paga na retirada'}</small></div><button class="bt" onclick="abrirForm()">Reservar →</button></div>`:''}`}
 function resumo(){return D.produtos.filter(p=>car[p.id]).map(p=>`${car[p.id]}× ${esc(p.nome)} ${p.porKg?'<small style="color:var(--mut)">(por peso)</small>':'— '+brl(p.preco*car[p.id])}`).join('<br>')}
 function abrirForm(){$('#fc').innerHTML=`<h2>Confirmar reserva</h2><div class="res">${resumo()}${fixo()?`<br><b>Valor fixo: ${brl(fixo())}</b>`:''}${temPeso()?'<br><small>Os itens por peso são pesados e cobrados na retirada.</small>':''}</div>

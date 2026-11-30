@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v83">
+<meta name="lg-versao" content="lg-v84">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -621,11 +621,26 @@ header .logo img.lg-pilar{position:static!important;inset:auto!important;width:1
 @media(max-width:800px){.aulas-g{grid-template-columns:1fr!important}}
 .pc-t{width:100%;border-collapse:collapse}.pc-t th{text-align:left;font-size:.78rem;color:var(--mut);text-transform:uppercase;padding:6px}.pc-t td{padding:8px 6px;border-top:1px solid var(--line)}.pc-t .n{text-align:right;white-space:nowrap}
 .pc-d{cursor:pointer}.pc-d:hover{background:#0000000a}.pc-d small{color:var(--mut)}.pc-x{background:#0000000a;padding:8px 10px!important}.pc-tot td{font-weight:800;border-top:2px solid var(--txt)!important}
+/* papelaria */
+.pap img.lg-pilar{filter:hue-rotate(185deg) saturate(1.1)}
+.pap-serv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}.pap-serv>span{font-weight:800;font-size:.85rem;color:var(--mut);margin-right:4px}
+.pap-serv .btn{padding:6px 10px;font-size:.85rem;display:inline-flex;gap:6px;align-items:center}.pap-serv .btn b{font-size:.8rem;opacity:.75}
+.pap-ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.pap-l{margin:0}.pap-lc{display:flex;gap:12px;align-items:center}.pap-lc>span{font-size:2rem}.pap-lc small{display:block;color:var(--mut)}
+.pap-lt{display:flex;gap:12px;margin:12px 0 6px}.pap-lt>div{flex:1;background:#0000000a;border-radius:12px;padding:8px 12px}.pap-lt small{display:block;color:var(--mut);font-size:.75rem}.pap-lt b{font-size:1.25rem}
+.pap-falta{color:#b45309;font-weight:700;font-size:.85rem;margin:6px 0}.pap-ok{color:#15803d;font-weight:700;font-size:.85rem;margin:6px 0}.pap-la{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pap-la .btn{padding:7px 10px;font-size:.85rem}
+.pap-li{max-height:300px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}.pap-lr{display:grid;grid-template-columns:1fr 70px 90px auto;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}
+.pap-lr input{padding:6px;text-align:center}.pap-lr b{text-align:right}.pap-lr .btn{padding:4px 9px}.pap-ltot{text-align:right;margin-top:8px;font-size:1.1rem}.pap-colar{margin:12px 0;border:1px dashed var(--line);border-radius:12px;padding:8px 12px}
+.pap-colar summary{cursor:pointer;font-weight:700}.pap-colar textarea{width:100%;margin:8px 0}.pap-nao{margin:4px 0 0;padding-left:18px;font-size:.88rem}.pap-fx{display:block;color:var(--mut)}
 </style>
 <script>/* LegislaGov Açougue: mesmo sistema, cores amarelas (troca os vermelhos do tema) */
-(function(){var a=/^\/acougue/i.test(location.pathname)||/^acougue\./i.test(location.hostname)||/[#?&]acougue\b/i.test(location.href),t=null;
-try{if(localStorage.getItem('lg-tok'))t=localStorage.getItem('lg-tipo')}catch(e){}
+(function(){var ph=/^papelaria\./i.test(location.hostname)||/[#?&]papelaria\b/i.test(location.href),a=ph||/^\/acougue/i.test(location.pathname)||/^acougue\./i.test(location.hostname)||/[#?&]acougue\b/i.test(location.href),t=null,sg=null;
+try{if(localStorage.getItem('lg-tok'))t=localStorage.getItem('lg-tipo');sg=localStorage.getItem('lg-seg')}catch(e){}
 var acg=t==='acougue'||t==='restaurante'?t==='acougue':a;window.LG_ACG=acg;if(!acg)return;document.documentElement.classList.add('acg');
+var pap=sg?sg==='papelaria':ph;window.LG_PAP=pap;window.LG_SEGN=pap?'Papelaria':'Açougue';
+if(pap){document.documentElement.classList.add('pap');var B={'d32f2f':'1e6fd9','e53935':'2f80ed','c62828':'1a5fc0','b71c1c':'154c9c','9b1717':'123f82','8e1414':'103a78','d62828':'1e6fd9','ff8a80':'8ab8ff','ff8f8a':'8ab8ff',
+'fdecea':'e8f1fd','f3b8b4':'b7d2f6','f0b3ae':'b3cff5','fff6f5':'f5f9ff','7a1c1f':'123f82','2a1517':'111c2e','3a1d20':'17263d','ffd7ad':'cfe2ff'};
+var rb=new RegExp('(#|%23)('+Object.keys(B).join('|')+')','gi');document.querySelectorAll('style').forEach(function(x){x.textContent=x.textContent.replace(rb,function(m,h,c){return h+B[c.toLowerCase()]})});
+document.title='GR Papelaria';return}
 var M={'d32f2f':'d99a00','e53935':'f0b000','c62828':'c98a00','b71c1c':'a87200','9b1717':'8a5d00','8e1414':'7a5200','d62828':'d99a00','ff8a80':'ffd54f','ff8f8a':'ffd54f',
 'fdecea':'fff4d1','f3b8b4':'f2d78a','f0b3ae':'f0d488','fff6f5':'fffaf0','7a1c1f':'7a5200','2a1517':'2b2410','3a1d20':'3a3016','ffd7ad':'ffe9a8'};
 var re=new RegExp('(#|%23)('+Object.keys(M).join('|')+')','gi');
@@ -923,6 +938,7 @@ nav#nav button{--c:#5b6473}
 nav#nav button[data-v=mesas],nav#nav button[data-v=pdv]{--c:#ef5350}
 nav#nav button[data-v=clientes]{--c:#7e57c2}
 nav#nav button[data-v=pedidos]{--c:#e0a21a}
+nav#nav button[data-v=listas]{--c:#5b6ee1}
 nav#nav button[data-v=produtos]{--c:#3b9be8}
 nav#nav button[data-v=estoque]{--c:#f2811d}
 nav#nav button[data-v=historico]{--c:#1fa497}
@@ -1052,6 +1068,7 @@ body.gmode.gcoz .gtop{position:sticky;top:0;z-index:5}
   <button data-v="relatorios"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i>Relatórios<small>F7</small></button>
   <button data-v="movimento"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></i>Movimento</button>
   <button data-v="cardapio"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4z"/><path d="M20 4.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6z"/><path d="M15 9h2.5M15 12.5h2.5"/></svg></i>Cardápio<small>&nbsp;</small></button>
+  <button data-v="listas" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg></i>Listas escolares</button>
   <button data-v="sorteio" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8C10.5 4.5 6.5 4.5 7.3 7c.4 1 2.6 1 4.7 1zM12 8c1.5-3.5 5.5-3.5 4.7-1-.4 1-2.6 1-4.7 1z"/></svg></i>Promoções<small>&nbsp;</small></button>
   <button data-v="cozinha" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13.9A4 4 0 0 1 7 6a5 5 0 0 1 10 0 4 4 0 0 1 1 7.9V20H6z"/><path d="M6 17h12"/></svg></i>Cozinha<small>&nbsp;</small></button>
   <button data-v="config"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i>Ajustes</button>
@@ -1096,20 +1113,21 @@ const SEGS={restaurante:{n:'Restaurante',e:'🍽️',f:'r',cats:['Pratos','Porç
   mercearia:{n:'Mercearia',e:'🛒',f:'c',bal:1,cats:['Mercearia','Bebidas','Frios','Hortifrúti','Padaria','Limpeza','Higiene','Outros']},
   padaria:{n:'Padaria',e:'🥖',f:'c',bal:1,cats:['Pães','Bolos','Salgados','Doces','Frios','Bebidas','Outros']},
   hortifruti:{n:'Hortifrúti',e:'🥬',f:'c',bal:1,cats:['Frutas','Verduras','Legumes','Temperos','Outros']},
-  papelaria:{n:'Papelaria',e:'✏️',f:'c',bal:0,cats:['Escolar','Escritório','Papéis','Artes','Presentes','Informática','Outros']},
+  papelaria:{n:'Papelaria',e:'✏️',f:'c',bal:0,cats:['Escolar','Escritório','Papéis','Artes','Presentes','Informática','Serviços','Outros']},
   loja:{n:'Loja e variedades',e:'🛍️',f:'c',bal:0,cats:['Roupas','Calçados','Acessórios','Utilidades','Presentes','Outros']},
   petshop:{n:'Pet shop',e:'🐾',f:'c',bal:0,cats:['Rações','Petiscos','Higiene','Acessórios','Brinquedos','Outros']}};
-const segK=()=>{const k=(S.config||{}).segmento;return SEGS[k]&&(SEGS[k].f==='c')===ACG?k:(ACG?'acougue':'restaurante')};
+const segK=()=>{const k=(S.config||{}).segmento;return SEGS[k]&&(SEGS[k].f==='c')===ACG?k:(ACG?(window.LG_PAP?'papelaria':'acougue'):'restaurante')};
 const SEG=()=>SEGS[segK()];
 Object.assign(CATIC,{Hambúrgueres:'🍔','Pizzas doces':'🍫',Hortifrúti:'🥬',Frios:'🧀',Padaria:'🥖',Limpeza:'🧽',Higiene:'🧴',Pães:'🥖',Bolos:'🎂',Frutas:'🍎',Verduras:'🥬',Legumes:'🥕',Temperos:'🌿',
   Escolar:'🎒',Escritório:'🖇️',Papéis:'📄',Artes:'🎨',Presentes:'🎁',Informática:'💾',Roupas:'👕',Calçados:'👟',Acessórios:'👜',Utilidades:'🧺',Rações:'🦴',Brinquedos:'🧸'});
 function escolherSeg(k){const g=SEGS[k];if(!g)return;mutate('config','geral',c=>{c={...(c||{})};c.segmento=k;
     if(g.cats){const ex=new Set(c.catsExtra||[]);g.cats.forEach(x=>{if(!TODAS_CATS.includes(x))ex.add(x)});c.catsExtra=[...ex];
       const usadas=new Set(Object.values(S.produtos||{}).map(p=>p.cat));c.categorias=[...new Set([...g.cats,...[...usadas].filter(Boolean)])]}
-    return c});catsExtra();fecharModal();toast(`${g.e} Pronto: sistema ajustado para ${g.n}`);setTimeout(()=>render(true),200)}
+    return c});catsExtra();fecharModal();toast(`${g.e} Pronto: sistema ajustado para ${g.n}`);lsSet('lg-seg',k);if(ACG&&(k==='papelaria')!==!!window.LG_PAP)setTimeout(()=>location.reload(),900);else setTimeout(()=>render(true),200)}
 function cartaoSegmento(){const k=segK();return `<div class="card"><h3>🏷️ Tipo de comércio</h3><p style="color:var(--mut);margin:0 0 10px;font-size:.9rem">O tipo ajusta o nome do sistema, as categorias dos produtos e os ícones${ACG?', e mostra ou esconde a balança':''}.</p>
   <div class="seg-g">${Object.entries(SEGS).filter(([,g])=>(g.f==='c')===ACG).map(([kk,g])=>`<button class="seg ${kk===k?'on':''}" onclick="escolherSeg('${kk}')"><span>${g.e}</span><b>${g.n}</b></button>`).join('')}</div></div>`}
 function perguntarSeg(){if(GARCOM||!apiKey||(S.config||{}).segmento||Object.keys(S.produtos||{}).length||window.__segP)return;window.__segP=1;
+  if(ACG&&window.LG_PAP){escolherSeg('papelaria');setTimeout(()=>abrirModal(`<div style="text-align:center"><div style="font-size:3rem">✏️</div><h2>Bem-vindo à GR Papelaria!</h2><p>Quer começar com <b>produtos de exemplo</b> (material escolar, papéis, escritório, cópias e 2 listas escolares) para conhecer o sistema?</p></div><div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Não, começar vazio</button><button class="btn ok" style="flex:1" onclick="fecharModal();carregarExemploPap()">📦 Sim, carregar exemplos</button></div>`),1200);return}
   abrirModal(`<h2>👋 Bem-vindo! Que tipo de comércio é este?</h2><p style="color:var(--mut)">Assim o sistema já vem com as categorias e os ícones certos. Dá para trocar depois em Ajustes › Meu comércio.</p>
   <div class="seg-g">${Object.entries(SEGS).filter(([,g])=>(g.f==='c')===ACG).map(([kk,g])=>`<button class="seg" onclick="escolherSeg('${kk}')"><span>${g.e}</span><b>${g.n}</b></button>`).join('')}</div>
   <p style="margin-top:12px;color:var(--mut);font-size:.88rem">Dica: em <b>Ajustes › Importação</b> você manda o cardápio ou a lista de produtos (foto, Excel, PDF…) e o sistema cadastra tudo.</p>`)}
@@ -1213,7 +1231,7 @@ function gEntDesenha(){const d=$('#lgLogin');if(!d)return;const l=gEnt.lista||[]
   else h+=`<p style="text-align:center;margin:0 0 6px"><b>${esc(gEnt.nome)}</b></p><div class="pindots">${[0,1,2,3].map(i=>`<span class="${gEnt.pin.length>i?'on':''}"></span>`).join('')}</div>
     <div class="pinpad">${[1,2,3,4,5,6,7,8,9,'←',0,'⌫'].map(k=>`<button onclick="gEntPin('${k}')">${k}</button>`).join('')}</div>`;
   h+=`${gEnt.erro&&gEnt.id?`<p class="lgl-erro" style="text-align:center;color:#c4261d;font-weight:700">${esc(gEnt.erro)}</p>`:''}</div>
-    <p class="lgl-rod">GR ${ACG?'Açougue':'Restaurante'} · App do garçom</p></div>`;
+    <p class="lgl-rod">GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'} · App do garçom</p></div>`;
   d.innerHTML=h}
 async function gEntPin(k){if(k==='←'){gEnt.id=null;gEnt.pin='';gEnt.erro='';return gEntDesenha()}if(k==='⌫'){gEnt.pin=gEnt.pin.slice(0,-1);return gEntDesenha()}
   if(gEnt.pin.length>=4)return;gEnt.pin+=k;gEnt.erro='';gEntDesenha();if(gEnt.pin.length<4)return;
@@ -1232,7 +1250,7 @@ function pedirChave(){if(GARCOM){if(!$('#lgLogin'))gEntrarTela();return}
   <div id="lgcodw" hidden><label for="lgcod">Código que chegou no e-mail</label><input id="lgcod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 números" style="letter-spacing:.35em;font-weight:800;font-size:1.3rem;text-align:center"></div>
   <button class="lgl-bt" id="lgb" type="submit">Entrar</button><p id="lge" class="lgl-erro" role="alert"></p></form>
   <div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app no celular</b><small>Abre direto pela tela inicial, como os outros apps.</small></div><button class="lgl-bx" id="lgApp" type="button">Baixar</button></div>
-  <p class="lgl-rod">GR ${ACG?'Açougue':'Restaurante'} · ${GARCOM?'App do garçom':'Caixa'}</p></div>`;
+  <p class="lgl-rod">GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'} · ${GARCOM?'App do garçom':'Caixa'}</p></div>`;
   document.body.appendChild(d);
   $('#lgForm').onsubmit=e=>{e.preventDefault();entrarRest()};$('#lgApp').onclick=baixarApp;setTimeout(()=>$('#lgu').focus(),60)}
 let instalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});
@@ -1399,7 +1417,7 @@ async function conferirVersao(){if(mode!=='api'||!VERSAO)return;try{const r=awai
 setTimeout(conferirVersao,20000);setInterval(conferirVersao,5*60000);
 addEventListener('load',()=>{try{const t=+lsGet('lg-atualizado','0');if(t&&Date.now()-t<15000){lsSet('lg-atualizado','');setTimeout(()=>toast('✅ Sistema atualizado'),1200)}}catch(e){}});
 function trocarTema(){const t=document.documentElement.dataset.tema==='escuro'?'claro':'escuro';document.documentElement.dataset.tema=t;try{localStorage.setItem('lg-tema',t)}catch(e){}}
-function marcaTopo(){const c=S.config||{},b=document.querySelector('.brand b'),sp=document.querySelector('.brand span');if(!b||!sp)return;const tipo=SEG().n;
+function marcaTopo(){if(ACG&&(S.config||{}).segmento&&lsGet('lg-seg','')!==segK()){lsSet('lg-seg',segK());if((segK()==='papelaria')!==!!window.LG_PAP)setTimeout(()=>location.reload(),300)}const c=S.config||{},b=document.querySelector('.brand b'),sp=document.querySelector('.brand span');if(!b||!sp)return;const tipo=SEG().n;
   if(c.razao){b.textContent=c.razao;sp.textContent='GR '+tipo;document.title=c.razao+' — GR '+tipo}else{b.textContent='GR Software';sp.textContent=tipo}}
 function render(force){try{marcaTopo()}catch(e){}document.body.classList.toggle('v-mesas',view==='mesas');document.body.classList.toggle('logado',!!apiKey);aplicarBobina();atualizarCats();
   if(!prontoFeito)return;
@@ -1409,7 +1427,7 @@ function render(force){try{marcaTopo()}catch(e){}document.body.classList.toggle(
   if(!force&&digitando()){pendente=true;return}
   pendente=false;
   syncPags();if(view==='clientes'&&!usaCli())view=ACG?'pdv':'mesas';
-  const V={pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,cozinha:()=>vCozinha(false)}[view];
+  const V={listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,cozinha:()=>vCozinha(false)}[view];
   $('#view').innerHTML=V();lgEnfeitar($('#view'));
   if(emPdv()&&$('#modalBg').classList.contains('hidden')){const q=$('#pdq');if(q)q.focus()}
   if(view==='mesa'||view==='produtos'||view==='historico'){const f=$('#view [data-focus]');if(f&&f._restore)f.focus()}
@@ -1764,7 +1782,7 @@ async function finalizar(){
 /* ---------- NOTA FISCAL ---------- */
 const notasPend=()=>Object.values(S.vendas).filter(v=>v.nota&&v.nota.status==='pendente').sort((a,b)=>a.data.localeCompare(b.data));
 function txtNota(v){const c=S.config||{};
-  return `VENDA PARA NOTA FISCAL (NFC-e)\n${c.razao||(ACG?'GR Açougue':'GR Restaurante')}${c.cnpj?' - CNPJ '+c.cnpj:''}\nData: ${dt(v.data)} - ${rotV(v)}${v.cliente&&v.cliente.fone?' - Tel '+v.cliente.fone:''}\n${v.cpf?tipoDoc(v.cpf)+' do consumidor: '+v.cpf+'\n':'Consumidor não identificado\n'}\n`+
+  return `VENDA PARA NOTA FISCAL (NFC-e)\n${c.razao||('GR '+SEG().n)}${c.cnpj?' - CNPJ '+c.cnpj:''}\nData: ${dt(v.data)} - ${rotV(v)}${v.cliente&&v.cliente.fone?' - Tel '+v.cliente.fone:''}\n${v.cpf?tipoDoc(v.cpf)+' do consumidor: '+v.cpf+'\n':'Consumidor não identificado\n'}\n`+
   v.itens.map(i=>`${i.qtd} x ${i.nome} - ${brl(i.preco)} = ${brl(vIt(i))}`).join('\n')+`\n\nTOTAL: ${brl(v.total)}\nPagamento: ${v.pagamento}`}
 function notaModal(id){const v=S.vendas[id];if(!v)return;const emit=v.nota&&v.nota.status==='emitida';
   abrirModal(`<h2>🧾 Nota fiscal — ${esc(rotV(v))}</h2><p style="color:var(--mut);margin-top:-6px">${dt(v.data)} · ${esc(v.pagamento)} · <b>${brl(v.total)}</b></p>
@@ -2103,6 +2121,7 @@ function formProduto(id){
   <div class="grid2">${ACG?`<div><label>Código na balança (se for outro)</label><input id="fplu" inputmode="numeric" value="${esc(p.plu||'')}" placeholder="Igual ao código do produto"></div>`:''}
   <div><label>Quantidade em estoque${ACG?' (kg ou un.)':''}</label><input id="fest" inputmode="${ACG?'decimal':'numeric'}" value="${p.estoque??''}" placeholder="Em branco = não controla"></div>
   <div><label>🔔 Avisar quando restar</label><input id="fmin" inputmode="numeric" value="${p.estoqueMin??3}" placeholder="3"></div></div>
+  ${ACG?`<label>Preço por quantidade <small style="color:var(--mut);font-weight:500">(opcional · ex.: 50=0,35; 100=0,25 → a partir de 50 un. sai R$ 0,35)</small></label><input id="ffx" value="${esc(faixasTxt(p))}" placeholder="Ex.: 50=0,35; 100=0,25">`:''}
   ${ACG?'':`<label for="fdesc">Descrição no cardápio digital <small id="fdescn" style="color:var(--mut);font-weight:500">${(p.desc||'').length}/400</small></label><textarea id="fdesc" maxlength="400" rows="4" style="width:100%;min-height:96px;resize:vertical;font:inherit;line-height:1.4" oninput="$('#fdescn').textContent=this.value.length+'/400'" placeholder="Ex.: 8 peças de salmão com cream cheese, cebolinha e molho tarê. Serve 2 pessoas.">${esc(p.desc||'')}</textarea>`}</div>
   <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" style="flex:2" onclick="salvarProduto('${id||''}')">💾 Salvar</button></div>`);
   calcLucro();setTimeout(()=>{const n=$('#fnome');if(n&&!id)n.focus()},50);
@@ -2125,7 +2144,7 @@ function salvarProduto(id){
   const plu=ACG?soDig(($('#fplu')||{value:''}).value):'';if(plu&&Object.values(S.produtos).some(x=>x.id!==id&&(String(+x.plu||'')===String(+plu)||(!x.plu&&String(x.codigo)===String(+plu)))))return toast('Esse código da balança já é de outro produto.');
   const codigo=(old&&+old.codigo)||proxCodigo(),barras=soDig($('#fbar').value);
   const dupb=barras&&Object.values(S.produtos).find(x=>x.id!==id&&x.barras===barras);if(dupb)return toast(`Esse código de barras já é do produto ${dupb.nome}.`);
-  const campos={...($('#fncm')?{ncm:soDig($('#fncm').value).slice(0,8)}:{}),codigo,barras,nome,unidade:padNome($('#fun').value),cat,custo:num($('#fcus').value),preco,estoqueMin:Math.max(0,Math.round(num($('#fmin').value))),img:fImg||'',imgCentro:fImg&&fImgC&&!String(fImg).startsWith('data:image/svg')?1:0,desc:($('#fdesc')||{value:''}).value.trim(),...(ACG?{}:{pedeObs:($('#fpobs')||{getAttribute:()=>''}).getAttribute('aria-checked')==='true',obsDica:($('#fobsd')||{value:''}).value.trim()}),margem:($('#fmg').value.trim()?num($('#fmg').value):null),...(ACG?{porKg:kgp,plu}:{})};
+  const campos={...($('#fncm')?{ncm:soDig($('#fncm').value).slice(0,8)}:{}),codigo,barras,nome,unidade:padNome($('#fun').value),cat,custo:num($('#fcus').value),preco,estoqueMin:Math.max(0,Math.round(num($('#fmin').value))),img:fImg||'',imgCentro:fImg&&fImgC&&!String(fImg).startsWith('data:image/svg')?1:0,desc:($('#fdesc')||{value:''}).value.trim(),...(ACG?{}:{pedeObs:($('#fpobs')||{getAttribute:()=>''}).getAttribute('aria-checked')==='true',obsDica:($('#fobsd')||{value:''}).value.trim()}),margem:($('#fmg').value.trim()?num($('#fmg').value):null),...(ACG?{porKg:kgp,plu,faixas:lerFaixas(($('#ffx')||{value:''}).value)}:{})};
   const pid=id||uid(),oldE=old?(controla(old)?+old.estoque:''):null,mudouEst=!old||String(oldE)!==String(est);
   mutate('produtos',pid,cur=>{const p={...(cur||{}),...campos,id:pid};if(cur&&+cur.codigo)p.codigo=+cur.codigo;
     if(!cur){p.estoque=est;if(est!=='')p.hist=histEst(p,'cadastro',est)}
@@ -2244,10 +2263,10 @@ const nLin=()=>pdvIts().filter(i=>i.pid!=='desconto').length;
 function pdvAdd(p,qtd,tot){
   if(!movAberto()){toast('Abra o movimento do dia primeiro (menu 🔐 Movimento).');return false}
   qtd=rq(p,qtd);if(!(qtd>0))return toast(ehKg(p)?'Informe o peso.':'Informe a quantidade.'),false;
-  const lin={lid:uid(),pid:p.id,nome:nomeP(p),preco:+p.preco,custo:+p.custo||0,qtd,un:unP(p)};if(tot!=null)lin.tot=r2(tot);
+  const lin={lid:uid(),pid:p.id,nome:nomeP(p),preco:precoQ(p,qtd),custo:+p.custo||0,qtd,un:unP(p)};if(tot!=null)lin.tot=r2(tot);
   mutate('mesas',BAL,m=>{m=m||{itens:[]};m.itens=m.itens||[];
     const ig=!ehKg(p)&&tot==null&&m.itens.find(i=>i.pid===p.id&&!i.desc&&i.tot==null&&i.un!=='kg');
-    if(ig)ig.qtd+=qtd;else{const d=m.itens.findIndex(i=>i.pid==='desconto');d>=0?m.itens.splice(d,0,lin):m.itens.push(lin)}
+    if(ig){ig.qtd+=qtd;if((p.faixas||[]).length)ig.preco=precoQ(p,ig.qtd)}else{const d=m.itens.findIndex(i=>i.pid==='desconto');d>=0?m.itens.splice(d,0,lin):m.itens.push(lin)}
     if(!m.aberta)m.aberta=new Date().toISOString();return m});
   st.pdvUlt=lin.lid;bip();alertaEstoque([p.id]);return true}
 /* Enter no campo grande */
@@ -2282,12 +2301,12 @@ function vPdv(){const its=pdvIts(),tot=totItens(its),ult=ultimaVenda(),m=movAber
   return `${m||!ACG?'':`<div class="aviso">⚠️ O movimento do dia ainda <b>não foi aberto</b> <button class="btn ok" onclick="abrirMov();go(ACG?'pdv':'mesas')">▶️ Começar movimento</button></div>`}
   <div class="pdv" data-fit>
   <section class="card pdv-main">
-    <div class="pdv-busca"><div class="pdv-q"><label for="pdq">${ACG?'Código, código de barras, etiqueta da balança ou nome':'Código, código de barras ou nome do produto'}</label>
+    <div class="pdv-busca"><div class="pdv-q"><label for="pdq">${ACG&&SEG().bal!==0?'Código, código de barras, etiqueta da balança ou nome':'Código, código de barras ou nome do produto'}</label>
       <input id="pdq" class="lupa" autocomplete="off" placeholder="Passe o leitor ou digite o código e aperte Enter" oninput="pdvSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();pdvEnter()}else if(event.key==='ArrowDown'){event.preventDefault();$('#pdpeso').focus()}"></div>
-      <div class="pdv-p"><label for="pdpeso">${ACG?'Peso ou quantidade':'Quantidade'}</label><input id="pdpeso" inputmode="decimal" autocomplete="off" placeholder="${ACG?'1,250 · 350g · 2':'1'}" onkeydown="if(event.key==='Enter'){event.preventDefault();pdvEnter()}"></div></div>
-    <div id="pdsug" class="bal-sug"></div>
+      <div class="pdv-p"><label for="pdpeso">${ACG&&SEG().bal!==0?'Peso ou quantidade':'Quantidade'}</label><input id="pdpeso" inputmode="decimal" autocomplete="off" placeholder="${ACG&&SEG().bal!==0?'1,250 · 350g · 2':'1'}" onkeydown="if(event.key==='Enter'){event.preventDefault();pdvEnter()}"></div></div>
+    <div id="pdsug" class="bal-sug"></div>${papServicos()}
     <div class="pdv-tab">${its.length?`<table><thead><tr><th class="n">#</th><th>Produto</th><th class="n">Qtd / peso</th><th class="n">Preço</th><th class="n">Total</th><th></th></tr></thead><tbody>${linhas}</tbody></table>`
-      :`<div class="pdv-vazio"><div style="font-size:2.6rem">${ACG?'🥩':'🧾'}</div><b>Caixa livre</b><p>${ACG?'Passe o leitor na etiqueta da balança':'Passe o leitor'} ou digite o código do produto e aperte <kbd class="k">Enter</kbd>.${ACG?`<br>Para carne sem etiqueta, digite o peso no campo ao lado (ex.: <b>1,250</b> ou <b>350g</b>).<br>Para várias unidades: <b>3*12</b> = 3 unidades do código 12.`:''}</p></div>`}</div>
+      :`<div class="pdv-vazio"><div style="font-size:2.6rem">${ACG?SEG().e:'🧾'}</div><b>Caixa livre</b><p>${ACG&&SEG().bal!==0?'Passe o leitor na etiqueta da balança':'Passe o leitor'} ou digite o código do produto e aperte <kbd class="k">Enter</kbd>.${PAP()?'<br>Para várias unidades: <b>3*12</b> = 3 unidades do código 12. Cópias e serviços: digite a quantidade ao lado e toque no serviço.':''}${ACG&&SEG().bal!==0?`<br>Para carne sem etiqueta, digite o peso no campo ao lado (ex.: <b>1,250</b> ou <b>350g</b>).<br>Para várias unidades: <b>3*12</b> = 3 unidades do código 12.`:''}</p></div>`}</div>
   </section>
   <aside class="card pdv-lado">
     <div class="pdv-total"><small>Total da venda</small><b>${brl(tot)}</b><span>${nLin()} item(ns)</span></div>
@@ -2735,7 +2754,7 @@ const LOGO_X=()=>ACG?LOGO_SVG.replace(/src="[^"]*"/,'src="'+PILAR_ACG+'"'):LOGO_
 if(ACG){
   document.querySelectorAll('img.lg-pilar').forEach(i=>i.src=PILAR_ACG);
   const bs=document.querySelector('.brand span');if(bs)bs.textContent=SEG().n;
-  const lt=document.querySelector('#loading');if(lt)lt.innerHTML=lt.innerHTML.replace('GR Restaurante','GR Açougue');
+  const lt=document.querySelector('#loading');if(lt)lt.innerHTML=lt.innerHTML.replace('GR Restaurante','GR '+(window.LG_SEGN||'Açougue'));
   const nav=$('#nav');nav.querySelectorAll('[data-v=mesas],[data-v=cardapio]').forEach(b=>b.style.display='none');
   const cx=document.createElement('button');cx.dataset.v='pdv';cx.innerHTML='<i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></i>Caixa<small>F2</small>';
   cx.onclick=()=>go('pdv');nav.insertBefore(cx,nav.firstChild);
@@ -2905,7 +2924,7 @@ tr{page-break-inside:avoid}td.e{color:#1f5fa8}td.e small{color:#c0392b;font-weig
 .pg td{border-bottom:1px solid #ddd}
 .rod{margin-top:22px;font-size:8.5pt;color:#666;border-top:1px solid #ccc;padding-top:6px;display:flex;justify-content:space-between}
 </style></head><body>
-<div class="cab"><div><h1>Relatório diário do movimento</h1><div class="e"><b>${esc(c.razao||(ACG?'GR Açougue':'GR Restaurante'))}</b>${c.cnpj?' · CNPJ '+esc(c.cnpj):''}${c.endereco?'<br>'+esc(c.endereco):''}</div></div>
+<div class="cab"><div><h1>Relatório diário do movimento</h1><div class="e"><b>${esc(c.razao||('GR '+SEG().n))}</b>${c.cnpj?' · CNPJ '+esc(c.cnpj):''}${c.endereco?'<br>'+esc(c.endereco):''}</div></div>
 <div class="d"><b>${periodoMov(m)}</b>Abertura ${dt(m.abertura).replace(',','')} · Fechamento ${m.fechamento?dt(m.fechamento).replace(',',''):'em aberto'}</div></div>
 <div class="cards"><div><small>Total vendido</small><b>${brl(tot)}</b></div><div><small>Vendas</small><b>${vnd.length}</b></div><div><small>Ticket médio</small><b>${brl(vnd.length?tvd/vnd.length:0)}</b></div><div><small>Itens vendidos</small><b>${fq(prs.reduce((s,[,o])=>s+o.q,0))}</b></div></div>
 <h2>O que foi consumido e como foi pago</h2>
@@ -3358,6 +3377,112 @@ async function impCriar(){const l=st.imp.itens.filter(x=>x.ok&&x.nome&&x.preco>0
   guardarUltCodigo(cod-1);atualizarCats();st.imp=null;toast(`✅ ${n} produtos criados`);
   abrirModal(`<div style="text-align:center"><div style="font-size:3rem">🎉</div><h2>${n} produtos criados!</h2><p>Já estão em <b>Produtos</b>, no caixa e no cardápio, com preço e categoria. Depois é só ir completando: foto, custo e estoque.</p></div>
   <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Continuar aqui</button><button class="btn pri" style="flex:1" onclick="fecharModal();go('produtos')">Ver produtos</button></div>`)}
+/* ================= PAPELARIA (segmento do GR Comércio) =================
+   · Preço por quantidade (faixas): ex. cópia P&B R$ 0,50; a partir de 50 cópias R$ 0,35.
+   · Serviços rápidos no caixa (cópia, impressão, encadernação, plastificação…).
+   · Listas de material escolar: cadastra (ou cola a lista da escola), faz orçamento, manda no WhatsApp e lança tudo no caixa.
+   · Produtos e listas de exemplo para demonstração. */
+const PAP=()=>ACG&&segK()==='papelaria';
+Object.assign(CATIC,{Serviços:'🖨️',Cadernos:'📓',Mochilas:'🎒'});
+function lerFaixas(t){return String(t||'').split(/[;\n]+/).map(s=>{const m=s.match(/(\d+)\s*(?:=|:|un\.?|cópias?|unidades?)?\s*(?:->|→|=|:)?\s*R?\$?\s*(\d+(?:[.,]\d+)?)/i);return m?{de:+m[1],preco:num(m[2])}:null})
+  .filter(x=>x&&x.de>1&&x.preco>0).sort((a,b)=>a.de-b.de).slice(0,6)}
+const faixasTxt=p=>(p&&p.faixas||[]).map(f=>`${f.de}=${String(f.preco.toFixed(2)).replace('.',',')}`).join('; ');
+function precoQ(p,q){let v=+p.preco||0;(p.faixas||[]).forEach(f=>{if(q>=f.de)v=f.preco});return v}
+function faixasDica(p){return (p.faixas||[]).length?`<small class="pap-fx">a partir de ${p.faixas.map(f=>`${f.de}: ${brl(f.preco)}`).join(' · ')}</small>`:''}
+/* chips de serviços no caixa */
+function papServicos(){if(!PAP())return '';const l=prodList().filter(p=>p.cat==='Serviços').slice(0,10);if(!l.length)return '';
+  return `<div class="pap-serv"><span>🖨️ Serviços</span>${l.map(p=>`<button type="button" class="btn" onclick="pdvComProduto(S.produtos['${p.id}'],$('#pdpeso').value.trim())" title="Digite a quantidade no campo ao lado antes, se for mais de 1">${esc(p.nome)}<b>${brl(p.preco)}</b></button>`).join('')}</div>`}
+
+/* ---------- listas de material escolar ---------- */
+const listasE=()=>((S.config||{}).listas||[]).slice().sort((a,b)=>String(a.escola+a.serie).localeCompare(String(b.escola+b.serie),'pt-BR'));
+const listaTot=l=>(l.itens||[]).reduce((s,i)=>{const p=S.produtos[i.pid];return s+(p?precoQ(p,i.qtd)*i.qtd:0)},0);
+const listaFalta=l=>(l.itens||[]).filter(i=>{const p=S.produtos[i.pid];return !p||(controla(p)&&(+p.estoque||0)<i.qtd)});
+function salvarListas(fn){return mutate('config','geral',c=>{c={...(c||{})};c.listas=fn((c.listas||[]).slice());return c})}
+function vListas(){const ls=listasE(),q=N_(st.lsBusca||'');const vis=ls.filter(l=>!q||N_(l.escola+' '+l.serie+' '+(l.ano||'')).includes(q));
+  return `<div class="row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px"><h2 style="margin:0;flex:1">📚 Listas de material escolar</h2>
+    <input placeholder="🔎 Escola ou série" value="${esc(st.lsBusca||'')}" oninput="st.lsBusca=this.value;render(true);setTimeout(()=>{const x=document.querySelector('#view input');if(x){x.focus();x.setSelectionRange(99,99)}},0)" style="max-width:260px">
+    <button class="btn pri" onclick="editarLista()">➕ Nova lista</button></div>
+  <p class="mut" style="margin:0 0 14px">Cadastre a lista de cada escola e série uma vez. Na hora da venda é só <b>lançar no caixa</b> (o cliente tira o que já tem), mandar o <b>orçamento no WhatsApp</b> ou imprimir. Dica: dá para <b>colar a lista que a escola mandou</b> e o sistema acha os produtos sozinho.</p>
+  ${vis.length?`<div class="pap-ls">${vis.map(l=>{const f=listaFalta(l),t=listaTot(l);return `<div class="card pap-l"><div class="pap-lc"><span>🎒</span><div><b>${esc(l.escola)}</b><small>${esc(l.serie)}${l.ano?' · '+esc(l.ano):''}</small></div></div>
+    <div class="pap-lt"><div><small>Itens</small><b>${(l.itens||[]).reduce((s,i)=>s+i.qtd,0)}</b></div><div><small>Total</small><b>${brl(t)}</b></div></div>
+    ${f.length?`<p class="pap-falta">⚠️ ${f.length} item(ns) sem estoque suficiente</p>`:'<p class="pap-ok">✅ Tudo em estoque</p>'}
+    <div class="pap-la"><button class="btn ok" onclick="listaNoCaixa('${l.id}')">🛒 Lançar no caixa</button><button class="btn" onclick="listaWhats('${l.id}')">💬 WhatsApp</button><button class="btn" onclick="listaImprimir('${l.id}')">🖨️ Orçamento</button><button class="btn" onclick="editarLista('${l.id}')">✏️</button><button class="btn" onclick="apagarLista('${l.id}')">🗑️</button></div></div>`}).join('')}</div>`
+  :`<div class="card" style="text-align:center;padding:30px"><div style="font-size:2.6rem">📚</div><b>${ls.length?'Nenhuma lista com esse nome.':'Nenhuma lista cadastrada ainda.'}</b><p class="mut">Clique em <b>Nova lista</b> para começar.</p></div>`}`}
+const N_=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let lsEd=null;
+function editarLista(id){const l=id?(S.config.listas||[]).find(x=>x.id===id):null;lsEd=l?JSON.parse(JSON.stringify(l)):{id:'',escola:'',serie:'',ano:String(new Date().getFullYear()+(new Date().getMonth()>=9?1:0)),itens:[]};desenharLista()}
+function desenharLista(){const l=lsEd,t=listaTot(l);
+  abrirModal(`<h2>📚 ${l.id?'Editar':'Nova'} lista de material</h2>
+  <div class="grid2"><div><label>Escola *</label><input id="lse" value="${esc(l.escola)}" placeholder="Ex.: EMEF Recanto Feliz" oninput="lsEd.escola=this.value"></div>
+  <div><label>Série / ano *</label><input id="lss" value="${esc(l.serie)}" placeholder="Ex.: 1º ano" oninput="lsEd.serie=this.value"></div></div>
+  <label>Ano letivo</label><input value="${esc(l.ano||'')}" style="max-width:140px" oninput="lsEd.ano=this.value">
+  <details class="pap-colar" ${l.itens.length?'':'open'}><summary>📋 Colar a lista que a escola mandou</summary>
+    <textarea id="lscol" rows="5" placeholder="Uma linha por item. Ex.:\n2 cadernos brochura 96 folhas\n1 caixa de lápis de cor 24 cores\n3 lápis preto\n1 cola branca"></textarea>
+    <button class="btn" type="button" onclick="listaColar()">🔎 Achar os produtos</button><div id="lscolr"></div></details>
+  <label>Adicionar produto</label><input id="lsq" placeholder="Código ou nome do produto" autocomplete="off" oninput="listaSug()" onkeydown="if(event.key==='Enter'){event.preventDefault();const b=document.querySelector('#lssug button');if(b)b.click()}"><div id="lssug" class="bal-sug"></div>
+  <div class="pap-li">${l.itens.length?l.itens.map((i,k)=>{const p=S.produtos[i.pid];return `<div class="pap-lr"><span>${p?esc(nomeP(p)):'<i>produto apagado</i>'}${p&&controla(p)&&(+p.estoque||0)<i.qtd?' <small class="pap-falta">estoque '+fmtQ(+p.estoque||0)+'</small>':''}</span>
+    <input type="number" min="1" value="${i.qtd}" onchange="lsEd.itens[${k}].qtd=Math.max(1,Math.round(num(this.value)));desenharLista()"><b>${p?brl(precoQ(p,i.qtd)*i.qtd):'—'}</b><button class="btn" onclick="lsEd.itens.splice(${k},1);desenharLista()">✕</button></div>`}).join(''):'<p class="mut">Nenhum item ainda.</p>'}</div>
+  <div class="pap-ltot">Total da lista: <b>${brl(t)}</b></div>
+  <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" style="flex:2" onclick="gravarLista()">💾 Salvar lista</button></div>`);
+  setTimeout(()=>{const x=$(l.escola?'#lsq':'#lse');if(x)x.focus()},40)}
+function listaSug(){const t=$('#lsq').value.trim(),b=$('#lssug');const l=t?buscaProds(t).filter(p=>p.cat!=='Serviços'):[];
+  b.innerHTML=l.map(p=>`<button type="button" onmousedown="event.preventDefault();listaAdd('${p.id}',1);$('#lsq').value='';$('#lssug').innerHTML=''"><span class="cd">${p.codigo||'—'}</span><span class="nm">${esc(nomeP(p))}</span><b>${brl(p.preco)}</b></button>`).join('')}
+function listaAdd(pid,q){const it=lsEd.itens.find(i=>i.pid===pid);if(it)it.qtd+=q;else lsEd.itens.push({pid,qtd:q});desenharLista()}
+const NUMX={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,doze:12};
+function acharPorTexto(t){const sem=w=>w.replace(/(oes|aes)$/,'ao').replace(/(is)$/,'l').replace(/s$/,'');
+  const ws=N_(t).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['de','do','da','com','para','em','e','cx','caixa','pacote','pct','unid','unidade','unidades','und','un','folhas','fls'].includes(w)).map(sem);
+  if(!ws.length)return null;let best=null,bs=0;
+  prodList().filter(p=>p.cat!=='Serviços').forEach(p=>{const n=N_(nomeP(p)).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).map(sem);let s=0;ws.forEach((w,i)=>{if(n.includes(w))s+=i===0?3:(/\d/.test(w)?2:1)});if(s>bs){bs=s;best=p}});
+  return bs>=3?best:null}
+function listaColar(){const ls=$('#lscol').value.split(/\n+/).map(s=>s.replace(/^[\s\-•*·–]+/,'').replace(/^\d{1,2}\s*[.)\-]\s+(?=\S)/,'').trim()).filter(Boolean);const nao=[];let ok=0;
+  ls.forEach(s=>{let q=1;const m=s.match(/^(\d+)\s*(?:x\s*)?(.*)$/i);if(m){q=+m[1]||1;s=m[2]}else{const w=N_(s).split(/\s+/)[0];if(NUMX[w]){q=NUMX[w];s=s.split(/\s+/).slice(1).join(' ')}}
+    const p=acharPorTexto(s);if(p){const it=lsEd.itens.find(i=>i.pid===p.id);if(it)it.qtd+=q;else lsEd.itens.push({pid:p.id,qtd:q});ok++}else nao.push(s)});
+  desenharLista();const r=$('#lscolr');const d=document.querySelector('.pap-colar');if(d)d.open=true;
+  if(r)r.innerHTML=`<p class="pap-ok">✅ ${ok} item(ns) encontrados e colocados na lista.</p>${nao.length?`<p class="pap-falta">Não achei (adicione pelo campo de busca ou cadastre o produto):</p><ul class="pap-nao">${nao.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`}
+function gravarLista(){const l=lsEd;l.escola=String(l.escola||'').trim();l.serie=String(l.serie||'').trim();if(!l.escola||!l.serie)return toast('Informe a escola e a série.');if(!l.itens.length)return toast('Coloque pelo menos um item.');
+  if(!l.id)l.id=uid();l.atualizada=new Date().toISOString();const x=JSON.parse(JSON.stringify(l));salvarListas(a=>{const i=a.findIndex(y=>y.id===x.id);i>=0?a[i]=x:a.push(x);return a});fecharModal();toast('✅ Lista salva');setTimeout(()=>render(true),150)}
+function apagarLista(id){const l=(S.config.listas||[]).find(x=>x.id===id);if(!l)return;confirmar(`Apagar a lista <b>${esc(l.escola)} · ${esc(l.serie)}</b>?`,()=>{salvarListas(a=>a.filter(x=>x.id!==id));toast('Lista apagada')})}
+async function listaNoCaixa(id){const l=(S.config.listas||[]).find(x=>x.id===id);if(!l)return;if(!movAberto())return toast('Abra o movimento do dia primeiro (menu 🔐 Movimento).');
+  let n=0;for(const i of l.itens){const p=S.produtos[i.pid];if(p&&pdvAdd(p,i.qtd))n++}go('pdv');
+  toast(`🛒 Lista ${l.serie} lançada no caixa (${n} itens). Tire o que o cliente já tem antes de receber.`)}
+function listaTexto(l){const c=S.config||{};return `*${c.razao||'Papelaria'}* — lista de material\n*${l.escola}* · ${l.serie}${l.ano?' · '+l.ano:''}\n\n`+
+  l.itens.map(i=>{const p=S.produtos[i.pid];return p?`${i.qtd}× ${nomeP(p)} — ${brl(precoQ(p,i.qtd)*i.qtd)}`:''}).filter(Boolean).join('\n')+`\n\n*Total: ${brl(listaTot(l))}*\nSe já tiver algum item, é só avisar que a gente tira. Separamos e deixamos tudo pronto para retirar! 🎒`}
+function listaWhats(id){const l=(S.config.listas||[]).find(x=>x.id===id);if(!l)return;
+  abrirModal(`<h2>💬 Orçamento pelo WhatsApp</h2><label>WhatsApp do cliente (opcional)</label><input id="lswa" inputmode="tel" placeholder="(17) 99999-9999"><label>Mensagem</label><textarea id="lswt" rows="10">${esc(listaTexto(l))}</textarea>
+  <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Voltar</button><button class="btn ok" style="flex:2" onclick="const f=soDig($('#lswa').value);window.open('https://wa.me/'+(f?(f.length<=11?'55'+f:f):'')+'?text='+encodeURIComponent($('#lswt').value),'_blank');fecharModal()">Abrir no WhatsApp</button></div>`)}
+function listaImprimir(id){const l=(S.config.listas||[]).find(x=>x.id===id);if(!l)return;
+  imprimir(`<div class="cupom">${cupomCab()}<div class="c"><b>ORÇAMENTO · LISTA DE MATERIAL</b></div><div class="c">${esc(l.escola)}<br>${esc(l.serie)}${l.ano?' · '+esc(l.ano):''}</div><hr>
+  <table>${l.itens.map(i=>{const p=S.produtos[i.pid];return p?`<tr><td>${i.qtd}x ${esc(nomeP(p))}</td><td class="n">${brl(precoQ(p,i.qtd)*i.qtd)}</td></tr>`:''}).join('')}</table><hr>
+  <div class="row"><b>TOTAL</b><b style="margin-left:auto">${brl(listaTot(l))}</b></div><hr><div class="c" style="font-size:.8rem">Orçamento válido por 7 dias.<br>${new Date().toLocaleDateString('pt-BR')}</div></div>`,'orcamento')}
+
+/* ---------- produtos e listas de exemplo (demonstração) ---------- */
+const PAP_EX=[['Escolar','Caderno universitário 10 matérias 200 folhas',19.5,32.9,24],['Escolar','Caderno brochura 96 folhas',4.8,8.9,60],['Escolar','Caderno de desenho 96 folhas',6.9,12.9,30],
+ ['Escolar','Lápis preto nº 2',0.55,1.5,200],['Escolar','Borracha branca',0.6,1.8,120],['Escolar','Apontador com depósito',1.4,3.9,80],['Escolar','Caneta esferográfica azul',0.9,2.5,150],
+ ['Escolar','Caneta esferográfica preta',0.9,2.5,120],['Escolar','Caneta esferográfica vermelha',0.9,2.5,90],['Escolar','Lápis de cor 24 cores',13,24.9,18],['Escolar','Lápis de cor 12 cores',6.5,12.9,35],
+ ['Escolar','Giz de cera 12 cores',3.2,6.9,40],['Escolar','Canetinha hidrográfica 12 cores',7.5,14.9,25],['Escolar','Cola branca 90 g',2.1,4.9,70],['Escolar','Cola bastão 10 g',1.6,3.9,60],
+ ['Escolar','Tesoura escolar sem ponta',3.4,7.9,40],['Escolar','Régua 30 cm',1.2,3.5,50],['Escolar','Estojo escolar',14,29.9,15],['Escolar','Mochila escolar',68,129.9,8],['Escolar','Marca-texto amarelo',1.9,4.5,45],
+ ['Escolar','Corretivo em fita',3.5,7.9,30],['Escolar','Massinha de modelar 12 cores',4.5,9.9,25],['Escolar','Tinta guache 6 cores',5.4,11.9,20],['Escolar','Pincel nº 8',1.8,4.9,30],['Escolar','Pasta com elástico',2.3,5.9,40],
+ ['Papéis','Papel sulfite A4 resma 500 folhas',22,32.9,20],['Papéis','Papel sulfite A4 pacote 100 folhas',4.9,8.9,40],['Papéis','Papel cartão',0.9,2.5,100],['Papéis','Cartolina',0.7,1.9,100],['Papéis','Papel crepom',0.55,1.5,80],
+ ['Papéis','EVA liso',1.1,2.9,60],['Papéis','EVA com glitter',2.6,5.9,40],['Papéis','Papel contact 1 metro',3.2,6.9,30],['Papéis','Papel de presente',0.9,2.5,80],
+ ['Escritório','Grampeador 26/6',12,24.9,10],['Escritório','Grampos 26/6 caixa com 1000',2.4,5.9,30],['Escritório','Clips nº 2 caixa',1.9,4.9,30],['Escritório','Envelope pardo A4',0.4,1.2,200],
+ ['Escritório','Fita adesiva transparente',1.8,4.5,50],['Escritório','Calculadora de mesa',19,39.9,6],['Escritório','Bloco de notas adesivas',2.9,6.9,40],['Escritório','Agenda 2027',18,39.9,12],
+ ['Informática','Pen drive 32 GB',22,39.9,10],['Informática','Cartucho de tinta preto',58,89.9,4],['Informática','Mouse USB',14,29.9,8],
+ ['Presentes','Caneca de porcelana',14,34.9,12],['Presentes','Sacola de presente média',1.8,4.9,50],['Presentes','Cartão de aniversário',2.5,6.9,40]];
+const PAP_SERV=[['Cópia / impressão preto e branco',0.12,0.5,'50=0,35; 100=0,25'],['Cópia / impressão colorida',0.6,2,'20=1,50; 50=1,20'],['Encadernação em espiral',2.5,8,''],['Plastificação A4',1.2,5,''],['Digitalização (por folha)',0,1,'']];
+const PAP_LISTAS=[['EMEF Recanto Feliz','1º ano',[['Caderno brochura 96 folhas',4],['Caderno de desenho 96 folhas',1],['Lápis preto nº 2',6],['Borracha branca',2],['Apontador com depósito',1],['Lápis de cor 12 cores',1],['Giz de cera 12 cores',1],['Cola branca 90 g',2],['Tesoura escolar sem ponta',1],['Massinha de modelar 12 cores',2],['Pasta com elástico',1],['Papel sulfite A4 pacote 100 folhas',1]]],
+ ['EMEF Recanto Feliz','6º ano',[['Caderno universitário 10 matérias 200 folhas',1],['Caneta esferográfica azul',3],['Caneta esferográfica preta',2],['Caneta esferográfica vermelha',1],['Lápis preto nº 2',3],['Borracha branca',1],['Régua 30 cm',1],['Lápis de cor 24 cores',1],['Cola bastão 10 g',2],['Marca-texto amarelo',2],['Corretivo em fita',1],['Estojo escolar',1]]]];
+function cartaoExemploPap(){if(!PAP())return '';return `<div class="card"><h3>🧪 Produtos de exemplo da papelaria</h3><p class="mut" style="margin-top:0">Para demonstrar ou testar: cadastra ${PAP_EX.length} produtos de papelaria com custo, preço e estoque, ${PAP_SERV.length} serviços (cópias com preço por quantidade, encadernação…) e 2 listas de material escolar. Não apaga nada do que já existe.</p>
+  <button class="btn" onclick="carregarExemploPap()">📦 Carregar exemplos</button></div>`}
+function carregarExemploPap(){confirmar(`Cadastrar ${PAP_EX.length+PAP_SERV.length} produtos de exemplo e 2 listas escolares?`,async()=>{
+  const tem=new Set(prodList().map(p=>N_(p.nome)));let cod=proxCodigo(),n=0;const ids={};prodList().forEach(p=>ids[N_(p.nome)]=p.id);
+  await mutate('config','geral',c=>{c={...(c||{})};const ex=new Set(c.catsExtra||[]);['Serviços'].forEach(x=>{if(!TODAS_CATS.includes(x))ex.add(x)});c.catsExtra=[...ex];
+    const e=new Set(Array.isArray(c.categorias)&&c.categorias.length?c.categorias:catsEscolhidas());['Escolar','Papéis','Escritório','Informática','Presentes','Serviços'].forEach(x=>e.add(x));c.categorias=[...e];return c});catsExtra();
+  const mk=(cat,nome,custo,preco,est,fx)=>{if(tem.has(N_(nome)))return;const id=uid(),p={id,codigo:cod++,barras:'',nome,unidade:'',cat,custo,preco,estoqueMin:cat==='Serviços'?0:Math.max(2,Math.round(est/5)),img:'',imgCentro:0,desc:'',margem:null,
+      estoque:cat==='Serviços'?'':(n%11===5?Math.round(est/8):est),porKg:false,plu:'',...(fx?{faixas:lerFaixas(fx)}:{})};if(p.estoque!=='')p.hist=histEst(p,'cadastro',p.estoque);put('produtos',id,p);ids[N_(nome)]=id;n++};
+  PAP_EX.forEach(x=>mk(...x));PAP_SERV.forEach(([nome,cu,pr,fx])=>mk('Serviços',nome,cu,pr,0,fx));guardarUltCodigo(cod-1);
+  const ano=String(new Date().getFullYear()+(new Date().getMonth()>=9?1:0));
+  await salvarListas(a=>{PAP_LISTAS.forEach(([escola,serie,its])=>{if(a.some(l=>l.escola===escola&&l.serie===serie))return;a.push({id:uid(),escola,serie,ano,atualizada:new Date().toISOString(),itens:its.map(([nm,q])=>({pid:ids[N_(nm)],qtd:q})).filter(i=>i.pid)})});return a});
+  atualizarCats();toast(`✅ ${n} produtos de exemplo e as listas escolares cadastrados`);setTimeout(()=>render(true),200)})}
 /* ---------- LICENÇA: plano, vencimento e chave de acesso ---------- */
 async function carregarPlano(){try{const r=await apiFetch('/plano');st.plano=r.status===200?r.body:{erro:(r.body||{}).erro||'Não consegui ver o plano agora.'}}catch(e){st.plano={erro:'Sem internet.'}}if(view==='config'&&st.cfgAba==='licenca')render(true)}
 function cartaoLicenca(){const P=st.plano;if(!P){carregarPlano();return `<div class="card"><p>Carregando o plano…</p></div>`}
@@ -3704,7 +3829,7 @@ function cartaoSorteioCfg(){const on=sorteioOn();
   <label class="chk"><input type="checkbox" ${on?'checked':''} onchange="ligarSorteio(this.checked)"><span><b>Usar sorteio neste comércio</b></span></label>
   ${on?`<button class="btn pri" style="margin-top:10px" onclick="go('sorteio')">🎁 Abrir o sorteio</button>`:''}</div>`}
 function ligarSorteio(on){mutate('config','geral',c=>({...(c||{}),sorteio:{...((c||{}).sorteio||{}),on}}));toast(on?'🎁 Sorteio ligado — veja a aba Sorteio no menu':'Sorteio desligado');render(true)}
-function navSorteio(){const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
+function navSorteio(){const bl=document.querySelector('nav [data-v="listas"]');if(bl){if(PAP()&&!GARCOM)bl.style.removeProperty('display');else bl.style.setProperty('display','none','important')}const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
   const b=document.querySelector('nav [data-v="sorteio"]');if(!b)return;const on=sorteioOn()||fidOn();
   if(on)b.style.removeProperty('display');else b.style.setProperty('display','none','important');
   const s=sorteioOn()?sAtual():null,fim=s&&sEst(s)==='encerrado';b.classList.toggle('sor-fim',!!fim);
@@ -3712,7 +3837,7 @@ function navSorteio(){const bc=document.querySelector('nav [data-v="cozinha"]');
 function vConfig(){const c=S.config||{},l=c.logo,gs=c.garcons||[];
   let ab=st.cfgAba||lsGet('lg-cfgaba','loja');if(!CFG_ABAS.some(a=>a[0]===ab))ab='loja';
   const sec={
-    loja:()=>cartaoSegmento()+`<div class="card"><h3>Logo do comércio</h3>
+    loja:()=>cartaoSegmento()+cartaoExemploPap()+`<div class="card"><h3>Logo do comércio</h3>
   <div class="row"><div class="imgprev" onclick="$('#limg').click()">${l?`<img src="${l}" style="object-fit:contain">`:`<div class="logo">${LOGO_X()}</div>`}</div>
   <div style="flex:1"><button class="btn pri" onclick="$('#limg').click()">📷 Escolher logo</button>${l?` <button class="btn" onclick="mutate('config','geral',c=>({...(c||{}),logo:''}))">Remover</button>`:''}
   <p style="color:var(--mut);font-size:.85rem">Aparece no topo do sistema${ACG?' e no recibo':' e no app do garçom'}.</p></div></div>
@@ -3814,7 +3939,7 @@ function gRender(){
   document.body.classList.add('gmode');
   const u=gUser();let h='';
   if(!u)return gLogin();
-  h+=`<div class="gtop"><div class="logo" style="width:38px;height:38px">${S.config.logo?`<img src="${S.config.logo}">`:LOGO_SVG}</div><div style="flex:1;line-height:1.1"><b>GR ${ACG?'Açougue':'Restaurante'}</b><br><small>👤 ${esc(u.nome)}${mode==='api'?(online?' · 🟢 online':' · 🔴 sem conexão'):''}</small></div><button class="gbtn" style="white-space:nowrap" onclick="atualizarApp()" title="Atualizar o app">↻ Atualizar${novaVersao?' •':''}</button><button class="gbtn" onclick="confirmar('Sair do app?',()=>{lsSet('lg-garcom',null);render(true)})">Sair</button></div>`;
+  h+=`<div class="gtop"><div class="logo" style="width:38px;height:38px">${S.config.logo?`<img src="${S.config.logo}">`:LOGO_SVG}</div><div style="flex:1;line-height:1.1"><b>GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'}</b><br><small>👤 ${esc(u.nome)}${mode==='api'?(online?' · 🟢 online':' · 🔴 sem conexão'):''}</small></div><button class="gbtn" style="white-space:nowrap" onclick="atualizarApp()" title="Atualizar o app">↻ Atualizar${novaVersao?' •':''}</button><button class="gbtn" onclick="confirmar('Sair do app?',()=>{lsSet('lg-garcom',null);render(true)})">Sair</button></div>`;
   /* trava: o app do garçom só funciona com o movimento aberto no caixa (abre sozinho quando o caixa abrir) */
   document.body.classList.toggle('gcoz',modoCozinha());
   if(modoCozinha()&&movAberto())return h+`<div class="gpad"><div class="row" style="align-items:center;margin-bottom:8px"><b style="flex:1;font-size:1.2rem">🍳 Tela da cozinha</b><button class="btn" onclick="lsSet('lg-gmodo','');render(true)">Voltar ao app do garçom</button></div>${vCozinha(true)}</div>`;
