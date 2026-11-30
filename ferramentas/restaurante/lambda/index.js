@@ -238,13 +238,15 @@ const mk=base=>async e=>{
     await st.privPut(fk,{n:0,ate:0});
     return J(200,{ok:1,token:gTok({cli,gid,ph:pinH(cli,gid,pin),exp:n+30*86400000}),nome:x.nome,id:x.id,cliente:cli,tipo:a.tipo})}
   if(p==='/entrar'&&m==='POST'){const b=corpo(e);
-    try{const r=await post('rest/entrar',{usuario:b.usuario,senha:b.senha,tipo:b.tipo==='acougue'?'acougue':'restaurante',dev:String(b.dev||'').slice(0,64),ip:String((e.headers||{})['x-forwarded-for']||'').split(',')[0].trim()||(e.requestContext.http&&e.requestContext.http.sourceIp)||'',ua:String(b.ua||(e.headers||{})['user-agent']||'').slice(0,300),codigo:String(b.codigo||'').replace(/\D/g,'').slice(0,6)});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor. Tente de novo em instantes.'})}}
+    try{const r=await post('rest/entrar',{usuario:b.usuario,senha:b.senha,tipo:b.tipo==='acougue'?'acougue':'restaurante',dev:String(b.dev||'').slice(0,64),ip:String((e.headers||{})['x-forwarded-for']||'').split(',')[0].trim()||(e.requestContext.http&&e.requestContext.http.sourceIp)||'',ua:String(b.ua||(e.headers||{})['user-agent']||'').slice(0,300),codigo:String(b.codigo||'').replace(/\D/g,'').slice(0,6),ponte:String(b.ponte||'').slice(0,64)||undefined});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor. Tente de novo em instantes.'})}}
   if(p==='/sair'&&m==='POST'){if(t){SES.delete(t);try{await post('rest/sair',{token:t})}catch(x){}}return J(200,{ok:1})}
   const ss=await sessao(t,base),v=ss.v;
   if(v===0)return J(401,{erro:'login'});if(v===2)return J(423,{erro:'suspenso'});if(v===3)return J(503,{erro:'central'});
   const st=base(ss.cli);
   if(p==='/qz-assinar'&&m==='POST'){const b=corpo(e),d=String(b.d||'');if(!d||d.length>20000)return J(400,{erro:'dados'});
     const x=await qzCert(base(LEGADO));return{statusCode:200,headers:{'content-type':'text/plain','cache-control':'no-store'},body:CR.sign('sha512',Buffer.from(d),x.chave).toString('base64')}}
+  if(p==='/plano'&&m==='GET'){if(ss.garcom)return J(403,{erro:'garçom'});try{const r=await post('rest/plano',{token:t});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
+  if(p==='/chave'&&m==='POST'){if(ss.garcom)return J(403,{erro:'garçom'});const b=corpo(e);try{const r=await post('rest/chave',{token:t,chave:String(b.chave||'').slice(0,40)});SES.delete(t);return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
   if(p==='/importar'&&m==='POST'){if(ss.garcom)return J(403,{erro:'O app do garçom não importa produtos.'});
     const b=corpo(e),img=String(b.img||''),txt=String(b.texto||'').slice(0,60000),tipo=String(b.tipo||'restaurante');
     if(!img&&!txt)return J(400,{erro:'Mande uma foto ou o texto do cardápio.'});if(img.length>5600000)return J(413,{erro:'Foto grande demais.'});

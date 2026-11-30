@@ -226,7 +226,31 @@ def _resumo(t):
     return hashlib.sha256(("rest:" + str(t)).encode()).hexdigest()
 
 
-def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None):
+def ponte_criar(c, quem, cli):
+    """Link de uso único (2 minutos) para um sócio entrar no caixa de um comércio escolhido na Central."""
+    c.execute("CREATE TABLE IF NOT EXISTS ct_rest_ponte(cod TEXT PRIMARY KEY, cliente TEXT NOT NULL, quem TEXT NOT NULL, expira REAL NOT NULL)")
+    c.execute("DELETE FROM ct_rest_ponte WHERE expira < ?", (time.time(),))
+    cod = secrets.token_urlsafe(24)
+    c.execute("INSERT INTO ct_rest_ponte VALUES(?,?,?,?)", (_resumo("ponte:" + cod), str(cli), str(quem)[:60], time.time() + 120))
+    return cod
+
+
+def _ponte_entrar(c, cod):
+    c.execute("CREATE TABLE IF NOT EXISTS ct_rest_ponte(cod TEXT PRIMARY KEY, cliente TEXT NOT NULL, quem TEXT NOT NULL, expira REAL NOT NULL)")
+    r = c.execute("SELECT * FROM ct_rest_ponte WHERE cod=?", (_resumo("ponte:" + str(cod)),)).fetchone()
+    if not r or r["expira"] < time.time():
+        return 401, {"ok": False, "erro": "Link de acesso vencido. Abra de novo pela Central."}
+    c.execute("DELETE FROM ct_rest_ponte WHERE cod=?", (r["cod"],))
+    agora, t = time.time(), secrets.token_urlsafe(32)
+    c.execute("INSERT INTO ct_rest_sess VALUES(?,?,?,?,?)", (_resumo(t), "master:" + r["quem"], r["cliente"], agora + 12 * 3600, agora))
+    cl = c.execute("SELECT nome FROM ct_clientes WHERE sistema='restaurante' AND id=?", (r["cliente"],)).fetchone()
+    return 200, {"ok": True, "token": t, "nome": MASTERS.get(r["quem"], r["quem"]) + " (GR · suporte)", "cliente": r["cliente"],
+                 "tipo": tipo_cliente(c, r["cliente"]), "perfil": "adm", "unidade": cl["nome"] if cl else r["cliente"]}
+
+
+def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None, ponte=None):
+    if ponte:
+        return _ponte_entrar(c, ponte)
     login = str(login or "").strip().lower()
     u = c.execute("SELECT * FROM ct_rest_usuarios WHERE usuario=?", (login,)).fetchone()
     agora = time.time()
@@ -272,8 +296,8 @@ def rest_sessao(c, token):
     if not r or r["expira"] < time.time():
         return 200, {"ok": False}
     if r["uid"].startswith("master:"):
-        return 200, {"ok": True, "ativo": not bloqueado("restaurante", r["cliente"]), "nome": MASTERS.get(r["uid"][7:], "LegislaGov") + " (LegislaGov)",
-                     "cliente": r["cliente"], "tipo": tipo_cliente(c, r["cliente"])}
+        return 200, {"ok": True, "ativo": not bloqueado("restaurante", r["cliente"]), "nome": MASTERS.get(r["uid"][7:], r["uid"][7:] or "GR") + " (GR · suporte)",
+                     "cliente": r["cliente"], "tipo": tipo_cliente(c, r["cliente"]), "perfil": "adm"}
     u = c.execute("SELECT * FROM ct_rest_usuarios WHERE id=?", (r["uid"],)).fetchone()
     if not u:
         return 200, {"ok": False}

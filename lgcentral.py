@@ -425,7 +425,17 @@ def rota(h, metodo):
                 if acao == "rest/entrar":
                     return _resp(h, *lgacesso.rest_entrar(rc, corpo.get("usuario"), corpo.get("senha"), corpo.get("tipo"),
                                                           corpo.get("dev"), str(corpo.get("ip") or "")[:64], str(corpo.get("ua") or "")[:300],
-                                                          corpo.get("codigo")))
+                                                          corpo.get("codigo"), corpo.get("ponte")))
+                if acao in ("rest/plano", "rest/chave"):   # o caixa vê o plano e ativa uma chave (pela sessão do usuário)
+                    import lgassin
+                    cod, ss = lgacesso.rest_sessao(rc, str(corpo.get("token") or ""))
+                    if not ss.get("ok"):
+                        return _resp(h, 401, {"ok": False, "erro": "Entre de novo no sistema."})
+                    if acao == "rest/plano":
+                        return _resp(h, 200, {"ok": True, **lgassin.info(rc, ss["cliente"])})
+                    if ss.get("perfil") not in (None, "adm"):
+                        return _resp(h, 403, {"ok": False, "erro": "Só o administrador do comércio pode ativar a chave."})
+                    return _resp(h, *lgassin.usar_chave(rc, ss["cliente"], corpo.get("chave"), ss.get("nome", "")))
                 if acao == "rest/sessao":
                     return _resp(h, *lgacesso.rest_sessao(rc, str(corpo.get("token") or "")))
                 if acao == "rest/sair":
@@ -569,6 +579,41 @@ def rota(h, metodo):
                         _log(c, s["usuario"], "Comércio: cliente " + ("alterado" if corpo.get("id") else "criado"),
                              f"{corpo.get('nome')} ({lgacesso.TIPOS.get(corpo.get('tipo'), 'Restaurante')})", ip)
                     return _resp(h, cod, r)
+            if acao in ("admin/chaves", "admin/chaves/nova", "admin/chaves/revogar", "admin/rest/abrir", "admin/rest/teste"):
+                import lgacesso
+                import lgassin
+                ac = lgacesso._db()
+                if acao == "admin/chaves" and metodo == "GET":
+                    return _resp(h, 200, {"ok": True, "chaves": lgassin.listar_chaves(ac)})
+                if acao == "admin/chaves/nova" and metodo == "POST":
+                    cod, r = lgassin.gerar_chave(ac, corpo.get("plano"), s["usuario"], corpo.get("obs"), corpo.get("tipo"))
+                    if cod == 200:
+                        _log(c, s["usuario"], "Chave de acesso gerada", f"{r['planoNome']} · final {r['final']}", ip)
+                    return _resp(h, cod, r)
+                if acao == "admin/chaves/revogar" and metodo == "POST":
+                    return _resp(h, *lgassin.revogar_chave(ac, corpo.get("final")))
+                if acao == "admin/rest/abrir" and metodo == "POST":
+                    cli = str(corpo.get("cliente") or "")
+                    k = ac.execute("SELECT nome, tipo FROM ct_clientes WHERE sistema='restaurante' AND id=?", (cli,)).fetchone()
+                    if not k:
+                        return _resp(h, 404, {"ok": False, "erro": "Comércio não encontrado."})
+                    cod = lgacesso.ponte_criar(ac, s["usuario"], cli)
+                    _log(c, s["usuario"], "Entrou no caixa pelo suporte", k["nome"], ip)
+                    app = str(corpo.get("app") or "")
+                    base = "https://acougue.grsoftware.com.br/" if (k["tipo"] or "") == "acougue" else "https://restaurante.grsoftware.com.br/"
+                    return _resp(h, 200, {"ok": True, "url": base + "?entrar=" + cod, "nome": k["nome"]})
+                if acao == "admin/rest/teste" and metodo == "POST":
+                    tipo = corpo.get("tipo") if corpo.get("tipo") in lgacesso.TIPOS else "restaurante"
+                    from datetime import datetime as _dt
+                    nome = "Teste " + {"acougue": "açougue", "restaurante": "restaurante"}.get(tipo, tipo) + " " + _dt.now(lgassin.BR).strftime("%d/%m %H:%M")
+                    cod, r = lgacesso.salvar_cliente(ac, {"sistema": "restaurante", "nome": nome, "tipo": tipo, "responsavel": "GR (teste)", "obs": "ambiente de teste"})
+                    if cod != 200:
+                        return _resp(h, cod, r)
+                    lgassin.renovar(ac, r["id"], "cortesia")
+                    p = lgacesso.ponte_criar(ac, s["usuario"], r["id"])
+                    base = "https://acougue.grsoftware.com.br/" if tipo == "acougue" else "https://restaurante.grsoftware.com.br/"
+                    _log(c, s["usuario"], "Criou ambiente de teste", nome, ip)
+                    return _resp(h, 200, {"ok": True, "url": base + "?entrar=" + p, "nome": nome, "cliente": r["id"]})
             if acao in ("admin/assin/venda", "admin/assin/renovar") and metodo == "POST":
                 import lgacesso
                 import lgassin

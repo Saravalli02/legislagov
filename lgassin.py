@@ -235,3 +235,65 @@ def _laco():
 
 def iniciar():
     threading.Thread(target=_laco, daemon=True).start()
+
+
+# ---------------- chaves de acesso (teste 7 dias, mensal, anual) ----------------
+CHAVE_PLANOS = {"teste": ("Teste grátis · 7 dias", 7), "mensal": ("Mensal · 30 dias", 30), "anual": ("Anual · 365 dias", 365)}
+_ALF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def _chdb(c):
+    c.execute("""CREATE TABLE IF NOT EXISTS ct_chaves(resumo TEXT PRIMARY KEY, final TEXT NOT NULL, plano TEXT NOT NULL, dias INTEGER NOT NULL,
+        tipo TEXT, obs TEXT, criado REAL NOT NULL, por TEXT, usado_cli TEXT, usado_nome TEXT, usado_em REAL, usado_por TEXT, revogado INTEGER NOT NULL DEFAULT 0)""")
+    return c
+
+
+def _res(ch):
+    import hashlib
+    return hashlib.sha256(("chave:" + re.sub(r"[^A-Z0-9]", "", str(ch).upper())).encode()).hexdigest()
+
+
+def gerar_chave(c, plano, por, obs="", tipo=""):
+    _chdb(c)
+    if plano not in CHAVE_PLANOS:
+        return 400, {"ok": False, "erro": "Escolha teste, mensal ou anual."}
+    corpo = "".join(secrets.choice(_ALF) for _ in range(12))
+    ch = "GR-" + "-".join(corpo[i:i + 4] for i in (0, 4, 8))
+    c.execute("INSERT INTO ct_chaves(resumo, final, plano, dias, tipo, obs, criado, por) VALUES(?,?,?,?,?,?,?,?)",
+              (_res(ch), corpo[-4:], plano, CHAVE_PLANOS[plano][1], str(tipo or "")[:20], str(obs or "")[:120], time.time(), por))
+    return 200, {"ok": True, "chave": ch, "final": corpo[-4:], "plano": plano, "planoNome": CHAVE_PLANOS[plano][0]}
+
+
+def listar_chaves(c):
+    _chdb(c)
+    out = []
+    for r in c.execute("SELECT * FROM ct_chaves ORDER BY criado DESC LIMIT 200").fetchall():
+        out.append({"final": r["final"], "plano": r["plano"], "planoNome": CHAVE_PLANOS.get(r["plano"], (r["plano"],))[0], "obs": r["obs"] or "",
+                    "criado": _data(r["criado"]), "por": r["por"] or "", "revogado": bool(r["revogado"]),
+                    "usado": bool(r["usado_cli"]), "usadoNome": r["usado_nome"] or "", "usadoEm": _data(r["usado_em"]) if r["usado_em"] else ""})
+    return out
+
+
+def revogar_chave(c, final):
+    _chdb(c)
+    n = c.execute("UPDATE ct_chaves SET revogado=1 WHERE final=? AND usado_cli IS NULL AND revogado=0", (str(final or "").upper(),)).rowcount
+    return (200, {"ok": True}) if n else (404, {"ok": False, "erro": "Chave não encontrada ou já usada."})
+
+
+def usar_chave(c, cliente, chave, quem=""):
+    """O comércio cola a chave nos Ajustes: soma os dias do plano e libera o acesso."""
+    _chdb(c)
+    r = c.execute("SELECT * FROM ct_chaves WHERE resumo=?", (_res(chave),)).fetchone()
+    if not r or r["revogado"]:
+        return 404, {"ok": False, "erro": "Chave inválida. Confira as letras e os números."}
+    if r["usado_cli"]:
+        return 409, {"ok": False, "erro": f"Esta chave já foi usada em {_data(r['usado_em'])}."}
+    if r["plano"] == "teste" and c.execute("SELECT 1 FROM ct_chaves WHERE usado_cli=? AND plano='teste'", (str(cliente),)).fetchone():
+        return 409, {"ok": False, "erro": "Este comércio já usou um período de teste."}
+    cod, rr = renovar(c, cliente, r["plano"] if r["plano"] != "teste" else "teste", dias=r["dias"])
+    if cod != 200:
+        return cod, rr
+    k = c.execute("SELECT nome FROM ct_clientes WHERE sistema='restaurante' AND id=?", (str(cliente),)).fetchone()
+    c.execute("UPDATE ct_chaves SET usado_cli=?, usado_nome=?, usado_em=?, usado_por=? WHERE resumo=?",
+              (str(cliente), k["nome"] if k else str(cliente), time.time(), str(quem)[:80], r["resumo"]))
+    return 200, {"ok": True, "plano": CHAVE_PLANOS[r["plano"]][0], "vence": rr["vence"], "venceTxt": rr["venceTxt"], "liberado": rr["liberado"]}

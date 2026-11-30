@@ -34,6 +34,21 @@ a.marca{border-radius:10px;padding:2px 6px 2px 2px;margin-left:-2px}a.marca:hove
 .tema button{border:0;background:transparent;height:28px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--sub);cursor:pointer}
 .tema button[aria-pressed=true]{background:var(--forte);color:var(--fundo)}
 main{max-width:1120px;margin:0 auto;padding:34px 24px 70px}
+.stabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 6px;padding:6px;border:1px solid var(--linha);border-radius:16px;background:var(--papel)}
+.stab{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:9px 14px;border-radius:12px;cursor:pointer;font-size:14px;color:var(--tinta)}
+.stab img{width:24px;height:24px;object-fit:contain}.stab .se{font-size:19px;line-height:1}.stab:hover{background:var(--chip)}
+.stab.on{background:var(--forte);color:var(--fundo)}.stab.on b{color:var(--fundo)}
+#painel{margin-top:10px}#painel .sub{margin:14px 0 4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px}
+.tile{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--linha);background:var(--papel);border-radius:16px;padding:16px;cursor:pointer;color:var(--tinta);transition:transform .12s,border-color .12s}
+.tile:hover{border-color:var(--cor);transform:translateY(-2px)}.tile .ti{font-size:28px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--cor) 14%,transparent);flex:none}
+.tile .tt{display:flex;flex-direction:column;gap:2px}.tile b{font-size:15px;color:var(--forte)}.tile small{font-size:12.5px;color:var(--sub)}
+.tile.prim{grid-column:1/-1;background:var(--cor);border-color:var(--cor)}.tile.prim b,.tile.prim small{color:#fff}.tile.prim .ti{background:#ffffff2e}
+.uns{display:grid;gap:8px;max-height:52vh;overflow:auto;margin-top:8px}.un{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--linha);background:var(--papel);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--tinta)}
+.un:hover{border-color:var(--acento)}.un b{color:var(--forte)}.un small{color:var(--sub);font-size:12.5px}.un.novo{margin-top:10px;border-style:dashed;width:100%}
+.ch-ger{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.ch-box{margin-top:12px;text-align:center;padding:16px;border:2px dashed var(--acento);border-radius:14px;display:flex;flex-direction:column;gap:4px}
+.ch-box b{font-size:22px;letter-spacing:.08em;color:var(--forte);font-family:ui-monospace,monospace}.ch-box small{color:var(--sub)}
+@media(max-width:640px){.stab b{display:none}.stab{padding:9px 11px}}
 h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.025em;color:var(--forte)}
 h2{font-size:13px;margin:40px 0 12px;color:var(--sub);font-weight:600;letter-spacing:.02em}
 .sub{color:var(--sub);margin:0;max-width:62ch}
@@ -241,19 +256,9 @@ function gruposSist(){
     if(g==='sites')return `<h2 class="g-tit">${t}</h2><div class="sites">${l.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`;
     return `<h2 class="g-tit">${t}</h2><div class="sist">${l.map(cartaoSist).join('')}</div>`}).join('')}
 
-async function tela(){
-  if(!TOKEN){telaEntrar();return}
-  try{P=await api('eu')}catch(e){if(e.message!=='sessao'){$('#app').innerHTML=`<div class="entrar"><div class="vazio">Sem conexão com o servidor. <button class="btn" onclick="tela()">Tentar de novo</button></div></div>`}return}
-  const s=P.sessao, nome=(s.nome||'').split(' ')[0];
-  const ativas=P.demos.filter(d=>d.ativa), velhas=P.demos.filter(d=>!d.ativa).slice(0,15);
-  $('#app').innerHTML=`<header class="topo"><div class="topo-in"><a class="marca" href="./" id="inicioBt" title="Voltar para a Central"><img src="gr-emblema.webp" alt=""><span>GR <b>Central</b><small>Área restrita</small></span></a><div class="esp"></div>
-    <span class="quem">${esc(s.nome)}</span>${seletorTema()}<button class="tbtn" id="senhaBt">Senha</button><button class="tbtn" id="sairBt">Sair</button></div></header>
-  <main>
-    <h1>Olá, ${esc(nome)}.</h1>
-    <p class="sub">Escolha o sistema. Cada um abre em outra aba. Para mostrar a um cliente, use “Criar demonstração”: tem prazo e para de funcionar sozinha.</p>
-    ${faixaAdmin()}
-    ${gruposSist()}
-    <h2>Administração</h2>
+const ABAS_C=[['legislagov','em-camara.png','LegislaGov'],['restaurante','em-restaurante.png','GR Restaurante'],['acougue','em-acougue.png','GR Açougue'],['rural','em-rural.png','GR Rural'],['admin','⚙️','Administração']];
+let ABA=(()=>{try{return localStorage.getItem('lgc-aba')||'legislagov'}catch(e){return 'legislagov'}})();
+function painelAdmin(ativas,velhas){return `<h2>Administração</h2>
     ${cartaoAdmin()}
     <h2>Demonstrações ativas</h2>
     <div class="${ativas.length?'demos':''}">${ativas.length?ativas.map(linhaDemo).join(''):'<div class="vazio">Nenhuma demonstração ativa. Use “Criar demonstração” no sistema que quer mostrar.</div>'}</div>
@@ -264,10 +269,74 @@ async function tela(){
       <div class="acoes"><button class="btn ${P.aparelhosPend?'demo':''}" id="apBt">Ver aparelhos e acessos</button></div></div></section>
     <section class="horta"><div class="hl"><div><b>Endereços (IP) bloqueados</b><span class="st ${P.bloqueados?'off susp':'on'}">${P.bloqueados?P.bloqueados+' bloqueado(s) agora':'nenhum agora'}</span>
       <small>O servidor bloqueia sozinho quem erra senha muitas vezes ou faz acessos demais: 1 hora na 1ª vez, 24 horas na 2ª e 7 dias da 3ª em diante. Aqui você vê, desbloqueia ou bloqueia para sempre.</small></div>
-      <div class="acoes"><button class="btn" id="segBt">Ver e gerenciar</button></div></div></section>
+      <div class="acoes"><button class="btn" id="segBt">Ver e gerenciar</button></div></div></section>`}
+const TILE=(id,ic,t,d,cls='')=>`<button class="tile ${cls}" data-t="${id}"><span class="ti">${ic}</span><span class="tt"><b>${t}</b><small>${d}</small></span></button>`;
+function painelSist(k){const S_=id=>P.sistemas.find(x=>x.id===id);
+  if(k==='legislagov'){const l=P.sistemas.filter(x=>x.grupo==='camaras'),st=P.sistemas.filter(x=>x.grupo==='sites');
+    return `<p class="sub">Sistema das Câmaras Municipais: painel da Câmara, e-mails institucionais e área restrita.</p><div class="sist">${l.map(cartaoSist).join('')}</div>
+    ${st.length?`<h2 class="g-tit">Sites</h2><div class="sites">${st.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`:''}`}
+  if(k==='rural'){const x=S_('rural');return `<p class="sub">App das hortas e produtores: vendedores, pedidos e entregas.</p><div class="sist">${x?cartaoSist(x):''}</div>`}
+  const nm=k==='acougue'?'açougue':'restaurante',x=S_(k)||{cor:'#d32f2f'};
+  return `<p class="sub">Tudo do GR ${k==='acougue'?'Açougue':'Restaurante'} num lugar só. Ao abrir o caixa, você escolhe <b>em qual comércio</b> entrar — ou cria um <b>ambiente de teste vazio</b>.</p>
+  <div class="tiles" style="--cor:${esc(x.cor||'#d32f2f')}">
+    ${TILE('caixa','🧾','Abrir o caixa','Escolha o comércio ou um teste vazio','prim')}
+    ${k==='restaurante'?TILE('garcom','📱','App do garçom','Link e QR code de cada comércio'):TILE('pedido','📱','Pedido digital','Link de cada açougue')}
+    ${k==='restaurante'?TILE('cardapio','📖','Cardápio digital','Link e QR code de cada comércio'):''}
+    ${TILE('clientes','👥','Clientes e usuários','Comércios, senhas, planos e acesso')}
+    ${TILE('venda','⚡','Venda rápida','Cria o comércio, o usuário e envia o acesso')}
+    ${TILE('chaves','🔑','Chaves de acesso','Teste 7 dias, mensal e anual')}
+    ${TILE('aulas','🎬','Videoaulas','Códigos de acesso e aulas')}
+    ${TILE('kit','🖨️','Kit de impressão','Instalador da impressora térmica')}
+  </div>`}
+async function unidades(tipo){const d=await api('admin/sistemas');return (d.restaurante||[]).filter(x=>(x.tipo||'restaurante')===tipo)}
+async function escolherUnidade(tipo,titulo,acao){let l;try{l=await unidades(tipo)}catch(e){return}
+  const real=l.filter(x=>!/^Teste /.test(x.nome)),tst=l.filter(x=>/^Teste /.test(x.nome));
+  const li=x=>`<button class="un" data-u="${esc(x.id)}"><b>${esc(x.nome)}</b><small>${esc(x.responsavel||'')}${x.assin&&x.assin.planoNome?' · '+esc(x.assin.planoNome)+(x.assin.venceTxt&&x.assin.plano!=='cortesia'?' até '+esc(x.assin.venceTxt):''):''}${x.bloqueado?' · 🔒 suspenso':''}</small></button>`;
+  modal(`<h2>${titulo}</h2><p class="dica">Escolha em qual comércio entrar.</p><div class="uns">${real.map(li).join('')||'<div class="vazio">Nenhum comércio ainda.</div>'}</div>
+    ${acao==='caixa'?`<button class="un novo" id="unTeste"><b>🧪 Ambiente de teste vazio</b><small>Cria um ${tipo==='acougue'?'açougue':'restaurante'} novo, sem nenhum dado, só para testar</small></button>`:''}
+    ${tst.length?`<details style="margin-top:10px"><summary class="dica" style="cursor:pointer">Testes anteriores (${tst.length})</summary><div class="uns">${tst.map(li).join('')}</div></details>`:''}
+    <div class="rod"><button class="btn" id="cn">Fechar</button></div>`,f=>{$('#cn',f).onclick=fechar;
+    f.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>usarUnidade(tipo,acao,l.find(x=>x.id===b.dataset.u)));
+    const t=$('#unTeste',f);if(t)t.onclick=async()=>{t.disabled=true;try{const r=await api('admin/rest/teste',{metodo:'POST',corpo:{tipo}});fechar();window.open(r.url,'_blank','noopener')}catch(e){t.disabled=false}}})}
+async function usarUnidade(tipo,acao,x){const dom='https://'+(tipo==='acougue'?'acougue':'restaurante')+'.grsoftware.com.br/',q=x.id==='restaurante-1'?'':'?c='+encodeURIComponent(x.id);
+  if(acao==='caixa'){try{const r=await api('admin/rest/abrir',{metodo:'POST',corpo:{cliente:x.id}});fechar();window.open(r.url,'_blank','noopener')}catch(e){}return}
+  const url=acao==='garcom'?dom+'garcom'+q:acao==='pedido'?dom+'reserva?c='+encodeURIComponent(x.id):x.id==='restaurante-1'?'https://casasaravalli.grsoftware.com.br/':dom+'cardapio'+q;
+  fechar();verQR(url,(acao==='garcom'?'App do garçom':acao==='pedido'?'Pedido digital':'Cardápio digital')+' · '+x.nome,x.nome)}
+async function telaChaves(){let d;try{d=await api('admin/chaves')}catch(e){return}
+  const ch=d.chaves||[];
+  modal(`<h2>🔑 Chaves de acesso</h2><p class="dica">Gere a chave e mande para o cliente. Ele cola em <b>Ajustes › Licença</b> (ou você cola por ele entrando pelo “Abrir o caixa”). Os dias são somados ao plano dele. Cada chave vale uma vez.</p>
+   <div class="ch-ger"><button class="btn" data-g="teste">🧪 Teste · 7 dias</button><button class="btn" data-g="mensal">📅 Mensal · 30 dias</button><button class="btn pri" data-g="anual">⭐ Anual · 365 dias</button></div>
+   <label>Para quem (opcional)<input id="chObs" maxlength="120" placeholder="Ex.: Pizzaria do João"></label>
+   <div id="chNova"></div>
+   <h3 style="margin:16px 0 6px">Chaves geradas</h3><div class="uns">${ch.length?ch.map(c=>`<div class="un" style="cursor:default"><b>${esc(c.planoNome)} · final ${esc(c.final)}</b><small>${c.obs?esc(c.obs)+' · ':''}gerada ${esc(c.criado)}${c.usado?` · ✅ usada por ${esc(c.usadoNome)} em ${esc(c.usadoEm)}`:c.revogado?' · ❌ cancelada':' · aguardando uso'}</small>${!c.usado&&!c.revogado?`<button class="btn" data-rv="${esc(c.final)}" style="margin-top:6px">Cancelar chave</button>`:''}</div>`).join(''):'<div class="vazio">Nenhuma chave ainda.</div>'}</div>
+   <div class="rod"><button class="btn" id="cn">Fechar</button></div>`,f=>{$('#cn',f).onclick=fechar;
+    f.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{try{const r=await api('admin/chaves/nova',{metodo:'POST',corpo:{plano:b.dataset.g,obs:$('#chObs',f).value}});
+      const msg=`Olá! Sua chave de acesso do sistema GR (${r.planoNome}):\n\n${r.chave}\n\nPara ativar: no sistema, vá em Ajustes › Licença, cole a chave e toque em Ativar.`;
+      $('#chNova',f).innerHTML=`<div class="ch-box"><small>${esc(r.planoNome)}</small><b>${esc(r.chave)}</b><div class="row" style="gap:8px;justify-content:center;margin-top:8px"><button class="btn" id="chCp">📋 Copiar chave</button><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">💬 Enviar no WhatsApp</a></div><small>A chave inteira aparece só agora.</small></div>`;
+      $('#chCp',f).onclick=async()=>{try{await navigator.clipboard.writeText(r.chave)}catch(e){}$('#chCp',f).textContent='✅ Copiada'}}catch(e){}});
+    f.querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{try{await api('admin/chaves/revogar',{metodo:'POST',corpo:{final:b.dataset.rv}});telaChaves()}catch(e){}})})}
+function ligarPainel(){document.querySelectorAll('.stab').forEach(b=>b.onclick=()=>{ABA=b.dataset.aba;try{localStorage.setItem('lgc-aba',ABA)}catch(e){}tela()});
+  const tipo=ABA==='acougue'?'acougue':'restaurante';
+  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const t=b.dataset.t;
+    if(t==='caixa')escolherUnidade(tipo,'🧾 Abrir o caixa','caixa');else if(t==='garcom')escolherUnidade(tipo,'📱 App do garçom','garcom');
+    else if(t==='pedido')escolherUnidade(tipo,'📱 Pedido digital','pedido');else if(t==='cardapio')escolherUnidade(tipo,'📖 Cardápio digital','cardapio');
+    else if(t==='clientes'){SISABA='restaurante';telaAdmin('sistemas')}else if(t==='venda')vendaRapida();else if(t==='chaves')telaChaves();else if(t==='aulas')telaAulas();
+    else if(t==='kit')window.open('https://central.grsoftware.com.br/api/central/kit-impressao','_blank','noopener')})}
+async function tela(){
+  if(!TOKEN){telaEntrar();return}
+  try{P=await api('eu')}catch(e){if(e.message!=='sessao'){$('#app').innerHTML=`<div class="entrar"><div class="vazio">Sem conexão com o servidor. <button class="btn" onclick="tela()">Tentar de novo</button></div></div>`}return}
+  const s=P.sessao, nome=(s.nome||'').split(' ')[0];
+  const ativas=P.demos.filter(d=>d.ativa), velhas=P.demos.filter(d=>!d.ativa).slice(0,15);
+  $('#app').innerHTML=`<header class="topo"><div class="topo-in"><a class="marca" href="./" id="inicioBt" title="Voltar para a Central"><img src="gr-emblema.webp" alt=""><span>GR <b>Central</b><small>Área restrita</small></span></a><div class="esp"></div>
+    <span class="quem">${esc(s.nome)}</span>${seletorTema()}<button class="tbtn" id="senhaBt">Senha</button><button class="tbtn" id="sairBt">Sair</button></div></header>
+  <main>
+    <h1>Olá, ${esc(nome)}.</h1>
+    ${faixaAdmin()}
+    <nav class="stabs" role="tablist">${ABAS_C.map(([k,ic,t])=>`<button class="stab ${k===ABA?'on':''}" data-aba="${k}" role="tab">${/\.(png|webp)$/.test(ic)?`<img src="${ic}" alt="">`:`<span class="se">${ic}</span>`}<b>${t}</b></button>`).join('')}</nav>
+    <div id="painel">${ABA==='admin'?painelAdmin(ativas,velhas):painelSist(ABA)}</div>
     <p class="fim">LegislaGov · CNPJ 70.200.706/0001-82 · este site não é governamental.</p>
   </main>`;
-  ligarTema();$('#segBt').onclick=telaSeguranca;$('#apBt').onclick=()=>telaAparelhos();
+  ligarTema();ligarPainel();const sg=$('#segBt');if(sg)sg.onclick=telaSeguranca;const ap=$('#apBt');if(ap)ap.onclick=()=>telaAparelhos();
   $('#inicioBt').onclick=e=>{e.preventDefault();fechar();tela().then(()=>scrollTo(0,0))};
   document.querySelectorAll('[data-adm]').forEach(b=>b.onclick=()=>telaAdmin(b.dataset.adm));document.querySelectorAll('[data-aulas]').forEach(b=>b.onclick=()=>telaAulas());
   if(/^#(sistemas|admin)/.test(location.hash)){const ab=location.hash.slice(1)==='admin'?'avisos':'sistemas';history.replaceState(null,'',location.pathname);telaAdmin(ab);return}
