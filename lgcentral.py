@@ -484,7 +484,7 @@ def rota(h, metodo):
                 if acao == "rest/ativo":   # o app do garçom (entra com nome + PIN) confere se o cliente está liberado
                     cli = str(corpo.get("cliente") or "")
                     return _resp(h, 200, {"ok": True, "ativo": not lgacesso.bloqueado("restaurante", cli),
-                                          "tipo": lgacesso.tipo_cliente(rc, cli)})
+                                          "tipo": lgacesso.tipo_cliente(rc, cli), "whatsapp": lgacesso.whatsapp_cliente(rc, cli)})
                 if acao == "rest/saida":   # o Lambda busca o e-mail que este servidor pediu para enviar
                     import lgenvio
                     m = lgenvio.retirar(corpo.get("id"))
@@ -631,7 +631,7 @@ def rota(h, metodo):
                 _log(c, s["usuario"], "Endereço " + ("desbloqueado" if corpo.get("acao") == "desbloquear" else "bloqueado"), alvo, ip)
                 return _resp(h, 200, {"ok": True})
             # ---- sistemas e clientes: liga e desliga o acesso
-            if acao in ("admin/sistemas", "admin/acesso", "admin/cliente"):
+            if acao in ("admin/sistemas", "admin/acesso", "admin/cliente", "admin/cliente/whatsapp"):
                 import lgacesso
                 ac = lgacesso._db()
                 if acao == "admin/sistemas" and metodo == "GET":
@@ -648,6 +648,13 @@ def rota(h, metodo):
                         _log(c, s["usuario"], "Acesso " + ("cortado" if bloq else "liberado"),
                              f"{corpo.get('sistema')}/{corpo.get('cliente')}" + (f"/{corpo.get('nome') or corpo.get('usuario')}" if corpo.get("usuario") else ""), ip)
                     return _resp(h, cod, r)
+                if acao == "admin/cliente/whatsapp" and metodo == "POST":   # só a GR liga o pacote WhatsApp com robô
+                    cli, on = str(corpo.get("cliente") or ""), bool(corpo.get("on"))
+                    if not ac.execute("SELECT 1 FROM ct_clientes WHERE sistema='restaurante' AND id=?", (cli,)).fetchone():
+                        return _resp(h, 404, {"ok": False, "erro": "Cliente não encontrado."})
+                    ac.execute("UPDATE ct_clientes SET whatsapp=? WHERE sistema='restaurante' AND id=?", (1 if on else 0, cli))
+                    _log(c, s["usuario"], "Comércio: WhatsApp com robô " + ("liberado" if on else "desligado"), cli, ip)
+                    return _resp(h, 200, {"ok": True})
                 if acao == "admin/cliente" and metodo == "POST":
                     cod, r = lgacesso.salvar_cliente(ac, corpo)
                     if cod == 200:

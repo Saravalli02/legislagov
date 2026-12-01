@@ -35,6 +35,11 @@ def _db():
             c.execute("UPDATE ct_clientes SET nome='Casa Saravalli' WHERE sistema='restaurante' AND id='restaurante-1'")
         except Exception:
             pass
+        try:   # pacote "WhatsApp com robô": só a GR libera, cliente por cliente (01/12/2026)
+            c.execute("ALTER TABLE ct_clientes ADD COLUMN whatsapp INTEGER NOT NULL DEFAULT 0")
+            c.execute("UPDATE ct_clientes SET whatsapp=1 WHERE sistema='restaurante' AND id='restaurante-1'")   # Casa Saravalli já tem o pacote
+        except Exception:
+            pass
         c.execute("CREATE TABLE IF NOT EXISTS ct_migr(id TEXT PRIMARY KEY, quando REAL)")
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='pedro-garcom'").fetchone():
             c.execute("UPDATE ct_rest_usuarios SET perfil='garcom' WHERE cliente='restaurante-1' AND (lower(nome) LIKE 'pedro%' OR lower(usuario) LIKE 'pedro%')")
@@ -165,7 +170,7 @@ def painel(c):
     except Exception:
         out["email"] = []
     # Restaurante (cada instalação é um cliente; o servidor do restaurante consulta /api/central/licenca)
-    out["restaurante"] = [{"id": r["id"], "nome": r["nome"], "responsavel": r["responsavel"] or "", "obs": r["obs"] or "", "tipo": _tipo(r),
+    out["restaurante"] = [{"id": r["id"], "nome": r["nome"], "responsavel": r["responsavel"] or "", "obs": r["obs"] or "", "tipo": _tipo(r), "whatsapp": bool(r["whatsapp"]) if "whatsapp" in r.keys() else False,
                            "usuarios": [{"id": u["id"], "nome": u["nome"], "usuario": u["usuario"],
                                          "cargo": PERFIS_REST.get(u["perfil"], "Administrador"), "perfil": u["perfil"] if u["perfil"] in PERFIS_REST else "adm",
                                          "ativo": True, "ultimo": u["ultimo"],
@@ -184,6 +189,11 @@ def _tipo(r):
     except (IndexError, KeyError):
         t = None
     return t if t in TIPOS else "restaurante"
+
+
+def whatsapp_cliente(c, cli):
+    r = c.execute("SELECT whatsapp FROM ct_clientes WHERE sistema='restaurante' AND id=?", (str(cli),)).fetchone()
+    return bool(r and r["whatsapp"])
 
 
 def tipo_cliente(c, cli):
