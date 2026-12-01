@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v86">
+<meta name="lg-versao" content="lg-v87">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -3617,8 +3617,17 @@ async function carregarNfce(){try{const r=await apiFetch('/nfce/config');st.nfSr
    e pronto: o robô da GR responde no número dela, e o WhatsApp Business continua funcionando no celular. */
 function carregarWa(){if(st.waCarr)return;st.waCarr=1;apiFetch('/wa/info').then(r=>{st.waSrv=r.status===200?r.body:{erro:(r.body||{}).erro||'Não foi possível carregar.'};st.waCarr=0;render(true)}).catch(()=>{st.waSrv={erro:'Sem internet.'};st.waCarr=0;render(true)})}
 function cartaoWhatsCfg(){if(GARCOM)return '';const sv=st.waSrv;if(mode==='api'&&!sv)setTimeout(carregarWa,50);
-  const ns=(sv&&sv.numeros)||[];
-  return `<div class="card"><h3>💬 WhatsApp com robô</h3><p class="mut" style="margin-top:0">O robô da GR responde sozinho no <b>seu número</b>: cardápio, horário e endereço, busca de produtos e “falar com atendente”. O <b>WhatsApp Business continua no seu celular</b> normalmente — quando alguém da equipe responde pelo celular, o robô fica quieto naquela conversa por 2 horas.</p>
+  if(mode==='api'&&(!sv||sv.liberado===false))return '';   // pacote à parte: só aparece para quem a GR liberou
+  const ns=(sv&&sv.numeros)||[],wc=cfgX('whatsapp');
+  return `<div class="card"><h3>💬 WhatsApp com robô</h3><p class="mut" style="margin-top:0">O atendente virtual da GR responde sozinho no <b>seu número</b>, entendendo o que a pessoa escreve: tira dúvidas do cardápio, preços, horário e endereço, manda o link para pedir e chama alguém da equipe quando precisa. O <b>WhatsApp Business continua no seu celular</b> — quando alguém da equipe responde pelo celular, o robô fica quieto naquela conversa por 2 horas.</p>
+  ${ns.filter(n=>n.pausa).map(n=>`<div class="calc" style="margin:8px 0;border-color:#e0a100;background:#fff8e1">⏸️ <b>Robô pausado por segurança</b> até ${new Date(n.pausa.ate).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}.<br><small>${esc(n.pausa.motivo||'')} — Nesse tempo, responda pelo celular. Isso protege o seu número.</small></div>`).join('')}
+  ${ns.length?`<label class="chk"><input type="checkbox" ${wc.ativo!==false?'checked':''} onchange="salvarX('whatsapp',{ativo:this.checked})"><span><b>Robô respondendo</b> <small class="mut">(desmarque para pausar; o número continua conectado)</small></span></label>
+  <label style="display:block;margin-top:10px"><b>O que o robô deve saber</b> <small class="mut">(entrega, taxa, formas de pagamento, promoções do dia… escreva do seu jeito)</small></label>
+  <textarea rows="4" maxlength="2500" style="width:100%" placeholder="Ex.: Entregamos em Neves Paulista e Mirassol. Taxa de entrega R$ 5. Aceitamos Pix, cartão e dinheiro. Marmita só no almoço." onchange="salvarX('whatsapp',{sobre:this.value.trim()})">${esc(wc.sobre||'')}</textarea>
+  <details style="margin:8px 0"><summary class="mut" style="cursor:pointer">🛡️ Para não perder o número</summary><ul class="mut" style="font-size:.9rem;line-height:1.6;margin:6px 0">
+   <li>O robô <b>só responde</b> quem chamou — nunca manda mensagem em massa nem puxa conversa.</li><li>Se a pessoa escrever <b>“parar”</b>, ele não responde mais ela.</li>
+   <li>Se a Meta avisar qualquer problema no número, o robô <b>se pausa sozinho</b> e avisa aqui.</li><li>Abra o WhatsApp Business no celular pelo menos <b>a cada 14 dias</b> e mantenha ele <b>atualizado</b>.</li>
+   <li>Ligue a <b>confirmação em duas etapas</b> (WhatsApp › Configurações › Conta) e não troque o aparelho/número sem falar com a GR.</li></ul></details>`:''}
   ${mode!=='api'?'<p class="mut">Entre no sistema pela internet para conectar.</p>':!sv?'<p class="mut">Carregando…</p>':sv.erro?`<p class="mut">${esc(sv.erro)}</p>`:`
   ${ns.length?ns.map(n=>`<div class="row" style="align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0"><span style="font-size:1.6rem">✅</span><div style="flex:1"><b>${esc(n.numero||n.pid)}</b>${n.nome?' · '+esc(n.nome):''}<br><small class="mut">${n.coexistencia?'Conectado junto com o WhatsApp Business do celular':'Conectado'} desde ${new Date(n.em||Date.now()).toLocaleDateString('pt-BR')}</small></div><button class="btn" onclick="desligarWa('${esc(n.pid)}')">Desconectar</button></div>`).join('')
    :'<p><b>Nenhum número conectado ainda.</b></p>'}
