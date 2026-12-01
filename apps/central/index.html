@@ -778,8 +778,8 @@ async function telaAulas(aba){let d;try{d=await api('admin/aulas')}catch(e){retu
     f.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const a=(d.aulas||[]).find(x=>x.id===b.dataset.ed);if(!a)return;f.querySelector('#auId').value=a.id;f.querySelector('#auS2').value=a.sistema;f.querySelector('#auO').value=a.ordem;f.querySelector('#auT').value=a.titulo;f.querySelector('#auD').value=a.descr||'';f.querySelector('#auM').value=a.modulo||'';f.querySelector('#auU').value=a.url;f.querySelector('#auA').checked=!!a.aberta;f.querySelector('#auT').focus()});
     f.querySelectorAll('[data-ex]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir esta aula?'))return;try{await api('admin/aulas/aula/excluir',{metodo:'POST',corpo:{id:b.dataset.ex}});telaAulas('aulas')}catch(e){alert(e.message)}});
   })}
-async function telaWhatsApp(){let d;try{d=await waApi()}catch(e){return alert(e.message)}
-  const cls=SIS.restaurante||[],nomeCli=id=>(cls.find(c=>c.id===id)||{}).nome||id,opc=sel=>cls.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.nome||c.id)}</option>`).join('');
+async function telaWhatsApp(){let d;try{d=await waApi();if(!SIS)SIS=await api('admin/sistemas')}catch(e){return alert(e.message)}
+  const cls=(SIS&&SIS.restaurante)||[],nomeCli=id=>(cls.find(c=>c.id===id)||{}).nome||id,opc=sel=>cls.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.nome||c.id)}</option>`).join('');
   const cp=(t,v)=>`<div style="display:flex;gap:6px;align-items:center;margin:4px 0 10px"><input readonly value="${esc(v)}" style="flex:1"><button type="button" class="btn" data-cp="${esc(v)}">📋 Copiar</button></div>`;
   modal(`<h2>💬 WhatsApp — robô GR</h2>
   <p class="dica">No app <b>GR Software</b> em developers.facebook.com › WhatsApp › Configuração › <b>Webhook</b>, cole estes dois e marque o campo <b>messages</b>:</p>
