@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v87">
+<meta name="lg-versao" content="lg-v88">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -760,6 +760,52 @@ img.lg-pilar{background:none!important;filter:none!important;border-radius:0!imp
 .card>.sw[aria-checked=true] i{background:#1f9d55}.card>.sw[aria-checked=true] i::after{left:21px}
 </style>
 <style>#lge.lgl-erro{color:#c4261d!important;font-weight:700}</style>
+<style>
+/* ---------- 💬 WhatsApp: painel de conversas ---------- */
+nav#nav button[data-v=whats]{--c:#1f9d55}
+.wa-bdg{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:#1f9d55;color:#fff;font-size:.72rem;font-weight:800;line-height:18px;text-align:center}.wa-bdg:empty{display:none}.wa-bdg.at{background:#d32f2f;animation:waPulso 1.2s infinite}
+@keyframes waPulso{50%{transform:scale(1.15)}}
+.wa{display:grid;grid-template-columns:minmax(250px,340px) 1fr;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);height:78vh;min-height:420px}
+.wa-esq{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.wa-topo{padding:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.wa-topo input{width:100%;padding:9px 12px;border-radius:20px;border:1px solid var(--line);background:var(--chip,#eef2f6);color:var(--txt)}
+.wa-fil{display:flex;gap:6px;flex-wrap:wrap}.wa-fil button{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:14px;padding:4px 10px;font-size:.8rem;cursor:pointer}.wa-fil button.on{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.wa-cota{font-size:.75rem;color:var(--mut)}.wa-cota b{color:var(--txt)}.wa-cota .bar{height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden}.wa-cota .bar i{display:block;height:100%;background:#1f9d55}
+.wa-lista{flex:1;overflow:auto;min-height:0}
+.wa-it{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}.wa-it:hover{background:color-mix(in srgb,var(--txt) 4%,transparent)}.wa-it.on{background:color-mix(in srgb,#1f9d55 12%,transparent)}
+.wa-av{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1rem}
+.wa-it .nm{flex:1;min-width:0}.wa-it .l1{display:flex;gap:6px;align-items:baseline}.wa-it .l1 b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wa-it .l1 small{color:var(--mut);font-size:.72rem}
+.wa-it .l2{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:.85rem}.wa-it .l2 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-nl{background:#1f9d55;color:#fff;border-radius:10px;padding:0 7px;font-size:.72rem;font-weight:800}
+.wa-tag{font-size:.68rem;font-weight:800;border-radius:6px;padding:1px 6px;background:#d32f2f;color:#fff;white-space:nowrap}
+.wa-dir{display:flex;flex-direction:column;min-height:0;min-width:0}
+.wa-cab{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.wa-cab .nm{flex:1;min-width:120px}.wa-cab small{color:var(--mut)}
+.wa-modo{display:flex;gap:6px;align-items:center;font-size:.82rem;flex-wrap:wrap}.wa-modo .pt{padding:4px 10px;border-radius:14px;font-weight:700}.wa-modo .pt.r{background:#e7f6ec;color:#17703f}.wa-modo .pt.e{background:#fff3e0;color:#a15c00}
+:root[data-tema=escuro] .wa-modo .pt.r{background:#0f2a1d;color:#4fd18b}:root[data-tema=escuro] .wa-modo .pt.e{background:#2b2410;color:#ffcc80}
+.wa-alerta{background:#fdecea;color:#8e1414;padding:8px 12px;display:flex;gap:8px;align-items:center;font-size:.9rem;border-bottom:1px solid #f5c6c2}:root[data-tema=escuro] .wa-alerta{background:#3a1512;color:#ffb4ab;border-color:#5a2420}
+.wa-aviso{background:#fff8e1;color:#6d4c00;padding:8px 12px;font-size:.85rem;border-top:1px solid #f1e0a6}:root[data-tema=escuro] .wa-aviso{background:#2b2410;color:#ffe082;border-color:#4a3c14}
+.wa-msgs{flex:1;overflow:auto;padding:14px 4%;background:#efeae2;display:flex;flex-direction:column;gap:3px;min-height:0}:root[data-tema=escuro] .wa-msgs{background:#0b141a}
+.wa-dia{align-self:center;background:#ffffffd9;color:#54656f;font-size:.75rem;padding:3px 10px;border-radius:8px;margin:8px 0;box-shadow:0 1px 1px #0000001a}:root[data-tema=escuro] .wa-dia{background:#182229;color:#8696a0}
+.wa-b{max-width:min(75%,520px);padding:6px 9px 4px;border-radius:9px;box-shadow:0 1px 1px #0000001f;position:relative;word-wrap:break-word;white-space:pre-wrap;font-size:.95rem;color:#111b21;background:#fff;align-self:flex-start;margin-top:2px}
+.wa-b.o{align-self:flex-end;background:#d9fdd3}.wa-b.o.r{background:#e7f0ff}
+:root[data-tema=escuro] .wa-b{background:#202c33;color:#e9edef}:root[data-tema=escuro] .wa-b.o{background:#005c4b}:root[data-tema=escuro] .wa-b.o.r{background:#1d3557}
+.wa-b .qm{display:block;font-size:.7rem;font-weight:800;color:#1f9d55;margin-bottom:2px}.wa-b.o.r .qm{color:#3f6fd8}.wa-b .qm.p{color:#8a6d00}
+.wa-b .hr{float:right;font-size:.68rem;color:#667781;margin:6px 0 0 10px;white-space:nowrap}:root[data-tema=escuro] .wa-b .hr{color:#8696a0}
+.wa-b .tk{margin-left:3px}.wa-b .tk.read{color:#53bdeb}.wa-b .tk.failed{color:#d32f2f}
+.wa-b .rc{position:absolute;bottom:-12px;right:8px;background:var(--card);border-radius:10px;padding:0 4px;font-size:.85rem;box-shadow:0 1px 2px #0003}
+.wa-b img.mi{display:block;max-width:280px;max-height:300px;border-radius:6px;cursor:zoom-in}.wa-b img.mi.stk{max-width:140px;background:transparent;cursor:default}.wa-b.stk{background:transparent!important;box-shadow:none}
+.wa-b audio{display:block;width:260px;max-width:100%}.wa-b video{display:block;max-width:300px;border-radius:6px}
+.wa-md{padding:8px 10px;border-radius:6px;background:#0000000d;font-size:.85rem;min-width:160px}
+.wa-in{display:flex;gap:6px;align-items:flex-end;padding:8px 10px;border-top:1px solid var(--line);background:var(--card)}
+.wa-in textarea{flex:1;resize:none;max-height:140px;min-height:40px;padding:9px 12px;border-radius:20px;border:1px solid var(--line);background:var(--chip,#eef2f6);color:var(--txt);font:inherit;line-height:1.35}
+.wa-in .ib{flex:0 0 40px;height:40px;border-radius:50%;border:none;background:transparent;font-size:1.25rem;cursor:pointer;color:var(--txt)}.wa-in .ib:hover{background:color-mix(in srgb,var(--txt) 8%,transparent)}
+.wa-in .env{background:#1f9d55;color:#fff}.wa-in .ib.grav{background:#d32f2f;color:#fff;animation:waPulso 1.2s infinite}
+.wa-rec{flex:1;display:flex;align-items:center;gap:8px;color:#d32f2f;font-weight:700;padding:0 8px}
+.wa-vazio{flex:1;display:grid;place-items:center;text-align:center;color:var(--mut);padding:20px;background:#efeae2}:root[data-tema=escuro] .wa-vazio{background:#0b141a}
+.wa-voltar{display:none}
+@media(max-width:760px){.wa{grid-template-columns:1fr;height:calc(100vh - 150px)}.wa.chat .wa-esq{display:none}.wa:not(.chat) .wa-dir{display:none}.wa-voltar{display:inline-flex}.wa-b{max-width:88%}}
+</style>
+
 <style>.pcard:has(.dl-cab){position:relative}.dl-cab{align-items:center!important;gap:6px!important;flex-wrap:wrap!important;padding-right:38px}.dl-cab .tag{white-space:nowrap;font-size:.74rem}.dl-num{font-size:1.15rem;flex:1 0 auto;display:flex;align-items:center;gap:6px;line-height:1.2;white-space:nowrap}.dl-num span{line-height:1}
 .dl-cab .tag{margin:0;line-height:1.3}
 .dl-x{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid #f3b8b3;background:#fff;color:#b42318;font-weight:800;font-size:.95rem;display:grid;place-items:center;padding:0;cursor:pointer;position:absolute;top:10px;right:10px}
@@ -1074,6 +1120,7 @@ body.gmode.gcoz .gtop{position:sticky;top:0;z-index:5}
   <button data-v="listas" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg></i>Listas escolares</button>
   <button data-v="sorteio" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8C10.5 4.5 6.5 4.5 7.3 7c.4 1 2.6 1 4.7 1zM12 8c1.5-3.5 5.5-3.5 4.7-1-.4 1-2.6 1-4.7 1z"/></svg></i>Promoções<small>&nbsp;</small></button>
   <button data-v="cozinha" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13.9A4 4 0 0 1 7 6a5 5 0 0 1 10 0 4 4 0 0 1 1 7.9V20H6z"/><path d="M6 17h12"/></svg></i>Cozinha<small>&nbsp;</small></button>
+  <button data-v="whats" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M8.5 9.5c.3 2.6 3.2 5.5 5.8 5.8l1.2-1.3-1.8-1-1 .8a5 5 0 0 1-2.2-2.2l.8-1-1-1.8z"/></svg></i>WhatsApp<small class="wa-bdg" id="waBdg"></small></button>
   <button data-v="config"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i>Ajustes</button>
 </nav>
 <main id="view"></main>
@@ -1401,7 +1448,7 @@ function reimprimirUltimo(){const v=ultimaVenda();if(!v)return toast('Nenhuma ve
 let view='mesas',curMesa=null,pendente=false;
 const st={cat:'Todas',busca:'',pcat:'Todas',pbusca:'',hMesa:'',hAbertos:{},relMov:null,pag:null};
 function abaCaixa(a){st.aba=a;lsSet('lg-aba',a);render(true);if(a==='caixa')setTimeout(()=>{const q=$('#pdq');if(q)q.focus()},30)}
-function go(v){if(ACG&&(v==='mesas'||v==='mesa'||v==='cardapio'))v='pdv';view=v;numBuf='';if(v!=='mesa')curMesa=null;pendente=false;render(true);window.scrollTo(0,0)}
+function go(v){if(ACG&&(v==='mesas'||v==='mesa'||v==='cardapio'))v='pdv';if(v==='whats'){WA.redesenhar=1;waPedirAviso()}view=v;numBuf='';if(v!=='mesa')curMesa=null;pendente=false;render(true);window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendente&&!digitando())render()},50));
 const digitando=()=>{const a=document.activeElement;return a&&$('#view').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)};
@@ -1431,11 +1478,12 @@ function render(force){try{marcaTopo()}catch(e){}document.body.classList.toggle(
   if(GARCOM){if(!force&&digitando()){pendente=true;return}pendente=false;$('#view').innerHTML=gRender();return}
   cabecalho();try{navSorteio()}catch(e){}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v===view||(view==='mesa'&&b.dataset.v==='mesas')));
+  if(view==='whats'&&$('#waApp')&&!WA.redesenhar){waAtualizar();ajustarTela();return}
   if(!force&&digitando()){pendente=true;return}
   pendente=false;
   syncPags();if(view==='clientes'&&!usaCli())view=ACG?'pdv':'mesas';
-  const V={listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,cozinha:()=>vCozinha(false)}[view];
-  $('#view').innerHTML=V();lgEnfeitar($('#view'));
+  const V={whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,cozinha:()=>vCozinha(false)}[view];
+  $('#view').innerHTML=V();lgEnfeitar($('#view'));if(view==='whats'){WA.redesenhar=0;waDepois()}
   if(emPdv()&&$('#modalBg').classList.contains('hidden')){const q=$('#pdq');if(q)q.focus()}
   if(view==='mesa'||view==='produtos'||view==='historico'){const f=$('#view [data-focus]');if(f&&f._restore)f.focus()}
   ajustarTela();
@@ -3624,6 +3672,9 @@ function cartaoWhatsCfg(){if(GARCOM)return '';const sv=st.waSrv;if(mode==='api'&
   ${ns.length?`<label class="chk"><input type="checkbox" ${wc.ativo!==false?'checked':''} onchange="salvarX('whatsapp',{ativo:this.checked})"><span><b>Robô respondendo</b> <small class="mut">(desmarque para pausar; o número continua conectado)</small></span></label>
   <label style="display:block;margin-top:10px"><b>O que o robô deve saber</b> <small class="mut">(entrega, taxa, formas de pagamento, promoções do dia… escreva do seu jeito)</small></label>
   <textarea rows="4" maxlength="2500" style="width:100%" placeholder="Ex.: Entregamos em Neves Paulista e Mirassol. Taxa de entrega R$ 5. Aceitamos Pix, cartão e dinheiro. Marmita só no almoço." onchange="salvarX('whatsapp',{sobre:this.value.trim()})">${esc(wc.sobre||'')}</textarea>
+  <label style="display:block;margin-top:10px"><b>Saudação para quem diz “oi”</b> <small class="mut">(opcional; resposta pronta, sem custo de IA — use {link} para o cardápio)</small></label>
+  <textarea rows="3" maxlength="700" style="width:100%" placeholder="Em branco = o sistema escreve uma saudação simpática com o link do cardápio." onchange="salvarX('whatsapp',{boas:this.value.trim()})">${esc(wc.boas||'')}</textarea>
+  <button class="btn ok" style="margin-top:8px" onclick="go('whats')">💬 Abrir as conversas</button>
   <details style="margin:8px 0"><summary class="mut" style="cursor:pointer">🛡️ Para não perder o número</summary><ul class="mut" style="font-size:.9rem;line-height:1.6;margin:6px 0">
    <li>O robô <b>só responde</b> quem chamou — nunca manda mensagem em massa nem puxa conversa.</li><li>Se a pessoa escrever <b>“parar”</b>, ele não responde mais ela.</li>
    <li>Se a Meta avisar qualquer problema no número, o robô <b>se pausa sozinho</b> e avisa aqui.</li><li>Abra o WhatsApp Business no celular pelo menos <b>a cada 14 dias</b> e mantenha ele <b>atualizado</b>.</li>
@@ -3663,6 +3714,172 @@ async function conectarWa(){const sv=st.waSrv;if(!sv||!sv.pronto)return;let FBx;
     {config_id:sv.configId,response_type:'code',override_default_response_type:true,extras:{version:'v5',setup:{}}})}
 function desligarWa(pid){confirmar('Desconectar o robô deste número? O WhatsApp Business do celular continua funcionando; só o robô para de responder.',async()=>{
   try{const r=await apiFetch('/wa/desligar',{method:'POST',body:JSON.stringify({pid})});if(r.status!==200)return toast((r.body||{}).erro||'Não foi possível.');st.waSrv=null;toast('Robô desconectado deste número.');render(true)}catch(e){toast('Sem internet.')}})}
+/* ---------- 💬 WhatsApp: painel de conversas (só com o pacote liberado e um número conectado) ----------
+   Mostra as conversas do número (cliente, robô, equipe pelo sistema e equipe pelo celular), com áudio, fotos, figurinhas,
+   vídeos e documentos. A equipe responde por aqui (até 24 h depois da última mensagem do cliente, regra do WhatsApp). */
+const WA={chats:{},since:0,full:{},aberto:null,filtro:'todas',busca:'',mid:{},midCarr:{},cota:{},lim:950,numeros:[],inic:0,carr:0,ult:0,env:0,rec:null,redesenhar:0};
+function waOn(){return !GARCOM&&mode==='api'&&!!st.waSrv&&st.waSrv.liberado!==false&&((st.waSrv.numeros||[]).length>0)}
+const waNome=c=>c?(c.n||waFone(c.f)):'';
+const waFone=f=>{f=String(f||'');const m=f.match(/^55(\d{2})(\d{4,5})(\d{4})$/);return m?`(${m[1]}) ${m[2]}-${m[3]}`:'+'+f};
+const waCor=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return ['#1f9d55','#3f6fd8','#d35400','#8e44ad','#16a085','#c0392b','#2c3e50','#b7950b'][h%8]};
+const waIni=c=>{const n=(c.n||'').trim();if(!n)return '👤';return n.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()};
+const waHora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const waQuando=t=>{const d=new Date(t),h=new Date();if(d.toDateString()===h.toDateString())return waHora(t);const o=new Date(h-864e5);if(d.toDateString()===o.toDateString())return 'ontem';return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
+const waDia=t=>{const d=new Date(t),h=new Date();if(d.toDateString()===h.toDateString())return 'Hoje';if(d.toDateString()===new Date(h-864e5).toDateString())return 'Ontem';return d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})};
+const waJanela=c=>!!(c&&c.uc&&Date.now()-c.uc<24*3600e3);
+async function waPuxar(){if(WA.carr||!waOn())return;WA.carr=1;WA.ult=Date.now();
+  try{const r=await apiFetch('/wa/chats?since='+(WA.since?WA.since-3000:0));if(r.status!==200)return;const b=r.body;
+    WA.cota=b.cota||{};WA.lim=b.lim||950;WA.numeros=b.numeros||[];WA.robo=b.robo!==false;let abrir=false;const novosAt=[];let nova=null;
+    for(const c of b.chats||[]){const a=WA.chats[c.f];if(WA.inic){if(c.at&&(!a||a.at!==c.at))novosAt.push(c);else if(c.nl>((a&&a.nl)||0))nova=c}
+      WA.chats[c.f]=c;if(c.f===WA.aberto&&(!WA.full[c.f]||WA.full[c.f].ts<c.ts))abrir=true;WA.since=Math.max(WA.since,c.ts)}
+    if(!WA.since)WA.since=b.now-60*864e5;WA.inic=1;
+    if(abrir)await waCarregarChat(WA.aberto,true);
+    for(const c of novosAt)waAvisar('🔔 '+waNome(c)+' precisa de atendente',c.atm||'',c.f);
+    if(!novosAt.length&&nova&&nova.f!==WA.aberto)waAvisar('💬 '+waNome(nova),nova.u||'',nova.f,true);
+    waBadge();if(view==='whats')waAtualizar()}
+  catch(e){}finally{WA.carr=0}}
+async function waCarregarChat(f,silencio){try{const r=await apiFetch('/wa/chat?f='+encodeURIComponent(f));if(r.status===200){WA.full[f]=r.body.chat;WA.chats[f]={...(WA.chats[f]||{}),...r.body.chat,msgs:undefined}}else if(!silencio)toast((r.body||{}).erro||'Não abriu.')}catch(e){if(!silencio)toast('Sem internet.')}}
+function waBadge(){const l=Object.values(WA.chats),nl=l.filter(c=>c.nl>0).length,at=l.some(c=>c.at),b=$('#waBdg');if(b){b.textContent=nl||(at?'!':'');b.classList.toggle('at',at)}
+  const t=document.title.replace(/^\(\d+\) /,'');document.title=(nl?`(${nl}) `:'')+t}
+/* aviso: toque curto + notificação do computador (se a pessoa deixou) */
+function waBip(forte){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=waBip.c||(waBip.c=new A()),t=c.currentTime;
+  (forte?[880,1175,880]:[988]).forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,t+i*.18);g.gain.exponentialRampToValueAtTime(.25,t+i*.18+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.18+.16);o.start(t+i*.18);o.stop(t+i*.18+.17)})}catch(e){}}
+function waAvisar(tit,txt,f,leve){waBip(!leve);if(view!=='whats'||document.hidden)toast(tit);
+  try{if(document.hidden&&window.Notification&&Notification.permission==='granted'){const n=new Notification(tit,{body:String(txt).slice(0,120),tag:'wa-'+f});n.onclick=()=>{window.focus();go('whats');waAbrir(f);n.close()}}}catch(e){}}
+function waPedirAviso(){try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}}
+function waLista(){const q=N_(WA.busca||''),l=Object.values(WA.chats).filter(c=>{if(WA.filtro==='at'&&!c.at)return false;if(WA.filtro==='nl'&&!(c.nl>0))return false;if(WA.filtro==='eq'&&c.md!=='equipe')return false;
+    return !q||N_((c.n||'')+' '+c.f+' '+waFone(c.f)).includes(q)}).sort((a,b)=>(!!b.at-!!a.at)||((b.ue||0)-(a.ue||0)));
+  if(!l.length)return `<p class="mut" style="padding:16px;text-align:center">${Object.keys(WA.chats).length?'Nada nesse filtro.':'Nenhuma conversa ainda.<br><small>Quando alguém mandar mensagem para o seu WhatsApp, aparece aqui.</small>'}</p>`;
+  return l.map(c=>`<div class="wa-it ${c.f===WA.aberto?'on':''}" onclick="waAbrir('${c.f}')"><div class="wa-av" style="background:${waCor(c.f)}">${esc(waIni(c))}</div><div class="nm">
+    <div class="l1"><b>${esc(waNome(c))}</b><small>${c.ue?waQuando(c.ue):''}</small></div>
+    <div class="l2">${c.md==='equipe'?'<span title="Equipe atendendo" style="flex:0">👤</span>':'<span title="Robô respondendo" style="flex:0">🤖</span>'}<span>${esc(c.u||'')}</span>${c.at?'<b class="wa-tag">ATENDENTE</b>':''}${c.nl>0?`<b class="wa-nl">${c.nl}</b>`:''}</div></div></div>`).join('')}
+function waCotaHtml(){const n=Object.values(WA.cota||{}).reduce((s,x)=>s+(+x||0),0),lim=WA.lim||950,pc=Math.min(100,Math.round(n/lim*100));
+  return `<div class="wa-cota" title="A Meta dá 1.000 respostas grátis por mês para cada número. O robô para sozinho em ${lim}.">Respostas do mês: <b>${n}</b> de ${lim} grátis${WA.robo===false?' · <b style="color:#d32f2f">robô desligado</b>':''}<div class="bar"><i style="width:${pc}%;${pc>=90?'background:#d32f2f':''}"></i></div></div>`}
+function vWhats(){if(!waOn())return `<div class="card"><h3>💬 WhatsApp</h3><p class="mut">${st.waSrv&&st.waSrv.liberado===false?'O WhatsApp com robô é um pacote à parte. Fale com a GR Software.':'Conecte o seu WhatsApp em ⚙️ Ajustes › Recursos extras.'}</p></div>`;
+  if(!WA.inic)setTimeout(waPuxar,10);
+  return `<div class="wa ${WA.aberto?'chat':''}" id="waApp" data-fit><div class="wa-esq"><div class="wa-topo"><input id="waBusca" placeholder="🔎 Procurar nome ou número" value="${esc(WA.busca)}" oninput="WA.busca=this.value;waAtualizar()">
+    <div class="wa-fil">${[['todas','Todas'],['at','🔔 Atendente'],['nl','Não lidas'],['eq','👤 Com a equipe']].map(([k,t])=>`<button class="${WA.filtro===k?'on':''}" onclick="WA.filtro='${k}';waAtualizar()">${t}</button>`).join('')}</div><div id="waCota">${waCotaHtml()}</div></div>
+    <div class="wa-lista" id="waLista">${WA.inic?waLista():'<p class="mut" style="padding:16px">Carregando…</p>'}</div></div>
+    <div class="wa-dir" id="waDir">${waDirHtml()}</div></div>`}
+function waDirHtml(){const f=WA.aberto,c=f&&(WA.full[f]||WA.chats[f]);
+  if(!c)return `<div class="wa-vazio"><div><div style="font-size:3rem">💬</div><h3 style="margin:6px 0">WhatsApp do ${esc((S.config||{}).razao||'comércio')}</h3><p>Escolha uma conversa ao lado.<br><small>O robô continua respondendo sozinho; quando alguém precisar de uma pessoa, a conversa aparece com <b class="wa-tag">ATENDENTE</b> e toca um aviso.</small></p></div></div>`;
+  const jan=waJanela(c);
+  return `<div class="wa-cab" id="waCab">${waCabHtml(c)}</div><div id="waAl">${waAlertaHtml(c)}</div><div class="wa-msgs" id="waMsgs"></div>
+    ${jan?'':`<div class="wa-aviso">⏰ Já passaram 24 horas desde a última mensagem desse cliente. Pela regra do WhatsApp, responda pelo <b>celular</b> (WhatsApp Business) ou espere ele escrever de novo.</div>`}
+    <div class="wa-in" id="waIn">${waInHtml(jan)}</div>`}
+function waCabHtml(c){return `<button class="btn wa-voltar" onclick="WA.aberto=null;WA.redesenhar=1;render(true)">‹</button><div class="wa-av" style="background:${waCor(c.f)}">${esc(waIni(c))}</div>
+  <div class="nm"><b>${esc(waNome(c))}</b><br><small>${esc(waFone(c.f))}</small></div>
+  <div class="wa-modo">${c.md==='equipe'?`<span class="pt e">👤 Equipe atendendo</span><button class="btn" onclick="waModo('robo')" title="O robô volta a responder essa pessoa">🤖 Devolver ao robô</button>`
+    :`<span class="pt r">🤖 Robô respondendo</span><button class="btn" onclick="waModo('equipe')" title="O robô para de responder essa pessoa">👤 Assumir conversa</button>`}</div>`}
+function waAlertaHtml(c){return c.at?`<div class="wa-alerta">🔔 <span style="flex:1">${esc(c.atm||'Este cliente precisa de um atendente.')}</span><button class="btn" onclick="waModo('equipe')">Ok, estou atendendo</button></div>`:''}
+function waInHtml(jan){if(WA.rec)return `<button class="ib" title="Cancelar" onclick="waGravarParar(false)">✖</button><div class="wa-rec">⏺ Gravando <span id="waRecT">0:00</span></div><button class="ib env" title="Enviar áudio" onclick="waGravarParar(true)">➤</button>`;
+  return `<input type="file" id="waArq" hidden accept="image/jpeg,image/png,image/webp,application/pdf,.doc,.docx,.xls,.xlsx,.txt,video/mp4" onchange="waArquivo(this)">
+  <button class="ib" title="Enviar foto ou arquivo" onclick="$('#waArq').click()" ${jan?'':'disabled'}>📎</button>
+  <textarea id="waTxt" rows="1" placeholder="${jan?'Mensagem':'Responda pelo celular'}" ${jan?'':'disabled'} oninput="this.style.height='auto';this.style.height=Math.min(140,this.scrollHeight)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();waEnviar()}"></textarea>
+  <button class="ib" title="Sugerir resposta (inteligência artificial)" onclick="waSugerir()" ${jan?'':'disabled'}>✨</button>
+  <button class="ib" id="waMic" title="Gravar áudio" onclick="waGravar()" ${jan?'':'disabled'}>🎤</button>
+  <button class="ib env" title="Enviar (Enter)" onclick="waEnviar()" ${jan?'':'disabled'}>➤</button>`}
+const WA_TK={sent:'✓',delivered:'✓✓',read:'✓✓',failed:'⚠️'};
+function waMsgHtml(m){const o=m.d==='o',cl='wa-b '+(o?'o':'i')+(m.q==='r'?' r':'')+(m.tp==='sticker'?' stk':'');
+  const qm=m.q==='r'?'<span class="qm">🤖 Robô</span>':m.q==='p'?'<span class="qm p">📱 Pelo celular</span>':m.q==='e'?`<span class="qm">👤 ${esc(m.por||'Equipe')}</span>`:'';
+  let corpo='';if(m.m)corpo=`<div class="wa-md" data-mi="${esc(m.i)}" data-tp="${m.tp}">${m.m.grande?'Arquivo grande: veja no celular.':({audio:'🎤 Carregando áudio…',image:'📷 Carregando foto…',sticker:'💟',video:'🎬 Carregando vídeo…',document:'📄 '+esc(m.m.nm||'Documento')}[m.tp]||'Carregando…')}</div>`;
+  if(m.loc)corpo+=`<a href="https://maps.google.com/?q=${encodeURIComponent(m.loc.join(','))}" target="_blank" rel="noopener">📍 Abrir localização no mapa</a><br>`;
+  const tx=m.t?esc(m.t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'):'';
+  return `<div class="${cl}" data-i="${esc(m.i)}">${qm}${corpo}${tx}<span class="hr">${waHora(m.em)}${o?`<span class="tk ${m.s||''}" title="${m.s==='failed'?esc(m.erro||'Não entregue'):m.s==='read'?'Lida':m.s==='delivered'?'Entregue':'Enviada'}">${WA_TK[m.s]||'🕓'}</span>`:''}</span>${m.r?`<span class="rc">${esc(m.r)}</span>`:''}</div>`}
+function waMsgsPreencher(tudo){const box=$('#waMsgs'),c=WA.full[WA.aberto];if(!box||!c)return;
+  if(!box._ev){box._ev=1;box._preso=true;box.addEventListener('scroll',()=>{box._preso=box.scrollHeight-box.scrollTop-box.clientHeight<80});
+    const desce=()=>{if(box._preso)box.scrollTop=box.scrollHeight};box.addEventListener('load',desce,true);box.addEventListener('loadedmetadata',desce,true)}
+  const perto=box._preso||box.scrollHeight-box.scrollTop-box.clientHeight<120;
+  if(tudo||box.dataset.f!==c.f){box.dataset.f=c.f;let h='',dia='';for(const m of c.msgs||[]){const d=waDia(m.em);if(d!==dia){h+=`<div class="wa-dia">${d}</div>`;dia=d}h+=waMsgHtml(m)}
+    box.innerHTML=h||'<div class="wa-dia">Sem mensagens</div>';box._preso=true;box.scrollTop=box.scrollHeight}
+  else{const tem=new Set([...box.querySelectorAll('[data-i]')].map(x=>x.dataset.i));let dia=box.dataset.dia||'';
+    for(const m of c.msgs||[]){const el=box.querySelector(`[data-i="${CSS.escape(m.i)}"]`);
+      if(!el){const d=waDia(m.em),ul=[...box.querySelectorAll('.wa-dia')].pop();if(!ul||ul.textContent!==d)box.insertAdjacentHTML('beforeend',`<div class="wa-dia">${d}</div>`);box.insertAdjacentHTML('beforeend',waMsgHtml(m))}
+      else{const tk=el.querySelector('.tk');if(tk&&m.s&&!tk.classList.contains(m.s)){tk.className='tk '+m.s;tk.textContent=WA_TK[m.s]||''}
+        const rc=el.querySelector('.rc');if(m.r&&(!rc||rc.textContent!==m.r)){if(rc)rc.textContent=m.r;else el.insertAdjacentHTML('beforeend',`<span class="rc">${esc(m.r)}</span>`)}}}
+    if(perto)box.scrollTop=box.scrollHeight}
+  waMidias()}
+async function waMidias(){const box=$('#waMsgs');if(!box)return;for(const el of box.querySelectorAll('.wa-md[data-mi]')){const i=el.dataset.mi,tp=el.dataset.tp;
+    if(el.dataset.ok)continue;el.dataset.ok=1;const pronto=u=>{const mt=(WA.mid[i]||{}).mt||'';const m=((WA.full[WA.aberto]||{}).msgs||[]).find(x=>x.i===i)||{m:{}};
+      el.outerHTML=tp==='audio'?`<audio controls preload="metadata" src="${u}"></audio>`:tp==='image'||tp==='sticker'?`<img class="mi ${tp==='sticker'?'stk':''}" src="${u}" alt="" onclick="${tp==='image'?`waZoom('${u}')`:''}">`
+        :tp==='video'?`<video controls preload="metadata" src="${u}"></video>`:`<a class="wa-md" href="${u}" download="${esc(m.m.nm||'arquivo')}" target="_blank">📄 ${esc(m.m.nm||'Abrir documento')}</a>`};
+    if(WA.mid[i]){pronto(WA.mid[i].u);continue}
+    try{const r=await apiFetch('/wa/midia?f='+encodeURIComponent(WA.aberto)+'&i='+encodeURIComponent(i));
+      if(r.status!==200){el.textContent='⚠️ '+((r.body||{}).erro||'Não carregou.');continue}let u=r.body.url;
+      if(r.body.b64){const bin=atob(r.body.b64),a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);u=URL.createObjectURL(new Blob([a],{type:r.body.mt||''}))}
+      WA.mid[i]={u,mt:r.body.mt};if(document.body.contains(el))pronto(u)}catch(e){el.dataset.ok='';el.textContent='Sem internet.'}}}
+function waZoom(u){abrirModal(`<img src="${u}" style="max-width:100%;max-height:80vh;display:block;margin:auto;border-radius:8px"><button class="btn" style="width:100%;margin-top:10px" onclick="fecharModal()">Fechar</button>`)}
+function waAtualizar(){if(!$('#waApp')){if(view==='whats'){WA.redesenhar=1;render(true)}return}
+  const app=$('#waApp');app.classList.toggle('chat',!!WA.aberto);const ls=$('#waLista');if(ls)ls.innerHTML=WA.inic?waLista():ls.innerHTML;
+  const ct=$('#waCota');if(ct)ct.innerHTML=waCotaHtml();
+  document.querySelectorAll('.wa-fil button').forEach((b,k)=>b.classList.toggle('on',['todas','at','nl','eq'][k]===WA.filtro));
+  const c=WA.aberto&&(WA.full[WA.aberto]||WA.chats[WA.aberto]);const dir=$('#waDir');
+  if(!c||!$('#waMsgs')||$('#waMsgs').dataset.f!==WA.aberto||(!WA.rec&&(!!$('#waIn textarea:disabled'))===waJanela(c))){const tx=$('#waTxt')?$('#waTxt').value:'';dir.innerHTML=waDirHtml();if($('#waTxt')&&tx)$('#waTxt').value=tx;waMsgsPreencher(true);return}
+  $('#waCab').innerHTML=waCabHtml(c);$('#waAl').innerHTML=waAlertaHtml(c);waMsgsPreencher(false)}
+function waAltura(){const a=$('#waApp');if(!a)return;if(telaGrande()){return}const nv=$('#nav'),nh=nv&&getComputedStyle(nv).position==='sticky'?nv.offsetHeight:0;a.style.height=Math.max(380,innerHeight-nh-10)+'px';if(WA.aberto)scrollTo(0,a.getBoundingClientRect().top+scrollY-nh-4)}
+addEventListener('resize',()=>{if(view==='whats')waAltura()});
+function waDepois(){waAltura();waMsgsPreencher(true);const t=$('#waTxt');if(t&&telaGrande())t.focus()}
+async function waAbrir(f){WA.aberto=f;if(view!=='whats'){go('whats')}if(!WA.full[f])await waCarregarChat(f);else waCarregarChat(f,true).then(()=>{if(WA.aberto===f)waAtualizar()});
+  waAtualizar();waAltura();const c=WA.chats[f];if(c&&(c.nl>0)){c.nl=0;waBadge();apiFetch('/wa/lida',{method:'POST',body:JSON.stringify({f})}).catch(()=>{})}
+  const t=$('#waTxt');if(t&&telaGrande())t.focus()}
+function waAplicar(chat){if(!chat)return;WA.full[chat.f]=chat;WA.chats[chat.f]={...(WA.chats[chat.f]||{}),...chat,msgs:undefined};waBadge();waAtualizar()}
+async function waModo(md){const f=WA.aberto;if(!f)return;try{const r=await apiFetch('/wa/modo',{method:'POST',body:JSON.stringify({f,md})});if(r.status!==200)return toast((r.body||{}).erro||'Não deu.');
+  waAplicar(r.body.chat);toast(md==='robo'?'🤖 O robô voltou a responder essa pessoa.':'👤 Você está atendendo. O robô fica quieto nessa conversa.')}catch(e){toast('Sem internet.')}}
+async function waEnviar(arq,legenda){const f=WA.aberto,t=$('#waTxt');if(!f||WA.env)return;const tx=arq?(legenda||''):(t?t.value.trim():'');if(!arq&&!tx)return;
+  WA.env=1;const bts=document.querySelectorAll('#waIn button');bts.forEach(b=>b.disabled=true);
+  try{const r=await apiFetch('/wa/enviar',{method:'POST',body:JSON.stringify({f,t:tx,arq})});if(r.status!==200){toast((r.body||{}).erro||'Não enviou.');return}
+    if(!arq&&t){t.value='';t.style.height='auto'}waAplicar(r.body.chat)}catch(e){toast('Sem internet. A mensagem não foi.')}
+  finally{WA.env=0;document.querySelectorAll('#waIn button').forEach(b=>b.disabled=!waJanela(WA.full[f]))}}
+async function waSugerir(){const f=WA.aberto,t=$('#waTxt');if(!f||!t)return;const v0=t.value;t.value='✨ Pensando…';t.disabled=true;
+  try{const r=await apiFetch('/wa/sugerir',{method:'POST',body:JSON.stringify({f})});t.disabled=false;if(r.status!==200){t.value=v0;return toast((r.body||{}).erro||'Não deu.')}t.value=r.body.texto;t.focus();t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}
+  catch(e){t.disabled=false;t.value=v0;toast('Sem internet.')}}
+/* foto ou arquivo: foto é diminuída aqui (fica leve e nítida) antes de ir */
+function waArquivo(inp){const fl=inp.files&&inp.files[0];inp.value='';if(!fl)return;
+  const ler=b=>new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=er;r.readAsDataURL(b)});
+  const mandar=async(blob,mt,nm,prev)=>{if(blob.size>4.3e6)return toast('Arquivo grande demais (máximo 4 MB).');const b64=await ler(blob);
+    abrirModal(`<h3 style="margin-top:0">Enviar para ${esc(waNome(WA.chats[WA.aberto]))}</h3>${prev?`<img src="${prev}" style="max-width:100%;max-height:50vh;display:block;margin:0 auto 10px;border-radius:8px">`:`<p>📄 <b>${esc(nm)}</b></p>`}
+      <input id="waLeg" placeholder="Legenda (opcional)" style="width:100%"><div class="row" style="margin-top:10px"><button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" style="flex:1" id="waMandar">➤ Enviar</button></div>`);
+    $('#waMandar').onclick=()=>{const lg=$('#waLeg').value.trim();fecharModal();waEnviar({mt,nm,b64},lg)}};
+  if(/^image\/(jpeg|png|webp)$/.test(fl.type)){const img=new Image(),u=URL.createObjectURL(fl);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+      const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);cv.toBlob(b=>mandar(b,'image/jpeg',(fl.name||'foto').replace(/\.\w+$/,'')+'.jpg',cv.toDataURL('image/jpeg',.6)),'image/jpeg',.85);URL.revokeObjectURL(u)};img.src=u}
+  else mandar(fl,fl.type||'application/octet-stream',fl.name||'arquivo',null)}
+/* áudio: grava no navegador e manda como mensagem de voz do WhatsApp (Ogg Opus) */
+async function waGravar(){if(WA.rec)return;let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}})}catch(e){return toast('Libere o microfone no navegador para gravar áudio.')}
+  const tipos=['audio/ogg;codecs=opus','audio/webm;codecs=opus'],mt=tipos.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));if(!mt){s.getTracks().forEach(t=>t.stop());return toast('Este navegador não grava áudio. Use o Google Chrome atualizado.')}
+  const mr=new MediaRecorder(s,{mimeType:mt,audioBitsPerSecond:32000}),ch=[];mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+  WA.rec={mr,s,ch,mt,ini:Date.now(),tm:setInterval(()=>{const e=$('#waRecT'),sg=Math.floor((Date.now()-WA.rec.ini)/1000);if(e)e.textContent=Math.floor(sg/60)+':'+String(sg%60).padStart(2,'0');if(sg>=300)waGravarParar(true)},250)};
+  mr.start();$('#waIn').innerHTML=waInHtml(true)}
+async function waGravarParar(mandar){const R=WA.rec;if(!R)return;WA.rec=null;clearInterval(R.tm);const fim=new Promise(ok=>R.mr.onstop=ok);R.mr.stop();await fim;R.s.getTracks().forEach(t=>t.stop());if($('#waIn'))$('#waIn').innerHTML=waInHtml(waJanela(WA.full[WA.aberto]));
+  if(!mandar)return;if(Date.now()-R.ini<800)return toast('Áudio curto demais.');
+  try{const bl=new Blob(R.ch,{type:R.mt});let by;if(/ogg/.test(R.mt))by=new Uint8Array(await bl.arrayBuffer());else by=webmParaOgg(await bl.arrayBuffer());
+    let s2='';for(let i=0;i<by.length;i+=0x8000)s2+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));if(by.length>4.3e6)return toast('Áudio longo demais.');
+    await waEnviar({mt:'audio/ogg',nm:'audio.ogg',b64:btoa(s2)})}catch(e){toast('Não consegui preparar o áudio. Tente de novo.')}}
+setInterval(()=>{if(GARCOM||mode!=='api'||!apiKey||!prontoFeito)return;if(!st.waSrv&&!st.waCarr){carregarWa();return}if(!waOn())return;
+  if(view==='whats'||Date.now()-WA.ult>15000)waPuxar()},4000);
+setInterval(()=>{if(!GARCOM&&mode==='api'&&apiKey&&st.waSrv&&!st.waCarr){st.waSrv=null;carregarWa()}},10*60e3);
+/* WebM (Opus, gravado pelo Chrome) → Ogg Opus, o formato de áudio de voz do WhatsApp. Sem bibliotecas. */
+function webmParaOgg(buf){const u=new Uint8Array(buf),pk=[];let head=null,p=0;
+  const vint=(keep)=>{const b=u[p];let l=1,m=0x80;while(l<=8&&!(b&m)){m>>=1;l++}if(l>8)throw 0;let v=keep?b:b&(m-1),all=(b&(m-1))===m-1;for(let i=1;i<l;i++){v=v*256+u[p+i];if(u[p+i]!==255)all=false}p+=l;return {v,all}};
+  const CONT=new Set([0x18538067,0x1F43B675,0x1654AE6B,0xAE,0xA0]);
+  while(p<u.length-2){let id,sz;try{id=vint(true).v;sz=vint(false)}catch(e){break}
+    if(CONT.has(id))continue;if(sz.all)break;const ini=p,fim=p+sz.v;if(fim>u.length)break;
+    if(id===0x63A2)head=u.slice(ini,fim);
+    else if(id===0xA3||id===0xA1){p=ini;vint(false);const fl=u[p+2];p+=3;if(!(fl&6))pk.push(u.slice(p,fim))}
+    p=fim}
+  if(!pk.length)throw new Error('sem áudio');
+  if(!head||head.length<19||String.fromCharCode(...head.slice(0,8))!=='OpusHead'){head=new Uint8Array(19);head.set([79,112,117,115,72,101,97,100,1,1,0x38,1,0x80,0xBB,0,0,0,0,0])}
+  const CRC=new Uint32Array(256);for(let i=0;i<256;i++){let r=i<<24;for(let j=0;j<8;j++)r=r&0x80000000?(r<<1)^0x04c11db7:r<<1;CRC[i]=r>>>0}
+  const serial=(Math.random()*0xffffffff)>>>0,out=[];let seq=0;
+  const pagina=(pkts,gran,tipo)=>{const seg=[];for(const x of pkts){let l=x.length;while(l>=255){seg.push(255);l-=255}seg.push(l)}
+    const tam=pkts.reduce((s,x)=>s+x.length,0),pg=new Uint8Array(27+seg.length+tam),dv=new DataView(pg.buffer);pg.set([79,103,103,83,0,tipo]);
+    dv.setUint32(6,gran%4294967296,true);dv.setUint32(10,Math.floor(gran/4294967296),true);dv.setUint32(14,serial,true);dv.setUint32(18,seq++,true);pg[26]=seg.length;pg.set(seg,27);
+    let o=27+seg.length;for(const x of pkts){pg.set(x,o);o+=x.length}let c=0;for(let i=0;i<pg.length;i++)c=((c<<8)^CRC[((c>>>24)^pg[i])&255])>>>0;dv.setUint32(22,c,true);out.push(pg)};
+  const amostras=x=>{const t=x[0],cf=t>>3,d=cf<12?[480,960,1920,2880][cf%4]:cf<16?[480,960][cf%2]:[120,240,480,960][cf%4],c=t&3;return d*(c===0?1:c<3?2:(x[1]&63))};
+  const tags=new TextEncoder().encode('OpusTags'),ven=new TextEncoder().encode('GR Software'),tg=new Uint8Array(8+4+ven.length+4);tg.set(tags);new DataView(tg.buffer).setUint32(8,ven.length,true);tg.set(ven,12);
+  pagina([head],0,2);pagina([tg],0,0);let gran=0,atual=[],nseg=0;
+  for(let i=0;i<pk.length;i++){const x=pk[i],s=Math.floor(x.length/255)+1;if(atual.length&&(nseg+s>255||atual.length>=50)){pagina(atual,gran,0);atual=[];nseg=0}atual.push(x);nseg+=s;gran+=amostras(x)}
+  pagina(atual,gran,4);const tot=out.reduce((s,x)=>s+x.length,0),r=new Uint8Array(tot);let o=0;for(const x of out){r.set(x,o);o+=x.length}return r}
+
 function cartaoNfceCfg(){const c=nfCfg(),sv=st.nfSrv;if(c.on&&!sv&&mode==='api')setTimeout(carregarNfce,50);
   return `<div class="card"><h3>🧾 Nota fiscal (NFC-e)</h3><p class="mut" style="margin-top:0">O recibo <b>não fiscal</b> continua saindo como hoje. Ligando aqui, cada venda também pode emitir a <b>NFC-e</b> de verdade (com QR Code da SEFAZ), na hora ou depois pelo Histórico.</p>
   <label class="chk"><input type="checkbox" ${c.on?'checked':''} onchange="salvarX('nfce',{on:this.checked})"><span><b>Emitir NFC-e pelo sistema</b></span></label>
@@ -3892,7 +4109,7 @@ function cartaoSorteioCfg(){const on=sorteioOn();
   <label class="chk"><input type="checkbox" ${on?'checked':''} onchange="ligarSorteio(this.checked)"><span><b>Usar sorteio neste comércio</b></span></label>
   ${on?`<button class="btn pri" style="margin-top:10px" onclick="go('sorteio')">🎁 Abrir o sorteio</button>`:''}</div>`}
 function ligarSorteio(on){mutate('config','geral',c=>({...(c||{}),sorteio:{...((c||{}).sorteio||{}),on}}));toast(on?'🎁 Sorteio ligado — veja a aba Sorteio no menu':'Sorteio desligado');render(true)}
-function navSorteio(){const bl=document.querySelector('nav [data-v="listas"]');if(bl){if(PAP()&&!GARCOM)bl.style.removeProperty('display');else bl.style.setProperty('display','none','important')}const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
+function navSorteio(){{const bw=document.querySelector('nav [data-v="whats"]');if(bw){if(waOn())bw.style.removeProperty('display');else bw.style.setProperty('display','none','important')}}const bl=document.querySelector('nav [data-v="listas"]');if(bl){if(PAP()&&!GARCOM)bl.style.removeProperty('display');else bl.style.setProperty('display','none','important')}const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
   const b=document.querySelector('nav [data-v="sorteio"]');if(!b)return;const on=sorteioOn()||fidOn();
   if(on)b.style.removeProperty('display');else b.style.setProperty('display','none','important');
   const s=sorteioOn()?sAtual():null,fim=s&&sEst(s)==='encerrado';b.classList.toggle('sor-fim',!!fim);

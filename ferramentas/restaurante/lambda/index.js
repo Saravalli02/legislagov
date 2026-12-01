@@ -124,7 +124,7 @@ const reservar=async(st,e,b)=>{
   return J(200,{ok:1,num,totalFixo:rs.totalFixo,temPeso:its.some(i=>i.porKg)})};
 // ---- WhatsApp: robô padrão da GR. O app "GR Software" na Meta recebe as mensagens de todos os clientes;
 // cada número do WhatsApp aponta para um cliente (cfg.numeros). Chaves (token e segredo do app) ficam só aqui na Amazon.
-const WAV='v25.0',WA_APP='1105095879019261',WAC=new Map(),WAID=new Map(),WAERR=[];
+const WAV='v25.0',WA_APP='1105095879019261',WAC=new Map(),WAID=new Map(),WAERR=[],WASENT=[];
 const waGl=base=>base('gr-global');
 const waCfg=async base=>{const c=WAC.get('c');if(c&&Date.now()-c.t<30000)return c.v;let v=await waGl(base).privGet('wa|cfg');
   if(!v||!v.verify){v={...(v||{}),verify:CR.randomBytes(18).toString('base64url'),numeros:(v&&v.numeros)||{}};await waGl(base).privPut('wa|cfg',v)}
@@ -133,9 +133,61 @@ const waRaw=e=>e.body?(e.isBase64Encoded?Buffer.from(e.body,'base64'):Buffer.fro
 const waBRL=v=>'R$ '+(+v||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const waEnviar=async(cfg,pid,msg)=>{try{const r=await fetch(`https://graph.facebook.com/${WAV}/${pid}/messages`,{method:'POST',
     headers:{'content-type':'application/json',authorization:'Bearer '+(((cfg.tokens||{})[pid])||cfg.token)},body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',...msg}),signal:AbortSignal.timeout(7000)});
-  if(!r.ok){const tx=(await r.text()).slice(0,400);console.log('wa envio',r.status,tx);let cd=0;try{cd=+((JSON.parse(tx).error||{}).code)||0}catch(x){}if(cd)WAERR.push({pid,cd,to:msg.to})}return r.ok}catch(x){console.log('wa erro',String(x).slice(0,200));return false}};
+  if(!r.ok){const tx=(await r.text()).slice(0,400);console.log('wa envio',r.status,tx);let cd=0;try{cd=+((JSON.parse(tx).error||{}).code)||0}catch(x){}if(cd)WAERR.push({pid,cd,to:msg.to});return false}
+  const d=await r.json().catch(()=>({})),id=((d.messages||[])[0]||{}).id||'';if(!msg.status)WASENT.push({pid,to:msg.to,msg,id});return id||true}catch(x){console.log('wa erro',String(x).slice(0,200));return false}};
 const waLink=(cli,tipo)=>cli===LEGADO?'https://casasaravalli.grsoftware.com.br/':tipo==='acougue'?`https://acougue.grsoftware.com.br/reserva?c=${cli}`:`https://restaurante.grsoftware.com.br/cardapio?c=${cli}`;
 const waTexto=(cfg,pid,to,body)=>waEnviar(cfg,pid,{to,type:'text',text:{preview_url:true,body:String(body).slice(0,4000)}});
+/* ---- Conversas para o painel 💬 WhatsApp do caixa ----
+   Cada contato é um item "chat" numa área separada do cliente (base 'wa-<cliente>'), fora da sincronia normal do caixa e do garçom.
+   Mensagem: {i:id, d:'i'|'o', q:'c' cliente|'r' robô|'e' equipe pelo sistema|'p' equipe pelo celular, tp, t, m:{id,mt,nm,k,sz,v}, em, s:status, por, r:reação}
+   Mídias (áudio, foto, figurinha, vídeo, documento) ficam no S3 privado MIDIA (apagadas sozinhas em 90 dias). */
+const MIDIA=process.env.MIDIA,WAMAX=200;let WS3=null;
+const waStc=(base,cli)=>base('wa-'+cli);
+const S3c=()=>{const X=require('@aws-sdk/client-s3');if(!WS3)WS3=new X.S3Client({region:'us-east-1'});return {X,c:WS3}};
+const s3put=async(k,b,mt)=>{const {X,c}=S3c();await c.send(new X.PutObjectCommand({Bucket:MIDIA,Key:k,Body:b,ContentType:mt||'application/octet-stream'}))};
+const s3url=(k,seg=900)=>{const reg='us-east-1',host=`${MIDIA}.s3.${reg}.amazonaws.com`,d=new Date().toISOString().replace(/[:-]|\.\d{3}/g,''),dia=d.slice(0,8),
+  es=x=>encodeURIComponent(x).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()),path='/'+k.split('/').map(es).join('/');
+  const qp={'X-Amz-Algorithm':'AWS4-HMAC-SHA256','X-Amz-Credential':`${process.env.AWS_ACCESS_KEY_ID}/${dia}/${reg}/s3/aws4_request`,'X-Amz-Date':d,'X-Amz-Expires':String(seg),'X-Amz-SignedHeaders':'host'};
+  if(process.env.AWS_SESSION_TOKEN)qp['X-Amz-Security-Token']=process.env.AWS_SESSION_TOKEN;
+  const qs=Object.keys(qp).sort().map(x=>es(x)+'='+es(qp[x])).join('&'),creq=['GET',path,qs,'host:'+host+'\n','host','UNSIGNED-PAYLOAD'].join('\n');
+  const hh=(key,x)=>CR.createHmac('sha256',key).update(x).digest(),kS=hh(hh(hh(hh('AWS4'+process.env.AWS_SECRET_ACCESS_KEY,dia),reg),'s3'),'aws4_request');
+  const sts=['AWS4-HMAC-SHA256',d,`${dia}/${reg}/s3/aws4_request`,CR.createHash('sha256').update(creq).digest('hex')].join('\n');
+  return `https://${host}${path}?${qs}&X-Amz-Signature=${CR.createHmac('sha256',kS).update(sts).digest('hex')}`};
+const waTok=(cfg,pid)=>((cfg.tokens||{})[pid])||cfg.token;
+const waBaixar=async(cfg,pid,cli,mid)=>{if(!MIDIA||!mid)return null;try{const tok=waTok(cfg,pid);
+    const a=await (await fetch(`https://graph.facebook.com/${WAV}/${mid}`,{headers:{authorization:'Bearer '+tok},signal:AbortSignal.timeout(8000)})).json();
+    if(!a.url)return null;if(+a.file_size>25e6)return {grande:1,mt:a.mime_type};
+    const r=await fetch(a.url,{headers:{authorization:'Bearer '+tok},signal:AbortSignal.timeout(15000)});if(!r.ok)return null;const b=Buffer.from(await r.arrayBuffer());
+    const k=`${cli}/${mid}`;await s3put(k,b,a.mime_type);return {k,mt:a.mime_type,sz:b.length}}catch(x){console.log('wa midia',String(x).slice(0,200));return null}};
+const waSubir=async(cfg,pid,buf,mt,nm)=>{try{const fd=new FormData();fd.append('messaging_product','whatsapp');fd.append('type',mt);fd.append('file',new Blob([buf],{type:mt}),nm||'arquivo');
+    const r=await fetch(`https://graph.facebook.com/${WAV}/${pid}/media`,{method:'POST',headers:{authorization:'Bearer '+waTok(cfg,pid)},body:fd,signal:AbortSignal.timeout(20000)});
+    const d=await r.json().catch(()=>({}));if(!r.ok)console.log('wa subir',r.status,JSON.stringify(d).slice(0,300));return d.id||null}catch(x){console.log('wa subir erro',String(x).slice(0,200));return null}};
+const waPrev=m=>m.tp==='text'?String(m.t||''):(({audio:'🎤 Áudio',image:'📷 Foto',sticker:'💟 Figurinha',video:'🎬 Vídeo',document:'📄 Documento',location:'📍 Localização',contacts:'👤 Contato'})[m.tp]||'Mensagem')+(m.t?': '+m.t:'');
+const waChatMud=async(base,cli,fone,fn)=>{const sc=waStc(base,cli);for(let k=0;k<6;k++){const it=await sc.get('chat',fone),d=it&&!it.del&&it.data?it.data:{f:fone,msgs:[],nl:0,at:0,md:'robo'};
+    const nd=fn(JSON.parse(JSON.stringify(d)));if(!nd)return d;nd.msgs=(nd.msgs||[]).slice(-WAMAX);
+    if(await sc.put({col:'chat',id:fone,ver:(it?it.ver:0)+1,ts:Date.now(),del:false,data:nd},it?it.ver:0))return nd;await new Promise(r=>setTimeout(r,60+Math.random()*250))}
+  console.log('wa chat conflito',fone.slice(-4))};
+const waGrava=(base,cli,pid,fone,m,nome)=>waChatMud(base,cli,fone,d=>{if(m.i&&d.msgs.some(x=>x.i===m.i))return null;d.p=pid||d.p;if(nome)d.n=nome;
+  d.msgs.push(m);d.msgs.sort((a,b)=>a.em-b.em);d.u=waPrev(m).slice(0,140);d.ue=Math.max(d.ue||0,m.em);if(m.d==='i'){d.uc=Math.max(d.uc||0,m.em);d.nl=(d.nl||0)+1}return d});
+const waChamar=(base,cli,fone,motivo)=>waChatMud(base,cli,fone,d=>{d.at=Date.now();d.atm=motivo;d.md='equipe';return d}).catch(()=>{});
+const waMsg=x=>{const tp=x.type,o={i:x.id,d:'i',q:'c',tp,em:(+x.timestamp*1000)||Date.now(),t:''};
+  if(tp==='text')o.t=(x.text||{}).body||'';
+  else if(['image','audio','video','document','sticker'].includes(tp)){const z=x[tp]||{};o.m={id:z.id,mt:z.mime_type||'',nm:z.filename||''};o.t=z.caption||'';if(z.voice)o.m.v=1}
+  else if(tp==='location'){const l=x.location||{};o.t=`${l.name||''} ${l.address||''}`.trim();o.loc=[l.latitude,l.longitude]}
+  else if(tp==='contacts')o.t=(x.contacts||[]).map(c=>((c.name||{}).formatted_name||'')+' '+(((c.phones||[])[0]||{}).phone||'')).join(', ');
+  else if(tp==='interactive'){const r=(x.interactive||{}).button_reply||(x.interactive||{}).list_reply||{};o.tp='text';o.t=r.title||''}
+  else if(tp==='button'){o.tp='text';o.t=(x.button||{}).text||''}
+  else{o.tp='text';o.t='(tipo de mensagem que o sistema ainda não mostra — veja no celular)'}
+  if(x.context&&x.context.id)o.ctx=x.context.id;return o};
+const waMes=()=>new Date().toISOString().slice(0,7);
+const waCota=async(base,cli,pid)=>(((await waStc(base,cli).privGet('cota|'+waMes()+'|'+pid))||{}).n)||0;
+const waCotaAdd=async(base,cli,pid,k)=>{const sc=waStc(base,cli),key='cota|'+waMes()+'|'+pid,v=(await sc.privGet(key))||{n:0};v.n=(v.n||0)+k;await sc.privPut(key,v)};
+// o que saiu pelo robô nesta chamada vai para o painel e conta na cota do mês
+const waAnotar=async(base,cfg)=>{const l=WASENT.splice(0),cnt={};for(const s of l){const cli=(cfg.numeros||{})[s.pid]||cfg.padrao||LEGADO,mm=s.msg,fone=String(mm.to||'').replace(/\D/g,'');if(!fone)continue;
+    const o={i:typeof s.id==='string'&&s.id?s.id:'r'+Date.now()+Math.random().toString(36).slice(2,6),d:'o',q:'r',tp:'text',em:Date.now(),s:'sent',
+      t:mm.type==='text'?mm.text.body:mm.type==='interactive'?((mm.interactive.body||{}).text||'')+'\n['+((mm.interactive.action||{}).buttons||[]).map(b=>b.reply.title).join(' | ')+']':'('+mm.type+')'};
+    await waGrava(base,cli,s.pid,fone,o).catch(x=>console.log('wa anotar',String(x).slice(0,150)));const ck=cli+'|'+s.pid;cnt[ck]=(cnt[ck]||0)+1}
+  for(const [ck,n] of Object.entries(cnt)){const [cli,pid]=ck.split('|');await waCotaAdd(base,cli,pid,n).catch(()=>{})}};
 /* ---- Saúde do número (evitar perda/bloqueio): pausa automática do robô quando a Meta avisa de problema ----
    wa|saude (gr-global): {pausa:{pid:{ate,motivo}}, alertas:[{pid,em,motivo}]} */
 const WAS=new Map();
@@ -152,11 +204,12 @@ const waLido=(cfg,pid,id,dig)=>id?waEnviar(cfg,pid,{status:'read',message_id:id,
 const waSorte=l=>l[Math.floor(Math.random()*l.length)];
 const WA_SAIR=/^(parar|pare|sair|stop|cancelar|descadastrar|nao quero mais( receber)?( mensage(m|ns))?)[.! ]*$/;
 /* Atendente virtual com IA (Claude): entende a mensagem e responde como uma pessoa da equipe, usando só os dados do comércio. */
-const waIA=async(cfg,st,c,w,loja,link,tipo,hist)=>{const v=await cardapio(st),ps=v.produtos.filter(p=>!p.esgotado);
+let WA_IAOFF=0;
+const waIA=async(cfg,st,c,w,loja,link,tipo,hist)=>{if(!cfg.iaChave&&WA_IAOFF>Date.now())return null;const v=await cardapio(st),ps=v.produtos.filter(p=>!p.esgotado);
   const tz={timeZone:'America/Sao_Paulo'},agora=new Date(),dt=agora.toLocaleDateString('pt-BR',{...tz,weekday:'long',day:'2-digit',month:'2-digit'})+', '+agora.toLocaleTimeString('pt-BR',{...tz,hour:'2-digit',minute:'2-digit'});
   let menu='';for(const k of [...new Set(ps.map(p=>p.cat))]){const l=`\n[${k}]\n`+ps.filter(p=>p.cat===k).map(p=>`- ${p.nome}${p.unidade&&p.unidade!=='un'?' ('+p.unidade+')':''}: ${waBRL(p.preco)}${p.desc?' — '+String(p.desc).slice(0,90):''}`).join('\n');if(menu.length+l.length>9000){menu+='\n(…há mais itens no cardápio digital)';break}menu+=l}
   const hr=w.horario||v.horario||(c.cardapio||{}).horario||'';
-  const sys=`Você atende o WhatsApp do ${loja}${tipo==='acougue'?' (açougue)':''}. Escreva como uma pessoa simpática da equipe conversando pelo celular, em português do Brasil natural e correto.
+  const sys=`Você atende o WhatsApp do estabelecimento "${loja}"${tipo==='acougue'?' (açougue)':''}. Escreva como uma pessoa simpática da equipe conversando pelo celular, em português do Brasil natural e correto.
 COMO ESCREVER:
 - Respostas curtas: 1 a 3 frases. Nada de títulos, negrito em excesso ou textos longos. Emoji só de vez em quando (no máximo 1).
 - Responda exatamente o que a pessoa perguntou. Não cumprimente de novo se já cumprimentou nesta conversa. Varie as palavras; não repita frases prontas.
@@ -165,7 +218,7 @@ COMO ESCREVER:
 REGRAS:
 - Use SOMENTE as informações abaixo. Nunca invente produto, preço, taxa, prazo de entrega, promoção ou forma de pagamento. Se não souber, diga que vai confirmar com a equipe e termine a mensagem com [ATENDENTE].
 - Se a pessoa pedir para falar com alguém, reclamar, tiver problema com pedido, entrega, pagamento ou troco, ou o assunto for delicado: responda curto que já vai chamar alguém da equipe e termine com [ATENDENTE].
-- Se perguntarem se você é um robô, seja honesto: é o atendimento virtual do ${loja} e pode chamar alguém da equipe se a pessoa preferir.
+- Se perguntarem se você é um robô, seja honesto: é o atendimento virtual daqui e pode chamar alguém da equipe se a pessoa preferir.
 - Nunca peça dados de cartão, senhas ou documentos. Não discuta assuntos que não sejam do estabelecimento; volte gentilmente ao atendimento.
 - ${v.aberto?'Agora estamos ABERTOS para pedidos.':'Agora estamos FECHADOS para pedidos'+(hr?' (horário: '+hr+')':'')+'. Avise isso se a pessoa quiser pedir.'}
 DADOS DO ESTABELECIMENTO:
@@ -178,9 +231,9 @@ ${w.sobre?'Informações da equipe (entrega, taxas, pagamento etc.):\n'+String(w
   if(cfg.iaChave){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:AbortSignal.timeout(9000),headers:{'content-type':'application/json','x-api-key':cfg.iaChave,'anthropic-version':'2023-06-01'},
       body:JSON.stringify({model:cfg.iaModelo||'claude-haiku-4-5',max_tokens:400,temperature:0.6,system:sys,messages:msgs.map(m=>({role:m.role,content:m.text}))})});
     const d=await r.json().catch(()=>({}));if(!r.ok){console.log('wa ia',r.status,JSON.stringify(d).slice(0,300));return null}out=(d.content||[]).map(x=>x.text||'').join('')}
-  else{const B=require('@aws-sdk/client-bedrock-runtime'),br=new B.BedrockRuntimeClient({region:'us-east-1'});
+  else{try{const B=require('@aws-sdk/client-bedrock-runtime'),br=new B.BedrockRuntimeClient({region:'us-east-1'});
     const r=await br.send(new B.ConverseCommand({modelId:process.env.IA_MODELO||'us.anthropic.claude-haiku-4-5-20251001-v1:0',system:[{text:sys}],messages:msgs.map(m=>({role:m.role,content:[{text:m.text}]})),inferenceConfig:{maxTokens:400,temperature:0.6}}),{abortSignal:AbortSignal.timeout(9000)});
-    out=(((r.output||{}).message||{}).content||[]).map(x=>x.text||'').join('')}
+    out=(((r.output||{}).message||{}).content||[]).map(x=>x.text||'').join('')}catch(x){if(/use case|AccessDenied|not available|ResourceNotFound|Throttl/i.test(x.name+' '+x.message))WA_IAOFF=Date.now()+10*60e3;throw x}}
   out=String(out).trim();if(!out)return null;const at=/\[ATENDENTE\]/i.test(out);out=out.replace(/\s*\[ATENDENTE\]\s*/gi,' ').replace(/\*\*/g,'*').trim();
   return out?{texto:out.slice(0,1500),atendente:at}:null};
 const waHist=async(st,de)=>{const n=Date.now();return (((await st.privGet('wa|hist|'+de))||{}).l||[]).filter(x=>n-x.em<12*3600e3).slice(-16)};
@@ -190,6 +243,7 @@ const waResponder=async(base,cfg,pid,cli,de,texto,botao,mid,tipoMsg)=>{
   if(w.ativo===false)return;
   const a=await cliAtivo(cli);if(a&&(!a.ativo||a.whatsapp===false))return;   // pacote WhatsApp só para quem a GR liberou
   if(await waPausado(base,pid))return;                    // a Meta reclamou do número: robô quieto até passar
+  {const lim=+w.limite||950;if(await waCota(base,cli,pid)>=lim){const ctq=(await st.privGet('wa|ct|'+de))||{};if(!(ctq.humano>Date.now()))await waChamar(base,cli,de,'O robô parou: chegou no limite de '+lim+' respostas do mês (as 1.000 grátis da Meta). Responda pelo celular.');return}}
   const n0=Date.now();let ct0=(await st.privGet('wa|ct|'+de))||{};
   if(mid){if((ct0.ids||[]).includes(mid))return;ct0={...ct0,ids:[...(ct0.ids||[]),mid].slice(-12)}}   // a Meta reenviou a mesma mensagem: não responde duas vezes
   const tn=String(texto||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
@@ -205,24 +259,33 @@ const waResponder=async(base,cfg,pid,cli,de,texto,botao,mid,tipoMsg)=>{
     waLido(cfg,pid,mid,true);await waDormir(2500);         // espera um pouco: se a pessoa mandar várias mensagens seguidas, responde tudo junto
     const ctx=(await st.privGet('wa|ct|'+de))||{};if(ctx.ult&&ctx.ult!==(mid||n0))return}
   const ct=(await st.privGet('wa|ct|'+de))||ct0;
-  const marca=async(ex,txt)=>{const n=Date.now();await st.privPut('wa|ct|'+de,{...ct,...ex,env:[...((ct.env)||[]),n].filter(t=>n-t<3600e3),ultBot:txt?String(txt).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim().slice(0,300):ct.ultBot})};
+  const marca=async(ex,txt)=>{const n=Date.now();if(ex.humano)await waChamar(base,cli,de,ex.motivo||'O cliente precisa de um atendente');delete ex.motivo;await st.privPut('wa|ct|'+de,{...ct,...ex,env:[...((ct.env)||[]),n].filter(t=>n-t<3600e3),ultBot:txt?String(txt).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim().slice(0,300):ct.ultBot})};
   if(!texto&&!botao&&tipoMsg){if(/sticker|reaction|unsupported|system/.test(tipoMsg)||(ct.humano&&ct.humano>n0))return;
     const r=tipoMsg==='audio'?waSorte(['Opa, por aqui eu não consigo ouvir áudio 🙈 Pode me mandar por escrito?','Recebi seu áudio, mas não consigo ouvir por aqui. Consegue escrever pra mim?'])
       :waSorte(['Recebi! Vou pedir pra alguém da equipe dar uma olhada e já te respondem.','Chegou aqui! Já chamo alguém da equipe pra ver isso com você.']);
-    await marca(tipoMsg==='audio'?{}:{humano:n0+2*3600e3},r);return waTexto(cfg,pid,de,r)}
+    await marca(tipoMsg==='audio'?{}:{humano:n0+2*3600e3,motivo:'O cliente mandou '+({image:'uma foto',video:'um vídeo',document:'um documento',location:'a localização',contacts:'um contato'}[tipoMsg]||'um arquivo')},r);return waTexto(cfg,pid,de,r)}
+  // "oi", "boa noite"…: resposta pronta (sem IA, sem custo): saudação + link do cardápio, uma vez a cada 6 h
+  if(texto&&!botao&&!(ct.humano&&ct.humano>n0)){const hs=iaOn?await waHist(st,de):[{r:'u',t:texto}];let k=hs.length;while(k>0&&hs[k-1].r==='u')k--;const us=hs.slice(k).map(x=>String(x.t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim());
+    if(us.length&&us.every(x=>WA_OI.test(x))&&!(ct.saud&&n0-ct.saud<6*3600e3)){const tipo=(a&&a.tipo)||'restaurante',loja=c.razao||(tipo==='acougue'?'nosso açougue':'nosso restaurante'),link=waLink(cli,tipo),v=await cardapio(st);
+      const h=+new Intl.DateTimeFormat('en-US',{hour:'numeric',hourCycle:'h23',timeZone:'America/Sao_Paulo'}).format(new Date()),sd=h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite';
+      let r=w.boas?String(w.boas).replace(/\{link\}/g,link).replace(/\{loja\}/g,loja):waSorte([`${sd}! 😊 Que bom falar com você!\nNosso cardápio com os pedidos está aqui:\n${link}\n\nSe precisar de alguma coisa, é só falar por aqui.`,`${sd}! Tudo bem? 😊\nPra ver nosso cardápio e fazer seu pedido é só acessar:\n${link}\n\nQualquer dúvida, pode me chamar.`,`${sd}! Seja bem-vindo(a) 😊\nO cardápio de hoje e os pedidos ficam aqui:\n${link}\n\nSe tiver alguma dúvida, me chama por aqui.`]);
+      if(!w.boas&&!v.aberto)r+=`\n\n⚠️ No momento não estamos recebendo pedidos${v.horario?' — horário: '+v.horario:''}.`;
+      if(!r.includes(link))r+='\n'+link;
+      if(iaOn)await waHistAdd(st,de,[{r:'a',t:r,em:Date.now()}]);await marca({saud:Date.now(),menu:Date.now()},r);await waDormir(900);return waTexto(cfg,pid,de,r)}}
   if(iaOn&&texto){try{const tipo=(a&&a.tipo)||'restaurante',loja=c.razao||(tipo==='acougue'?'nosso açougue':'nosso restaurante');
       const r=await waIA(cfg,st,c,w,loja,waLink(cli,tipo),tipo,await waHist(st,de));
-      if(r){await waHistAdd(st,de,[{r:'a',t:r.texto,em:Date.now()}]);await marca(r.atendente?{humano:Date.now()+2*3600e3,menu:Date.now()}:{menu:Date.now()},r.texto);
+      if(r){await waHistAdd(st,de,[{r:'a',t:r.texto,em:Date.now()}]);await marca(r.atendente?{humano:Date.now()+2*3600e3,menu:Date.now(),motivo:'O cliente precisa de um atendente: '+String(texto).slice(0,80)}:{menu:Date.now()},r.texto);
         await waDormir(Math.min(2000,400+r.texto.length*15));return waTexto(cfg,pid,de,r.texto)}}
     catch(x){console.log('wa ia erro',x.name,String(x.message).slice(0,200))}}
-  return waRegras(st,cfg,pid,cli,de,texto,botao,c,w,a)};
-const waRegras=async(st,cfg,pid,cli,de,texto,botao,c,w,a)=>{
+  return waRegras(st,cfg,pid,cli,de,texto,botao,c,w,a,base)};
+const WA_OI=/^(oi+|oie|ola+|opa|eae|eai|e ai|ei|hey|alo|bom dia|boa tarde|boa noite|boa|oi boa (tarde|noite)|ola boa (tarde|noite)|(oi|ola|bom dia|boa tarde|boa noite) tudo (bem|bom|certo)|tudo bem|td bem|blz|beleza)( tudo (bem|bom))?$/;
+const waRegras=async(st,cfg,pid,cli,de,texto,botao,c,w,a,base)=>{
   const tipo=(a&&a.tipo)||'restaurante',loja=c.razao||(tipo==='acougue'?'nosso açougue':'nosso restaurante'),link=waLink(cli,tipo),n=Date.now();
   const ct=(await st.privGet('wa|ct|'+de))||{};
   const t=String(texto||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const bt0=botao;
   if(!botao){if(/card[aá]?pio|menu|pedir|pedido/.test(t))botao='cardapio';else if(/atendente|pessoa|humano|falar com/.test(t))botao='humano';else if(/horario|endereco|onde fica|aberto/.test(t))botao='info'}
-  if(botao==='humano'){await st.privPut('wa|ct|'+de,{...ct,humano:n+2*3600e3});
+  if(botao==='humano'){await st.privPut('wa|ct|'+de,{...ct,humano:n+2*3600e3});if(base)await waChamar(base,cli,de,'O cliente pediu para falar com um atendente');
     return waTexto(cfg,pid,de,w.humano||'Certo! 🙂 Já avisamos a equipe. Um atendente vai te responder por aqui em instantes.')}
   if(botao==='menu'){botao='';ct.humano=0}
   if(!botao&&ct.humano&&ct.humano>n)return;               // conversa está com um atendente: o robô fica quieto
@@ -272,16 +335,26 @@ const waWebhook=async(base,e,h,q,m)=>{const cfg=await waCfg(base);
       const ruim=/FLAGGED|DOWNGRADE|DISABLED|RESTRICT|VIOLATION|BAN/i.test(ev);if(pids.length)tr.push(waPausar(base,pids,ruim?(/DISABLED|BAN|RESTRICT/i.test(ev)?72:24):0,(ruim?'⚠️ ':'ℹ️ ')+'Aviso da Meta: '+ch.field+' '+ev+(v.current_limit?' (limite '+v.current_limit+')':'')).catch(()=>{}));continue}
     if(!pid)continue;
     for(const s of v.statuses||[])if(s&&s.status==='failed')for(const er of s.errors||[]){console.log('wa status falhou',er.code,String(er.title||'').slice(0,100));if(WA_GRAVE[er.code])WAERR.push({pid,cd:+er.code})}
-    const cli=(cfg.numeros||{})[pid]||cfg.padrao||LEGADO;
+    const cli=(cfg.numeros||{})[pid]||cfg.padrao||LEGADO,RK={sent:1,delivered:2,read:3,failed:4};
+    // tiques (entregue / lida / falhou) das mensagens que saíram pelo robô ou pelo sistema
+    {const por={};for(const s of v.statuses||[])if(s&&s.id&&RK[s.status]>1&&s.recipient_id)(por[s.recipient_id]=por[s.recipient_id]||[]).push(s);
+      for(const [fone,l] of Object.entries(por))tr.push(waChatMud(base,cli,String(fone).replace(/\D/g,''),d=>{let mud=false;for(const s of l){const x=d.msgs.find(z=>z.i===s.id);
+        if(x&&(RK[s.status]||0)>(RK[x.s]||0)){x.s=s.status;if(s.status==='failed')x.erro=String(((s.errors||[])[0]||{}).title||'não entregue').slice(0,120);mud=true}}return mud?d:null}).catch(()=>{}))}
+    const nomes={};for(const c of v.contacts||[])if(c&&c.wa_id)nomes[String(c.wa_id).replace(/\D/g,'')]=((c.profile||{}).name||'').slice(0,60);
     for(const ec of v.message_echoes||[]){const to=String((ec&&ec.to)||'').replace(/\D/g,'');if(!to)continue;   // a equipe respondeu pelo app WhatsApp Business: o robô fica quieto 2 h nessa conversa
-      tr.push((async()=>{const st=base(cli),ct=(await st.privGet('wa|ct|'+to))||{};await st.privPut('wa|ct|'+to,{...ct,humano:Date.now()+2*3600e3})})().catch(x=>console.log('wa eco',String(x).slice(0,200))))}
+      tr.push((async()=>{const st=base(cli),ct=(await st.privGet('wa|ct|'+to))||{};await st.privPut('wa|ct|'+to,{...ct,humano:Date.now()+2*3600e3});
+        if(ec.type==='reaction')return;const mm={...waMsg(ec),d:'o',q:'p',s:'sent'};if(mm.m&&mm.m.id){const r=await waBaixar(cfg,pid,cli,mm.m.id);if(r)Object.assign(mm.m,r)}
+        await waChatMud(base,cli,to,d=>{if(d.msgs.some(x=>x.i===mm.i))return null;d.p=pid;d.msgs.push(mm);d.msgs.sort((a,b)=>a.em-b.em);d.u=waPrev(mm).slice(0,140);d.ue=Math.max(d.ue||0,mm.em);d.at=0;d.nl=0;return d})})().catch(x=>console.log('wa eco',String(x).slice(0,200))))}
     for(const msg of v.messages||[]){if(!msg||!msg.from||WAID.has(msg.id))continue;WAID.set(msg.id,agora);
+      const fone=String(msg.from).replace(/\D/g,'');
+      if(msg.type==='reaction'){const rc=msg.reaction||{};tr.push(waChatMud(base,cli,fone,d=>{const x=d.msgs.find(z=>z.i===rc.message_id);if(!x)return null;x.r=rc.emoji||'';return d}).catch(()=>{}));continue}
+      {const mm=waMsg(msg);if(agora-mm.em<60e3&&agora>=mm.em)mm.em=agora;tr.push((async()=>{if(mm.m&&mm.m.id){const r=await waBaixar(cfg,pid,cli,mm.m.id);if(r)Object.assign(mm.m,r)}await waGrava(base,cli,pid,fone,mm,nomes[fone])})().catch(x=>console.log('wa grava',String(x).slice(0,200))))}
       if(msg.timestamp&&agora-(+msg.timestamp)*1000>15*60e3)continue;   // mensagem antiga (reenvio/sincronização): não responde
       let texto='',botao='';if(msg.type==='text')texto=(msg.text||{}).body;
       else if(msg.type==='interactive'){const r=msg.interactive.button_reply||msg.interactive.list_reply||{};botao=String(r.id||'')}
       else if(msg.type==='button')texto=(msg.button||{}).text;
       tr.push(waResponder(base,cfg,pid,cli,String(msg.from).replace(/\D/g,''),texto,botao,msg.id,msg.type).catch(x=>console.log('wa resp',String(x).slice(0,300))))}}
-  await Promise.all(tr);await waTratarErros(base).catch(()=>{});return J(200,{ok:1})};
+  await Promise.all(tr);await waAnotar(base,cfg).catch(x=>console.log('wa anotar',String(x).slice(0,150)));await waTratarErros(base).catch(()=>{});return J(200,{ok:1})};
 const WAORIG=new Set(['https://central.grsoftware.com.br','https://central.legislagov.com.br','https://teste.legislagov.com.br']);
 const waCfgRota=async(base,e,h,m)=>{const o=h.origin||'',cors=WAORIG.has(o)?{'access-control-allow-origin':o,'access-control-allow-headers':'content-type,x-central','access-control-allow-methods':'GET,POST,OPTIONS',vary:'origin'}:{};
   const R=(s,b)=>({statusCode:s,headers:{'content-type':'application/json','cache-control':'no-store',...cors},body:JSON.stringify(b)});
@@ -374,6 +447,51 @@ const mk=base=>async e=>{
     if(p==='/wa/info'&&m==='GET'){const sd=await waSaude(base);return J(200,{ok:1,liberado,appId:WA_APP,configId:cfg.configId||'',pronto:!!(cfg.segredo&&cfg.configId),
       numeros:liberado?meus.map(x=>{const z=(sd.pausa||{})[x.pid];return {...x,pin:undefined,pausa:z&&z.ate>Date.now()?{ate:z.ate,motivo:z.motivo}:null}}):[]})}
     if(!liberado)return J(403,{erro:'O WhatsApp com robô é um pacote à parte. Fale com a GR Software para liberar.'});
+    /* ---- painel 💬 WhatsApp: conversas, envio pela equipe, mídias, robô ligado/desligado por conversa ---- */
+    const sc=waStc(base,ss.cli),leve=d=>{const {msgs,...x}=d;const u=(msgs||[]).slice(-1)[0];return {...x,ult:u?{d:u.d,q:u.q,s:u.s,em:u.em}:null,n_:((msgs||[]).length)}};
+    const abrir=async f=>{const it=await sc.get('chat',f);return it&&!it.del&&it.data?it:null};
+    if(p==='/wa/chats'&&m==='GET'){let ts=+(q.since||0);if(!ts)ts=Date.now()-60*86400e3;const its=[];for(let k=0;k<20;k++){const r=await sc.since(ts,400);its.push(...r.items);if(!r.more||!r.items.length)break;ts=Math.max(...r.items.map(x=>x.ts))}
+      const g=await doc(st,'config','geral'),w=((g&&g.data)||{}).whatsapp||{},cota={};for(const x of meus)cota[x.pid]=await waCota(base,ss.cli,x.pid);
+      return J(200,{ok:1,now:Date.now(),chats:its.filter(x=>x.col==='chat'&&!x.del&&x.data).map(x=>({...leve(x.data),ts:x.ts})),cota,lim:+w.limite||950,
+        numeros:meus.map(x=>({pid:x.pid,numero:x.numero||''})),robo:w.ativo!==false})}
+    const b=m==='POST'?corpo(e):{},f=String((m==='POST'?b.f:q.f)||'').replace(/\D/g,'').slice(0,20);
+    if(p==='/wa/chat'&&m==='GET'){const it=await abrir(f);if(!it)return J(404,{erro:'Conversa não encontrada.'});return J(200,{ok:1,chat:{...it.data,ts:it.ts}})}
+    if(p==='/wa/midia'&&m==='GET'){const it=await abrir(f);const x=it&&it.data.msgs.find(z=>z.i===String(q.i||''));if(!x||!x.m)return J(404,{erro:'Arquivo não encontrado.'});
+      let k=x.m.k;if(!k&&x.m.id&&!x.m.grande){const r=await waBaixar(cfg,it.data.p||(meus[0]||{}).pid,ss.cli,x.m.id);if(r&&r.k){k=r.k;await waChatMud(base,ss.cli,f,d=>{const y=d.msgs.find(z=>z.i===x.i);if(!y)return null;Object.assign(y.m,r);return d}).catch(()=>{})}}
+      if(!k)return J(404,{erro:x.m.grande?'Arquivo grande demais para o sistema: veja no celular.':'Esse arquivo não está mais disponível (o WhatsApp guarda por 30 dias).'});
+      try{const {X,c}=S3c(),o=await c.send(new X.GetObjectCommand({Bucket:MIDIA,Key:k})),by=Buffer.from(await o.Body.transformToByteArray());
+        if(by.length>4.2e6)return J(200,{ok:1,url:s3url(k),mt:o.ContentType||x.m.mt});return J(200,{ok:1,mt:o.ContentType||x.m.mt,b64:by.toString('base64')})}
+      catch(z){console.log('wa midia ler',String(z).slice(0,150));return J(404,{erro:'Esse arquivo não está mais guardado (as mídias ficam 90 dias).'})}}
+    if(p==='/wa/enviar'&&m==='POST'){const it=await abrir(f);if(!it)return J(404,{erro:'Conversa não encontrada.'});const d=it.data;
+      const pid=d.p&&(cfg.numeros||{})[d.p]===ss.cli?d.p:(meus[0]||{}).pid;if(!pid)return J(400,{erro:'Nenhum número de WhatsApp conectado.'});
+      if(!d.uc||Date.now()-d.uc>24*3600e3)return J(400,{erro:'Já passaram 24 horas desde a última mensagem desse cliente. Pela regra do WhatsApp, agora só dá para responder pelo celular (WhatsApp Business), ou esperar o cliente escrever de novo.'});
+      const reg={d:'o',q:'e',em:Date.now(),s:'sent',por:String(ss.nome||'').slice(0,40)};let msg;
+      if(b.arq){const a=b.arq,mt=String(a.mt||'').split(';')[0].trim(),buf=Buffer.from(String(a.b64||''),'base64');if(!buf.length||buf.length>4.5e6)return J(400,{erro:'Arquivo grande demais (máximo 4 MB).'});
+        const tp=/^image\/(jpeg|png)$/.test(mt)?'image':/^audio\/(ogg|mpeg|mp4|aac|amr)$/.test(mt)?'audio':/^video\/(mp4|3gpp)$/.test(mt)?'video':'document';
+        const mid=await waSubir(cfg,pid,buf,mt,String(a.nm||'arquivo').slice(0,120));if(!mid)return J(502,{erro:'O WhatsApp não aceitou esse arquivo. Tente outro formato (foto JPG/PNG, PDF, áudio).'});
+        const k=`${ss.cli}/e-${mid}`;try{await s3put(k,buf,mt)}catch(z){}
+        const cm={id:mid};if(b.t&&tp!=='audio')cm.caption=String(b.t).slice(0,1000);if(tp==='document')cm.filename=String(a.nm||'arquivo').slice(0,120);
+        msg={to:f,type:tp,[tp]:cm};Object.assign(reg,{tp,t:cm.caption||'',m:{id:mid,mt,nm:String(a.nm||''),k,sz:buf.length}})}
+      else{const t=String(b.t||'').trim().slice(0,4000);if(!t)return J(400,{erro:'Mensagem vazia.'});msg={to:f,type:'text',text:{preview_url:true,body:t}};Object.assign(reg,{tp:'text',t})}
+      WASENT.splice(0);WAERR.splice(0);const id=await waEnviar(cfg,pid,msg);WASENT.splice(0);
+      if(!id){const er=WAERR.slice(0);await waTratarErros(base).catch(()=>{});const cd=(er[0]||{}).cd;
+        return J(502,{erro:cd===131047?'Passaram 24 horas da última mensagem do cliente: responda pelo celular.':cd===131026?'Esse número não recebe mensagens (não tem WhatsApp ou bloqueou).':'O WhatsApp não entregou agora'+(cd?' (código '+cd+')':'')+'. Tente de novo.'})}
+      reg.i=typeof id==='string'?id:'e'+Date.now();await waCotaAdd(base,ss.cli,pid,1).catch(()=>{});
+      const nd=await waChatMud(base,ss.cli,f,x=>{x.msgs.push(reg);x.u=waPrev(reg).slice(0,140);x.ue=reg.em;x.nl=0;x.at=0;x.md='equipe';return x});
+      const ct=(await st.privGet('wa|ct|'+f))||{};await st.privPut('wa|ct|'+f,{...ct,humano:Date.now()+12*3600e3});
+      return J(200,{ok:1,chat:nd})}
+    if(p==='/wa/modo'&&m==='POST'){const md=b.md==='robo'?'robo':'equipe';if(!await abrir(f))return J(404,{erro:'Conversa não encontrada.'});
+      const nd=await waChatMud(base,ss.cli,f,x=>{x.md=md;x.at=0;if(md==='robo')x.nl=0;return x});const ct=(await st.privGet('wa|ct|'+f))||{};
+      await st.privPut('wa|ct|'+f,{...ct,humano:md==='robo'?0:Date.now()+12*3600e3,sair:md==='robo'?0:ct.sair,calar:0});return J(200,{ok:1,chat:nd})}
+    if(p==='/wa/lida'&&m==='POST'){const it=await abrir(f);if(!it)return J(404,{erro:'Conversa não encontrada.'});
+      if(it.data.nl||it.data.at){await waChatMud(base,ss.cli,f,x=>{x.nl=0;return x});const ul=[...it.data.msgs].reverse().find(z=>z.d==='i');
+        if(ul&&Date.now()-ul.em<24*3600e3&&it.data.p)await waEnviar(cfg,it.data.p,{status:'read',message_id:ul.i}).catch(()=>{})}
+      return J(200,{ok:1})}
+    if(p==='/wa/sugerir'&&m==='POST'){const it=await abrir(f);if(!it)return J(404,{erro:'Conversa não encontrada.'});
+      const g=await doc(st,'config','geral'),c=(g&&g.data)||{},a=await cliAtivo(ss.cli),tipo=(a&&a.tipo)||'restaurante',loja=c.razao||(tipo==='acougue'?'nosso açougue':'nosso restaurante');
+      const hist=it.data.msgs.filter(z=>z.t&&z.tp!=='reaction').slice(-16).map(z=>({r:z.d==='i'?'u':'a',t:z.t,em:z.em}));
+      try{const r=await waIA(cfg,st,c,c.whatsapp||{},loja,waLink(ss.cli,tipo),tipo,hist);if(r)return J(200,{ok:1,texto:r.texto})}catch(z){console.log('wa sugerir',String(z).slice(0,150))}
+      return J(503,{erro:'A inteligência artificial ainda não está ligada para este sistema.'})}
     const g=async(met,caminho,b,tok)=>{try{const r=await fetch(`https://graph.facebook.com/${WAV}/${caminho}`,{method:met,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:b?JSON.stringify(b):undefined,signal:AbortSignal.timeout(15000)});
       const d=await r.json().catch(()=>({}));if(!r.ok)console.log('wa conectar',met,caminho.split('?')[0],r.status,JSON.stringify(d).slice(0,300));return{ok:r.ok,d}}catch(x){console.log('wa conectar erro',String(x).slice(0,200));return{ok:false,d:{}}}};
     if(p==='/wa/conectar'&&m==='POST'){const b=corpo(e),code=String(b.code||''),waba=String(b.waba||'').replace(/\D/g,'');let pid=String(b.pid||'').replace(/\D/g,'');
