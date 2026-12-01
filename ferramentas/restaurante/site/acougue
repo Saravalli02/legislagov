@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v85">
+<meta name="lg-versao" content="lg-v86">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -3612,6 +3612,48 @@ const nfCfg=()=>({on:false,ncm:'',cfop:'5102',csosn:'102',pis:'49',cofins:'49',a
 const nfceOn=()=>!!nfCfg().on;
 const FORMA_NF={Dinheiro:'01','Crédito':'03','Débito':'04',Pix:'17','Conta do cliente':'05',Ticket:'10'};
 async function carregarNfce(){try{const r=await apiFetch('/nfce/config');st.nfSrv=r.status===200?r.body:{erro:(r.body||{}).erro||'Não consegui ver a configuração.'}}catch(e){st.nfSrv={erro:'Sem internet.'}}render(true)}
+/* ---------- WhatsApp do comércio: "Conectar WhatsApp" (cadastro incorporado da Meta, com coexistência) ----------
+   A pessoa entra com o Facebook dela, escolhe "conectar o WhatsApp Business que já uso", lê o QR code no celular
+   e pronto: o robô da GR responde no número dela, e o WhatsApp Business continua funcionando no celular. */
+function carregarWa(){if(st.waCarr)return;st.waCarr=1;apiFetch('/wa/info').then(r=>{st.waSrv=r.status===200?r.body:{erro:(r.body||{}).erro||'Não foi possível carregar.'};st.waCarr=0;render(true)}).catch(()=>{st.waSrv={erro:'Sem internet.'};st.waCarr=0;render(true)})}
+function cartaoWhatsCfg(){if(GARCOM)return '';const sv=st.waSrv;if(mode==='api'&&!sv)setTimeout(carregarWa,50);
+  const ns=(sv&&sv.numeros)||[];
+  return `<div class="card"><h3>💬 WhatsApp com robô</h3><p class="mut" style="margin-top:0">O robô da GR responde sozinho no <b>seu número</b>: cardápio, horário e endereço, busca de produtos e “falar com atendente”. O <b>WhatsApp Business continua no seu celular</b> normalmente — quando alguém da equipe responde pelo celular, o robô fica quieto naquela conversa por 2 horas.</p>
+  ${mode!=='api'?'<p class="mut">Entre no sistema pela internet para conectar.</p>':!sv?'<p class="mut">Carregando…</p>':sv.erro?`<p class="mut">${esc(sv.erro)}</p>`:`
+  ${ns.length?ns.map(n=>`<div class="row" style="align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0"><span style="font-size:1.6rem">✅</span><div style="flex:1"><b>${esc(n.numero||n.pid)}</b>${n.nome?' · '+esc(n.nome):''}<br><small class="mut">${n.coexistencia?'Conectado junto com o WhatsApp Business do celular':'Conectado'} desde ${new Date(n.em||Date.now()).toLocaleDateString('pt-BR')}</small></div><button class="btn" onclick="desligarWa('${esc(n.pid)}')">Desconectar</button></div>`).join('')
+   :'<p><b>Nenhum número conectado ainda.</b></p>'}
+  ${sv.pronto?`<button class="btn ok" style="margin-top:6px" onclick="conectarWa()" ${st.waIndo?'disabled':''}>${st.waIndo?'⏳ Conectando…':'🔗 Conectar WhatsApp'}</button>
+  <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Como funciona (tenha o celular do WhatsApp Business por perto)</summary><ol class="mut" style="font-size:.9rem;line-height:1.6">
+   <li>Atualize o <b>WhatsApp Business</b> no celular.</li><li>Clique em <b>Conectar WhatsApp</b> e entre com o <b>Facebook</b> do dono do comércio.</li>
+   <li>Escolha <b>conectar o WhatsApp Business que você já usa</b> e digite o número.</li><li>No celular chega uma mensagem do WhatsApp: toque nela e <b>leia o QR code</b> que aparece na tela do computador.</li>
+   <li>Deixe o WhatsApp Business <b>aberto</b> uns minutos: as conversas e os contatos são sincronizados.</li></ol>
+   <p class="mut" style="font-size:.85rem">Depois de conectar: grupos não são sincronizados, listas de transmissão ficam só para leitura e aparelhos conectados (WhatsApp Web) precisam ser ligados de novo. As mensagens que o robô envia são cobradas pela Meta; as que você manda pelo celular continuam grátis.</p></details>`
+  :'<p class="mut">A conexão ainda está sendo preparada pela GR Software. Fale com o suporte para ligar o robô no seu número.</p>'}`}</div>`}
+function fbSdk(appId){return new Promise((ok,erro)=>{if(window.FB&&window.__fbOk)return ok(window.FB);
+  window.fbAsyncInit=function(){FB.init({appId,autoLogAppEvents:true,xfbml:false,version:'v25.0'});window.__fbOk=1;ok(window.FB)};
+  if(document.getElementById('fbsdk'))return;const s=document.createElement('script');s.id='fbsdk';s.async=true;s.defer=true;s.crossOrigin='anonymous';s.src='https://connect.facebook.net/pt_BR/sdk.js';
+  s.onerror=()=>erro(new Error('Não consegui abrir a janela da Meta. Confira a internet ou o bloqueador de anúncios.'));document.head.appendChild(s);setTimeout(()=>{if(!window.__fbOk)erro(new Error('A janela da Meta demorou para abrir. Tente de novo.'))},20000)})}
+async function conectarWa(){const sv=st.waSrv;if(!sv||!sv.pronto)return;let FBx;
+  try{FBx=await fbSdk(sv.appId)}catch(e){return toast(e.message)}
+  let info=null,code=null,fim=false;
+  const ouvir=ev=>{if(!/(^|\.)facebook\.com$/.test(new URL(ev.origin).hostname))return;let d;try{d=typeof ev.data==='string'?JSON.parse(ev.data):ev.data}catch(x){return}
+    if(!d||d.type!=='WA_EMBEDDED_SIGNUP')return;
+    if(String(d.event||'').startsWith('FINISH')){info=d.data||{};tentar()}
+    else if(d.event==='CANCEL'){const dd=d.data||{};fim=true;window.removeEventListener('message',ouvir);st.waIndo=0;render(true);toast(dd.error_message?'A Meta avisou: '+dd.error_message:'Conexão cancelada.')}};
+  const tentar=async()=>{if(fim||!info||!code)return;fim=true;window.removeEventListener('message',ouvir);
+    try{const r=await apiFetch('/wa/conectar',{method:'POST',body:JSON.stringify({code,waba:info.waba_id,pid:info.phone_number_id||''})});
+      st.waIndo=0;if(r.status!==200){render(true);return abrirModal(`<h2>⚠️ Não deu para conectar</h2><p>${esc((r.body||{}).erro||'Tente de novo.')}</p><button class="btn" style="width:100%" onclick="fecharModal()">Fechar</button>`)}
+      const b=r.body;st.waSrv=null;render(true);
+      abrirModal(`<div style="text-align:center"><div style="font-size:3rem">🎉</div><h2>WhatsApp conectado!</h2><p><b>${esc(b.numero||'')}</b>${b.nome?' · '+esc(b.nome):''}</p>
+        ${b.coexistencia?'<p>O robô já responde nesse número e o WhatsApp Business continua no celular. <b>Deixe o WhatsApp Business aberto</b> por alguns minutos para terminar de sincronizar as conversas.</p>':'<p>O robô já responde nesse número.</p>'}
+        <p class="mut">Teste: de outro celular, mande “oi” para esse número.</p></div><button class="btn ok" style="width:100%;margin-top:10px" onclick="fecharModal()">Pronto</button>`)}
+    catch(e){st.waIndo=0;render(true);toast('Sem internet. Tente de novo.')}};
+  window.addEventListener('message',ouvir);st.waIndo=1;render(true);
+  FBx.login(function(resp){if(resp&&resp.authResponse&&resp.authResponse.code){code=resp.authResponse.code;tentar()}
+      else setTimeout(()=>{if(!code&&!fim){fim=true;window.removeEventListener('message',ouvir);st.waIndo=0;render(true)}},1500)},
+    {config_id:sv.configId,response_type:'code',override_default_response_type:true,extras:{version:'v5',setup:{}}})}
+function desligarWa(pid){confirmar('Desconectar o robô deste número? O WhatsApp Business do celular continua funcionando; só o robô para de responder.',async()=>{
+  try{const r=await apiFetch('/wa/desligar',{method:'POST',body:JSON.stringify({pid})});if(r.status!==200)return toast((r.body||{}).erro||'Não foi possível.');st.waSrv=null;toast('Robô desconectado deste número.');render(true)}catch(e){toast('Sem internet.')}})}
 function cartaoNfceCfg(){const c=nfCfg(),sv=st.nfSrv;if(c.on&&!sv&&mode==='api')setTimeout(carregarNfce,50);
   return `<div class="card"><h3>🧾 Nota fiscal (NFC-e)</h3><p class="mut" style="margin-top:0">O recibo <b>não fiscal</b> continua saindo como hoje. Ligando aqui, cada venda também pode emitir a <b>NFC-e</b> de verdade (com QR Code da SEFAZ), na hora ou depois pelo Histórico.</p>
   <label class="chk"><input type="checkbox" ${c.on?'checked':''} onchange="salvarX('nfce',{on:this.checked})"><span><b>Emitir NFC-e pelo sistema</b></span></label>
@@ -3867,7 +3909,7 @@ function vConfig(){const c=S.config||{},l=c.logo,gs=c.garcons||[];
   ${cartaoCodigos()}${ACG&&SEG().bal!==0?cartaoBalanca():''}`,
     importar:()=>cartaoImportar(),
     licenca:()=>cartaoLicenca(),
-    extras:()=>cartaoSorteioCfg()+cartaoFidCfg()+(ACG?'':cartaoCozinhaCfg()+cartaoServCfg())+(typeof cartaoNfceCfg==='function'?cartaoNfceCfg():''),
+    extras:()=>cartaoSorteioCfg()+cartaoFidCfg()+(ACG?'':cartaoCozinhaCfg()+cartaoServCfg())+(typeof cartaoNfceCfg==='function'?cartaoNfceCfg():'')+cartaoWhatsCfg(),
     equipe:()=>`<div class="card" ${ACG?'style="display:none"':''}><h3>🧑‍🍳 Garçons (app do celular)</h3>
   ${gs.length?gs.map(g=>`<div class="it"><div class="thumb">👤</div><div class="nm"><b>${esc(g.nome)}</b><small>PIN ••••</small></div><button class="btn" onclick="trocarPin('${g.id}')">🔑 PIN</button><button class="btn" onclick="removerGarcom('${g.id}')">🗑️</button></div>`).join(''):'<p style="color:var(--mut)">Nenhum garçom cadastrado.</p>'}
   <div class="grid2" style="margin-top:6px"><div><label>Nome</label><input id="gn" placeholder="Ex.: João"></div><div><label>PIN (4 números)</label><input id="gp" inputmode="numeric" maxlength="4" placeholder="1234"></div></div>

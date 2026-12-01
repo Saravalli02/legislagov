@@ -804,14 +804,17 @@ async function telaWhatsApp(){let d;try{d=await waApi();if(!SIS)SIS=await api('a
   <input id="waSeg" type="password" autocomplete="off" placeholder="${d.temSegredo?'Deixe vazio para manter':'Cole aqui'}">
   <label>Token de acesso <small class="dica">(permanente, do usuário do sistema)</small> ${d.temToken?'<b style="color:#1f8a4c">✔ guardado</b>':'<b style="color:#c62828">falta</b>'}</label>
   <input id="waTok" type="password" autocomplete="off" placeholder="${d.temToken?'Deixe vazio para manter':'Cole aqui'}">
+  <label>ID da configuração do “Conectar WhatsApp” <small class="dica">(Login do Facebook para Empresas › Configurações › configuração “Cadastro incorporado do WhatsApp”)</small> ${d.configId?'<b style="color:#1f8a4c">✔ ligado</b>':'<b style="color:#c62828">falta</b>'}</label>
+  <input id="waCfgId" inputmode="numeric" autocomplete="off" value="${esc(d.configId||'')}" placeholder="Números, ex.: 1234567890123456">
+  <p class="dica" style="margin-top:4px">Com isso preenchido, o botão <b>🔗 Conectar WhatsApp</b> aparece no caixa do cliente (Ajustes › Recursos extras).</p>
   <hr><p class="dica">Qual cliente responde em cada número (ID do número de telefone, da tela Configuração da API):</p>
-  ${Object.entries(d.numeros||{}).map(([n,c])=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><code style="flex:1">${esc(n)}</code><span>${esc(nomeCli(c))}</span><button type="button" class="btn" data-tira="${esc(n)}">Tirar</button></div>`).join('')||'<small class="dica">Nenhum número ligado ainda (o número de teste responde como o primeiro restaurante).</small>'}
+  ${Object.entries(d.numeros||{}).map(([n,c])=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><code style="flex:1">${esc(((d.info||{})[n]||{}).numero||n)}${((d.info||{})[n]||{}).coexistencia?' <small class="dica">(com o app no celular)</small>':''}</code><span>${esc(nomeCli(c))}</span><button type="button" class="btn" data-tira="${esc(n)}">Tirar</button></div>`).join('')||'<small class="dica">Nenhum número ligado ainda (o número de teste responde como o primeiro restaurante).</small>'}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input id="waNum" inputmode="numeric" placeholder="ID do número" style="flex:1;min-width:160px"><select id="waCli" style="flex:1;min-width:160px">${opc('')}</select></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" onclick="fechar()">Fechar</button><button class="btn pri" id="waSalvar">💾 Salvar</button></div>`,f=>{
     f.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp)}catch(e){}b.textContent='✅ Copiado'});
     f.querySelectorAll('[data-tira]').forEach(b=>b.onclick=async()=>{try{await waApi({numero:b.dataset.tira,cliente:''});telaWhatsApp()}catch(e){alert(e.message)}});
     f.querySelector('#waSalvar').onclick=async()=>{const b={},sg=$('#waSeg').value.trim(),tk=$('#waTok').value.trim(),nm=$('#waNum').value.replace(/\D/g,'');
-      if(sg)b.segredo=sg;if(tk)b.token=tk;if(nm){b.numero=nm;b.cliente=$('#waCli').value}
+      if(sg)b.segredo=sg;if(tk)b.token=tk;if(nm){b.numero=nm;b.cliente=$('#waCli').value}{const ci=$('#waCfgId').value.replace(/\D/g,'');if(ci!==(d.configId||''))b.configId=ci}
       if(!Object.keys(b).length)return fechar();try{await waApi(b);telaWhatsApp()}catch(e){alert(e.message)}}},{travar:true})}
 function desenharSistemas(){
   if(!SISINFO.some(i=>i[0]===SISABA))SISABA='camara';

@@ -124,7 +124,7 @@ const reservar=async(st,e,b)=>{
   return J(200,{ok:1,num,totalFixo:rs.totalFixo,temPeso:its.some(i=>i.porKg)})};
 // ---- WhatsApp: robô padrão da GR. O app "GR Software" na Meta recebe as mensagens de todos os clientes;
 // cada número do WhatsApp aponta para um cliente (cfg.numeros). Chaves (token e segredo do app) ficam só aqui na Amazon.
-const WAV='v25.0',WAC=new Map(),WAID=new Map();
+const WAV='v25.0',WA_APP='1105095879019261',WAC=new Map(),WAID=new Map();
 const waGl=base=>base('gr-global');
 const waCfg=async base=>{const c=WAC.get('c');if(c&&Date.now()-c.t<30000)return c.v;let v=await waGl(base).privGet('wa|cfg');
   if(!v||!v.verify){v={...(v||{}),verify:CR.randomBytes(18).toString('base64url'),numeros:(v&&v.numeros)||{}};await waGl(base).privPut('wa|cfg',v)}
@@ -132,7 +132,7 @@ const waCfg=async base=>{const c=WAC.get('c');if(c&&Date.now()-c.t<30000)return 
 const waRaw=e=>e.body?(e.isBase64Encoded?Buffer.from(e.body,'base64'):Buffer.from(e.body,'utf8')):Buffer.alloc(0);
 const waBRL=v=>'R$ '+(+v||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const waEnviar=async(cfg,pid,msg)=>{try{const r=await fetch(`https://graph.facebook.com/${WAV}/${pid}/messages`,{method:'POST',
-    headers:{'content-type':'application/json',authorization:'Bearer '+cfg.token},body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',...msg}),signal:AbortSignal.timeout(7000)});
+    headers:{'content-type':'application/json',authorization:'Bearer '+(((cfg.tokens||{})[pid])||cfg.token)},body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',...msg}),signal:AbortSignal.timeout(7000)});
   if(!r.ok)console.log('wa envio',r.status,(await r.text()).slice(0,400));return r.ok}catch(x){console.log('wa erro',String(x).slice(0,200));return false}};
 const waLink=(cli,tipo)=>cli===LEGADO?'https://casasaravalli.grsoftware.com.br/':tipo==='acougue'?`https://acougue.grsoftware.com.br/reserva?c=${cli}`:`https://restaurante.grsoftware.com.br/cardapio?c=${cli}`;
 const waTexto=(cfg,pid,to,body)=>waEnviar(cfg,pid,{to,type:'text',text:{preview_url:true,body:String(body).slice(0,4000)}});
@@ -189,6 +189,8 @@ const waWebhook=async(base,e,h,q,m)=>{const cfg=await waCfg(base);
   const tr=[],agora=Date.now();for(const [k,t] of WAID)if(agora-t>600e3)WAID.delete(k);
   for(const en of b.entry||[])for(const ch of en.changes||[]){const v=ch.value||{},pid=v.metadata&&v.metadata.phone_number_id;if(!pid)continue;
     const cli=(cfg.numeros||{})[pid]||cfg.padrao||LEGADO;
+    for(const ec of v.message_echoes||[]){const to=String((ec&&ec.to)||'').replace(/\D/g,'');if(!to)continue;   // a equipe respondeu pelo app WhatsApp Business: o robô fica quieto 2 h nessa conversa
+      tr.push((async()=>{const st=base(cli),ct=(await st.privGet('wa|ct|'+to))||{};await st.privPut('wa|ct|'+to,{...ct,humano:Date.now()+2*3600e3})})().catch(x=>console.log('wa eco',String(x).slice(0,200))))}
     for(const msg of v.messages||[]){if(!msg||!msg.from||WAID.has(msg.id))continue;WAID.set(msg.id,agora);
       let texto='',botao='';if(msg.type==='text')texto=(msg.text||{}).body;
       else if(msg.type==='interactive'){const r=msg.interactive.button_reply||msg.interactive.list_reply||{};botao=String(r.id||'')}
@@ -203,11 +205,11 @@ const waCfgRota=async(base,e,h,m)=>{const o=h.origin||'',cors=WAORIG.has(o)?{'ac
   let cfg=await waCfg(base);
   if(m==='POST'){const b=corpo(e),n={...cfg,numeros:{...(cfg.numeros||{})}};
     if(b.segredo)n.segredo=String(b.segredo).trim().slice(0,120);if(b.token)n.token=String(b.token).trim().slice(0,800);
-    if(b.padrao&&CLI_RE.test(b.padrao))n.padrao=b.padrao;
+    if(b.padrao&&CLI_RE.test(b.padrao))n.padrao=b.padrao;if(b.configId!==undefined)n.configId=String(b.configId).replace(/\D/g,'').slice(0,30);
     if(b.numero&&/^\d{5,25}$/.test(b.numero)){if(b.cliente&&CLI_RE.test(b.cliente))n.numeros[b.numero]=b.cliente;else delete n.numeros[b.numero]}
     if(b.novoVerify)n.verify=CR.randomBytes(18).toString('base64url');
     await waGl(base).privPut('wa|cfg',n);WAC.delete('c');cfg=n}
-  return R(200,{ok:true,webhook:'https://restaurante.grsoftware.com.br/api/whatsapp',verify:cfg.verify,temSegredo:!!cfg.segredo,temToken:!!cfg.token,numeros:cfg.numeros||{},padrao:cfg.padrao||LEGADO})};
+  return R(200,{ok:true,webhook:'https://restaurante.grsoftware.com.br/api/whatsapp',verify:cfg.verify,temSegredo:!!cfg.segredo,temToken:!!cfg.token,numeros:cfg.numeros||{},padrao:cfg.padrao||LEGADO,configId:cfg.configId||'',info:Object.fromEntries(Object.entries(cfg.info||{}).map(([k,v])=>{const {pin,...x}=v;return [k,x]}))})};
 const corpo=e=>{let b=e.body||'{}';if(e.isBase64Encoded)b=Buffer.from(b,'base64').toString();try{return JSON.parse(b)}catch(x){return{}}};
 const mk=base=>async e=>{
   const m=e.requestContext.http.method,p=(e.rawPath||'').replace(/^\/api/,''),h=e.headers||{},t=h['x-lg-token'],q=e.queryStringParameters||{};
@@ -276,6 +278,34 @@ const mk=base=>async e=>{
       const j=JSON.parse(t.slice(i,f+1));if(Array.isArray(j.itens)){itens=j.itens.slice(0,800).map(x=>({nome:String(x.nome||'').slice(0,80),cat:String(x.cat||'').slice(0,40),preco:+x.preco||0,desc:String(x.desc||'').slice(0,300)})).filter(x=>x.nome);motor='ia'}
     }catch(x){console.log('bedrock',x.name,String(x.message).slice(0,160))}
     return J(200,{ok:1,motor,itens,linhas})}
+  /* WhatsApp do próprio cliente: "Conectar WhatsApp" (cadastro incorporado da Meta, com coexistência: o WhatsApp Business continua no celular).
+     O caixa abre a janela da Meta; a Meta devolve um código + a conta (waba) + o número; aqui trocamos o código pelo token do cliente,
+     inscrevemos o app GR na conta, ligamos o número ao cliente e (coexistência) pedimos a sincronização dos contatos e do histórico (prazo de 24 h). */
+  if(p.startsWith('/wa/')){if(ss.garcom)return J(403,{erro:'O app do garçom não mexe no WhatsApp.'});
+    const cfg=await waCfg(base),meus=Object.entries(cfg.numeros||{}).filter(([,c])=>c===ss.cli).map(([pid])=>({pid,...((cfg.info||{})[pid]||{})}));
+    if(p==='/wa/info'&&m==='GET')return J(200,{ok:1,appId:WA_APP,configId:cfg.configId||'',pronto:!!(cfg.segredo&&cfg.configId),numeros:meus});
+    const g=async(met,caminho,b,tok)=>{try{const r=await fetch(`https://graph.facebook.com/${WAV}/${caminho}`,{method:met,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:b?JSON.stringify(b):undefined,signal:AbortSignal.timeout(15000)});
+      const d=await r.json().catch(()=>({}));if(!r.ok)console.log('wa conectar',met,caminho.split('?')[0],r.status,JSON.stringify(d).slice(0,300));return{ok:r.ok,d}}catch(x){console.log('wa conectar erro',String(x).slice(0,200));return{ok:false,d:{}}}};
+    if(p==='/wa/conectar'&&m==='POST'){const b=corpo(e),code=String(b.code||''),waba=String(b.waba||'').replace(/\D/g,'');let pid=String(b.pid||'').replace(/\D/g,'');
+      if(!cfg.segredo)return J(400,{erro:'O robô ainda não foi configurado pela GR Software (falta a chave do app).'});
+      if(!code||!waba)return J(400,{erro:'A Meta não devolveu os dados da conta. Tente de novo.'});
+      const tk=await g('GET',`oauth/access_token?client_id=${WA_APP}&client_secret=${encodeURIComponent(cfg.segredo)}&code=${encodeURIComponent(code)}`);
+      if(!tk.ok||!tk.d.access_token)return J(400,{erro:'A Meta não aceitou a conexão: '+(((tk.d||{}).error||{}).message||'tente de novo')});
+      const tok=tk.d.access_token,sub=await g('POST',waba+'/subscribed_apps',null,tok);
+      const ph=await g('GET',waba+'/phone_numbers?fields=id,display_phone_number,verified_name,is_on_biz_app,platform_type,code_verification_status',null,tok);
+      const lista=(ph.d&&ph.d.data)||[],num=lista.find(x=>x.id===pid)||lista[0];
+      if(!num)return J(400,{erro:'Não encontrei o número nessa conta do WhatsApp. Confira na Meta e tente de novo.'});
+      pid=num.id;const coex=!!num.is_on_biz_app,extra={};
+      if(coex){extra.sync={};for(const tp of ['smb_app_state_sync','history']){const r=await g('POST',pid+'/smb_app_data',{messaging_product:'whatsapp',sync_type:tp},tok);extra.sync[tp]=r.ok?'ok':(((r.d||{}).error||{}).message||'erro')}}
+      else if(num.platform_type!=='CLOUD_API'){const pin=String(CR.randomInt(100000,999999)),r=await g('POST',pid+'/register',{messaging_product:'whatsapp',pin},tok);extra.registro=r.ok?'ok':(((r.d||{}).error||{}).message||'erro');extra.pin=pin}
+      const n={...cfg,numeros:{...(cfg.numeros||{}),[pid]:ss.cli},tokens:{...(cfg.tokens||{}),[pid]:tok},
+        info:{...(cfg.info||{}),[pid]:{waba,numero:num.display_phone_number||'',nome:num.verified_name||'',coexistencia:coex,inscrito:!!sub.ok,em:Date.now(),...extra}}};
+      await waGl(base).privPut('wa|cfg',n);WAC.delete('c');
+      const {pin,...semPin}=extra;return J(200,{ok:1,pid,numero:num.display_phone_number||'',nome:num.verified_name||'',coexistencia:coex,inscrito:!!sub.ok,...semPin})}
+    if(p==='/wa/desligar'&&m==='POST'){const b=corpo(e),pid=String(b.pid||'').replace(/\D/g,'');if(!pid||(cfg.numeros||{})[pid]!==ss.cli)return J(404,{erro:'Número não encontrado.'});
+      const n={...cfg,numeros:{...cfg.numeros},tokens:{...(cfg.tokens||{})},info:{...(cfg.info||{})}};delete n.numeros[pid];delete n.tokens[pid];delete n.info[pid];
+      await waGl(base).privPut('wa|cfg',n);WAC.delete('c');return J(200,{ok:1})}
+    return J(404,{erro:'rota'})}
   /* NFC-e pela Focus NFe (https://focusnfe.com.br): o token da empresa fica só aqui (item privado), nunca no navegador */
   if(p.startsWith('/nfce/')){if(ss.garcom)return J(403,{erro:'O app do garçom não emite nota.'});
     const NFK='nfce|cfg',cfg=(await st.privGet(NFK))||{},url=cfg.ambiente==='producao'?'https://api.focusnfe.com.br':'https://homologacao.focusnfe.com.br';
