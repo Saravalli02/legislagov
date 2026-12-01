@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="../assets/sincronia.js?v=202611301400"></script>
-<script src="../assets/carregando.js?v=202611252203"></script>
+<script src="../assets/sincronia.js?v=202612011355"></script>
+<script src="../assets/carregando.js?v=202612011355"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="app/app-192.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="LegislaGov">
-<script src="app/instalar.js?v=202611252203" defer></script>
+<script src="app/instalar.js?v=202612011355" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LegislaGov — Câmara Municipal</title>
 <link rel="icon" type="image/png" href="logo-legislagov.png">
@@ -433,7 +433,7 @@ input::placeholder,textarea::placeholder {color:#8498b4!important;}
 .admin-card .docket tbody tr:hover { background:#141b29!important; }
 </style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
-<script src="../assets/boasvindas.js?v=202611301920" defer></script>
+<script src="../assets/boasvindas.js?v=202612011355" defer></script>
 </head>
 <body>
 
@@ -2394,6 +2394,9 @@ aside.sidebar .user-chip span{color:var(--v31-side-muted)!important}
 .lgv31-tool:hover{background:rgba(127,127,127,.12)}
 .lgv31-tool:focus-visible{outline:2px solid var(--v31-side-bar);outline-offset:2px}
 .lgv31-tool .lgv31-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d64545;color:#fff;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center}
+.lgv31-tool .lgv31-atu-dot:not([hidden]){display:flex;min-width:12px;width:12px;height:12px;padding:0;top:-3px;right:-3px;background:#1f9d55}
+#lgv31-atu.nova{color:#1f9d55}
+#lgv31-atu svg{width:20px;height:20px}
 @media(max-width:1250px){.lgv31-tool span.lgv31-lbl{display:none}.lgv31-tool{width:40px;padding:0;justify-content:center}}
 
 /* ---------- painel de aparência ---------- */
@@ -2709,6 +2712,7 @@ const AREAS={
   ['Procuradoria',[
    ['pendencias','Minhas pendências','notificacoes',()=>window.lgavTela&&lgavTela()],
    ['procPareceres','Pareceres jurídicos','check',()=>window.lgProcPareceres&&lgProcPareceres()],
+   ['protocolo','Protocolo','protocolo',()=>lgv9Open()],
    ['materias','Matérias','materias',()=>gotoV('cam','materias')],
    ['prazos','Prazos','prazo',()=>window.lgavPrazosTela&&lgavPrazosTela()],
    ['procMao','Assinaturas à mão','assinar',()=>window.lgsVerManuais&&lgsVerManuais()]
@@ -2801,7 +2805,8 @@ const AREAS={
    ['verComissoes','Minhas comissões','comissoes',()=>window.lgvrAbrir&&lgvrAbrir('comissoes')],
    ['verSessoes','Sessões e pauta','sessoes',()=>window.lgvrAbrir&&lgvrAbrir('sessoes')],
    ['verMaterias','Acompanhar matérias','protocolo',()=>window.lgvrAbrir&&lgvrAbrir('materias')],
-   ['verRespostas','Respostas da Prefeitura','expedientes',()=>window.lgfxAbrir&&lgfxAbrir('respostas')]
+   ['verRespostas','Respostas da Prefeitura','expedientes',()=>window.lgfxAbrir&&lgfxAbrir('respostas')],
+   ['expedientes','Expedientes','expedientes',()=>gotoShared('expedientes')]
   ]],
   ['Presidência',[
    ['presDespacho','Despachar proposições','despacho',()=>window.lgvrAbrir&&lgvrAbrir('despacho'),'pres'],
@@ -2934,6 +2939,27 @@ window.lgv31Go=function(key){
 };
 function mark(key){document.querySelectorAll('.lgv31-item').forEach(el=>el.classList.toggle('active',el.dataset.v31===key));}
 window.lgv31Mark=mark;
+/* ---- botão Atualizar: baixa a versão mais nova do sistema; avisa quando sair atualização ---- */
+const lgVersaoAtual=()=>{const e=document.querySelector('script[src*="sincronia.js"]');const m=e&&/[?&]v=(\d+)/.exec(e.getAttribute('src'));return m?m[1]:'';};
+window.lgAtualizarSistema=function(){
+ const fazer=async()=>{
+  try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})));}}catch(e){}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
+  try{sessionStorage.setItem('lg_atualizado','1');}catch(e){}
+  location.reload();
+ };
+ if(window.lgCarregando)lgCarregando('Atualizando o sistema…',fazer,'Atualizado');else fazer();
+};
+let lgNovaVersao=false;
+async function lgConferirVersao(){
+ const atual=lgVersaoAtual(); if(!atual||lgNovaVersao||!window.LG_SYNC)return;
+ try{const r=await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store',credentials:'same-origin'});if(!r.ok)return;const t=await r.text();const m=/sincronia\.js\?v=(\d+)/.exec(t);
+  if(m&&m[1]!==atual){lgNovaVersao=true;const d=document.getElementById('lgv31-atu-dot');if(d)d.hidden=false;const b=document.getElementById('lgv31-atu');if(b){b.classList.add('nova');b.title='Tem versão nova do sistema: toque para atualizar';}
+   try{window.lgtUI&&lgtUI.aviso('Tem versão nova do sistema. Toque em “Atualizar” no topo da tela.','ok','Atualização disponível');}catch(e){}}}catch(e){}
+}
+setTimeout(lgConferirVersao,30000);setInterval(lgConferirVersao,5*60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lgConferirVersao();});
+try{if(sessionStorage.getItem('lg_atualizado')){sessionStorage.removeItem('lg_atualizado');setTimeout(()=>{try{window.lgtUI&&lgtUI.aviso('Sistema atualizado para a versão mais nova.','ok','Atualizado');}catch(e){}},2500);}}catch(e){}
 
 function buildTopbar(){
  const top=document.querySelector('.lg28-topbar'); if(!top||document.getElementById('lgv31-tools'))return;
@@ -2946,6 +2972,7 @@ function buildTopbar(){
   '<button type="button" class="lgv31-tool lgv31-hide-sm" onclick="lgv11Open(\'agenda\')" title="Sessões e agenda">'+ic('sessoes')+'<span class="lgv31-lbl">Agenda</span></button>'+
   '<button type="button" class="lgv31-tool" onclick="lgv10Open(\'notifications\')" title="Notificações" aria-label="Notificações">'+ic('notificacoes')+'<span class="lgv31-lbl">Avisos</span><b class="lgv31-badge" id="lgv31-badge"></b></button>'+
   '<button type="button" class="lgv31-tool lgv31-hide-sm" onclick="lgv7Open(\'ia\')" title="Ajuda">'+ic('ajuda')+'<span class="lgv31-lbl">Ajuda</span></button>'+
+  '<button type="button" class="lgv31-tool" id="lgv31-atu" onclick="lgAtualizarSistema()" title="Atualizar o sistema para a versão mais nova" aria-label="Atualizar o sistema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20.5V16h-4.5"/></svg><span class="lgv31-lbl">Atualizar</span><b class="lgv31-badge lgv31-atu-dot" id="lgv31-atu-dot" hidden></b></button>'+
   '<button type="button" class="lgv31-tool" id="lgv31-look" onclick="lgv31Pop()" title="Aparência" aria-label="Aparência">'+ic('aparencia')+'<span class="lgv31-lbl">Aparência</span></button>';
  tools.appendChild(box);
 }
@@ -3245,28 +3272,28 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-msg{color:#c5
 html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):hover,html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):focus-visible{border-color:#1f4e79!important;background:#fff!important}
 </style>
 
-<script src="../assets/transparencia-catalogo.js?v=202611252203"></script>
-<script src="lgt-publicacoes.js?v=202611252203"></script>
-<script src="lgok-confirmar.js?v=202611252203"></script>
-<script src="lgf-financeiro.js?v=202611252203"></script>
-<script src="lgs-assinatura.js?v=202611252203"></script>
-<script src="lgvr-vereador.js?v=202611252203"></script>
-<script src="lgcm-comissoes.js?v=202611252203"></script>
-<script src="lgcg-cargos.js?v=202611252203"></script>
-<script src="lgux-facil.js?v=202611252203"></script>
-<script src="../assets/leis-comum.js?v=202611252203"></script>
-<script src="../assets/tv.js?v=202611301700"></script>
-<script src="lgpl-plenario.js?v=202611252203"></script>
-<script src="lgfx-funcoes.js?v=202611301700"></script>
-<script src="lgav-avisos.js?v=202611252203"></script>
-<script src="../assets/qr.js?v=202611252203"></script>
-<script src="lgpr-protocolo.js?v=202611252203"></script>
-<script src="lgrl-relatorios.js?v=202611252203"></script>
-<script src="lglt-linha-tempo.js?v=202611252203"></script>
-<script src="lgct-conta.js?v=202611252203"></script>
-<script src="lgsg-seguranca.js?v=202611252203"></script>
-<script src="lgsc-site.js?v=202611252203"></script>
-<script src="lgtr-treinamento.js?v=202611252203"></script>
+<script src="../assets/transparencia-catalogo.js?v=202612011355"></script>
+<script src="lgt-publicacoes.js?v=202612011355"></script>
+<script src="lgok-confirmar.js?v=202612011355"></script>
+<script src="lgf-financeiro.js?v=202612011355"></script>
+<script src="lgs-assinatura.js?v=202612011355"></script>
+<script src="lgvr-vereador.js?v=202612011355"></script>
+<script src="lgcm-comissoes.js?v=202612011355"></script>
+<script src="lgcg-cargos.js?v=202612011355"></script>
+<script src="lgux-facil.js?v=202612011355"></script>
+<script src="../assets/leis-comum.js?v=202612011355"></script>
+<script src="../assets/tv.js?v=202612011355"></script>
+<script src="lgpl-plenario.js?v=202612011355"></script>
+<script src="lgfx-funcoes.js?v=202612011355"></script>
+<script src="lgav-avisos.js?v=202612011355"></script>
+<script src="../assets/qr.js?v=202612011355"></script>
+<script src="lgpr-protocolo.js?v=202612011355"></script>
+<script src="lgrl-relatorios.js?v=202612011355"></script>
+<script src="lglt-linha-tempo.js?v=202612011355"></script>
+<script src="lgct-conta.js?v=202612011355"></script>
+<script src="lgsg-seguranca.js?v=202612011355"></script>
+<script src="lgsc-site.js?v=202612011355"></script>
+<script src="lgtr-treinamento.js?v=202612011355"></script>
 <script>/* botão verde "Fale com o desenvolvedor" */
 document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>{const S=window.LG_SYNC||{},e=S.eu||{};return{sistema:'camara',cliente:S.camaraNome||S.camara||'',nome:e.nome||''}},{lado:'esq'}));</script>
 </body></html>

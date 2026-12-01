@@ -89,12 +89,14 @@
     if (!n) return; const k = n.kind || '';
     let areaL = ''; try { areaL = sessionStorage.getItem('lg_area') || ''; } catch (e) { }
     if ((window.lgPerfil && lgPerfil() === 'vereador') || areaL === 'vereador') {   // no Painel do Vereador nada abre telas do Painel Administrativo
+      if (k.startsWith('materia:') && window.lgvrVer) return lgvrVer(k.slice(8));
       const pid = k.startsWith('protocolo:') ? k.slice(10) : '';
       if (pid && window.lgprVer) return lgprVer(pid, true);
       if (window.lgv10Open) return lgv10Open(k === 'mensagem' ? 'inbox' : 'notifications');
       return;
     }
     if (k.startsWith('expediente:') && window.lgv20OpenPrivate) return lgv20OpenPrivate(k.slice(11));
+    if (k.startsWith('materia:') && typeof abrirDetalheCam === 'function') { try { gotoV('cam', 'materias'); } catch (e) { } return abrirDetalheCam(k.slice(8)); }
     if (k === 'protocolo' && window.lgv9Open) return lgv9Open();
     if (window.lgv10Open) lgv10Open(k === 'mensagem' ? 'inbox' : 'notifications');
   };
@@ -118,6 +120,7 @@
     if (dest === 'eu') return true;
     if (dest === 'pres') return me.pres && !me.demo;
     if (dest.startsWith('perfil:')) return me.perfil === dest.slice(7);
+    if (dest.startsWith('setor:')) { const n = x => String(x || '').trim().toLocaleLowerCase('pt-BR'); const alvo = n(dest.slice(6)); return !!window.lgSetoresDe && lgSetoresDe(me.u).some(x => n(x) === alvo); }
     if (dest === 'area:transparencia') return ['financeiro', 'secretaria'].includes(me.perfil) && window.lgNivelArea && lgNivelArea('transparencia') === 'edicao';
     return false;
   }
@@ -157,6 +160,8 @@
     });
     try { (A().dados().rascunhos || []).filter(r => !r.pendenteMao).forEach(r => add(['v:' + r.autorId], { chave: `rasc:${r.id}`, titulo: `Rascunho a assinar: ${A().TIPOS[r.tipo]?.nome || ''}`, texto: r.ementa, acao: "lgvrAbrir('assinar')", area: 'vereador' })); } catch (e) { }
     try { if (window.lgfxPendencias) lgfxPendencias().forEach(x => add(x.dest, x)); } catch (e) { }
+    // protocolos com prazo: quem está com o documento (setor) responde até a data
+    try { if (window.lgprComPrazo) lgprComPrazo().forEach(({ r, pz }) => add(['setor:' + r.to], { chave: `prot:${r.id}:${r.prazoDesde || ''}`, prazo: pz, titulo: `Protocolo ${r.type} ${r.number}: ${r.subject}`, texto: `Com ${r.to}${r.pessoa ? ' · apresentado por ' + r.pessoa : ''}`, acao: `lgprVer('${r.id}')`, area: '' })); } catch (e) { }
     try { if (window.lgsPendencias) lgsPendencias().forEach(x => add(x.dest, x)); } catch (e) { }
     // segurança: muitas senhas erradas numa conta (o servidor manda ao administrador todas e a cada um só as suas)
     try {
@@ -356,6 +361,8 @@
     $('#view-lgav-prazos').innerHTML = `<div class="letterhead"><div><h1>Prazos da tramitação</h1><div class="date">Onde está cada matéria, quem precisa agir e até quando</div></div></div>
       <div class="lgf-abas" role="tablist">${[['todos', 'Todas'], ['vermelho', 'Vencidas'], ['amarelo', 'Perto de vencer']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${filtroPz === k}" onclick="lgavFiltroPz('${k}')">${n} <b>${cont[k]}</b></button>`).join('')}</div>
       <div class="lgt-tabela-wrap"><table class="lgt-tabela"><thead><tr><th>Matéria</th><th>Etapa</th><th>Quem age</th><th>Desde</th><th>Prazo</th></tr></thead><tbody>${linhas.map(({ p, pz }) => `<tr><td><b>${esc(p.numero || p.full)}</b><small>${esc((p.ementa || '').slice(0, 90))}</small></td><td>${esc(pz.cfg.nome)}${p.comissao && /relator|parecer|diligencia|votoComissao/.test(pz.etapa) ? `<small>Comissão de ${esc(p.comissao)}</small>` : ''}</td><td><small>${esc(pz.cfg.quem)}</small></td><td><small>${dBR(pz.desde)}</small></td><td>${chip(pz)}</td></tr>`).join('') || '<tr><td colspan="5" class="lgt-vazio"><b>Nenhuma matéria nesta situação.</b></td></tr>'}</tbody></table></div>
+      ${(() => { const pr = window.lgprComPrazo ? lgprComPrazo().filter(x => filtroPz === 'todos' || x.pz.cor === filtroPz).sort((a, b) => new Date(a.pz.vence) - new Date(b.pz.vence)) : []; return `<h2 class="lgav-sub">Protocolos e documentos com prazo <small>pareceres, ofícios e outros documentos encaminhados entre os setores</small></h2>
+      <div class="lgt-tabela-wrap"><table class="lgt-tabela"><thead><tr><th>Protocolo</th><th>Está com</th><th>Desde</th><th>Prazo</th></tr></thead><tbody>${pr.map(({ r, pz }) => `<tr class="lgvr-click" onclick="lgprVer('${esc(r.id)}')"><td><b>${esc(r.type + ' ' + r.number)}</b><small>${esc((r.subject || '').slice(0, 90))}</small></td><td><small>${esc(r.to || '')}</small></td><td><small>${dBR(pz.desde)}</small></td><td>${chip(pz)}</td></tr>`).join('') || '<tr><td colspan="4" class="lgt-vazio"><b>Nenhum protocolo com prazo.</b><span>Ao protocolar ou encaminhar, escolha o prazo para resposta.</span></td></tr>'}</tbody></table></div>`; })()}
       <details class="lgt-card lgav-cfg" ${pode ? '' : ''}><summary><b>${ic('config')} Prazos de cada etapa</b> <small>${pode ? 'a Procuradoria pode ajustar conforme o Regimento e a Lei Orgânica' : 'somente consulta'}</small></summary>
         <div class="lgt-tabela-wrap"><table class="lgt-tabela"><thead><tr><th>Etapa</th><th>Quem</th><th>Prazo</th><th>Contagem</th><th>Base</th></tr></thead><tbody>${Object.entries(P).map(([k, c]) => `<tr><td><b>${esc(c.nome)}</b></td><td><small>${esc(c.quem)}</small></td><td>${pode ? `<input class="lgav-n" type="number" min="1" max="365" value="${c.dias}" aria-label="Dias para ${esc(c.nome)}" onchange="lgavPrazoSet('${k}','dias',this.value)">` : c.dias} dias</td><td>${pode ? `<select aria-label="Contagem" onchange="lgavPrazoSet('${k}','uteis',this.value==='1')"><option value="1" ${c.uteis ? 'selected' : ''}>úteis</option><option value="0" ${!c.uteis ? 'selected' : ''}>corridos</option></select>` : c.uteis ? 'úteis' : 'corridos'}</td><td><small>${esc(c.base || 'Padrão sugerido — confirme no Regimento')}</small></td></tr>`).join('')}</tbody></table></div>
         ${pode ? '<button class="lgt-mini" type="button" onclick="lgavPrazoPadrao()">Restaurar os prazos sugeridos</button>' : ''}</details>`;
@@ -535,7 +542,8 @@
   .lgav-card{margin-bottom:14px}.lgav-card h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lgav-num{min-width:24px;height:24px;border-radius:12px;background:#e2aa1c;color:#111;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
   .lgav-pend{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}.lgav-pend li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--lg28-stroke);flex-wrap:wrap}.lgav-pend li.urg{border-color:rgba(229,72,77,.6)}
   .lgav-pend li > div{flex:1;min-width:200px}.lgav-pend b{display:block;font-size:14px}.lgav-pend small{display:block;color:var(--lg28-muted);font-size:12.5px;margin-top:2px}
-  .lgav-leg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.lgav-leg small{color:var(--lg28-muted);font-size:12.5px}
+  .lgav-leg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.lgav-sub{font-size:17px;margin:22px 0 10px;display:flex;flex-direction:column;gap:2px}.lgav-sub small{font-size:12.5px;font-weight:400;opacity:.75}.lgav-leg small{color:var(--lg28-muted);font-size:12.5px}
   .lgav-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.lgav-hist li{display:grid;grid-template-columns:90px 1fr;gap:2px 12px;font-size:13.5px}.lgav-hist li span{grid-row:span 2;color:var(--lg28-muted);font-size:12px}.lgav-hist small{color:var(--lg28-muted)}
   .lgav-cfg{margin-top:14px}.lgav-cfg summary{cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lgav-cfg summary small{color:var(--lg28-muted)}.lgav-n{width:70px;height:32px;border-radius:8px;border:1px solid var(--lg28-stroke);background:var(--lg28-inset);color:var(--lg28-ink);padding:0 8px}
   .lgav-cfg select{padding:0 8px!important;line-height:1.2!important;height:32px;border-radius:8px;border:1px solid var(--lg28-stroke);background:var(--lg28-inset);color:var(--lg28-ink)}

@@ -19,6 +19,7 @@
     ['Indicação', 'Sugestão ao Executivo'],
     ['Moção', 'Aplauso, apoio ou pesar'],
     ['Memorando', 'Comunicação interna'],
+    ['Parecer jurídico', 'Parecer da Procuradoria sobre qualquer assunto'],
     ['Portaria', 'Ato da Presidência'],
     ['Outro', 'Qualquer outro documento'],
   ];
@@ -35,6 +36,31 @@
   const setores = () => { const s = ler(SET, null); return Array.isArray(s) && s.length ? s : SETORES_BASE; };
   const quando = iso => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
   const numero = r => `${r.type} ${r.number}`;
+  /* ---- prazo para resposta (conta a partir do encaminhamento; quem está com o documento recebe o aviso) ---- */
+  const PRAZO_OP = [['', 'Sem prazo'], ['3u', '3 dias úteis'], ['5u', '5 dias úteis'], ['10u', '10 dias úteis'], ['15c', '15 dias corridos'], ['30c', '30 dias corridos'], ['data', 'Escolher a data…']];
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const dBR = s => { const [a, m, d] = String(s).split('-'); return `${d}/${m}/${a}`; };
+  function somarDias(n, uteis) { const d = new Date(); if (!uteis) { d.setDate(d.getDate() + n); return d; } let k = 0; while (k < n) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) k++; } return d; }
+  const campoPrazo = id => `<div class="lgpr-2col lgpr-prazo"><label>Prazo para resposta<select id="${id}">${PRAZO_OP.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label><label id="${id}-dl" hidden>Até o dia<input type="date" id="${id}-data" min="${ymd(new Date())}"></label></div>`;
+  function ligarPrazo(id) { const s = $('#' + id); if (s) s.onchange = () => { $('#' + id + '-dl').hidden = s.value !== 'data'; }; }
+  function lerPrazo(id) {
+    const s = $('#' + id); const v = s ? s.value : ''; if (!v) return '';
+    if (v === 'data') { const d = ($('#' + id + '-data') || {}).value; if (!d) throw new Error('Escolha a data do prazo.'); return d; }
+    return ymd(somarDias(parseInt(v, 10), v.endsWith('u')));
+  }
+  function semaforo(r) {
+    if (!r || !r.prazo || ['concluido', 'reservado', 'rascunho'].includes(r.status)) return null;
+    const vence = new Date(r.prazo + 'T23:59:59'), ini = new Date(r.prazoDesde || r.createdAt || Date.now()), agora = new Date();
+    if (isNaN(vence)) return null;
+    const total = Math.max(1, vence - ini), resta = vence - agora, dias = Math.ceil(resta / 864e5);
+    const cor = resta < 0 ? 'vermelho' : (dias <= 2 || resta < total * 0.3) ? 'amarelo' : 'verde';
+    return { vence: vence.toISOString(), desde: ini.toISOString(), dias, cor, com: r.to, cfg: { nome: 'Prazo do protocolo', quem: r.to },
+      txt: resta < 0 ? `vencido há ${Math.max(1, -dias)} dia(s)` : dias <= 0 ? 'vence hoje' : dias === 1 ? 'vence amanhã' : `vence em ${dias} dias (${dBR(r.prazo)})` };
+  }
+  const chipPrazo = pz => pz ? `<span class="lgav-chip c-${pz.cor}">${ic('prazo')}${esc(pz.txt)}</span>` : '';
+  window.lgprSemaforo = semaforo;
+  window.lgprComPrazo = () => registros().map(r => ({ r, pz: semaforo(r) })).filter(x => x.pz);
+  window.lgprListaSetores = () => setores().filter(s => !/^Externo/i.test(s));
   const ic = n => (window.lgv31Icon ? lgv31Icon(n) : '');
 
   function gravar(lista) {
@@ -129,7 +155,7 @@
       <span class="lgpr-num">${esc(r.type)} <b>${esc(r.number)}</b></span>
       <span class="lgpr-assunto">${esc(r.subject)}</span>
       <span class="lgpr-meta">${esc(r.pessoa || r.from || '')}${r.to ? ' → ' + esc(r.to) : ''} · ${esc(quando(r.createdAt))}${anexos ? ` · ${anexos} anexo(s)` : ''}</span>
-      <span class="lgpr-st ${cls}">${st}</span>${onde && r.status !== 'concluido' ? `<span class="lgpr-onde">${esc(onde)}</span>` : ''}</button></li>`;
+      <span class="lgpr-st ${cls}">${st}</span>${onde && r.status !== 'concluido' ? `<span class="lgpr-onde">${esc(onde)}</span>` : ''}${chipPrazo(semaforo(r))}</button></li>`;
   }
 
   /* ================= protocolar ================= */
@@ -152,6 +178,7 @@
             <label>Veio de<select name="from"><option value="${FORA}">Pessoa ou órgão de fora</option>${opc(res ? res.from : '')}</select></label>
             <label>Vai para<select name="to">${opc(res ? res.to : 'Secretaria')}</select></label>
           </div>
+          ${campoPrazo('lgpr-pz-novo')}
           <label class="lgpr-pessoa">Nome de quem trouxe ou enviou<input name="pessoa" maxlength="120" autocomplete="off" placeholder="Ex.: Maria Aparecida, Prefeitura Municipal, Sabesp"></label>
           <label class="lgpr-pessoa">Telefone ou e-mail para retorno (opcional)<input name="contato" maxlength="120" autocomplete="off" inputmode="email"></label>
         </fieldset>
@@ -179,7 +206,7 @@
     const tipoOutro = () => { const t = f.querySelector('input[name=tipo]:checked'); $('.lgpr-outro', f).hidden = !(t && t.value === 'Outro'); };
     f.from.onchange = quemFora; f.querySelectorAll('input[name=tipo]').forEach(i => i.onchange = tipoOutro);
     if (res && res.from) f.from.value = res.from;
-    quemFora(); tipoOutro();
+    quemFora(); tipoOutro(); ligarPrazo('lgpr-pz-novo');
     const anexar = async files => {
       for (const file of files) {
         if (file.size > 10 * 1024 * 1024) { aviso(file.name + ': o limite é 10 MB.', 'erro'); continue; }
@@ -199,6 +226,7 @@
       if (!tipo) { erro.textContent = 'Escolha o tipo do documento.'; return; }
       if (fora && !pessoa) { erro.textContent = 'Escreva o nome de quem trouxe ou enviou o documento.'; f.pessoa.focus(); return; }
       if (!subject) { erro.textContent = 'Escreva o assunto.'; f.subject.focus(); return; }
+      let prazo = ''; try { prazo = lerPrazo('lgpr-pz-novo'); } catch (x) { erro.textContent = x.message; return; }
       const bt = $('#lgpr-ok'); bt.disabled = true; bt.textContent = 'Protocolando…';
       try {
         const ano = res ? res.year : (+(f.ano && f.ano.value) || new Date().getFullYear());
@@ -211,16 +239,17 @@
           to: f.to.value, description: f.description.value.trim(), status: 'registrado',
           anexos: novos.slice(), fileName: novos[0] ? novos[0].nome : '', user: meuNome(), antigo: !!manual,
           login: (eu() && eu().usuario) || '', cargo: (eu() && (eu().cargo || eu().setor)) || '',
+          prazo, prazoDesde: prazo ? new Date().toISOString() : '',
         };
         let r;
         if (res) {
-          r = atualizar(res.id, x => { Object.assign(x, base, { createdAt: x.createdAt }); x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Protocolado', para: base.to }]); });
+          r = atualizar(res.id, x => { Object.assign(x, base, { createdAt: x.createdAt }); x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Protocolado', para: base.to, ...(prazo ? { prazo } : {}) }]); });
         } else {
-          r = { id: 'n' + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: agora, ...base, andamento: [{ em: agora, por: meuNome(), acao: manual ? 'Registro de documento antigo' : 'Protocolado', para: base.to }] };
+          r = { id: 'n' + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: agora, ...base, andamento: [{ em: agora, por: meuNome(), acao: manual ? 'Registro de documento antigo' : 'Protocolado', para: base.to, ...(prazo ? { prazo } : {}) }] };
           const l = registros(); l.push(r); if (!gravar(l)) throw new Error('Não foi possível gravar.');
         }
         if (!r) throw new Error('Não foi possível gravar.');
-        try { window.lgv10Notify && lgv10Notify('setor:' + r.to, 'Novo protocolo para ' + r.to, numero(r) + ' • ' + r.subject + ' • por ' + meuNome(), 'protocolo:' + r.id); } catch (e) { }
+        try { window.lgv10Notify && lgv10Notify('setor:' + r.to, 'Novo protocolo para ' + r.to, numero(r) + ' • ' + r.subject + ' • por ' + meuNome() + (r.prazo ? ' • prazo até ' + dBR(r.prazo) : ''), 'protocolo:' + r.id); } catch (e) { }
         try { window.registrarLog && registrarLog('Protocolo', numero(r) + ' — ' + r.subject); } catch (e) { }
         if (/^projeto de lei$/i.test(r.type)) paraTramitacao(r);
         sucesso(r);
@@ -247,7 +276,7 @@
     aviso(`${r.type} nº ${r.number} protocolado e enviado para ${r.to}.`, 'ok', /^projeto de lei$/i.test(r.type) ? 'Projeto de lei protocolado com sucesso' : 'Protocolo realizado com sucesso');
     UI().abrirModal(`<div class="lgt-form lgpr-feito"><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Protocolado</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
       <div class="lgpr-selo" role="status"><span>${esc(r.type)}</span><b>${esc(r.number)}</b><small>${esc(quando(r.createdAt))}</small></div>
-      <p class="lgt-p" style="text-align:center;padding:0 22px">${esc(r.subject)}<br>Enviado para <b>${esc(r.to)}</b>. ${/^projeto de lei$/i.test(r.type) ? 'Também entrou na caixa de matérias da Câmara.' : ''}</p>
+      <p class="lgt-p" style="text-align:center;padding:0 22px">${esc(r.subject)}<br>Enviado para <b>${esc(r.to)}</b>${r.prazo ? `, com prazo até <b>${esc(dBR(r.prazo))}</b>` : ''}. ${/^projeto de lei$/i.test(r.type) ? 'Também entrou na caixa de matérias da Câmara.' : ''}</p>
       <div class="lgt-modal-rod lgpr-rod3"><button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprNovo()">Protocolar outro</button><button type="button" class="lgt-btn primario" onclick="lgtFechar();lgprVer('${esc(r.id)}')">Ver protocolo</button></div></div>`);
   }
 
@@ -268,6 +297,7 @@
           <div><dt>Por</dt><dd>${esc(r.user || '—')}</dd></div>
           <div><dt>Veio de</dt><dd>${esc(r.pessoa ? r.pessoa + ' (fora da Câmara)' : (r.from || '—'))}${r.contato ? '<br><small>' + esc(r.contato) + '</small>' : ''}</dd></div>
           <div><dt>Está com</dt><dd>${esc(r.status === 'concluido' ? 'Concluído' : (r.to || '—'))}</dd></div>
+          ${r.prazo && r.status !== 'concluido' ? `<div><dt>Prazo</dt><dd>até ${esc(dBR(r.prazo))} ${chipPrazo(semaforo(r))}</dd></div>` : ''}
         </dl>
         ${r.description ? `<p class="lgpr-desc">${esc(r.description).replace(/\n/g, '<br>')}</p>` : ''}
         ${reservado ? '' : `<p class="lgpr-trava">${ic('cadeado')}<span><b>Protocolo travado.</b> ${r.registradoEm ? 'Registrado no servidor em ' + esc(quando(r.registradoEm)) + '. ' : ''}Número, data, assunto, quem apresentou e anexos não podem ser alterados nem apagados. Correções entram como andamento.</span></p>`}
@@ -275,11 +305,12 @@
         <ul class="lgpr-anexos">${anexos.map(a => `<li><a href="${esc(a.url)}" target="_blank" rel="noopener" download="${esc(a.nome)}">${esc(a.nome)}</a></li>`).join('')}${antigo}${!anexos.length && !antigo ? '<li class="lgpr-dica">Nenhum anexo.</li>' : ''}</ul>
         <label class="lgt-btn lgpr-mais-anexo" ${ro ? 'hidden' : ''}>Anexar arquivo<input type="file" id="lgpr-add" multiple accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.jpg,.jpeg,.png,image/*" hidden></label>
         <h3>Andamento</h3>
-        <ol class="lgpr-and">${and.map(a => `<li><b>${esc(a.acao)}</b>${a.para ? ' → ' + esc(a.para) : ''}<small>${esc(quando(a.em))} · ${esc(a.por || '')}</small>${a.nota ? `<span>${esc(a.nota)}</span>` : ''}</li>`).join('')}</ol>
+        <ol class="lgpr-and">${and.map(a => `<li><b>${esc(a.acao)}</b>${a.para ? ' → ' + esc(a.para) : ''}${a.prazo ? ` <small class="lgpr-pz">prazo até ${esc(dBR(a.prazo))}</small>` : ''}<small>${esc(quando(a.em))} · ${esc(a.por || '')}</small>${a.nota ? `<span>${esc(a.nota)}</span>` : ''}</li>`).join('')}</ol>
         ${reservado || ro ? '' : `<div class="lgpr-encaminhar" ${r.status === 'concluido' ? 'hidden' : ''}>
           <h3>Encaminhar ou concluir</h3>
           <label>Para<select id="lgpr-para">${setores().map(s => `<option ${s === r.to ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
-          <label>Observação (opcional)<input id="lgpr-nota" maxlength="300" placeholder="Ex.: Para parecer até sexta-feira"></label>
+          ${campoPrazo('lgpr-pz')}
+          <label>Observação (opcional)<input id="lgpr-nota" maxlength="300" placeholder="Ex.: Para análise e resposta"></label>
           <button type="button" class="lgt-btn lgpr-corrigir" onclick="lgprMover('${esc(r.id)}','corrigir')">Registrar correção</button>
         </div>`}
       </div>
@@ -288,6 +319,7 @@
         : r.status === 'concluido' ? `<button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprMover('${esc(r.id)}','reabrir')">Reabrir</button>`
         : `<button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprMover('${esc(r.id)}','concluir')">Concluir</button><button type="button" class="lgt-btn primario" onclick="lgprMover('${esc(r.id)}','encaminhar')">Encaminhar</button>`}
       </div></div>`);
+    ligarPrazo('lgpr-pz');
     const add = $('#lgpr-add');
     if (add) add.onchange = async e => {
       const files = [...e.target.files]; const lista = [];
@@ -299,16 +331,18 @@
   };
   window.lgprMover = function (id, acao) {
     const para = $('#lgpr-para')?.value, nota = ($('#lgpr-nota')?.value || '').trim(), agora = new Date().toISOString();
+    let prazo = ''; if (acao === 'encaminhar') { try { prazo = lerPrazo('lgpr-pz'); } catch (x) { aviso(x.message, 'erro', 'Não encaminhado'); return; } }
     if (acao === 'corrigir' && !nota) { aviso('Escreva na observação o que está errado e qual é a informação certa. O registro original continua como está.', 'erro', 'Correção não registrada'); $('#lgpr-nota')?.focus(); return; }
     const r = atualizar(id, x => {
-      if (acao === 'encaminhar') { x.to = para; x.status = 'encaminhado'; x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Encaminhado', para, nota }]); }
+      if (acao === 'encaminhar') { x.to = para; x.status = 'encaminhado'; x.prazo = prazo; x.prazoDesde = prazo ? agora : ''; x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Encaminhado', para, nota, ...(prazo ? { prazo } : {}) }]); }
       if (acao === 'concluir') { x.status = 'concluido'; x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Concluído', nota }]); }
       if (acao === 'corrigir') { x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Correção registrada', nota }]); }
       if (acao === 'reabrir') { x.status = 'registrado'; x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Reaberto', para: x.to }]); }
     });
     if (!r) return;
-    if (acao === 'encaminhar') { try { window.lgv10Notify && lgv10Notify('setor:' + para, 'Protocolo encaminhado para ' + para, numero(r) + ' • ' + r.subject + (nota ? ' • ' + nota : ''), 'protocolo:' + r.id); } catch (e) { } }
-    aviso(acao === 'encaminhar' ? 'Encaminhado para ' + para + '.' : acao === 'concluir' ? 'Protocolo concluído.' : acao === 'corrigir' ? 'Correção registrada no andamento. O registro original foi mantido.' : 'Protocolo reaberto.');
+    if (acao === 'encaminhar') { try { window.lgv10Notify && lgv10Notify('setor:' + para, 'Protocolo encaminhado para ' + para, numero(r) + ' • ' + r.subject + (prazo ? ' • prazo até ' + dBR(prazo) : '') + (nota ? ' • ' + nota : ''), 'protocolo:' + r.id); } catch (e) { } }
+    try { window.registrarLog && registrarLog('Protocolo ' + ({ encaminhar: 'encaminhado', concluir: 'concluído', corrigir: 'corrigido', reabrir: 'reaberto' }[acao] || acao), numero(r) + (acao === 'encaminhar' ? ' → ' + para + (prazo ? ' (prazo até ' + dBR(prazo) + ')' : '') : '')); } catch (e) { }
+    aviso(acao === 'encaminhar' ? 'Encaminhado para ' + para + (prazo ? ', prazo até ' + dBR(prazo) : '') + '.' : acao === 'concluir' ? 'Protocolo concluído.' : acao === 'corrigir' ? 'Correção registrada no andamento. O registro original foi mantido.' : 'Protocolo reaberto.');
     lgprVer(id); desenhar();
   };
 
@@ -502,12 +536,15 @@
   .lgpr-sel select{height:42px;min-width:170px;border-radius:9px;border:1px solid var(--lg28-stroke);background:var(--lg28-panel);color:var(--lg28-ink);padding:0 10px;font-size:14px}
   .lgpr-total{font-size:13px;color:var(--lg28-muted);margin:6px 0 8px}
   .lgpr-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-  .lgpr-item{width:100%;text-align:left;display:grid;grid-template-columns:minmax(150px,auto) 1fr auto;grid-template-areas:"num assunto st" "num meta onde";gap:2px 16px;align-items:center;padding:14px 16px;border-radius:12px;border:1px solid var(--lg28-stroke);background:var(--lg28-panel);color:var(--lg28-ink);cursor:pointer;font:inherit}
+  .lgpr-item{width:100%;text-align:left;display:grid;grid-template-columns:minmax(150px,auto) 1fr auto;grid-template-areas:"num assunto st" "num meta onde" "num meta pz";gap:2px 16px;align-items:center;padding:14px 16px;border-radius:12px;border:1px solid var(--lg28-stroke);background:var(--lg28-panel);color:var(--lg28-ink);cursor:pointer;font:inherit}
   .lgpr-item:hover{border-color:#1f4e79}.lgpr-item:focus-visible{outline:3px solid #1f4e7966;outline-offset:2px}
   .lgpr-num{grid-area:num;font-size:13px;color:var(--lg28-muted)}.lgpr-num b{display:block;font-size:20px;color:var(--lg28-ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .lgpr-assunto{grid-area:assunto;font-weight:600;font-size:15px}.lgpr-meta{grid-area:meta;font-size:13px;color:var(--lg28-muted)}
   .lgpr-st{grid-area:st;justify-self:end;display:inline-block;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
   .lgpr-st.and{background:#e3eefb;color:#1f4e79}.lgpr-st.ok{background:#e2f5ea;color:#17703f}.lgpr-st.res{background:#fbf1d9;color:#8a6200}
+  .lgpr-item>.lgav-chip{grid-area:pz;justify-self:end}
+  .lgpr-pz{color:#8a6200;font-weight:600}
+  .lgpr-prazo{margin-top:6px}
   .lgpr-onde{grid-area:onde;justify-self:end;font-size:12.5px;color:var(--lg28-muted)}
   .lgpr-vazio{text-align:center;padding:40px 16px;border:1px dashed var(--lg28-stroke);border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
   .lgpr-vazio b{font-size:16px}.lgpr-vazio span{color:var(--lg28-muted);max-width:52ch}
@@ -550,7 +587,7 @@
   html[data-lgv31-layout] .lgpr-trava{background:color-mix(in srgb,#1f4e79 14%,var(--lg28-panel));color:var(--lg28-ink)}
   .lgpr-corrigir{align-self:flex-start}
   @media(max-width:760px){
-    .lgpr-item{grid-template-columns:1fr auto;grid-template-areas:"num st" "assunto assunto" "meta meta" "onde onde"}
+    .lgpr-item{grid-template-columns:1fr auto;grid-template-areas:"num st" "assunto assunto" "meta meta" "onde pz"}
     .lgpr-onde{justify-self:start}.lgpr-grade{grid-template-columns:1fr 1fr}.lgpr-2col,.lgpr-dl{grid-template-columns:1fr}
     .lgpr-sel select{min-width:0;width:100%}.lgpr-sel label{flex:1}
     #view-lgpr .letterhead .lgt-acoes,#view-lgpr .letterhead .lgt-btn{width:100%;justify-content:center}

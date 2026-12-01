@@ -164,6 +164,7 @@
           <li><span class="lgs-n">2</span><div><b>Assine</b><small>${op.qualificada ? 'Use o seu <b>certificado digital ICP-Brasil</b> (em nuvem, como BirdID, VIDaaS, SafeID ou SerproID, ou em token). Enquanto o certificado não chega, o gov.br é aceito com aviso.' : 'No assinador gratuito do gov.br: entre com sua conta (nível prata ou ouro), envie o PDF, posicione a assinatura e baixe o arquivo assinado. Também vale certificado ICP-Brasil.'}</small><a class="lgt-btn" id="lgs-ir" href="${ASSINADOR}" target="_blank" rel="noopener">${ic('assinar')} Abrir o assinador gov.br</a></div></li>
           <li><span class="lgs-n">3</span><div><b>Envie o PDF assinado</b><small>O sistema confere se é o mesmo documento e se a assinatura é sua.</small><label class="lgs-up"><input type="file" id="lgs-arq" accept="application/pdf,.pdf"><span>${ic('materias')} Escolher o PDF assinado</span></label></div></li>
         </ol>
+        ${Array.isArray(op.encaminhar) && op.encaminhar.length ? `<fieldset class="lgs-enc" id="lgs-enc"><legend>Encaminhar também para (setores da Câmara)</legend><small>Opcional. Cada setor marcado recebe o documento e o aviso, com data e hora no andamento.</small><div>${op.encaminhar.map(x => `<label><input type="checkbox" value="${esc(x)}"> ${esc(x)}</label>`).join('')}</div></fieldset>` : ''}
         <div id="lgs-res" aria-live="polite"></div>
         <button type="button" class="lgs-mao-bt" id="lgs-mao-bt" aria-expanded="false" aria-controls="lgs-mao">Não consegue assinar pelo gov.br ou com certificado? <b>Assinar à mão</b></button>
         <div class="lgs-mao" id="lgs-mao" hidden>
@@ -182,6 +183,8 @@
       <p class="lgt-erro" role="alert"></p>
       <div class="lgt-modal-rod lgs-rod">${op.simular ? '<button type="button" class="lgt-btn" id="lgs-sim" title="Somente para testes do administrador">Simular (teste)</button>' : ''}<button type="button" class="lgt-btn" onclick="lgtFechar()">Cancelar</button><button type="button" class="lgt-btn primario" id="lgs-ok" disabled>Concluir assinatura</button></div></div>`);
     $('#lgs-baixar').onclick = () => baixar(pdf, op.arquivo);
+    // setores marcados para encaminhamento vão junto com a ação (inclusive na assinatura à mão, que fica aguardando autorização)
+    const guardarEnc = () => { if (op.acao && op.acao.args && document.getElementById('lgs-enc')) op.acao.args.encaminhar = [...document.querySelectorAll('#lgs-enc input:checked')].map(x => x.value); };
     let resultado = null, arquivo = null;
     $('#lgs-arq').onchange = async e => {
       const f = e.target.files[0]; $('.lgs .lgt-erro').textContent = ''; $('#lgs-ok').disabled = true; resultado = null; if (!f) return;
@@ -202,7 +205,7 @@
       $('#lgs-ok').disabled = !pode(); $('#lgs-conf-nome') && ($('#lgs-conf-nome').onchange = () => { $('#lgs-ok').disabled = !pode(); });
     };
     $('#lgs-ok').onclick = () => {
-      if (!resultado || !arquivo) return; const r = resultado;
+      if (!resultado || !arquivo) return; guardarEnc(); const r = resultado;
       const guardado = guardarPDF(op.docId, arquivo);
       const ass = { vereadorId: op.signatario.id, nome: nomePessoa, data: new Date().toISOString(), hash: r.hash, metodo: r.tipo, certificado: (r.signatariosDaPessoa && r.signatariosDaPessoa.length ? r.signatariosDaPessoa : r.signatarios).join(', '), emissor: r.emissorDaPessoa || '', qualificada: !!r.qualificada, conferencia: { mesmoDocumento: true, nomeConfere: confereNome(r.signatarios, nomePessoa), assinaturasNoArquivo: r.assinaturas }, arquivo: { nome: op.arquivo.replace(/\.pdf$/i, '') + '-assinado.pdf', bytes: arquivo.length, guardado }, por: (UI().usuario() || {}).nome || '' };
       UI().fecharModal(); if (!guardado) UI().aviso('Assinatura registrada, mas o PDF não coube no armazenamento do navegador.', 'erro');
@@ -219,7 +222,7 @@
       maoAtual();
     };
     $('#lgs-mao-motivo').onchange = maoAtual; $('#lgs-mao-conf').onchange = maoAtual;
-    $('#lgs-mao-ok').onclick = async () => {
+    $('#lgs-mao-ok').onclick = async () => { guardarEnc();
       if (!maoPode()) return;
       const motivo = $('#lgs-mao-motivo').value + ($('#lgs-mao-det').value.trim() ? ' — ' + $('#lgs-mao-det').value.trim() : '');
       const arqMao = op.acao ? chave + '-mao' : op.docId;   // com autorização: a digitalização fica à parte até ser aprovada
@@ -237,7 +240,7 @@
         UI().aviso('Assinatura à mão registrada. O Presidente e a Procuradoria foram avisados.', 'ok');
       }
     };
-    if (op.simular) $('#lgs-sim').onclick = async () => {
+    if (op.simular) $('#lgs-sim').onclick = async () => { guardarEnc();
       const ass = { vereadorId: op.signatario.id, nome: nomePessoa, data: new Date().toISOString(), hash: esperado.hash, metodo: 'Simulação (teste do administrador)', certificado: '', emissor: '', qualificada: false, simulada: true, conferencia: {}, arquivo: { nome: op.arquivo, bytes: pdf.length, guardado: guardarPDF(op.docId, pdf) }, por: (UI().usuario() || {}).nome || '' };
       UI().fecharModal(); fazer(ass);
     };
@@ -378,6 +381,7 @@
   .lgs-conf i{flex:0 0 20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:12px;color:#fff;background:#2fbf71}
   .lgs-conf li.av i{background:#e2aa1c;color:#111}.lgs-conf li.er i{background:#e5484d}
   .lgs-confirma{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;font-weight:600}
+  .lgs-enc{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--lg28-stroke,#d5dce6);border-radius:12px}.lgs-enc legend{font-weight:700;font-size:13.5px;padding:0 6px}.lgs-enc>small{display:block;opacity:.75;font-size:12.5px;margin-bottom:8px}.lgs-enc>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px}.lgs-enc label{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}.lgs-enc input{width:18px;height:18px;flex:none}
   .lgs-val{font-size:12px;color:var(--lg28-muted);margin:10px 0 0}.lgs-val a{color:inherit}
   .lgs-rod{flex-wrap:wrap}
   .lgs-mao-bt{all:unset;cursor:pointer;display:block;margin:16px 0 0;font-size:13px;color:var(--lg28-muted)}

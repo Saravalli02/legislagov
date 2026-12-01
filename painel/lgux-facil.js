@@ -9,10 +9,10 @@
   const FAV = {
     secretaria: ['inicio', 'pendencias', 'protocolo', 'materias', 'sessoes', 'expedientes', 'oficios', 'ouvidoria'],
     procurador: ['inicio', 'pendencias', 'materias', 'prazos', 'comissoes', 'usuarios', 'acessos'],
-    procuradoria: ['pendencias', 'procPareceres', 'materias', 'prazos', 'procMao', 'expedientes', 'usuarios', 'acessos'],
+    procuradoria: ['pendencias', 'procPareceres', 'protocolo', 'materias', 'prazos', 'procMao', 'expedientes', 'usuarios', 'acessos'],
     adm: ['inicio', 'pendencias', 'protocolo', 'materias', 'sessoes', 'expedientes', 'ouvidoria'],
     padrao: ['inicio', 'pendencias', 'materias', 'sessoes', 'expedientes'],
-    vereador: ['verInicio', 'pendencias', 'verAssinar', 'verProposituras', 'verSessoes', 'verComissoes'],
+    vereador: ['verInicio', 'pendencias', 'verAssinar', 'verProposituras', 'verSessoes', 'verComissoes', 'expedientes'],
     presidente: ['verInicio', 'pendencias', 'verAssinar', 'presDespacho', 'presSessao', 'presAutografos', 'verProposituras'],
     transparencia: ['pendencias', 'transp', 'calendario', 'pntp'],
     site: ['pendencias', 'siteNoticias'],

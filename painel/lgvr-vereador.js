@@ -162,7 +162,7 @@
     if (!window.lgsAssinar) return assinarGovBr(cfg.titulo, JSON.stringify(cfg.doc || {}), signatario, aoAssinar);
     const u = usuario(); const a = atual();
     if (!window.lgsAssinar && cfg.acao) return assinarGovBr(cfg.titulo, JSON.stringify(cfg.doc || {}), signatario, ass => (window.LG_ACOES[cfg.acao.nome].fazer)(cfg.acao.args, ass, {}));
-    lgsAssinar({ titulo: cfg.titulo, arquivo: cfg.arquivo, docId: cfg.docId, base: cfg.base || null, qualificada: !!cfg.qualificada, signatario, acao: cfg.acao || null, chave: cfg.chave || null,
+    lgsAssinar({ titulo: cfg.titulo, arquivo: cfg.arquivo, docId: cfg.docId, base: cfg.base || null, qualificada: !!cfg.qualificada, signatario, acao: cfg.acao || null, chave: cfg.chave || null, encaminhar: cfg.encaminhar || null,
       simular: ehGestor(u) || !!(a && a.demo) || !!(window.LG_SYNC && LG_SYNC.camara === 'teste'),   // ambiente de testes: todos podem simular
       gerar: codigo => lgsDocumento({ ...cfg.doc, codigo, signatarios: cfg.signatarios || [{ nome: signatario.completo || signatario.nome, cargo: cargoDe(signatario) }] }) }, aoAssinar);
   }
@@ -315,7 +315,8 @@
     const pid = 'vp' + r.id;
     const signs = [a.v, ...(r.coautores || []).map(verPorId).filter(Boolean)].map(x => ({ nome: x.completo || x.nome, cargo: cargoDe(x) }));
     const acao = { nome: 'lgvr.protocolar', args: { rid: r.id, vid: a.v.id, tipo: r.tipo, ementa: r.ementa, texto: r.texto, justificativa: r.justificativa, coautores: r.coautores || [] } };
-    assinarDoc({ titulo: `${T.nome}: ${r.ementa}`, arquivo: arq(T.nome + ' ' + r.ementa.slice(0, 40)), docId: pid, acao, doc: { tipo: T.nome, numero: '', ementa: r.ementa, texto: r.texto, justificativa: r.justificativa }, signatarios: signs }, a.v, null);
+    const setoresEnc = window.lgprListaSetores ? lgprListaSetores().filter(x => !/^Vereadores$/i.test(x)) : ['Secretaria', 'Procuradoria Legislativa', 'Contabilidade', 'Tesouraria', 'Protocolo'];
+    assinarDoc({ titulo: `${T.nome}: ${r.ementa}`, arquivo: arq(T.nome + ' ' + r.ementa.slice(0, 40)), docId: pid, acao, encaminhar: setoresEnc, doc: { tipo: T.nome, numero: '', ementa: r.ementa, texto: r.texto, justificativa: r.justificativa }, signatarios: signs }, a.v, null);
   };
   /* ações refeitas por quem autoriza uma assinatura à mão (lgs-assinatura.js): recebem tudo pelos argumentos */
   const ACOES = window.LG_ACOES = window.LG_ACOES || {};
@@ -331,10 +332,13 @@
       const p = { id: pid, numero: `${g.tipo} ${n}/${ano}`, full: `${g.tipo}-${ano}-${n.padStart(5, '0')}`, autor: 'Ver. ' + v.nome + ((g.coautores || []).length ? ' e outros' : ''), ementa: g.ementa, unidade: 'Gabinete do Vereador ' + v.nome, comissao: '', status: 'protocolado', data: hojeBR(), docs: [T.nome + '.pdf'],
         timeline: [{ date: agoraTL(), label: `${T.nome} ${comoAss(ass)} por ${v.nome} (${ass.manual ? 'motivo: ' + ass.motivo : ass.metodo})` }, ...notaAut(ass), { date: agoraTL(), label: `Protocolado automaticamente: ${g.tipo} ${n}/${ano}` }, { date: agoraTL(), label: 'Encaminhado ao Presidente para despacho' }],
         origem: 'portal-vereador', tipo: g.tipo, tipoNome: T.nome, texto: g.texto, justificativa: g.justificativa, autorId: v.id, coautores: g.coautores || [], assinaturas: [ass] };
+      const enc = (g.encaminhar || []).filter(Boolean);
+      if (enc.length) { p.encaminhadoPara = enc; p.timeline.push({ date: agoraTL(), label: `Encaminhado também para: ${enc.join(', ')}` }); }
       listaProt().unshift(p); const d = dados(); d.rascunhos = d.rascunhos.filter(x => x.id !== g.rid); salvarDados(d);
-      persistirProt('Propositura protocolada pelo Painel do Vereador', p); UI().log('Painel do Vereador', `Protocolou ${p.numero}${ctx.autorizacao ? ' (assinatura à mão autorizada)' : ''}`);
+      persistirProt('Propositura protocolada pelo Painel do Vereador', p); UI().log('Painel do Vereador', `Protocolou ${p.numero}${ctx.autorizacao ? ' (assinatura à mão autorizada)' : ''}${enc.length ? ' e encaminhou para ' + enc.join(', ') : ''}`);
+      enc.forEach(s => { try { window.lgv10Notify && lgv10Notify('setor:' + s, `${T.nome} encaminhado para ${s}`, `${p.numero} • ${p.ementa} • ${v.nome}`, 'materia:' + p.id); } catch (e) { } });
       if (ctx.autorizacao) return;
-      { const pr = comp().vereadores.find(x => x.id === comp().presidente); UI().aviso(`${p.numero} assinado e protocolado. Já está com o Presidente${pr ? ' ' + pr.nome : ''} para despacho.`, 'ok', `${T.nome} enviado com sucesso`); } abaProp = 'tramitando'; if (tela === 'proposituras' || tela === 'assinar') desenhar(); lgvrVer(p.id);
+      { const pr = comp().vereadores.find(x => x.id === comp().presidente); UI().aviso(`${p.numero} assinado e protocolado. Já está com o Presidente${pr ? ' ' + pr.nome : ''} para despacho${enc.length ? ' e foi encaminhado para ' + enc.join(', ') : ''}.`, 'ok', `${T.nome} enviado com sucesso`); } abaProp = 'tramitando'; if (tela === 'proposituras' || tela === 'assinar') desenhar(); lgvrVer(p.id);
     },
     pendente(g, reg) { const d = dados(); const r = d.rascunhos.find(x => x.id === g.rid); if (r) { r.pendenteMao = reg.id; salvarDados(d); } abaProp = 'rascunhos'; desenhar(); },
     liberar(g) { const d = dados(); const r = d.rascunhos.find(x => x.id === g.rid); if (r) { delete r.pendenteMao; salvarDados(d); } }

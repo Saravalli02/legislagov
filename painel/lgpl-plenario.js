@@ -46,7 +46,8 @@
     if (!d.semeado && A()) {
       // sessões já agendadas (agenda do Administrativo + calendário) entram como "agendadas"
       try { A().sessoes().forEach(s => { if (!d.sessoes.some(x => Math.abs(new Date(x.quando) - s.quando) < 6e4)) d.sessoes.push(novaBase(s.titulo, s.quando.toISOString(), s.local)); }); } catch (e) { }
-      d.semeado = true; gravar(KEY, d);
+      // só quem pode mexer na pauta grava (os demais só veem; evita aviso de "sem permissão" para a Procuradoria)
+      if (!window.lgNivelArea || lgNivelArea('legislativo') === 'edicao') { d.semeado = true; gravar(KEY, d); }
     }
     return d;
   }
