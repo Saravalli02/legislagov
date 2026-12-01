@@ -115,6 +115,20 @@ input,select{height:46px;border:1px solid var(--linha);border-radius:10px;paddin
 .rodape-acoes{display:flex;justify-content:flex-end;margin:18px 0 12px}
 .hortas{display:flex;flex-direction:column;gap:12px}
 .horta{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:16px 18px;box-shadow:var(--sombra)}
+.cx-tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 18px}
+.cx-tot div{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:12px 14px}
+.cx-tot b{display:block;font-size:26px;line-height:1.1}.cx-tot small{color:var(--sub)}
+.cx-tot .alerta{border-color:color-mix(in srgb,var(--erro) 50%,var(--linha))}.cx-tot .alerta b{color:var(--erro)}
+.cx-barra{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 12px}.cx-barra input{width:auto;height:auto;margin:0;flex:none}.cx-barra label{display:inline-flex;flex-direction:row;margin:0;gap:8px;align-items:center;font-size:14px;color:var(--sub);cursor:pointer}
+.cx-sis{margin-bottom:14px}.cx-sis>.hl{margin-bottom:8px}
+.cx-cli{border-top:1px solid var(--linha);padding:10px 0 4px}.cx-cli:first-of-type{border-top:0}
+.cx-cli>p{margin:0 0 6px;font-weight:700}.cx-cli>p small{font-weight:400;color:var(--sub);margin-left:6px}
+.cx-u{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:6px 0}
+.cx-u .nm{min-width:180px;font-weight:600}.cx-u .nm small{display:block;font-weight:400;color:var(--sub)}
+.cx-u.varios{background:color-mix(in srgb,var(--erro) 8%,transparent);border-radius:10px;padding:8px 10px}
+.cx-ap{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--sub)}.cx-ap code{font-size:12px}
+.cx-pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+.cx-pt.off{background:var(--sub);opacity:.5}
 .horta.susp{border-color:color-mix(in srgb,var(--erro) 45%,var(--linha))}
 .hl{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center}
 .hl b{font-size:16px;color:var(--forte)}.hl small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
@@ -268,7 +282,7 @@ function gruposSist(){
     if(g==='sites')return `<h2 class="g-tit">${t}</h2><div class="sites">${l.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`;
     return `<h2 class="g-tit">${t}</h2><div class="sist">${l.map(cartaoSist).join('')}</div>`}).join('')}
 
-const ABAS_C=[['legislagov','em-camara.png','LegislaGov'],['gr','gr-emblema.webp','GR'],['personalizados','⭐','Personalizados'],['mensagens','💬','Mensagens'],['admin','⚙️','Administração']];
+const ABAS_C=[['legislagov','em-camara.png','LegislaGov'],['gr','gr-emblema.webp','GR'],['personalizados','⭐','Personalizados'],['mensagens','💬','Mensagens'],['conectados','🟢','Conectados'],['admin','⚙️','Administração']];
 let ABA=(()=>{let a='legislagov';try{a=localStorage.getItem('lgc-aba')||a}catch(e){}a={restaurante:'gr',acougue:'gr',rural:'personalizados'}[a]||a;return ABAS_C.some(x=>x[0]===a)?a:'legislagov'})();
 const APR={legislagov:{t:'Apresentação LegislaGov',d:'PDF com 7 páginas: protocolo, tramitação, vereador, site e transparência, tudo integrado e pacotes.',img:'https://grsoftware.com.br/apresentacao/legislagov-capa.jpg',pdf:'https://grsoftware.com.br/apresentacao/legislagov.pdf',
     msg:'Olá! Segue a apresentação da LegislaGov, o sistema da GR Software para Câmaras Municipais (protocolo, tramitação, Portal do Vereador, site e Portal da Transparência):'},
@@ -426,7 +440,7 @@ async function tela(){
     <h1>Olá, ${esc(nome)}.</h1>
     ${faixaAdmin()}
     <nav class="stabs" role="tablist">${ABAS_C.map(([k,ic,t])=>`<button class="stab ${k===ABA?'on':''}" data-aba="${k}" role="tab">${/\.(png|webp)$/.test(ic)?`<img src="${ic}" alt="">`:`<span class="se">${ic}</span>`}<b>${t}</b></button>`).join('')}</nav>
-    <div id="painel">${ABA==='admin'?painelAdmin(ativas,velhas):ABA==='mensagens'?painelMensagens():painelSist(ABA)}</div>
+    <div id="painel">${ABA==='admin'?painelAdmin(ativas,velhas):ABA==='mensagens'?painelMensagens():ABA==='conectados'?painelConectados():painelSist(ABA)}</div>
     <p class="fim">LegislaGov · CNPJ 70.200.706/0001-82 · este site não é governamental.</p>
   </main>`;
   ligarTema();ligarPainel();const sg=$('#segBt');if(sg)sg.onclick=telaSeguranca;const ap=$('#apBt');if(ap)ap.onclick=()=>telaAparelhos();
@@ -1036,6 +1050,37 @@ function editarCliRest(x){
     <div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">${novo?'Criar cliente':'Salvar'}</button></div>`,f=>{
     $('#cn',f).onclick=fechar;
     $('#ok',f).onclick=async()=>{try{await api('admin/cliente',{metodo:'POST',corpo:{sistema:'restaurante',id:x.id,nome:$('#cn1',f).value,tipo:$('#ct1',f).value,responsavel:$('#cr1',f).value,obs:$('#co1',f).value}});fechar();SISABA='restaurante';carregarSistemas()}catch(e){if(e.message!=='sessao')$('#ce1',f).textContent=e.message}}});
+}
+
+/* ===================== Conectados agora (por sistema e por usuário) ===================== */
+let CX_T=null,CX_ANT=false;
+function painelConectados(){setTimeout(carregarConectados,0);
+  return `<p class="sub">Quem usou cada sistema nos últimos minutos, por cliente e por usuário. Quando o mesmo usuário aparece em <b>mais de uma máquina</b> (endereço ou navegador diferentes) ele fica marcado em vermelho. Atualiza sozinho a cada 20 segundos.</p>
+  <div class="cx-barra"><label><input type="checkbox" id="cxAnt" ${CX_ANT?'checked':''}> Mostrar também quem saiu nas últimas 24 horas</label><button class="btn" id="cxAtu">Atualizar agora</button></div>
+  <div id="cxBox"><div class="vazio">Carregando…</div></div>`}
+async function carregarConectados(){
+  clearTimeout(CX_T);const box=document.getElementById('cxBox');if(!box||ABA!=='conectados')return;
+  const a=$('#cxAnt');if(a&&!a.dataset.l){a.dataset.l=1;a.onchange=()=>{CX_ANT=a.checked;carregarConectados()}}
+  const b=$('#cxAtu');if(b)b.onclick=carregarConectados;
+  let r;try{r=await api('conectados')}catch(e){if(e.message!=='sessao')box.innerHTML='<div class="vazio">Não consegui carregar agora. Tente de novo em instantes.</div>';return}
+  const hora=t=>new Date(t*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const ha=t=>{const m=Math.round((r.agora-t)/60);return m<1?'agora':m<60?`há ${m} min`:`às ${hora(t)}`};
+  const pl=(n,s,p)=>`${n} ${n===1?s:p}`;
+  const usuario=u=>`<div class="cx-u ${u.online&&u.varios?'varios':''}"><span class="nm"><span class="cx-pt ${u.online?'':'off'}"></span>${esc(u.nome||u.login||u.uid)}${u.login?`<small>${esc(u.login)}</small>`:''}</span>
+    ${u.online?`<span>${u.varios?`<span class="st off susp" style="margin-left:0">⚠️ ${u.n_aparelhos} máquinas ao mesmo tempo</span>`:`<span class="st on" style="margin-left:0">${pl(u.n_aparelhos,'máquina','máquinas')}</span>`}</span>
+    <span class="cx-ap">${u.aparelhos.map(x=>`<span>${esc(x.aparelho)}${x.ip?` · <code>${esc(x.ip)}</code>`:''} · ${ha(x.ultimo)}</span>`).join('')}</span>`
+    :`<span class="dica">saiu ${ha(u.ultimo)}</span>`}</div>`;
+  const cliente=c=>{const us=c.usuarios.filter(u=>u.online||CX_ANT);if(!us.length)return '';
+    return `<div class="cx-cli"><p>${esc(c.nome)}<small>${pl(c.pessoas,'pessoa','pessoas')} · ${pl(c.aparelhos,'máquina','máquinas')}${c.alertas?` · <b style="color:var(--erro)">${pl(c.alertas,'usuário','usuários')} em mais de uma máquina</b>`:''}</small></p>${us.map(usuario).join('')}</div>`};
+  const sist=s=>{const corpo=s.clientes.map(cliente).join('');
+    return `<section class="horta cx-sis"><div class="hl"><div><b>${esc(s.nome)}</b><span class="st ${s.pessoas?'on':'off'}">${s.pessoas?pl(s.pessoas,'pessoa','pessoas')+' agora':'ninguém agora'}</span>${s.alertas?`<span class="st off susp">⚠️ ${s.alertas} em mais de uma máquina</span>`:''}</div></div>
+    ${corpo||'<p class="dica" style="margin:0">Ninguém conectado nos últimos '+r.janela_min+' minutos.</p>'}
+    ${s.sistema==='comercio'?'<p class="dica" style="margin:8px 0 0">No GR Comércio o caixa confere o login pelo servidor da Amazon, então aqui aparece cada login aberto, sem o endereço da máquina. O app do garçom (nome + PIN) não entra nesta conta.</p>':''}</section>`};
+  const T=r.total;
+  box.innerHTML=`<div class="cx-tot"><div><b>${T.pessoas}</b><small>${T.pessoas===1?'pessoa conectada':'pessoas conectadas'}</small></div><div><b>${T.aparelhos}</b><small>${T.aparelhos===1?'máquina':'máquinas'}</small></div><div class="${T.alertas?'alerta':''}"><b>${T.alertas}</b><small>${T.alertas===1?'usuário em mais de uma máquina':'usuários em mais de uma máquina'}</small></div></div>
+    ${r.sistemas.length?r.sistemas.map(sist).join(''):'<div class="vazio">Ninguém usou os sistemas desde a última atualização do servidor. Assim que alguém entrar, aparece aqui.</div>'}
+    <p class="dica">“Conectado” = usou o sistema nos últimos ${r.janela_min} minutos. A lista recomeça do zero quando o servidor é atualizado.</p>`;
+  CX_T=setTimeout(carregarConectados,20000);
 }
 
 /* ===================== Segurança: endereços bloqueados ===================== */

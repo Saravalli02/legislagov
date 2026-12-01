@@ -758,3 +758,21 @@ def email_admin(c, d):
         except Exception:
             pass
     return cod, r
+
+
+# Quem está conectado (Central → Conectados). O GR Comércio confere a sessão pelo servidor dele (a cada ~15 s),
+# então aqui não chega o endereço nem o navegador de quem usa: cada login conta como um aparelho.
+import lgpresenca as _pres
+_rest_sessao_sem_presenca = rest_sessao
+
+
+def rest_sessao(c, token):
+    st, d = _rest_sessao_sem_presenca(c, token)
+    try:
+        if d.get("ok") and token:
+            r = c.execute("SELECT uid FROM ct_rest_sess WHERE token=?", (_resumo(token),)).fetchone()
+            if r:
+                _pres.marcar("comercio", d.get("cliente"), r["uid"], d.get("nome", ""), "", token, ip="", ua="")
+    except Exception:
+        pass
+    return st, d

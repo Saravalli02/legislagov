@@ -1001,3 +1001,15 @@ def rota(h, metodo):
 
 def _ip(h):
     return (h.headers.get("X-Forwarded-For") or h.client_address[0]).split(",")[0].strip()
+
+
+# Quem está conectado (Central → Conectados)
+import lgpresenca as _pres
+_sessao_sem_presenca = sessao
+
+
+def sessao(c, token):
+    s = _sessao_sem_presenca(c, token)
+    if s:
+        _pres.marcar("rural", s.get("empresa"), s.get("uid"), s.get("nome", ""), s.get("usuario", "") or s.get("quem", ""), token)
+    return s

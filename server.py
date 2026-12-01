@@ -36,6 +36,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from http.cookies import SimpleCookie
 
+import lgpresenca
 import lgapi
 import lgwhats
 import lgrural
@@ -461,6 +462,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _barrado(self):
         """True se este endereço está bloqueado ou passou do limite (e já respondeu)."""
         ip = self._ip()
+        lgpresenca.contexto(ip, self.headers.get("User-Agent"))
         camara_b, modo_b = camara_do_host(self.headers.get("Host"))
         try:
             # a Central fica fora da lista (é dali que os sócios desbloqueiam); lá vale o bloqueio por conta (3 erros)

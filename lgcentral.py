@@ -378,6 +378,29 @@ def kit_impressao():
     return _KIT["zip"]
 
 
+def _nomes_clientes(c):
+    """Nome de cada Câmara/cliente para a tela Conectados (lido uma vez por pedido)."""
+    nomes = {}
+    try:
+        nomes.update({("camara", x["id"]): x.get("nome") or x["id"] for x in lgapi.camaras()})
+    except Exception:
+        pass
+    try:
+        import lgacesso
+        for r in lgacesso._db().execute("SELECT sistema, id, nome FROM ct_clientes"):
+            nomes[("comercio" if r["sistema"] == "restaurante" else r["sistema"], r["id"])] = r["nome"] or r["id"]
+    except Exception:
+        pass
+    try:
+        import lgemail
+        for r in lgemail._db().execute("SELECT id, nome FROM em_orgs"):
+            nomes[("email", r["id"])] = r["nome"]
+    except Exception:
+        pass
+    nomes[("central", "GR")] = "Sócios da GR"
+    return lambda s, cli: nomes.get((s, cli), cli)
+
+
 def rota(h, metodo):
     caminho = h.path.split("?", 1)[0]
     if not caminho.startswith("/api/central/"):
@@ -424,7 +447,7 @@ def rota(h, metodo):
         if acao == "rest/socio" and metodo == "POST":
             # o Lambda confere se quem mexe na configuração do WhatsApp da GR está logado na Central
             with lgapi._trava:
-                u = sessao(_db(), str(corpo.get("token") or ""))
+                u = _sessao_sem_presenca(_db(), str(corpo.get("token") or ""))
             return _resp(h, 200 if u else 403, {"ok": bool(u), "nome": (u or {}).get("nome", "")})
         if acao.startswith("rest/") and metodo == "POST":
             # chamado pelo servidor do LegislaGov Restaurante (Lambda na Amazon)
@@ -573,6 +596,10 @@ def rota(h, metodo):
             if acao == "demos/encerrar" and metodo == "POST":
                 return _resp(h, *encerrar_demo(c, s, corpo.get("id"), ip))
             # ---- aparelhos autorizados por usuário (até 3) e registro de acessos com IP
+            # ---- quem está conectado agora em cada sistema
+            if acao == "conectados" and metodo == "GET":
+                import lgpresenca
+                return _resp(h, 200, lgpresenca.lista(nome_cliente=_nomes_clientes(c)))
             if acao == "seguranca/aparelhos" and metodo == "GET":
                 import lgacesso
                 return _resp(h, 200, lgacesso.aparelhos_lista(lgacesso._db()))
@@ -801,3 +828,15 @@ def rota(h, metodo):
     except Exception as e:
         print("central:", acao, repr(e), flush=True)
         return _resp(h, 400, {"ok": False, "erro": "Não foi possível concluir."})
+
+
+# Quem está conectado (Central → Conectados)
+import lgpresenca as _pres
+_sessao_sem_presenca = sessao
+
+
+def sessao(c, token):
+    s = _sessao_sem_presenca(c, token)
+    if s:
+        _pres.marcar("central", "GR", s.get("id"), s.get("nome", ""), s.get("usuario", ""), token)
+    return s

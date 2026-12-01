@@ -550,3 +550,15 @@ def rota(h, metodo):
     except Exception as erro:
         print("clinica:", caminho, repr(erro), flush=True)
         return _resp(h, 400, {"ok": False, "erro": "Não foi possível concluir: " + str(erro)[:160]})
+
+
+# Quem está conectado (Central → Conectados)
+import lgpresenca as _pres
+_sessao_sem_presenca = sessao
+
+
+def sessao(c, token):
+    s = _sessao_sem_presenca(c, token)
+    if s:
+        _pres.marcar("clinica", s.get("empresa"), s.get("uid"), s.get("nome", ""), s.get("usuario", ""), token)
+    return s

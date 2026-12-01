@@ -1842,3 +1842,15 @@ def pode_gravar(chave, u):
     if chave in SO_GESTOR and not eh_gestor(u):
         return False
     return True
+
+
+# Quem está conectado (Central → Conectados)
+import lgpresenca as _pres
+_sessao_sem_presenca = sessao
+
+
+def sessao(token, camara):
+    u = _sessao_sem_presenca(token, camara)
+    if u:
+        _pres.marcar("camara", camara, u.get("id"), u.get("nome", ""), u.get("usuario", ""), token)
+    return u
