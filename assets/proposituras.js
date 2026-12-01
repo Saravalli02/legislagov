@@ -62,7 +62,8 @@
     } catch (e) { return []; }
   }
   function todas() {
-    const reais = lerPainel().filter(p => p && p.numero && p.status !== 'rascunho');
+    // só o que já entrou na fase pública; protocolo, despacho e parecer ficam dentro da Câmara (o servidor também já filtra)
+    const reais = lerPainel().filter(p => p && p.numero && !p.interno && (['comissao', 'votacao', 'aguardando_exec', 'concluido', 'rejeitado'].includes(p.status) || p.votacao || p.lei));
     const nums = new Set(reais.map(p => p.numero));
     const ex = MOSTRAR_EXEMPLOS ? EXEMPLOS.filter(p => !nums.has(p.numero)) : [];
     const sc = doSiscam().filter(p => !nums.has(p.numero));

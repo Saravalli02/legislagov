@@ -621,7 +621,9 @@
     try {
       const outros = transpLer().filter(i => i.origem !== 'legislativo'); const agora = new Date().toISOString(); const novos = [];
       const iso = br => { const m = /(\d{2})\/(\d{2})\/(\d{4})/.exec(br || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : agora.slice(0, 10); };
-      listaProt().filter(p => p.origem === 'portal-vereador' || p.votacao || p.lei).forEach(p => {
+      // só o que já entrou na fase pública (comissões, Ordem do Dia, votação, Prefeito, concluído); protocolo, despacho e parecer são trâmite interno
+      const publica = p => p && p.numero && !p.interno && (['comissao', 'votacao', 'aguardando_exec', 'concluido', 'rejeitado'].includes(p.status) || p.votacao || p.lei);
+      listaProt().filter(publica).filter(p => p.origem === 'portal-vereador' || p.votacao || p.lei).forEach(p => {
         const d = iso(p.data);
         if (p.origem === 'portal-vereador') novos.push({ id: 'leg-p-' + p.id, origem: 'legislativo', cat: 'legislativo', sub: 'Projetos e tramitação', titulo: `${p.numero} — ${p.tipoNome}`, descricao: `${p.ementa} · Autor: ${p.autor} · Situação: ${statusTxt(p)}`, data: d, competencia: d.slice(0, 7), numero: p.numero, publicado: true, criadoEm: agora, atualizadoEm: agora });
         if (p.votacao) novos.push({ id: 'leg-v-' + p.id, origem: 'legislativo', cat: 'legislativo', sub: 'Votações nominais', titulo: `Votação — ${p.numero}`, descricao: `${p.ementa} · ${p.votacao.favor} favoráveis, ${p.votacao.contra} contrários, ${p.votacao.abst} abstenções/ausentes${p.votacao.desempate ? ', desempate do Presidente' : ''} · ${p.resultado === 'rejeitado' ? 'Rejeitado' : 'Aprovado'} · ${p.votacao.sessao}${(p.votacao.nominal || []).length ? ' · Votos: ' + p.votacao.nominal.map(x => `${x.nome}: ${x.voto}`).join('; ') : ''}`, data: p.votacao.data.slice(0, 10), competencia: p.votacao.data.slice(0, 7), numero: p.numero, publicado: true, criadoEm: agora, atualizadoEm: agora });

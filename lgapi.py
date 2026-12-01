@@ -1699,13 +1699,63 @@ def _so_meus(valor_txt, login_):
         return "[]"
 
 
-def _publico(chave, valor_txt):
-    """Versão para o site: tira dados pessoais."""
+# Matéria só vai para o site quando entra na fase pública (lida e enviada às comissões, na Ordem do Dia, votada,
+# com o Prefeito, concluída). Antes disso — rascunho, protocolo, despacho, parecer, devolvida — é trâmite interno.
+MATERIA_PUBLICA = {"comissao", "votacao", "aguardando_exec", "concluido", "rejeitado"}
+MATERIA_SO_INTERNO = {"assinaturas", "registradoPor", "registradoEm", "encaminhadoPara", "criadoPor", "notas", "obsInterna"}
+
+
+def materia_publica(p):
+    return isinstance(p, dict) and bool(p.get("numero")) and not p.get("interno") and \
+        (p.get("status") in MATERIA_PUBLICA or bool(p.get("votacao")) or bool(p.get("lei")))
+
+
+def _materia_site(p):
+    p = {k: x for k, x in p.items() if k not in MATERIA_SO_INTERNO}
+    if isinstance(p.get("timeline"), list):   # encaminhamentos entre setores ficam dentro da Câmara
+        p["timeline"] = [t for t in p["timeline"] if not (isinstance(t, dict) and re.search(r"encaminhad[oa] também|setor(es)? interno", str(t.get("label", "")), re.I))]
+    return p
+
+
+def _materias_internas(camara):
+    """Ids das matérias que ainda são trâmite interno (para tirar do Portal da Transparência também)."""
+    ids = set()
+    try:
+        for r in _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave LIKE 'legislagov_protocolos_v2_%'", (camara,)):
+            for p in json.loads(r["valor"]) or []:
+                if isinstance(p, dict) and p.get("id") and not materia_publica(p):
+                    ids.add(str(p["id"]))
+    except Exception:
+        pass
+    return ids
+
+
+def _publico(chave, valor_txt, camara=None):
+    """Versão para o site: tira dados pessoais e o que é trâmite interno da Câmara."""
     try:
         v = json.loads(valor_txt)
     except Exception:
         return valor_txt
-    if chave == "lgo_v1" and isinstance(v, dict):
+    if chave.startswith("legislagov_protocolos_v2_") and isinstance(v, list):
+        v = [_materia_site(p) for p in v if materia_publica(p)]
+    elif chave == "lgt_transp_v1" and isinstance(v, list) and camara:
+        internas = _materias_internas(camara)
+        v = [i for i in v if not (isinstance(i, dict) and i.get("origem") == "legislativo" and
+                                  re.sub(r"^leg-[a-z]-", "", str(i.get("id", ""))) in internas)]
+    elif chave == "lgpl_v1" and isinstance(v, dict):   # pauta só depois de convocada (publicada); ata só depois de publicada
+        ses = []
+        for x in v.get("sessoes", []) or []:
+            if not isinstance(x, dict):
+                continue
+            if not x.get("convocacao"):   # agendada: o site mostra só a data (calendário e Tribuna livre), sem a pauta em preparo
+                ses.append({k: x.get(k) for k in ("id", "numero", "tipo", "titulo", "quando", "local", "status") if k in x})
+                continue
+            x = dict(x)
+            if isinstance(x.get("ata"), dict) and x["ata"].get("status") == "rascunho":
+                x.pop("ata")
+            ses.append(x)
+        v = {**v, "sessoes": ses}
+    elif chave == "lgo_v1" and isinstance(v, dict):
         v = {"itens": [{k: x for k, x in i.items() if k not in CAMPOS_PESSOAIS} for i in v.get("itens", []) if isinstance(i, dict)]}
     elif chave == "lgv_camara_v1" and isinstance(v, dict):
         v = dict(v)
@@ -1726,11 +1776,11 @@ def carregar(camara, u):
             if p is True:
                 out[r["chave"]] = [r["valor"], r["versao"]]
             elif p == "publico":
-                out[r["chave"]] = [_publico(r["chave"], r["valor"]), r["versao"]]
+                out[r["chave"]] = [_publico(r["chave"], r["valor"], camara), r["versao"]]
             elif p == "proprio":
                 out[r["chave"]] = [_so_meus(r["valor"], q.login), r["versao"]]
         elif PUBLICAS.match(r["chave"]):
-            out[r["chave"]] = [_publico(r["chave"], r["valor"]), r["versao"]]
+            out[r["chave"]] = [_publico(r["chave"], r["valor"], camara), r["versao"]]
     if u:
         out[CHAVE_USUARIOS] = [json.dumps(usuarios(camara), ensure_ascii=False), 0]
     if u and q.adm:
@@ -1748,7 +1798,7 @@ def mudancas(camara, desde, u):
         if p is True:
             out[r["chave"]] = [r["valor"], r["versao"], r["por"]]
         elif p == "publico":
-            out[r["chave"]] = [_publico(r["chave"], r["valor"]), r["versao"], r["por"]]
+            out[r["chave"]] = [_publico(r["chave"], r["valor"], camara), r["versao"], r["por"]]
         elif p == "proprio":
             out[r["chave"]] = [_so_meus(r["valor"], q.login), r["versao"], r["por"]]
     if u and out.pop(CHAVE_USUARIOS, None) is not None:

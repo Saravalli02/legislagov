@@ -41,6 +41,8 @@
   }
   // abrir a página: o servidor manda. Sem login, só as informações públicas.
   aplicar(info.dados, true);
+  // o site (sem login) grava aqui só a versão pública; se o painel estiver aberto em outra aba, ele recarrega a versão completa
+  if (!PAINEL) { try { orig.set.call(LS, 'lgsync_publico', String(Date.now())); } catch (e) { } }
   try { if (PAINEL) { if (eu) sessionStorage.setItem(SESSAO, eu.id); else sessionStorage.removeItem(SESSAO); } } catch (e) { }
 
   /* ---------------- envio das alterações ---------------- */
@@ -244,6 +246,15 @@
     let t; const ciclo = () => { clearTimeout(t); t = setTimeout(async () => { await conferir(); ciclo(); }, document.hidden ? 30000 : 8000); };
     ciclo(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { conferir(); ciclo(); } });
     addEventListener('beforeunload', e => { if (pendentes.size || emEnvio.size) { e.preventDefault(); e.returnValue = ''; } });
+    // o site aberto em outra aba trocou os dados deste navegador pela versão pública: busca de novo a versão completa
+    addEventListener('storage', async e => {
+      if (e.key !== 'lgsync_publico' || !e.newValue || !eu || sessaoCaiu) return;
+      try {
+        const r = await fetch('/api/inicio', { credentials: 'same-origin' }); const i = await r.json(); if (!i.ok || !i.eu) return;
+        const dados = {}; Object.entries(i.dados || {}).forEach(([k, x]) => { if (!pendentes.has(k) && !emEnvio.has(k)) dados[k] = x; });
+        aplicar(dados, false); seq = Math.max(seq, i.seq || 0); avisar(Object.keys(dados));
+      } catch (er) { }
+    });
   }
 
   /* ---------------- entrar, sair, trocar senha ---------------- */
