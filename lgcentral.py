@@ -634,7 +634,9 @@ def rota(h, metodo):
                 if not login:
                     return _resp(h, 400, {"ok": False, "erro": "Escreva o usuário (só letras minúsculas, números, ponto ou traço)."})
                 u = c.execute("SELECT * FROM ct_usuarios WHERE usuario=?", (login,)).fetchone()
-                senha = "".join(secrets.choice("abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(12))
+                senha = str(corpo.get("senha") or "").strip() or "".join(secrets.choice("abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(12))
+                if op in ("criar", "senha") and len(senha) < SENHA_MIN:
+                    return _resp(h, 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."})
                 if op == "criar":
                     if u:
                         return _resp(h, 409, {"ok": False, "erro": "Esse usuário já existe. Use “Senha nova”."})
