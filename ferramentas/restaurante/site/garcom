@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v91">
+<meta name="lg-versao" content="lg-v92">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -3368,11 +3368,12 @@ const PDF_CSS={
   .pg-topo{display:flex;align-items:center;gap:3mm;margin:0 0 5mm;padding-bottom:2.5mm;font-size:9pt}.pg-topo img{height:11mm;border-radius:1.5mm}.pg-topo span{flex:1}
   .pg-tit{text-align:center;margin:0 0 6mm}.pg-tit h2{margin:0;line-height:1}.pg-sub{margin:2.5mm 0 0;font-size:14pt;font-style:italic;letter-spacing:.06em;opacity:.85}
   .nota{margin-top:5mm;font-size:8.5pt;text-align:center;opacity:.8;break-inside:avoid}
-  .topo{text-align:center}.topo .lg{width:60mm;border-radius:3mm}.rod{margin-top:6mm;padding-top:3mm;display:flex;gap:6mm;align-items:center;justify-content:space-between;font-size:9pt;break-inside:avoid}
+  .topo{text-align:center;margin-bottom:7mm}.topo .lg{width:72mm;max-width:100%;border-radius:3mm;box-shadow:0 1.5mm 5mm #0004;display:block;margin:0 auto 4mm}.topo h1{margin:0;line-height:1}.topo .sub{margin:1.5mm 0 2mm;line-height:1}.topo .inf{margin:0;font-size:9.5pt}.rod{margin-top:6mm;padding-top:3mm;display:flex;gap:6mm;align-items:center;justify-content:space-between;font-size:9pt;break-inside:avoid}
+  body.medir .folha{width:210mm!important;min-height:0!important;height:auto!important;padding:13mm!important;margin:0!important}body.medir .cols.c2{column-count:2!important}body.medir .capa{height:297mm!important}
   @media print{.barra{display:none}.folha{margin:0;box-shadow:none;width:auto;-webkit-box-decoration-break:clone;box-decoration-break:clone}.folha+.folha{break-before:page}}
   @media screen and (max-width:820px){.folha{width:auto;margin:8px;padding:6mm}.cols.c2{column-count:1}.capa{height:auto;min-height:150vw}}`,
  elegante:`body{background:#e9e4da;font:10pt/1.35 'Lora',Georgia,serif;color:#2b2118}.folha{background:#fbf7ef;border:1.2mm double #b08a3e;outline:4mm solid #fbf7ef}
-  .capa h1,.topo h1{font:700 40pt/1 'Playfair Display','Lora',Georgia,serif;letter-spacing:.02em}.capa .sub,.orn{font:400 30pt/1 'Great Vibes','TeX Gyre Chorus',cursive;color:#b08a3e}.capa .inf{color:#6b5a45}
+  .capa h1,.topo h1{font:700 40pt/1 'Playfair Display','Lora',Georgia,serif;letter-spacing:.02em}.topo .inf{color:#6b5a45}.topo .lg{border:1.5mm solid #fff;outline:.4mm solid #b08a3e}.capa .sub,.topo .sub,.orn{font:400 30pt/1 'Great Vibes','TeX Gyre Chorus',cursive;color:#b08a3e}.capa .inf{color:#6b5a45}
   .capa .linha{width:60mm;height:.4mm;background:#b08a3e}.capa .tira img{border:1mm solid #fff;outline:.3mm solid #b08a3e}
   .pg-topo{border-bottom:.3mm solid #b08a3e;color:#8a6a2c;font-style:italic}.pg-tit h2,.sec h2{font:700 24pt/1 'Playfair Display','Lora',Georgia,serif;text-transform:uppercase;letter-spacing:.14em}
   .pg-tit .orn{font-size:20pt;margin-top:1mm}.fio{height:.3mm;width:22mm;background:#b08a3e;margin:2mm auto 0}
@@ -3381,13 +3382,13 @@ const PDF_CSS={
   .moldura{display:none}@media print{body{background:#fbf7ef}.folha{border:0;outline:0;padding:15mm 16mm 13mm}.moldura{display:block;z-index:3;position:fixed;top:5mm;left:5mm;right:5mm;bottom:5mm;border:1.2mm double #b08a3e}}`,
  pizzaria:`body{background:#e7e2dc;font:10pt/1.35 'Roboto',Arial,sans-serif;color:#222}.folha{background:#fff}
   .faixa{position:absolute;left:0;right:0;top:0;height:4mm;background:linear-gradient(90deg,#2e7d32 33.3%,#fff 33.3% 66.6%,#b3261e 66.6%)}
-  .capa{background:#b3261e;color:#fff}.capa .faixa{top:auto;bottom:0}.capa h1{font:400 46pt/1 'Lobster','Anton',Impact,sans-serif}.capa .sub{font:400 22pt 'Anton',Impact,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#ffd7cf}
+  .capa,.topo{background:#b3261e;color:#fff}.topo{margin:-13mm -13mm 7mm;padding:10mm 13mm 7mm}.topo h1{font:400 42pt/1 'Lobster','Anton',Impact,sans-serif}.topo .sub{font:400 18pt 'Anton',Impact,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#ffd7cf}.topo .lg{border:2mm solid #fff}.capa .faixa{top:auto;bottom:0}.capa h1{font:400 46pt/1 'Lobster','Anton',Impact,sans-serif}.capa .sub{font:400 22pt 'Anton',Impact,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#ffd7cf}
   .capa .foto-lg{border:2mm solid #fff}.capa .tira img{border:1mm solid #fff}.capa .linha{width:50mm;height:1mm;background:#fff;opacity:.6}
   .pg-topo{border-bottom:.6mm solid #b3261e;color:#b3261e;font-weight:700;margin-top:3mm}.pg-tit h2,.sec h2{display:inline-block;font:400 22pt/1 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;background:#b3261e;color:#fff;padding:3mm 7mm;border-radius:2mm}
   .fio{display:none}.orn{display:none}.sec h3{font:400 13pt 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#2e7d32;margin:2mm 0 2mm;border-bottom:.4mm solid #2e7d3255;padding-bottom:1mm}
   .lin b{font-size:10.5pt}.pr{color:#b3261e;font-size:11pt}.ds{font-size:8.7pt;color:#555}.md{font-size:8pt;color:#777}@media print{body{background:#fff}}`,
  lanchonete:`body{background:#d9d3c2;font:10pt/1.3 'Poppins',Arial,sans-serif;color:#111}.folha{background:#fff8e1}
-  .capa{background:#111;color:#fff}.capa h1{font:400 54pt/1 'Anton',Impact,sans-serif;color:#ffc107;text-transform:uppercase;letter-spacing:.02em}.capa .sub{font:700 16pt 'Poppins',Arial,sans-serif;letter-spacing:.5em;text-transform:uppercase;background:#ffc107;color:#111;padding:2mm 5mm 2mm 7mm;border-radius:2mm}
+  .capa,.topo{background:#111;color:#fff}.topo{margin:-13mm -13mm 7mm;padding:9mm 13mm 7mm;border-bottom:3mm solid #ffc107}.topo h1{font:400 50pt/1 'Anton',Impact,sans-serif;color:#ffc107;text-transform:uppercase}.topo .sub{display:inline-block;font:700 13pt 'Poppins',Arial,sans-serif;letter-spacing:.5em;text-transform:uppercase;background:#ffc107;color:#111;padding:1.5mm 4mm 1.5mm 6mm;border-radius:2mm}.topo .lg{border:2mm solid #ffc107;width:58mm}.capa h1{font:400 54pt/1 'Anton',Impact,sans-serif;color:#ffc107;text-transform:uppercase;letter-spacing:.02em}.capa .sub{font:700 16pt 'Poppins',Arial,sans-serif;letter-spacing:.5em;text-transform:uppercase;background:#ffc107;color:#111;padding:2mm 5mm 2mm 7mm;border-radius:2mm}
   .capa .foto-lg{border:2mm solid #ffc107}.capa .tira img{border:1mm solid #ffc107}.capa .linha{display:none}.capa .inf{opacity:.9}.capa .qr div{background:#fff;padding:1.5mm;border-radius:1.5mm}
   .pg-topo{background:#111;color:#ffc107;margin:-13mm -13mm 6mm;padding:4mm 13mm;border-bottom:2mm solid #ffc107;font-weight:700}
   .pg-tit h2,.sec h2{font:400 34pt/1 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em}.pg-tit .fio{height:1.6mm;width:40mm;background:#ffc107;margin:2mm auto 0;border-radius:1mm}.orn{display:none}
@@ -3395,7 +3396,7 @@ const PDF_CSS={
   .it{background:#fff;border-radius:2.5mm;padding:2.2mm;box-shadow:0 .3mm 0 #0001}.lin b{font-size:10pt;font-weight:700}.pr{background:#ffc107;color:#111;border-radius:1.5mm;padding:.4mm 2mm;font-size:10pt}.ds{font-size:8.3pt;color:#555}.md{font-size:7.8pt;color:#777}
   @media print{body{background:#fff8e1}}`,
  simples:`body{background:#e5e7eb;font:9.8pt/1.35 'Montserrat','Inter',Arial,sans-serif;color:#111}.folha{background:#fff}
-  .capa h1{font:800 40pt/1.05 'Montserrat',Arial,sans-serif;letter-spacing:-.01em}.capa .sub{font:600 13pt 'Montserrat',Arial,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:#555}.capa .linha{width:40mm;height:.5mm;background:#111}.capa .inf{color:#444}
+  .capa h1,.topo h1{font:800 34pt/1.05 'Montserrat',Arial,sans-serif;letter-spacing:-.01em}.topo .sub{font:600 12pt 'Montserrat',Arial,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:#555}.topo .lg{filter:grayscale(1);box-shadow:none}.capa .sub{font:600 13pt 'Montserrat',Arial,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:#555}.capa .linha{width:40mm;height:.5mm;background:#111}.capa .inf{color:#444}
   .capa .foto-lg{filter:grayscale(1);box-shadow:none;border:.4mm solid #111}.capa .tira{display:none}
   .pg-topo{border-bottom:.3mm solid #111;color:#444}.pg-tit h2,.sec h2{font:800 20pt 'Montserrat',Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em}.fio{height:.4mm;width:20mm;background:#111;margin:2.5mm auto 0}.orn{display:none}
   .sec h3{font:700 10pt 'Montserrat',Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#555;margin:2.5mm 0 2mm;border-bottom:.2mm solid #ccc;padding-bottom:1mm}.lin b{font-weight:600}.pr{font-size:10pt}.ds{font-size:8.4pt;color:#555}.md{font-size:7.8pt;color:#777}
@@ -3414,19 +3415,26 @@ function pdfHtml(){const o=cdpPdf(),c=cdp(),cf=S.config||{},m=PDF_MODELOS[o.mode
   const nota=`<p class="nota">Preços em reais, sujeitos a alteração. Atualizado em ${new Date().toLocaleDateString('pt-BR')}.</p>`;
   const vit=secs.flatMap(s=>s.subs.flatMap(b=>b.itens)).filter(real).sort((a,b)=>+b.preco-+a.preco).slice(0,4);
   const capa=`<div class="folha capa">${m==='pizzaria'?'<div class="faixa"></div>':''}${cf.logo?`<img class="foto-lg" src="${cf.logo}" alt="">`:''}<h1>${esc(nome)}</h1><p class="sub">Cardápio</p><div class="linha"></div>
-    ${info.length?`<p class="inf">${info.map(esc).join('<br>')}</p>`:''}${vit.length>=3?`<div class="tira">${vit.map(p=>`<img src="${p.img}" alt="">`).join('')}</div>`:''}<div class="pe">${pe}</div>${nota}</div>`;
+    ${info.length?`<p class="inf">${info.map(esc).join('<br>')}</p>`:''}${vit.length>=3?`<div class="tira">${vit.map(p=>`<img src="${p.img}" alt="">`).join('')}</div>`:''}<div class="pe">${pe}</div></div>`;
   const topoPg=`<div class="pg-topo">${cf.logo?`<img src="${cf.logo}" alt="">`:''}<span>${esc(nome)}</span><em>Cardápio</em></div>`;
   const peso=s=>s.subs.reduce((t,b)=>t+b.itens.reduce((u,p)=>u+1+(o.desc?.35*Math.ceil(pdfDesc(p.desc).length/55):0)+(o.fotos&&real(p)?.6:0),0),0);
-  const pgs=pag?secs.flatMap(s=>s.subs.length>1&&s.subs.every(b=>/quentes|frias/i.test(b.t))&&peso(s)>34?s.subs.map(b=>({cat:s.cat,sub:b.t.replace(/^Porções /,''),subs:[{...b,t:''}]})):[s]):secs;
-  const paginas=pgs.map((s,i)=>`<div class="folha">${m==='pizzaria'?'<div class="faixa"></div>':''}${topoPg}<div class="pg-tit"><h2>${esc(s.cat)}</h2>${s.sub?`<p class="pg-sub">${esc(s.sub)}</p>`:''}<div class="fio"></div></div><main class="cols ${o.colunas===1?'':'c2'}"><section class="sec">${corpo(s)}</section></main></div>`).join('');
-  const unica=`<div class="folha">${m==='pizzaria'?'<div class="faixa"></div>':''}<header class="topo">${cf.logo?`<img class="lg" src="${cf.logo}" alt="">`:''}<h1>${esc(nome)}</h1>${info.map(x=>`<p>${esc(x)}</p>`).join('')}</header><div class="orn">Cardápio</div>
-    <main class="cols ${o.colunas===1?'':'c2'}">${secs.map(s=>`<section class="sec">${corpo(s)}</section>`).join('')}</main><footer class="rod">${pe}</footer>${nota}</div>`;
+  const pgs=pag?secs.flatMap(s=>s.subs.length>1&&s.subs.every(b=>/quentes|fri[ao]s/i.test(b.t))&&peso(s)>34?s.subs.map(b=>({cat:s.cat,sub:b.t.replace(/^(Porções|Pratos) /,'').replace(/^./,x=>x.toUpperCase()),subs:[{...b,t:''}]})):[s]):secs;
+  const faixa=m==='pizzaria'?'<div class="faixa"></div>':'';
+  const topo=`<header class="topo">${cf.logo?`<img class="lg" src="${cf.logo}" alt="">`:''}<h1>${esc(nome)}</h1><p class="sub">Cardápio</p>${info.length?`<p class="inf">${info.map(esc).join(' · ')}</p>`:''}</header>`;
+  const rod=`<footer class="rod">${pe}</footer>${nota}`;
+  const tit=s=>`<div class="pg-tit"><h2>${esc(s.cat)}</h2>${s.sub?`<p class="pg-sub">${esc(s.sub)}</p>`:''}<div class="fio"></div></div>`;
+  const cols=s=>`<main class="cols ${o.colunas===1?'':'c2'}"><section class="sec">${corpo(s)}</section></main>`;
+  const paginas=(o.capa?capa:'')+pgs.map((s,i)=>`<div class="folha">${faixa}${i||o.capa?'':topo}${tit(s)}${cols(s)}${i===pgs.length-1?rod:''}</div>`).join('');
+  const unica=`<div class="folha">${faixa}${topo}${secs.map(s=>`${tit(s)}${cols(s)}`).join('')}${rod}</div>`;
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cardápio · ${esc(nome)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=${PDF_FONTES[m]}&display=swap" rel="stylesheet">
   <style>${PDF_CSS.base}${PDF_CSS[m]}</style></head><body>
   <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="close()">Fechar</button><small>Na janela de impressão, escolha “Salvar como PDF”, papel A4, e ligue “Gráficos de plano de fundo”.</small></div>
-  ${m==='elegante'?'<div class="moldura"></div>':''}${secs.length?(pag?capa+paginas:unica):'<div class="folha"><p>Nenhum produto para mostrar.</p></div>'}
+  ${m==='elegante'?'<div class="moldura"></div>':''}${secs.length?(pag?paginas:unica):'<div class="folha"><p>Nenhum produto para mostrar.</p></div>'}
   ${o.qr?`<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script><script>try{var q=qrcode(0,'M');q.addData(${JSON.stringify(linkCardapio())});q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){var z=document.querySelector('.qr');z&&z.remove()}<\/script>`:''}
+  <script>(function(){function enc(){var b=document.body;b.classList.add('medir');var mm=document.createElement('div');mm.style.height='291mm';b.appendChild(mm);var lim=mm.getBoundingClientRect().height;mm.remove();
+    document.querySelectorAll('.folha').forEach(function(f){var c=f.querySelector('main.cols');if(!c)return;var z=1;c.style.zoom=1;while(f.scrollHeight>lim&&z>0.8){z-=0.02;c.style.zoom=z}});b.classList.remove('medir')}
+    (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(enc,150)});window.addEventListener('beforeprint',enc)})()<\/script>
   </body></html>`}
 function gerarCardapioPdf(){const w=window.open('','_blank');if(!w)return toast('Libere as janelas (pop-up) deste site para abrir o cardápio.');w.document.open();w.document.write(pdfHtml());w.document.close()}
 function cartaoCardapioPdf(){const o=cdpPdf(),cats=pdfTodasCats();
@@ -3437,7 +3445,8 @@ function cartaoCardapioPdf(){const o=cdpPdf(),cats=pdfTodasCats();
   <label>Modelo</label><div class="pdf-mods">${Object.keys(PDF_MODELOS).map(mod).join('')}</div>
   <div class="grid2" style="margin-top:10px"><div>${ck('desc','Mostrar a descrição dos produtos')}${ck('fotos','Mostrar as fotos dos produtos')}${ck('qr','QR code para pedir pelo celular')}</div>
   <div><label class="chk"><input type="checkbox" ${o.origem==='cardapio'?'checked':''} onchange="salvarPdfCfg({origem:this.checked?'cardapio':'todos'})"><span>Só os produtos ligados no cardápio digital</span></label>
-  <label class="chk"><input type="checkbox" ${o.paginas!==false?'checked':''} onchange="salvarPdfCfg({paginas:this.checked})"><span>Capa com o logo e cada categoria numa página</span></label>
+  <label class="chk"><input type="checkbox" ${o.paginas!==false?'checked':''} onchange="salvarPdfCfg({paginas:this.checked})"><span>Cada categoria começa numa página nova</span></label>
+  <label class="chk"><input type="checkbox" ${o.capa?'checked':''} onchange="salvarPdfCfg({capa:this.checked})"><span>Página de capa separada (logo grande e fotos)</span></label>
   <label class="chk"><input type="checkbox" ${o.colunas===1?'checked':''} onchange="salvarPdfCfg({colunas:this.checked?1:2})"><span>Uma coluna só (letra maior)</span></label></div></div>
   ${cats.length?`<label>Categorias no cardápio impresso</label><div class="row" style="flex-wrap:wrap;gap:4px 14px">${cats.map(k=>`<label class="chk"><input type="checkbox" ${(o.fora||[]).includes(k)?'':'checked'} onchange="const f=cdpPdf().fora.filter(x=>x!==${esc(JSON.stringify(k))});if(!this.checked)f.push(${esc(JSON.stringify(k))});salvarPdfCfg({fora:f})"><span>${esc(k)}</span></label>`).join('')}</div>`:''}</div>`}
 /* videoaulas do sistema (quem usa o sistema já tem acesso; as aulas também ficam em grsoftware.com.br/aulas) */
