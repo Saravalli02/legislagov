@@ -234,6 +234,83 @@ input,select{height:46px;border:1px solid var(--linha);border-radius:10px;paddin
 [data-tema=escuro] .esc button.act{background:#12321f}
 @media (max-width:560px){.esc{grid-template-columns:1fr}}</style>
 <style>.emst{color:var(--sub,#6b7280)}.emst.ok{color:#1f8a4c}.emst.esp{color:#b7791f}</style>
+<style>
+/* ===== moldura nova (02/12/2026): menu lateral ===== */
+.shell{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+.lado{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:10px;padding:18px 12px 14px;background:var(--papel);border-right:1px solid var(--linha);overflow:auto;z-index:40}
+:root[data-tema=escuro] .lado{background:linear-gradient(180deg,#0c1322,#080c14)}
+.lado .marca{padding:4px 8px 14px;border-bottom:1px solid var(--linha);margin:0 0 6px}.lado .marca img{height:36px}.lado .marca span{font-size:18px}
+.menu{display:flex;flex-direction:column;gap:3px;flex:1}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--tinta);text-decoration:none;font-weight:600;font-size:14.5px;cursor:pointer;text-align:left;font-family:inherit;position:relative}
+.mi i{width:26px;height:26px;display:grid;place-items:center;flex:none;color:var(--sub)}.mi i img{width:24px;height:24px;object-fit:contain}
+.mi:hover{background:var(--chip)}.mi.on{background:color-mix(in srgb,var(--acento) 13%,transparent);border-color:color-mix(in srgb,var(--acento) 45%,transparent);color:var(--forte);box-shadow:0 0 18px color-mix(in srgb,var(--acento) 18%,transparent)}
+.mi.on i{color:var(--acento)}.mi span{flex:1;min-width:0}
+.bdg{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acento);color:#fff;font-size:11.5px;font-weight:800;display:inline-grid;place-items:center;flex:none!important}.bdg.crit{background:#e5484d}
+.lado-fim{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--linha);padding-top:10px}.lado-fim .mi{font-size:13.5px;padding:8px 12px}
+#atuBt.nova{background:#1f9d55;color:#fff}#atuBt.nova i{color:#fff}
+.conteudo{min-width:0;display:flex;flex-direction:column}
+.conteudo .topo-in{max-width:1220px}.conteudo main{max-width:1220px;width:100%;padding:26px 28px 60px}
+.titulo{display:flex;flex-direction:column;min-width:0}.titulo b{font-size:19px;color:var(--forte);letter-spacing:-.01em}.titulo small{color:var(--sub);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hamb{display:none;padding:0 9px}.veu{display:none}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.lado{position:fixed;left:0;top:0;bottom:0;width:270px;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px #0006}
+  body.lado-aberto .lado{transform:none}body.lado-aberto .veu{display:block;position:fixed;inset:0;background:#0007;z-index:35}.hamb{display:inline-grid;place-items:center}.conteudo main{padding:20px 14px 50px}.titulo small{display:none}}
+/* início */
+.ola h1{margin:0}.ola .sub{margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.kpi{display:flex;gap:12px;align-items:center;text-align:left;background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:16px;color:var(--tinta);font:inherit;box-shadow:var(--sombra)}
+button.kpi{cursor:pointer}button.kpi:hover{border-color:var(--cor)}
+.kpi i{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,transparent);flex:none}
+.kpi span{display:flex;flex-direction:column}.kpi b{font-size:26px;line-height:1.1;color:var(--forte);letter-spacing:-.02em}.kpi small{color:var(--sub);font-size:12.5px}
+.kpi.alerta{border-color:color-mix(in srgb,var(--erro) 55%,var(--linha))}.kpi.alerta b{color:var(--erro)}
+.kpis-g .kpi b{font-size:22px}
+.dois{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.bloco{background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:18px;box-shadow:var(--sombra);min-width:0}
+.bloco-c{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:12px}.bloco-c h3{margin:0;font-size:16px;color:var(--forte)}.bloco-c small{color:var(--sub);font-size:13px;display:block;margin-top:2px}
+.fazer{display:flex;flex-direction:column;gap:6px}.fz{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--linha);background:var(--papel2);border-radius:12px;padding:10px 12px;cursor:pointer;color:inherit;font:inherit}
+.fz:hover{border-color:var(--acento)}.fz>span:first-child{font-size:18px}.fz>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}.fz b{font-size:14px;color:var(--forte)}.fz small{color:var(--sub);font-size:12.5px}
+.atalhos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.at{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 10px;align-items:center;text-align:left;border:1px solid var(--linha);background:var(--papel2);border-radius:12px;padding:10px 12px;cursor:pointer;color:inherit;font:inherit}
+.at:hover{border-color:var(--acento)}.at span{grid-row:1/3;font-size:22px}.at b{font-size:13.5px;color:var(--forte)}.at small{font-size:12px;color:var(--sub)}
+.sisatal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.sa{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--linha);border-top:4px solid var(--cor);background:var(--papel);border-radius:16px;padding:16px;cursor:pointer;color:inherit;font:inherit;box-shadow:var(--sombra)}
+.sa img{width:44px;height:44px;object-fit:contain;margin-bottom:6px}.sa b{font-size:16px;color:var(--forte)}.sa small{color:var(--sub);font-size:12.5px}.sa:hover{transform:translateY(-2px)}
+@media(max-width:1100px){.dois{grid-template-columns:1fr}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sisatal{grid-template-columns:1fr}.atalhos{grid-template-columns:1fr}}
+/* GR: comércios em quadros */
+.cab-sec{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.comgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.comc{display:flex;flex-direction:column;gap:6px;background:var(--papel);border:1px solid var(--linha);border-top:4px solid var(--cor);border-radius:16px;padding:16px;box-shadow:var(--sombra);min-width:0}
+.comc.off{border-color:color-mix(in srgb,var(--erro) 50%,var(--linha))}
+.comc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px}.comc .selo{width:52px;height:52px;flex:none}.comc .selo img{height:34px}
+.comc b.nm{font-size:16.5px;color:var(--forte);line-height:1.25}.comc small{color:var(--sub);font-size:12.5px}
+.comc-bt{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:auto;padding-top:10px}
+.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.tg{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--chip);color:var(--sub)}.tg.ok{background:var(--ok-bg);color:var(--ok)}.tg.wa{background:#e8f8ee;color:#0d7a3c}.tg.bl{background:color-mix(in srgb,var(--erro) 14%,var(--papel));color:var(--erro)}
+:root[data-tema=escuro] .tg.wa{background:#0f2a1d;color:#4fd18b}
+/* abas em pílula */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--linha);border-radius:14px;background:var(--papel);margin:4px 0 16px}
+.seg button{border:0;background:transparent;border-radius:10px;padding:8px 14px;font-weight:650;color:var(--sub);cursor:pointer;font:inherit;font-weight:650}
+.seg button[aria-selected=true]{background:var(--forte);color:var(--fundo)}.seg .cont{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;margin-left:6px}
+/* histórico de conectados */
+.hxs{background:var(--papel);border:1px solid var(--linha);border-left:5px solid var(--cor);border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--sombra)}
+.hxs header{display:flex;gap:12px;align-items:center;margin-bottom:8px}.hxs header img{width:38px;height:38px;object-fit:contain}.hxs header b{font-size:16px;color:var(--forte)}.hxs header small{display:block;color:var(--sub);font-size:12.5px}
+.chips .chip img{display:inline-block}
+/* gastos: o assessor */
+.barra-acao{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.gtit{font-size:13px;color:var(--sub);margin:14px 0 8px;font-weight:700;letter-spacing:.02em}.gtit span{background:var(--chip);border-radius:9px;padding:0 7px;margin-left:4px}
+.gx{display:grid;grid-template-columns:84px minmax(0,1fr) auto;grid-template-areas:"d t v" "a a a";gap:6px 12px;align-items:center;border:1px solid var(--linha);border-radius:14px;padding:12px;margin-bottom:8px;background:var(--papel2)}
+.gx.venc{border-color:color-mix(in srgb,var(--erro) 60%,var(--linha));background:color-mix(in srgb,var(--erro) 6%,var(--papel))}.gx.urg{border-color:#e0a100}
+.gx-d{grid-area:d;display:flex;flex-direction:column;text-align:center;border-right:1px solid var(--linha);padding-right:10px}.gx-d b{font-size:14px;color:var(--forte)}.gx.venc .gx-d b{color:var(--erro)}.gx-d small{font-size:11.5px;color:var(--sub)}
+.gx-t{grid-area:t;min-width:0;display:flex;flex-direction:column}.gx-t b{color:var(--forte)}.gx-t small{color:var(--sub);font-size:12.5px}
+.gx-v{grid-area:v;text-align:right;display:flex;flex-direction:column}.gx-v b{font-size:15px;white-space:nowrap}.gx-v small{color:var(--sub);font-size:11.5px}
+.gx-a{grid-area:a;display:flex;gap:8px;justify-content:flex-end}.gx-a .btn{min-height:36px}
+.gl{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linha);background:transparent;padding:9px 4px;cursor:pointer;color:inherit;font:inherit}
+.gl:hover{background:var(--chip)}.gl span{display:flex;flex-direction:column;min-width:0}.gl span:last-child{text-align:right;white-space:nowrap}.gl b{font-size:14px;color:var(--forte)}.gl small{color:var(--sub);font-size:12px}
+.pmes{border:1px solid var(--linha);border-radius:12px;padding:0 12px;margin-bottom:8px;background:var(--papel2)}.pmes summary{display:flex;justify-content:space-between;gap:10px;padding:11px 0;cursor:pointer;list-style:none}.pmes summary::-webkit-details-marker{display:none}
+.pg{display:grid;grid-template-columns:84px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--linha);font-size:14px}.pg small{display:block;color:var(--sub);font-size:12px}
+@media(max-width:640px){.gx{grid-template-columns:70px minmax(0,1fr);grid-template-areas:"d t" "d v" "a a"}.gx-v{text-align:left}.pg{grid-template-columns:70px minmax(0,1fr)}}
+.mi[hidden]{display:none}.tile.info{display:block;cursor:default}.tile.info:hover{transform:none}
+.usr.novo-u{border-style:dashed;cursor:pointer;color:inherit;font:inherit;text-align:left;justify-content:center}
+</style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 </head>
 <body>
@@ -283,7 +360,7 @@ function gruposSist(){
     return `<h2 class="g-tit">${t}</h2><div class="sist">${l.map(cartaoSist).join('')}</div>`}).join('')}
 
 const ABAS_C=[['legislagov','em-camara.png','LegislaGov'],['gr','gr-emblema.webp','GR'],['personalizados','⭐','Personalizados'],['mensagens','💬','Mensagens'],['conectados','🟢','Conectados'],['admin','⚙️','Administração']];
-let ABA=(()=>{let a='legislagov';try{a=localStorage.getItem('lgc-aba')||a}catch(e){}a={restaurante:'gr',acougue:'gr',rural:'personalizados'}[a]||a;return ABAS_C.some(x=>x[0]===a)?a:'legislagov'})();
+let ABA=(()=>{let a='inicio';try{a=localStorage.getItem('lgc-aba')||a}catch(e){}return {restaurante:'gr',acougue:'gr',rural:'personalizados'}[a]||a})();
 const APR={legislagov:{t:'Apresentação LegislaGov',d:'PDF com 7 páginas: protocolo, tramitação, vereador, site e transparência, tudo integrado e pacotes.',img:'https://grsoftware.com.br/apresentacao/legislagov-capa.jpg',pdf:'https://grsoftware.com.br/apresentacao/legislagov.pdf',
     msg:'Olá! Segue a apresentação da LegislaGov, o sistema da GR Software para Câmaras Municipais (protocolo, tramitação, Portal do Vereador, site e Portal da Transparência):'},
   gr:{t:'Flyer GR Software',d:'Restaurante, açougue, mercearia, papelaria e personalizados. Em PDF e em imagem (boa para o WhatsApp).',img:'https://grsoftware.com.br/apresentacao/gr-sistemas-mini.jpg',pdf:'https://grsoftware.com.br/apresentacao/gr-sistemas.pdf',jpg:'https://grsoftware.com.br/apresentacao/gr-sistemas.jpg',
@@ -298,7 +375,7 @@ const FICO={ajuda:'🙋',erro:'🐞',sugestao:'💡',outro:'💬'};
 const FST={nova:['Nova','off susp'],lida:['Lida','off'],respondida:['Respondida','on'],arquivada:['Arquivada','off']};
 async function carregarFale(){try{FALE=await api('admin/fale')}catch(e){return}const n=FALE.novas||0;
   document.querySelectorAll('.stab[data-aba="mensagens"]').forEach(b=>{let s=b.querySelector('.fbadge');if(!s){s=document.createElement('i');s.className='fbadge';b.appendChild(s)}s.textContent=n;s.hidden=!n});
-  if(ABA==='mensagens'){const p=$('#painel');if(p){p.innerHTML=painelMensagens();ligarMensagens()}}}
+  desenharBadges();const k=$('#kMsg');if(k)k.textContent=n;if(ABA==='mensagens'){const p=$('#faleBox');if(p){p.innerHTML=painelMensagens();ligarMensagens()}}}
 function painelMensagens(){if(!FALE)return '<div class="vazio">Carregando as mensagens…</div>';
   const it=FALE.itens||[],c=k=>k==='todas'?it.length:it.filter(x=>x.status===k).length;
   const l=FFILTRO==='todas'?it:it.filter(x=>x.status===FFILTRO);
@@ -313,7 +390,7 @@ function painelMensagens(){if(!FALE)return '<div class="vazio">Carregando as men
       <div class="acoes"><button class="btn pri" data-fr="${x.id}">✍️ Responder</button>${x.status==='nova'?`<button class="btn" data-fs="${x.id}" data-v="lida">👁️ Marcar como lida</button>`:''}
       ${x.status!=='arquivada'?`<button class="btn" data-fs="${x.id}" data-v="arquivada">🗄️ Arquivar</button>`:`<button class="btn" data-fs="${x.id}" data-v="lida">↩️ Desarquivar</button>`}<button class="btn" data-fa="${x.id}">🗑️</button></div></section>`).join('')
     :`<div class="vazio">${FFILTRO==='nova'?'Nenhuma mensagem nova. 🎉':'Nada aqui.'}</div>`}</div>`}
-function ligarMensagens(){document.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{FFILTRO=b.dataset.ff;$('#painel').innerHTML=painelMensagens();ligarMensagens()});
+function ligarMensagens(){document.querySelectorAll('[data-ff]').forEach(b=>b.onclick=()=>{FFILTRO=b.dataset.ff;$('#faleBox').innerHTML=painelMensagens();ligarMensagens()});
   const m=$('#fMod');if(m)m.onclick=telaModelos;
   document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=async()=>{try{await api('admin/fale/acao',{metodo:'POST',corpo:{id:b.dataset.fs,acao:'status',status:b.dataset.v}})}catch(e){}carregarFale()});
   document.querySelectorAll('[data-fa]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta mensagem? Não dá para desfazer.'))return;try{await api('admin/fale/acao',{metodo:'POST',corpo:{id:b.dataset.fa,acao:'apagar'}})}catch(e){}carregarFale()});
@@ -387,9 +464,12 @@ function painelSist(k){const S_=id=>P.sistemas.find(x=>x.id===id);
   </div>
   ${cartaoApr('gr')}`}
 async function carregarComercios(){const el=document.getElementById('comLista');if(!el)return;let l;try{l=((await api('admin/sistemas')).restaurante||[]).filter(x=>!/^Teste /.test(x.nome))}catch(e){el.innerHTML='<div class="vazio">Não consegui carregar.</div>';return}
-  el.innerHTML=l.length?l.map(x=>{const tp=(x.tipo||'restaurante')==='acougue'?'GR Comércio':'GR Restaurante',a=x.assin||{};
-    return `<div class="com" style="--cor:${tp==='GR Comércio'?'#e0a21b':'#d32f2f'}"><img src="${tp==='GR Comércio'?'em-acougue.png':'em-restaurante.png'}" alt=""><div class="com-tx"><b>${esc(x.nome)}</b><small>${tp}${x.responsavel?' · '+esc(x.responsavel):''}${a.planoNome&&a.plano?' · '+esc(a.planoNome)+(a.venceTxt&&a.plano!=='cortesia'?' até '+esc(a.venceTxt):''):''}${x.bloqueado?' · 🔒 suspenso':''}</small></div>
-      <button class="btn" data-links="${esc(x.id)}" title="Links do garçom, cardápio e pedido">🔗 Links</button><button class="btn pri" data-acessar="${esc(x.id)}">Acessar o sistema ↗</button></div>`}).join(''):'<div class="vazio">Nenhum comércio ainda. Use “Venda rápida”.</div>';
+  el.innerHTML=l.length?l.map(x=>{const com=(x.tipo||'restaurante')==='acougue',tp=com?'GR Comércio':'GR Restaurante',a=x.assin||{};
+    const plano=a.planoNome&&a.plano?esc(a.planoNome)+(a.venceTxt&&a.plano!=='cortesia'?' até '+esc(a.venceTxt):''):'';
+    return `<div class="comc ${x.bloqueado?'off':''}" style="--cor:${com?'#e0a21b':'#d32f2f'}"><div class="comc-top"><span class="selo"><img src="${com?'em-acougue.png':'em-restaurante.png'}" alt=""></span>
+      <span class="tags">${x.bloqueado?'<span class="tg bl">🔒 suspenso</span>':'<span class="tg ok">ativo</span>'}${x.whatsapp?'<span class="tg wa">💬 robô</span>':''}</span></div>
+      <b class="nm">${esc(x.nome)}</b><small>${tp}${x.responsavel?' · '+esc(x.responsavel):''}</small>${plano?`<small>📅 ${plano}</small>`:''}
+      <div class="comc-bt"><button class="btn pri" data-acessar="${esc(x.id)}">Acessar o sistema ↗</button><button class="btn" data-links="${esc(x.id)}" title="Links do garçom, cardápio e pedido">🔗</button></div></div>`}).join(''):'<div class="vazio">Nenhum comércio ainda. Use “Venda rápida”.</div>';
   el.querySelectorAll('[data-acessar]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('admin/rest/abrir',{metodo:'POST',corpo:{cliente:b.dataset.acessar}});window.open(r.url,'_blank','noopener')}catch(e){}b.disabled=false});
   el.querySelectorAll('[data-links]').forEach(b=>b.onclick=()=>{const x=l.find(y=>y.id===b.dataset.links),tipo=(x.tipo||'restaurante');
     modal(`<h2>🔗 Links · ${esc(x.nome)}</h2><div class="uns">${tipo==='acougue'?`<button class="un" data-ac="pedido"><b>📱 Pedido digital</b><small>link para os clientes pedirem</small></button>`:`<button class="un" data-ac="garcom"><b>📱 App do garçom</b><small>link e QR code</small></button><button class="un" data-ac="cardapio"><b>📖 Cardápio digital</b><small>link e QR code</small></button>`}</div><div class="rod"><button class="btn" id="cn">Fechar</button></div>`,f=>{$('#cn',f).onclick=fechar;f.querySelectorAll('[data-ac]').forEach(c=>c.onclick=()=>usarUnidade(tipo,c.dataset.ac,x))})})}
@@ -420,41 +500,233 @@ async function telaChaves(){let d;try{d=await api('admin/chaves')}catch(e){retur
       $('#chNova',f).innerHTML=`<div class="ch-box"><small>${esc(r.planoNome)}</small><b>${esc(r.chave)}</b><div class="row" style="gap:8px;justify-content:center;margin-top:8px"><button class="btn" id="chCp">📋 Copiar chave</button><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">💬 Enviar no WhatsApp</a></div><small>A chave inteira aparece só agora.</small></div>`;
       $('#chCp',f).onclick=async()=>{try{await navigator.clipboard.writeText(r.chave)}catch(e){}$('#chCp',f).textContent='✅ Copiada'}}catch(e){}});
     f.querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{try{await api('admin/chaves/revogar',{metodo:'POST',corpo:{final:b.dataset.rv}});telaChaves()}catch(e){}})})}
-function ligarPainel(){document.querySelectorAll('.stab').forEach(b=>b.onclick=()=>{ABA=b.dataset.aba;try{localStorage.setItem('lgc-aba',ABA)}catch(e){}tela()});
+function ligarPainel(){
   const tipo='restaurante';
   document.querySelectorAll('[data-teste]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('admin/rest/teste',{metodo:'POST',corpo:{tipo:b.dataset.teste}});window.open(r.url,'_blank','noopener')}catch(e){}b.disabled=false});
   document.querySelectorAll('[data-cplink]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cplink)}catch(e){}b.textContent='✅ Link copiado'});
-  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='whats'){telaWhatsApp();return}
+  document.querySelectorAll('.tile[data-t],.at[data-t],.btn[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='whats'){telaWhatsApp();return}
     if(t==='caixa')escolherUnidade(tipo,'🧾 Abrir o caixa','caixa');else if(t==='garcom')escolherUnidade(tipo,'📱 App do garçom','garcom');
     else if(t==='pedido')escolherUnidade(tipo,'📱 Pedido digital','pedido');else if(t==='cardapio')escolherUnidade(tipo,'📖 Cardápio digital','cardapio');
     else if(t==='clientes'){SISABA='restaurante';telaAdmin('sistemas')}else if(t==='venda')vendaRapida();else if(t==='chaves')telaChaves();else if(t==='aulas')telaAulas();
     else if(t==='kit')window.open('https://central.grsoftware.com.br/api/central/kit-impressao','_blank','noopener')})}
+/* ===================== Moldura nova (02/12/2026): menu na lateral esquerda, uma tela por item ===================== */
+const IC={inicio:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  ferramentas:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  usuarios:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.4 3.3-5.5 6.5-5.5s5.8 2.1 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/>',
+  conectados:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="17.5" cy="7.5" r="1.6" fill="currentColor" stroke="none"/>',
+  gastos:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+  mensagens:'<path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/>',
+  admin:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  personalizados:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  atualizar:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',instalar:'<path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  sair:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
+const svg=(k,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||''}</svg>`;
+const MENU=[['inicio','Início',svg('inicio'),'Resumo do dia: avisos, conectados, mensagens e o que fazer'],
+  ['legislagov','LegislaGov','<img src="em-camara.png" alt="">','Sistema das Câmaras Municipais'],
+  ['gr','GR Comércio','<img src="gr-emblema.webp" alt="">','Restaurantes, açougues, mercearias e papelarias'],
+  ['personalizados','Personalizados',svg('personalizados'),'Sistemas sob medida: Rural e Clínica'],
+  ['ferramentas','Ferramentas',svg('ferramentas'),'Venda rápida, chaves, demonstrações, robô do WhatsApp e mais'],
+  ['usuarios','Clientes e usuários',svg('usuarios'),'Todas as contas de todos os sistemas, separadas por sistema'],
+  ['conectados','Conectados',svg('conectados'),'Quem está usando agora e o histórico de entradas e saídas'],
+  ['gastos','Gastos e vencimentos',svg('gastos'),'Seu assessor de contas: o que pagar, quando e quanto'],
+  ['mensagens','Mensagens',svg('mensagens'),'“Fale com o desenvolvedor” de todos os sistemas'],
+  ['admin','Administração',svg('admin'),'Avisos, situação dos servidores, segurança e videoaulas']];
+const MENU_ANT={restaurante:'gr',acougue:'gr',rural:'personalizados'};
+function irMenu(k){ABA=k;try{localStorage.setItem('lgc-aba',k)}catch(e){}document.body.classList.remove('lado-aberto');fechar();tela().then(()=>scrollTo(0,0))}
+function badgesMenu(){const a=P&&P.admin,b={};if(a){const n=(a.alertas||0)+(a.vencimentos||0);if(n)b.admin=[n,(a.criticos?'crit':'')];}
+  if(FALE&&FALE.novas)b.mensagens=[FALE.novas,'crit'];if(P&&P.aparelhosPend)b.usuarios=[P.aparelhosPend,''];if(a&&a.vencimentos)b.gastos=[a.vencimentos,'crit'];return b}
+function desenharBadges(){const b=badgesMenu();document.querySelectorAll('.mi[data-menu]').forEach(el=>{let s=el.querySelector('.bdg');const v=b[el.dataset.menu];
+  if(!v){if(s)s.remove();return}if(!s){s=document.createElement('span');el.appendChild(s)}s.className='bdg '+(v[1]||'');s.textContent=v[0]})}
+/* app no computador: botão Instalar (quando o navegador deixa) e Atualizar (busca a versão nova na hora) */
+let INSTALAR=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALAR=e;const b=$('#instBt');if(b)b.hidden=false});
+async function atualizarApp(){const b=$('#atuBt');if(b){b.disabled=true;b.querySelector('span').textContent='Atualizando…'}
+  try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.update().catch(()=>{});if(r.waiting)r.waiting.postMessage('pular')}}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  location.reload()}
+function versaoNova(){const b=$('#atuBt');if(b&&!b.classList.contains('nova')){b.classList.add('nova');b.querySelector('span').textContent='Versão nova: atualizar'}}
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>{if(!r)return;if(r.waiting)versaoNova();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)versaoNova()})})}).catch(()=>{});
+setInterval(()=>{navigator.serviceWorker?.getRegistration().then(r=>r&&r.update()).catch(()=>{})},30*60e3);
+
 async function tela(){
   if(!TOKEN){telaEntrar();return}
   try{P=await api('eu')}catch(e){if(e.message!=='sessao'){$('#app').innerHTML=`<div class="entrar"><div class="vazio">Sem conexão com o servidor. <button class="btn" onclick="tela()">Tentar de novo</button></div></div>`}return}
-  const s=P.sessao, nome=(s.nome||'').split(' ')[0];
-  const ativas=P.demos.filter(d=>d.ativa), velhas=P.demos.filter(d=>!d.ativa).slice(0,15);
-  $('#app').innerHTML=`<header class="topo"><div class="topo-in"><a class="marca" href="./" id="inicioBt" title="Voltar para a Central"><img src="gr-emblema.webp" alt=""><span>GR <b>Central</b><small>Área restrita</small></span></a><div class="esp"></div>
-    <span class="quem">${esc(s.nome)}</span>${seletorTema()}<button class="tbtn" id="senhaBt">Senha</button><button class="tbtn" id="sairBt">Sair</button></div></header>
-  <main>
-    <h1>Olá, ${esc(nome)}.</h1>
-    ${faixaAdmin()}
-    <nav class="stabs" role="tablist">${ABAS_C.map(([k,ic,t])=>`<button class="stab ${k===ABA?'on':''}" data-aba="${k}" role="tab">${/\.(png|webp)$/.test(ic)?`<img src="${ic}" alt="">`:`<span class="se">${ic}</span>`}<b>${t}</b></button>`).join('')}</nav>
-    <div id="painel">${ABA==='admin'?painelAdmin(ativas,velhas):ABA==='mensagens'?painelMensagens():ABA==='conectados'?painelConectados():painelSist(ABA)}</div>
-    <p class="fim">LegislaGov · CNPJ 70.200.706/0001-82 · este site não é governamental.</p>
-  </main>`;
-  ligarTema();ligarPainel();const sg=$('#segBt');if(sg)sg.onclick=telaSeguranca;const ap=$('#apBt');if(ap)ap.onclick=()=>telaAparelhos();
-  $('#inicioBt').onclick=e=>{e.preventDefault();fechar();tela().then(()=>scrollTo(0,0))};
+  if(MENU_ANT[ABA])ABA=MENU_ANT[ABA];if(!MENU.some(m=>m[0]===ABA))ABA='inicio';
+  const s=P.sessao,m=MENU.find(x=>x[0]===ABA);
+  $('#app').innerHTML=`<div class="shell"><aside class="lado" aria-label="Menu">
+      <a class="marca" href="./" id="inicioBt" title="Início"><img src="gr-emblema.webp" alt=""><span>GR <b>Central</b><small>Área restrita</small></span></a>
+      <nav class="menu">${MENU.map(([k,t,ic])=>`<a href="#${k}" class="mi ${k===ABA?'on':''}" data-menu="${k}" ${k===ABA?'aria-current="page"':''}><i>${ic}</i><span>${t}</span></a>`).join('')}</nav>
+      <div class="lado-fim"><button class="mi" id="atuBt" title="Busca a versão mais nova da Central"><i>${svg('atualizar')}</i><span>Atualizar</span></button>
+        <button class="mi" id="instBt" ${INSTALAR?'':'hidden'} title="Instala a Central como aplicativo no computador"><i>${svg('instalar')}</i><span>Instalar no computador</span></button>
+        <button class="mi" id="sairBt2"><i>${svg('sair')}</i><span>Sair</span></button></div></aside>
+    <div class="veu" id="veu"></div>
+    <div class="conteudo"><header class="topo"><div class="topo-in"><button class="tbtn hamb" id="hamb" aria-label="Abrir o menu">${svg('menu')}</button>
+      <div class="titulo"><b>${esc(m[1])}</b><small>${esc(m[3])}</small></div><div class="esp"></div>
+      <span class="quem">${esc(s.nome)}</span>${seletorTema()}<button class="tbtn" id="senhaBt">Senha</button></div></header>
+    <main><div id="painel">${painelDoMenu(ABA)}</div><p class="fim">GR Software · CNPJ 70.200.706/0001-82 · este site não é governamental.</p></main></div></div>`;
+  ligarTema();ligarPainel();desenharBadges();
+  document.querySelectorAll('.mi[data-menu]').forEach(a=>a.onclick=e=>{e.preventDefault();irMenu(a.dataset.menu)});
+  $('#inicioBt').onclick=e=>{e.preventDefault();irMenu('inicio')};$('#hamb').onclick=()=>document.body.classList.toggle('lado-aberto');$('#veu').onclick=()=>document.body.classList.remove('lado-aberto');
+  $('#atuBt').onclick=atualizarApp;$('#instBt').onclick=async()=>{if(INSTALAR){INSTALAR.prompt();try{await INSTALAR.userChoice}catch(e){}INSTALAR=null;$('#instBt').hidden=true}};
+  $('#sairBt2').onclick=sair;$('#senhaBt').onclick=trocarSenha;
+  const sg=$('#segBt');if(sg)sg.onclick=telaSeguranca;const ap=$('#apBt');if(ap)ap.onclick=()=>telaAparelhos();const tm=$('#tmBt');if(tm)tm.onclick=telaTermos;
   document.querySelectorAll('[data-adm]').forEach(b=>b.onclick=()=>telaAdmin(b.dataset.adm));document.querySelectorAll('[data-aulas]').forEach(b=>b.onclick=()=>telaAulas());
   if(/^#(sistemas|admin)/.test(location.hash)){const ab=location.hash.slice(1)==='admin'?'avisos':'sistemas';history.replaceState(null,'',location.pathname);telaAdmin(ab);return}
-  avisoAoEntrar();carregarFale();if(ABA==='mensagens')ligarMensagens();const tm=$('#tmBt');if(tm)tm.onclick=telaTermos;
-  $('#sairBt').onclick=sair;$('#senhaBt').onclick=trocarSenha;
+  avisoAoEntrar();carregarFale();
   document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>novaDemo(b.dataset.demo));
   document.querySelectorAll('[data-clientes]').forEach(b=>b.onclick=()=>telaRural());
   document.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>verQR(b.dataset.qr,b.dataset.qrnome,b.dataset.qrsis));
   document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>mostrarDemo(P.demos.find(d=>d.id===b.dataset.ver)));
   document.querySelectorAll('[data-fim]').forEach(b=>b.onclick=()=>encerrar(b.dataset.fim));
+  document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir));
+  const pos=POS_MENU[ABA];if(pos)setTimeout(pos,0);
 }
+const POS_MENU={inicio:()=>carregarInicio(),usuarios:()=>{carregarSistemas();carregarSocios()},gastos:()=>carregarGastos(),admin:()=>carregarAdmin(),
+  conectados:()=>{CX_ABA==='hist'?carregarHistorico():carregarConectados()},mensagens:()=>{ligarMensagens()},ferramentas:()=>{}};
+function painelDoMenu(k){
+  if(k==='inicio')return painelInicio();
+  if(k==='legislagov'||k==='personalizados')return painelSist(k);
+  if(k==='gr')return painelGR();
+  if(k==='ferramentas')return painelFerramentas();
+  if(k==='usuarios')return `<section class="bloco"><div class="bloco-c"><div><h3>🔐 Contas da GR Central</h3><small>Quem entra nesta área restrita (os sócios). Só o usuário master cria contas e gera senhas.</small></div></div><div id="socBox"><div class="vazio">Carregando…</div></div></section>
+    <p class="dica" style="margin:18px 0 0">As senhas ficam guardadas de forma criptografada: ninguém (nem a GR) consegue ver a senha atual de alguém. Para passar o acesso, use <b>Senha nova</b>: o sistema cria uma senha e mostra uma única vez.</p>
+    <div id="admc"><div class="vazio">Carregando os sistemas…</div></div>`;
+  if(k==='conectados')return painelConectados();
+  if(k==='gastos')return `<div id="gaBox"><div class="vazio">Carregando os gastos…</div></div>`;
+  if(k==='mensagens')return `<div id="faleBox">${painelMensagens()}</div><div id="recBox"></div>`;
+  if(k==='admin')return `<div id="admBox"><div class="vazio">Carregando…</div></div>`;
+  return '';
+}
+/* ---------- Início ---------- */
+function painelInicio(){const s=P.sessao,h=new Date().getHours(),sd=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  const dt=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  const ativas=P.demos.filter(d=>d.ativa).length;
+  return `<div class="ola"><h1>${sd}, ${esc((s.nome||'').split(' ')[0])}.</h1><p class="sub">${esc(dt.charAt(0).toUpperCase()+dt.slice(1))}</p></div>
+  ${faixaAdmin()}
+  <div class="kpis">
+    <button class="kpi" data-ir="conectados" style="--cor:#1f9d55"><i>${svg('conectados',22)}</i><span><b id="kCon">…</b><small>conectados agora</small></span></button>
+    <button class="kpi" data-ir="mensagens" style="--cor:#e5484d"><i>${svg('mensagens',22)}</i><span><b id="kMsg">${FALE?FALE.novas||0:'…'}</b><small>mensagens novas</small></span></button>
+    <button class="kpi" data-ir="admin" style="--cor:#d97706"><i>${svg('admin',22)}</i><span><b>${P.admin?(P.admin.alertas||0)+(P.admin.vencimentos||0):0}</b><small>avisos</small></span></button>
+    <button class="kpi" data-ir="ferramentas" style="--cor:#2563eb"><i>${svg('ferramentas',22)}</i><span><b>${ativas}</b><small>demonstrações ativas</small></span></button>
+  </div>
+  <div class="dois"><section class="bloco"><div class="bloco-c"><div><h3>📋 Para fazer</h3><small>Contas que vencem, aparelhos esperando liberação e mensagens.</small></div><button class="btn" data-ir="gastos">Ver gastos</button></div><div id="iFazer"><div class="vazio">Carregando…</div></div></section>
+    <section class="bloco"><div class="bloco-c"><div><h3>⚡ Atalhos</h3><small>O que mais se usa no dia a dia.</small></div></div><div class="atalhos">
+      <button class="at" data-t="venda"><span>⚡</span><b>Venda rápida</b><small>novo comércio + acesso</small></button>
+      <button class="at" data-t="caixa"><span>🧾</span><b>Abrir um caixa</b><small>entrar no comércio</small></button>
+      <button class="at" data-t="chaves"><span>🔑</span><b>Chaves de acesso</b><small>teste, mensal, anual</small></button>
+      <button class="at" data-t="whats"><span>💬</span><b>Robô do WhatsApp</b><small>configuração</small></button>
+      <button class="at" data-ir="usuarios"><span>👥</span><b>Senha de alguém</b><small>clientes e usuários</small></button>
+      <button class="at" data-ir="conectados"><span>🕒</span><b>Quem entrou hoje</b><small>histórico de acessos</small></button></div></section></div>
+  <h2 class="g-tit">Sistemas</h2><div class="sisatal">
+    <button class="sa" data-ir="legislagov" style="--cor:#22b8e6"><img src="em-camara.png" alt=""><b>LegislaGov</b><small>Câmaras Municipais</small></button>
+    <button class="sa" data-ir="gr" style="--cor:#d32f2f"><img src="em-restaurante.png" alt=""><b>GR Comércio</b><small>Restaurante, açougue, papelaria</small></button>
+    <button class="sa" data-ir="personalizados" style="--cor:#3fae4f"><img src="em-rural.png" alt=""><b>Personalizados</b><small>Rural e Clínica</small></button></div>`}
+async function carregarInicio(){
+  api('conectados').then(r=>{const e=$('#kCon');if(e)e.textContent=r.total.pessoas}).catch(()=>{const e=$('#kCon');if(e)e.textContent='—'});
+  let d=null;try{d=await api('admin/resumo')}catch(e){}const box=$('#iFazer');if(!box)return;const it=[];
+  if(d){d.gastos.filter(g=>g.ativo!==false&&g.dias!=null&&g.dias<=15).sort((a,b)=>a.dias-b.dias).forEach(g=>it.push({ic:g.dias<0?'🔴':g.dias<=3?'🟠':'🟡',t:g.nome,s:g.dias<0?'venceu há '+(-g.dias)+' dia(s)':g.dias===0?'vence hoje':'vence em '+g.dias+' dia(s) · '+dataBR(g.venc),ir:'gastos'}));
+    d.alertas.forEach(a=>it.push({ic:a.nivel==='critico'?'🔴':'🟠',t:a.titulo,s:a.texto||'',ir:'admin'}))}
+  if(P.aparelhosPend)it.push({ic:'📱',t:P.aparelhosPend+' aparelho(s) esperando liberação',s:'libere ou recuse em Segurança',fn:'ap'});
+  if(FALE&&FALE.novas)it.push({ic:'💬',t:FALE.novas+' mensagem(ns) nova(s)',s:'Fale com o desenvolvedor',ir:'mensagens'});
+  box.innerHTML=it.length?`<div class="fazer">${it.slice(0,8).map(x=>`<button class="fz" ${x.ir?`data-ir="${x.ir}"`:'data-fz="ap"'}><span>${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="ac-seta">›</span></button>`).join('')}</div>`:'<div class="vazio">Nada pendente. 🎉</div>';
+  box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir));box.querySelectorAll('[data-fz]').forEach(b=>b.onclick=()=>telaAparelhos())}
+/* ---------- GR Comércio: comércios em quadros ---------- */
+function painelGR(){setTimeout(carregarComercios,0);
+  return `<p class="sub">A base GR serve para restaurante, pizzaria, lanchonete, açougue, mercearia, padaria, papelaria, loja e pet shop. O tipo é definido <b>dentro do sistema</b> de cada comércio.</p>
+  <div class="cab-sec"><h2 class="g-tit" style="margin:26px 0 0">Comércios</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-ir="usuarios">👥 Clientes e usuários</button><button class="btn pri" data-t="venda">⚡ Venda rápida</button></div></div>
+  <div id="comLista" class="comgrid"><div class="vazio">Carregando os comércios…</div></div>
+  <div class="tst"><span>🧪 Ambiente de teste vazio:</span><button class="btn" data-teste="restaurante">🍽️ Restaurante</button><button class="btn" data-teste="acougue">🛒 Comércio (açougue, mercearia…)</button><button class="btn" data-teste="papelaria">✏️ Papelaria</button></div>
+  ${cartaoApr('gr')}`}
+/* ---------- Ferramentas ---------- */
+function painelFerramentas(){const ativas=P.demos.filter(d=>d.ativa),velhas=P.demos.filter(d=>!d.ativa).slice(0,10),dm=P.sistemas.filter(x=>x.demo);
+  return `<h2 class="g-tit" style="margin-top:6px">GR Comércio</h2><div class="tiles" style="--cor:#d32f2f">
+    ${TILE('venda','⚡','Venda rápida','Cria o comércio, o usuário e envia o acesso')}
+    ${TILE('caixa','🧾','Abrir um caixa','Entra no sistema de um comércio')}
+    ${TILE('cardapio','📖','Cardápio digital','Link e QR code de cada comércio')}
+    ${TILE('garcom','📱','App do garçom','Link e QR code')}
+    ${TILE('chaves','🔑','Chaves de acesso','Teste 7 dias, mensal e anual')}
+    ${TILE('whats','💬','Robô do WhatsApp','Chaves, número e inteligência artificial')}
+    ${TILE('aulas','🎬','Videoaulas','Códigos de acesso e aulas')}
+    ${TILE('kit','🖨️','Kit de impressão','Instalador da impressora térmica')}</div>
+  <h2 class="g-tit">Demonstrações</h2>
+  <div class="tst" style="margin-top:8px"><span>Criar demonstração:</span>${dm.map(x=>`<button class="btn demo" data-demo="${esc(x.id)}"><img src="${esc(x.icone)}" alt="" style="width:20px;height:20px">${esc(x.nome)}</button>`).join('')||'<span class="dica">nenhum sistema com demonstração</span>'}</div>
+  <div class="${ativas.length?'demos':''}" style="margin-top:12px">${ativas.length?ativas.map(linhaDemo).join(''):'<div class="vazio">Nenhuma demonstração ativa.</div>'}</div>
+  ${velhas.length?`<details style="margin-top:12px"><summary class="dica" style="cursor:pointer">Encerradas (${velhas.length})</summary><div class="demos" style="margin-top:8px">${velhas.map(linhaDemo).join('')}</div></details>`:''}`}
+/* ---------- Clientes e usuários: contas da Central (sócios) ---------- */
+async function carregarSocios(){const box=$('#socBox');if(!box)return;let r;try{r=await api('admin/socios')}catch(e){box.innerHTML='<div class="vazio">Não consegui carregar.</div>';return}
+  box.innerHTML=`<div class="usgrid" style="border:0;padding-top:4px;margin-top:6px">${r.socios.map(u=>`<div class="usr"><div><b>${esc(u.nome)}${u.master?' <span class="st info">master</span>':''}</b><small>usuário <code>${esc(u.usuario)}</code> · ${u.ultimo?'último acesso '+quando(u.ultimo):'ainda não entrou'}${u.sessoes?' · <b style="color:var(--ok)">conectado</b>':''}</small></div>
+    ${r.eu_master&&!u.master?`<div class="ln"><span></span><span><button class="lkbtn" data-ssn="${esc(u.usuario)}">Senha nova</button><button class="lkbtn" data-sex="${esc(u.usuario)}" style="color:var(--erro)">Excluir</button></span></div>`:''}</div>`).join('')}
+    ${r.eu_master?`<button class="usr novo-u" id="socNovo"><b>+ Nova conta da Central</b><small>Ex.: o Geraldo</small></button>`:''}</div>`;
+  const mostrar=(t,x)=>modal(`<h2>${t}</h2><p class="dica">Passe para a pessoa. Esta senha <b>não aparece de novo</b>. No primeiro acesso ela pode trocar em “Senha”.</p><label>Endereço<input value="https://central.grsoftware.com.br/" readonly></label><label>Usuário<input value="${esc(x.usuario)}" readonly></label><label>Senha<input value="${esc(x.senha)}" readonly style="font-family:ui-monospace,monospace"></label>
+    <div class="rod"><button class="btn" id="cp">📋 Copiar tudo</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Seu acesso à GR Central:\nhttps://central.grsoftware.com.br/\nUsuário: '+x.usuario+'\nSenha: '+x.senha)}">Enviar no WhatsApp</a><button class="btn pri" id="fx">Pronto</button></div>`,g=>{$('#fx',g).onclick=()=>{fechar();carregarSocios()};
+    $('#cp',g).onclick=async()=>{try{await navigator.clipboard.writeText('https://central.grsoftware.com.br/\nUsuário: '+x.usuario+'\nSenha: '+x.senha);$('#cp',g).textContent='✅ Copiado'}catch(e){}}},{travar:true});
+  const nv=$('#socNovo');if(nv)nv.onclick=()=>modal(`<h2>Nova conta da Central</h2><label>Nome<input id="sn" maxlength="80" placeholder="Ex.: Geraldo José de Almeida Neto"></label><label>Usuário (para entrar)<input id="su" autocapitalize="none" spellcheck="false" placeholder="Ex.: geraldo"></label><p class="dica">A senha é criada pelo sistema e aparece na próxima tela.</p><p class="msg" id="sm"></p>
+    <div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Criar conta</button></div>`,f=>{$('#cn',f).onclick=fechar;
+    $('#ok',f).onclick=async()=>{try{const x=await api('admin/socio',{metodo:'POST',corpo:{acao:'criar',nome:$('#sn',f).value,usuario:$('#su',f).value}});mostrar('Conta criada',x)}catch(e){if(e.message!=='sessao')$('#sm',f).textContent=e.message}}});
+  box.querySelectorAll('[data-ssn]').forEach(b=>b.onclick=()=>modal(`<h2>Senha nova para ${esc(b.dataset.ssn)}?</h2><p class="dica">A senha antiga para de funcionar e a pessoa sai da Central em todos os aparelhos.</p><div class="rod"><button class="btn" id="cn">Voltar</button><button class="btn pri" id="ok">Gerar senha nova</button></div>`,f=>{$('#cn',f).onclick=fechar;
+    $('#ok',f).onclick=async()=>{try{const x=await api('admin/socio',{metodo:'POST',corpo:{acao:'senha',usuario:b.dataset.ssn}});mostrar('Senha nova',x)}catch(e){if(e.message!=='sessao')alertar(e.message)}}}));
+  box.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>modal(`<h2>Excluir a conta ${esc(b.dataset.sex)}?</h2><p class="dica">A pessoa sai da Central na hora e não entra mais.</p><div class="rod"><button class="btn" id="cn">Voltar</button><button class="btn pri" id="ok" style="background:var(--erro);border-color:var(--erro);color:#fff">Excluir</button></div>`,f=>{$('#cn',f).onclick=fechar;
+    $('#ok',f).onclick=async()=>{try{await api('admin/socio',{metodo:'POST',corpo:{acao:'excluir',usuario:b.dataset.sex}});fechar();carregarSocios()}catch(e){if(e.message!=='sessao')alertar(e.message)}}}))}
+/* ---------- Conectados: agora + histórico ---------- */
+let CX_ABA='agora',HX={dia:'',sis:''};
+const LOGO_SIS={camara:'em-camara.png',central:'gr-emblema.webp',rural:'em-rural.png',clinica:'em-clinica.svg',email:'em-email.png',comercio:'em-restaurante.png'};
+const COR_SIS={camara:'#22b8e6',central:'#2563eb',rural:'#3fae4f',clinica:'#6d4fd8',email:'#7a4fd6',comercio:'#d32f2f'};
+function abasConectados(){return `<div class="seg" role="tablist"><button role="tab" data-cxa="agora" aria-selected="${CX_ABA==='agora'}">🟢 Agora</button><button role="tab" data-cxa="hist" aria-selected="${CX_ABA==='hist'}">🕒 Histórico de entradas e saídas</button></div>`}
+function ligarAbasCx(){document.querySelectorAll('[data-cxa]').forEach(b=>b.onclick=()=>{CX_ABA=b.dataset.cxa;clearTimeout(CX_T);$('#painel').innerHTML=painelConectados();ligarAbasCx();CX_ABA==='hist'?carregarHistorico():carregarConectados()})}
+const _pcAnt=painelConectados;
+painelConectados=function(){setTimeout(ligarAbasCx,0);if(CX_ABA!=='hist')return abasConectados()+_pcAnt();
+  if(!HX.dia)HX.dia=new Date(Date.now()-3*3600e3).toISOString().slice(0,10);
+  return abasConectados()+`<div class="cx-barra"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="hxAnt">‹</button><input type="date" id="hxDia" value="${HX.dia}" style="height:42px"><button class="btn" id="hxPro">›</button><button class="btn" id="hxHoje">Hoje</button></div>
+    <div class="chips" id="hxSis"></div></div><div id="hxBox"><div class="vazio">Carregando…</div></div>`};
+async function carregarHistorico(){const box=$('#hxBox');if(!box)return;
+  const mud=d=>{HX.dia=d;carregarHistorico();const i=$('#hxDia');if(i)i.value=d};const soma=n=>{const t=new Date(HX.dia+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+  $('#hxDia').onchange=e=>mud(e.target.value);$('#hxAnt').onclick=()=>mud(soma(-1));$('#hxPro').onclick=()=>mud(soma(1));$('#hxHoje').onclick=()=>mud(new Date(Date.now()-3*3600e3).toISOString().slice(0,10));
+  let r;try{r=await api('conectados/historico?dia='+HX.dia)}catch(e){box.innerHTML='<div class="vazio">Não consegui carregar.</div>';return}
+  const hm=t=>new Date(t*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
+  const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'');
+  const ss=r.sistemas.filter(s=>!HX.sis||s.sistema===HX.sis);
+  $('#hxSis').innerHTML=[['','Todos'],...r.sistemas.map(s=>[s.sistema,s.nome])].map(([k,n])=>`<button class="chip" aria-pressed="${HX.sis===k}" data-hs="${k}">${k?`<img src="${LOGO_SIS[k]||'gr-emblema.webp'}" alt="" style="width:18px;height:18px;vertical-align:-4px;margin-right:4px">`:''}${esc(n)}</button>`).join('');
+  document.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{HX.sis=b.dataset.hs;carregarHistorico()});
+  const tot=ss.reduce((n,s)=>n+s.sessoes.length,0),pes=ss.reduce((n,s)=>n+s.pessoas,0);
+  box.innerHTML=`<div class="cx-tot"><div><b>${pes}</b><small>pessoas entraram</small></div><div><b>${tot}</b><small>entradas no dia</small></div><div><b>${ss.reduce((n,s)=>n+s.sessoes.filter(x=>x.agora).length,0)}</b><small>ainda conectadas</small></div></div>
+  ${ss.length?ss.map(s=>`<section class="hxs" style="--cor:${COR_SIS[s.sistema]||'#5b6676'}"><header><img src="${LOGO_SIS[s.sistema]||'gr-emblema.webp'}" alt=""><div><b>${esc(s.nome)}</b><small>${s.pessoas} pessoa(s) · ${s.sessoes.length} entrada(s)</small></div></header>
+    <table class="tab"><thead><tr><th>Pessoa</th><th>Cliente</th><th>Aparelho</th><th>Entrou</th><th>Saiu</th><th>Tempo</th></tr></thead><tbody>
+    ${s.sessoes.map(x=>`<tr><td><b>${esc(x.nome||x.login||x.uid)}</b>${x.login?`<br><small class="dica">${esc(x.login)}</small>`:''}</td><td>${esc(x.cliente_nome)}</td><td>${esc(x.aparelho||'')}${x.ip?`<br><small class="dica"><code>${esc(x.ip)}</code></small>`:''}</td>
+      <td><b>${hm(x.inicio)}</b></td><td>${x.agora?'<span class="st on" style="margin:0">conectado</span>':hm(x.fim)}</td><td class="dica">${dur(x.minutos)}</td></tr>`).join('')}</tbody></table></section>`).join('')
+    :'<div class="vazio">Ninguém entrou nesse dia (o histórico começou a ser guardado em 02/12/2026).</div>'}
+  <p class="dica">“Saiu” é o último uso antes de ficar mais de 20 minutos parado. Fica guardado por 120 dias.</p>`}
+/* ---------- Gastos e vencimentos: o assessor ---------- */
+async function carregarGastos(){try{ADM.d=await api('admin/resumo')}catch(e){const b=$('#gaBox');if(b&&e.message!=='sessao')b.innerHTML=`<div class="vazio">${esc(e.message)}</div>`;return}desenharGastos()}
+function desenharGastos(){const d=ADM.d,box=$('#gaBox');if(!box)return;
+  const ativos=d.gastos.filter(g=>g.ativo!==false),fila=ativos.filter(g=>g.dias!=null).sort((a,b)=>a.dias-b.dias);
+  const vencidos=fila.filter(g=>g.dias<0),semana=fila.filter(g=>g.dias>=0&&g.dias<=7),mes=fila.filter(g=>g.dias>7&&g.dias<=30);
+  const mesAtual=new Date().toISOString().slice(0,7),pagoMes=d.pagamentos.filter(p=>String(p.data).slice(0,7)===mesAtual).reduce((s,p)=>s+(p.moeda==='USD'?p.valor*d.dolar:p.valor),0);
+  const card=g=>`<div class="gx ${g.dias<0?'venc':g.dias<=3?'urg':''}"><div class="gx-d"><b>${g.dias<0?'Venceu':g.dias===0?'Hoje':g.dias===1?'Amanhã':'Em '+g.dias+' dias'}</b><small>${dataBR(g.venc)}</small></div>
+    <div class="gx-t"><b>${esc(g.nome)}</b><small>${esc(g.fornecedor||'')}${g.pagamento?' · '+esc(g.pagamento):''}</small></div><div class="gx-v"><b>${moeda(g.valor,g.moeda)}</b><small>${PER[g.period]||''}</small></div>
+    <div class="gx-a"><button class="btn pri" data-pagar="${esc(g.id)}">✅ Paguei</button><button class="btn" data-editar="${esc(g.id)}">Editar</button></div></div>`;
+  const grupo=(t,l,vz)=>l.length?`<h3 class="gtit">${t} <span>${l.length}</span></h3>${l.map(card).join('')}`:(vz?`<h3 class="gtit">${t}</h3><p class="dica" style="margin:0 0 10px">${vz}</p>`:'');
+  const cats={};ativos.forEach(g=>(cats[g.categoria||'Outros']=cats[g.categoria||'Outros']||[]).push(g));
+  const pm={};d.pagamentos.forEach(p=>{const k=String(p.data).slice(0,7);(pm[k]=pm[k]||[]).push(p)});
+  const nomeMes=k=>{const [a,m]=k.split('-');return ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+m-1]+' de '+a};
+  box.innerHTML=`<div class="kpis kpis-g">
+    <div class="kpi"><span><small>Custo por mês</small><b>${brl(d.mensal)}</b><small>dólar a ${brl(d.dolar)}</small></span></div>
+    <div class="kpi"><span><small>Custo por ano</small><b>${brl(d.ano)}</b><small>inclui os anuais</small></span></div>
+    <div class="kpi ${vencidos.length?'alerta':''}"><span><small>A pagar em 7 dias</small><b>${vencidos.length+semana.length}</b><small>${vencidos.length?vencidos.length+' vencido(s)':'conta(s)'}</small></span></div>
+    <div class="kpi"><span><small>Pago em ${nomeMes(mesAtual).split(' ')[0]}</small><b>${brl(pagoMes)}</b><small>${d.pagamentos.filter(p=>String(p.data).slice(0,7)===mesAtual).length} pagamento(s)</small></span></div></div>
+  <div class="barra-acao"><button class="btn pri" id="novoG">➕ Novo gasto</button><button class="btn" id="pagAv">💸 Registrar um pagamento</button><button class="btn" id="dolar">💵 Cotação do dólar</button></div>
+  ${d.aws?`<p class="dica">A Amazon (AWS) hoje é paga pelos créditos (restam US$ ${d.aws.creditos_restantes.toFixed(2).replace('.',',')}). Os valores são o preço cheio, para saber quanto vai custar quando os créditos acabarem.</p>`:''}
+  <div class="dois"><section class="bloco"><div class="bloco-c"><div><h3>📌 O que pagar</h3><small>Em ordem de vencimento. Tocou em “Paguei”, o sistema guarda e passa para o próximo vencimento.</small></div></div>
+    ${grupo('🔴 Vencidos',vencidos)}${grupo('🟠 Nos próximos 7 dias',semana,'Nada vence nesta semana.')}${grupo('🟡 Até 30 dias',mes)}
+    ${!fila.length?'<div class="vazio">Cadastre as datas de vencimento para o assessor avisar.</div>':''}</section>
+  <section class="bloco"><div class="bloco-c"><div><h3>🗂️ Todos os gastos</h3><small>Por categoria. ${ativos.length} ativo(s).</small></div></div>
+    ${Object.keys(cats).sort().map(c=>`<h3 class="gtit">${esc(c)}</h3>${cats[c].map(g=>`<button class="gl" data-editar="${esc(g.id)}"><span><b>${esc(g.nome)}</b><small>${esc(g.fornecedor||'')}${g.venc?' · próximo '+dataBR(g.venc):/fatura/.test(g.pagamento||'')?' · vem na fatura':''}</small></span><span><b>${moeda(g.valor,g.moeda)}</b><small>${PER[g.period]||''}</small></span></button>`).join('')}`).join('')||'<div class="vazio">Nenhum gasto cadastrado.</div>'}
+    ${d.gastos.some(g=>g.ativo===false)?`<details><summary class="dica" style="cursor:pointer;margin-top:10px">Desativados (${d.gastos.filter(g=>g.ativo===false).length})</summary>${d.gastos.filter(g=>g.ativo===false).map(g=>`<button class="gl" data-editar="${esc(g.id)}" style="opacity:.6"><span><b>${esc(g.nome)}</b></span><span>${moeda(g.valor,g.moeda)}</span></button>`).join('')}</details>`:''}</section></div>
+  <section class="bloco" style="margin-top:16px"><div class="bloco-c"><div><h3>🧾 Pagamentos feitos</h3><small>Mês a mês, com o total de cada mês.</small></div></div>
+    ${Object.keys(pm).sort().reverse().map(k=>{const l=pm[k],t=l.reduce((s,p)=>s+(p.moeda==='USD'?p.valor*d.dolar:p.valor),0);return `<details ${k===mesAtual?'open':''} class="pmes"><summary><b>${nomeMes(k)}</b><span>${l.length} pagamento(s) · <b>${brl(t)}</b></span></summary>
+      ${l.map(p=>`<div class="pg"><span>${dataBR(p.data)}</span><span><b>${esc(p.nome)}</b><small>${p.obs?esc(p.obs)+' · ':''}por ${esc(p.por)}</small></span><b>${moeda(p.valor,p.moeda)}</b><button class="lkbtn" data-delp="${esc(p.id)}" style="color:var(--erro)">Apagar</button></div>`).join('')}</details>`}).join('')||'<div class="vazio">Nenhum pagamento registrado ainda.</div>'}</section>`;
+  ligarAdmin();const pa=$('#pagAv');if(pa)pa.onclick=()=>{if(!ativos.length)return editarGasto('');modal(`<h2>Qual conta você pagou?</h2><div class="uns">${ativos.map(g=>`<button class="un" data-pg="${esc(g.id)}"><b>${esc(g.nome)}</b><small>${moeda(g.valor,g.moeda)}${g.venc?' · vence '+dataBR(g.venc):''}</small></button>`).join('')}</div><div class="rod"><button class="btn" id="cn">Fechar</button></div>`,f=>{$('#cn',f).onclick=fechar;f.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>pagarGasto(b.dataset.pg))})}}
+/* ---------- Administração ---------- */
+async function carregarAdmin(){try{ADM.d=await api('admin/resumo')}catch(e){const b=$('#admBox');if(b&&e.message!=='sessao')b.innerHTML=`<div class="vazio">${esc(e.message)}</div>`;return}desenharAdmin()}
+
 function linhaDemo(d){
   const fim=d.encerrada?'encerrada em '+quando(d.encerrada):d.ativa?(d.ateSair?'até você sair (no máximo '+quando(d.expira)+')':'termina '+quando(d.expira)):'terminou '+quando(d.expira);
   return `<div class="demo-l"><div><b>${esc(d.cliente||'Sem nome')}</b><span class="st ${d.ativa?'on':'off'}">${d.ativa?'Ativa':'Encerrada'}</span><small>${esc(nomeSist(d.sistema))} · ${fim}</small><small>${d.acessos?d.acessos+' acesso(s), último em '+quando(d.ultimo):'Ainda não foi aberta'} · criada por ${esc(d.criadoPor)}</small></div>
@@ -633,24 +905,34 @@ function avisoAoEntrar(){
 }
 let ADM={aba:'avisos',d:null};
 async function telaAdmin(aba){
-  if(aba)ADM.aba=aba;
-  try{ADM.d=await api('admin/resumo')}catch(e){if(e.message!=='sessao')alertar(e.message);return}
-  desenharAdmin();scrollTo(0,0);
+  if(aba==='sistemas'){irMenu('usuarios');return}
+  if(aba==='gastos'){irMenu('gastos');return}
+  if(!aba&&ABA==='gastos'&&$('#gaBox')){await carregarGastos();return}
+  if(aba)ADM.aba=aba==='mensagens'?'recados':aba;
+  if(ABA!=='admin'||!$('#admBox')){irMenu('admin');return}
+  await carregarAdmin();
 }
+function abaSeguranca(){return `<section class="horta" style="margin-bottom:12px"><div class="hl"><div><b>Aparelhos dos usuários e acessos (IP)</b><span class="st ${P.aparelhosPend?'off susp':'on'}">${P.aparelhosPend?P.aparelhosPend+' aparelho(s) esperando liberação':'nenhum esperando'}</span>
+      <small>Cada usuário dos sistemas pode entrar em até 3 aparelhos. Os 3 primeiros entram sozinhos; um aparelho novo fica esperando você liberar aqui. Cada acesso fica registrado com IP, aparelho e horário.</small></div>
+      <div class="acoes"><button class="btn ${P.aparelhosPend?'demo':''}" id="apBt">Ver aparelhos e acessos</button></div></div></section>
+    <section class="horta" style="margin-bottom:12px"><div class="hl"><div><b>Endereços (IP) bloqueados</b><span class="st ${P.bloqueados?'off susp':'on'}">${P.bloqueados?P.bloqueados+' bloqueado(s) agora':'nenhum agora'}</span>
+      <small>O servidor bloqueia sozinho quem erra senha muitas vezes ou faz acessos demais: 1 hora na 1ª vez, 24 horas na 2ª e 7 dias da 3ª em diante.</small></div>
+      <div class="acoes"><button class="btn" id="segBt">Ver e gerenciar</button></div></div></section>
+    <section class="horta"><div class="hl"><div><b>Termos de uso e “não sou um robô”</b><span class="st on">ligado</span>
+      <small>No primeiro acesso cada pessoa aceita os Termos de uso (fica guardado data, hora, IP e versão). Depois de 2 senhas erradas, o login pede os números da imagem.</small></div>
+      <div class="acoes"><button class="btn" id="tmBt">Ver aceites</button></div></div></section>`}
 function desenharAdmin(){
-  const d=ADM.d,vistos=new Set(d.msgsVistas||[]);
+  const d=ADM.d,box=$('#admBox');if(!box)return;const vistos=new Set(d.msgsVistas||[]);
   const novas=d.mensagens.filter(m=>!vistos.has(m.id)).length,nAv=d.alertas.length+d.vencimentos.length;
-  const voltar='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
-  const abas=[['avisos','Avisos',nAv],['sistemas','Sistemas e clientes',0],['situacao','Situação dos sistemas',0],['gastos','Gastos e vencimentos',0],['mensagens','Mensagens',novas],['aulas','🎬 Videoaulas',0],['historico','Histórico',0]];
-  $('main').innerHTML=`<button class="tbtn" id="volta" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:18px">${voltar}Sistemas</button>
-    <div class="rcab"><div class="selo" style="background:var(--chip);border-color:var(--linha)">${ICADM.replace('<svg','<svg width="28" height="28"')}</div><div><h1 style="margin:0">Administração</h1>
-    <p class="sub">${d.ultima?'Última conferência '+quando(d.ultima)+'.':'O servidor ainda não fez a primeira conferência.'} A próxima é automática em até 10 minutos.</p></div></div>
-    <div class="abas" role="tablist">${abas.map(([k,n,c])=>`<button role="tab" data-aba="${k}" aria-selected="${ADM.aba===k}">${n}${c?`<span class="cont">${c}</span>`:''}</button>`).join('')}</div>
-    <div id="admc">${ADM.aba==='sistemas'?'<div class="vazio">Carregando…</div>':({avisos:abaAvisos,situacao:abaSituacao,gastos:abaGastos,mensagens:abaMensagens,aulas:abaAulas,historico:abaHistorico}[ADM.aba]||abaAvisos)(d)}</div>`;
-  $('#volta').onclick=()=>tela();
-  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{ADM.aba=b.dataset.aba;desenharAdmin()});
-  ligarAdmin();if(ADM.aba==='sistemas')carregarSistemas();
-  if(ADM.aba==='mensagens'&&novas)api('admin/visto',{metodo:'POST',corpo:{ids:d.mensagens.map(m=>m.id)}}).then(()=>{d.msgsVistas=d.mensagens.map(m=>m.id)}).catch(()=>{});
+  const abas=[['avisos','🔔 Avisos',nAv],['situacao','🖥️ Situação dos servidores',0],['seguranca','🛡️ Segurança',P.aparelhosPend||0],['recados','📨 Recados da equipe técnica',novas],['aulas','🎬 Videoaulas',0],['historico','🕘 Histórico',0]];
+  if(!abas.some(a=>a[0]===ADM.aba))ADM.aba='avisos';
+  box.innerHTML=`<p class="sub" style="margin-bottom:12px">${d.ultima?'Última conferência dos servidores '+quando(d.ultima)+'.':'O servidor ainda não fez a primeira conferência.'} A próxima é automática em até 10 minutos.</p>
+    <div class="seg" role="tablist">${abas.map(([k,n,c])=>`<button role="tab" data-aba="${k}" aria-selected="${ADM.aba===k}">${n}${c?`<span class="cont">${c}</span>`:''}</button>`).join('')}</div>
+    <div id="admc2">${({avisos:abaAvisos,situacao:abaSituacao,seguranca:abaSeguranca,recados:abaMensagens,aulas:abaAulas,historico:abaHistorico}[ADM.aba])(d)}</div>`;
+  box.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{ADM.aba=b.dataset.aba;desenharAdmin()});
+  ligarAdmin();const sg=$('#segBt');if(sg)sg.onclick=telaSeguranca;const ap=$('#apBt');if(ap)ap.onclick=()=>telaAparelhos();const tm=$('#tmBt');if(tm)tm.onclick=telaTermos;
+  document.querySelectorAll('#admc2 [data-aulas]').forEach(b=>b.onclick=()=>telaAulas());
+  if(ADM.aba==='recados'&&novas)api('admin/visto',{metodo:'POST',corpo:{ids:d.mensagens.map(m=>m.id)}}).then(()=>{d.msgsVistas=d.mensagens.map(m=>m.id)}).catch(()=>{});
 }
 function botaoConferir(){return `<button class="btn" id="conf">Conferir agora</button>`}
 function abaAvisos(d){
@@ -664,10 +946,10 @@ function abaAvisos(d){
     ${aws?`<h2>Conta da AWS (conferida em ${esc(dataBR(aws.quando))})</h2>${tilesAws(aws)}`:''}`;
 }
 function tilesAws(a){
-  return `<div class="tiles"><div class="tile"><small>Gasto em ${esc(a.mes)}</small><b>US$ ${(a.uso+a.suporte).toFixed(2).replace('.',',')}</b><span>uso ${a.uso.toFixed(2).replace('.',',')} + suporte ${a.suporte.toFixed(2).replace('.',',')}</span></div>
-    <div class="tile"><small>A pagar no cartão</small><b>US$ ${a.a_pagar.toFixed(2).replace('.',',')}</b><span>os créditos cobriram US$ ${a.creditos_usados.toFixed(2).replace('.',',')}</span></div>
-    <div class="tile"><small>Créditos da AWS restantes</small><b>US$ ${a.creditos_restantes.toFixed(2).replace('.',',')}</b><span>duram até ${esc(a.creditos_ate)}</span></div>
-    <div class="tile"><small>Gasto por mês estimado</small><b>US$ ${a.estimativa_mensal.toFixed(0)}</b><span>US$ ${a.estimativa_sem_suporte.toFixed(0)} sem o plano de suporte</span></div></div>
+  return `<div class="tiles"><div class="tile info"><small>Gasto em ${esc(a.mes)}</small><b>US$ ${(a.uso+a.suporte).toFixed(2).replace('.',',')}</b><span>uso ${a.uso.toFixed(2).replace('.',',')} + suporte ${a.suporte.toFixed(2).replace('.',',')}</span></div>
+    <div class="tile info"><small>A pagar no cartão</small><b>US$ ${a.a_pagar.toFixed(2).replace('.',',')}</b><span>os créditos cobriram US$ ${a.creditos_usados.toFixed(2).replace('.',',')}</span></div>
+    <div class="tile info"><small>Créditos da AWS restantes</small><b>US$ ${a.creditos_restantes.toFixed(2).replace('.',',')}</b><span>duram até ${esc(a.creditos_ate)}</span></div>
+    <div class="tile info"><small>Gasto por mês estimado</small><b>US$ ${a.estimativa_mensal.toFixed(0)}</b><span>US$ ${a.estimativa_sem_suporte.toFixed(0)} sem o plano de suporte</span></div></div>
     ${a.obs?`<p class="dica">${esc(a.obs)}</p>`:''}`;
 }
 function abaSituacao(d){
@@ -682,10 +964,10 @@ function abaGastos(d){
   const ativos=d.gastos.filter(g=>g.ativo!==false);
   const prox=ativos.filter(g=>g.dias!=null).sort((a,b)=>a.dias-b.dias)[0];
   const venc=g=>g.dias==null?`<span class="dica">${/fatura/.test(g.pagamento||'')?'vem na fatura':'sem data'}</span>`:`${dataBR(g.venc)}<br><small class="dica">${g.dias<0?'venceu há '+(-g.dias)+' dia(s)':g.dias===0?'vence hoje':'em '+g.dias+' dia(s)'}</small>`;
-  return `<div class="tiles"><div class="tile"><small>Por mês (estimado)</small><b>${brl(d.mensal)}</b><span>dólar a ${brl(d.dolar)}</span></div>
-    <div class="tile"><small>Por ano (estimado)</small><b>${brl(d.ano)}</b><span>inclui os anuais</span></div>
-    <div class="tile"><small>Próximo vencimento</small><b>${prox?dataBR(prox.venc):'—'}</b><span>${prox?esc(prox.nome):'cadastre as datas'}</span></div>
-    <div class="tile"><small>Já pago (registrado aqui)</small><b>${brl(d.pago)}</b><span>${d.pagamentos.length} pagamento(s)</span></div></div>
+  return `<div class="tiles"><div class="tile info"><small>Por mês (estimado)</small><b>${brl(d.mensal)}</b><span>dólar a ${brl(d.dolar)}</span></div>
+    <div class="tile info"><small>Por ano (estimado)</small><b>${brl(d.ano)}</b><span>inclui os anuais</span></div>
+    <div class="tile info"><small>Próximo vencimento</small><b>${prox?dataBR(prox.venc):'—'}</b><span>${prox?esc(prox.nome):'cadastre as datas'}</span></div>
+    <div class="tile info"><small>Já pago (registrado aqui)</small><b>${brl(d.pago)}</b><span>${d.pagamentos.length} pagamento(s)</span></div></div>
     ${d.aws?`<p class="dica">Os gastos da Amazon hoje são pagos pelos créditos da AWS (restam US$ ${d.aws.creditos_restantes.toFixed(2).replace('.',',')}). Os valores abaixo são o preço cheio, para vocês saberem quanto vai custar quando os créditos acabarem.</p>`:''}
     <div class="rodape-acoes" style="gap:8px"><button class="btn" id="dolar">Cotação do dólar</button><button class="btn pri" id="novoG">+ Novo gasto</button></div>
     <div class="horta"><table class="tab gastos"><thead><tr><th>Gasto</th><th>Valor</th><th>Vencimento</th><th></th></tr></thead><tbody>

@@ -600,6 +600,65 @@ def rota(h, metodo):
             if acao == "conectados" and metodo == "GET":
                 import lgpresenca
                 return _resp(h, 200, lgpresenca.lista(nome_cliente=_nomes_clientes(c)))
+            # ---- histórico de entradas e saídas por dia (horário de Brasília), por sistema
+            if acao == "conectados/historico" and metodo == "GET":
+                import lgpresenca
+                import datetime as _dt
+                br = _dt.timezone(_dt.timedelta(hours=-3))
+                try:
+                    d0 = _dt.datetime.strptime(str(q.get("dia") or ""), "%Y-%m-%d").replace(tzinfo=br)
+                except Exception:
+                    d0 = _dt.datetime.now(br).replace(hour=0, minute=0, second=0, microsecond=0)
+                dias = max(1, min(31, int(q.get("dias") or 1) if str(q.get("dias") or "1").isdigit() else 1))
+                ini = d0.timestamp() - (dias - 1) * 86400
+                r = lgpresenca.historico(ini, d0.timestamp() + 86400, str(q.get("sistema") or "")[:20], nome_cliente=_nomes_clientes(c))
+                r["dia"] = d0.strftime("%Y-%m-%d")
+                return _resp(h, 200, r)
+            # ---- contas da própria Central (sócios): só o master cria, troca senha ou exclui (02/12/2026)
+            if acao == "admin/socios" and metodo == "GET":
+                import lgacesso
+                l = []
+                for u in c.execute("SELECT * FROM ct_usuarios ORDER BY criado"):
+                    e = c.execute("SELECT max(quando) m FROM ct_log WHERE por=? AND acao LIKE 'Entrou%'", (u["usuario"],)).fetchone()
+                    n = c.execute("SELECT count(*) n FROM ct_sess WHERE usuario_id=? AND expira>?", (u["id"], time.time())).fetchone()
+                    l.append({"id": u["id"], "usuario": u["usuario"], "nome": u["nome"], "criado": u["criado"], "ultimo": e["m"] if e else None,
+                              "sessoes": n["n"] if n else 0, "master": u["usuario"] in lgacesso.MASTERS, "bloqueado": (u["bloqueio"] or 0) > time.time()})
+                return _resp(h, 200, {"ok": True, "eu_master": s["usuario"] in lgacesso.MASTERS, "socios": l})
+            if acao == "admin/socio" and metodo == "POST":
+                import lgacesso
+                if s["usuario"] not in lgacesso.MASTERS:
+                    return _resp(h, 403, {"ok": False, "erro": "Só o usuário master cria ou muda contas da Central."})
+                op = str(corpo.get("acao") or "")
+                login = re.sub(r"[^a-z0-9._-]", "", str(corpo.get("usuario") or "").strip().lower())[:40]
+                nome = str(corpo.get("nome") or "").strip()[:80]
+                if not login:
+                    return _resp(h, 400, {"ok": False, "erro": "Escreva o usuário (só letras minúsculas, números, ponto ou traço)."})
+                u = c.execute("SELECT * FROM ct_usuarios WHERE usuario=?", (login,)).fetchone()
+                senha = "".join(secrets.choice("abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(12))
+                if op == "criar":
+                    if u:
+                        return _resp(h, 409, {"ok": False, "erro": "Esse usuário já existe. Use “Senha nova”."})
+                    if len(nome) < 2:
+                        return _resp(h, 400, {"ok": False, "erro": "Escreva o nome da pessoa."})
+                    c.execute("INSERT INTO ct_usuarios(id, usuario, nome, senha, criado) VALUES(?,?,?,?,?)",
+                              ("ct-" + login, login, nome, lgapi.hash_senha(senha), time.time()))
+                    _log(c, s["usuario"], "Conta da Central criada", login, ip)
+                    return _resp(h, 200, {"ok": True, "usuario": login, "senha": senha})
+                if not u:
+                    return _resp(h, 404, {"ok": False, "erro": "Usuário não encontrado."})
+                if login in lgacesso.MASTERS or u["id"] == s["id"]:
+                    return _resp(h, 400, {"ok": False, "erro": "A conta master muda a senha em “Senha”, no topo."})
+                if op == "senha":
+                    c.execute("UPDATE ct_usuarios SET senha=?, falhas=0, bloqueio=0 WHERE id=?", (lgapi.hash_senha(senha), u["id"]))
+                    c.execute("DELETE FROM ct_sess WHERE usuario_id=?", (u["id"],))
+                    _log(c, s["usuario"], "Senha nova na conta da Central", login, ip)
+                    return _resp(h, 200, {"ok": True, "usuario": login, "senha": senha})
+                if op == "excluir":
+                    c.execute("DELETE FROM ct_sess WHERE usuario_id=?", (u["id"],))
+                    c.execute("DELETE FROM ct_usuarios WHERE id=?", (u["id"],))
+                    _log(c, s["usuario"], "Conta da Central excluída", login, ip)
+                    return _resp(h, 200, {"ok": True})
+                return _resp(h, 400, {"ok": False, "erro": "Ação inválida."})
             if acao == "seguranca/aparelhos" and metodo == "GET":
                 import lgacesso
                 return _resp(h, 200, lgacesso.aparelhos_lista(lgacesso._db()))

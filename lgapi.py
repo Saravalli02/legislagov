@@ -1672,6 +1672,9 @@ def pode_gravar_valor(camara, chave, u, valor_txt):
 def pode_ler(camara, chave, u, q=None):
     """None = não manda; 'publico' = manda a versão sem dados pessoais; True = manda inteira."""
     q = q or Quem(camara, u)
+    if chave == AUDITORIA:   # registro de ações (auditoria): só o usuário master da GR lê (02/12/2026)
+        import lgacesso
+        return True if q.login in lgacesso.MASTERS else None
     if q.adm:
         return True
     if chave == ALERTAS:

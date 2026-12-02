@@ -431,6 +431,8 @@ input::placeholder,textarea::placeholder {color:#8498b4!important;}
 .admin-card .stat-num, .admin-card .stat-value, .admin-card .count, .comissao-card .count { color:#91c7e8!important; }
 /* tabela de logs sem fundo verde */
 .admin-card .docket tbody tr:hover { background:#141b29!important; }
+
+body.nao-master .so-master,body.nao-master [data-v31="linhaTempo"]{display:none!important}
 </style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 <script src="../assets/boasvindas.js?v=202612012255" defer></script>
@@ -815,14 +817,14 @@ input::placeholder,textarea::placeholder {color:#8498b4!important;}
           <p class="admin-sub">O vínculo municipal é definido no cadastro e não pode ser alterado neste painel.</p>
           <p class="admin-status" id="municipio-status">—</p>
         </div>
-        <div class="admin-card">
+        <div class="admin-card so-master">
           <h2>Resumo da auditoria</h2>
           <p class="admin-sub">Registros de acesso e alterações realizadas pelos usuários.</p>
           <div class="admin-metrics"><div><strong id="admin-log-total">0</strong><span>eventos registrados</span></div><div><strong id="admin-user-total">0</strong><span>usuários cadastrados</span></div></div>
           <button class="btn-secondary" onclick="exportarLogs()">Exportar logs (.json)</button>
         </div>
       </div>
-      <div class="admin-card admin-log-card">
+      <div class="admin-card admin-log-card so-master">
         <div class="admin-log-head"><div><h2>Logs de auditoria</h2><p class="admin-sub">Histórico completo das ações feitas no sistema.</p></div><button class="btn-ghost" onclick="renderAdmin()">Atualizar</button></div>
         <div class="admin-log-table-wrap"><table class="docket admin-log-table" id="admin-logs-table"></table></div>
       </div>
@@ -841,11 +843,11 @@ input::placeholder,textarea::placeholder {color:#8498b4!important;}
           <p class="admin-status" id="api-admin-message">—</p>
         </div>
       </div>
-      <div class="admin-card admin-log-card">
+      <div class="admin-card admin-log-card so-master">
         <div class="admin-log-head"><div><h2>Usuários e configuração</h2><p class="admin-sub">Dados carregados do servidor para o município ativo.</p></div><button class="btn-ghost" onclick="carregarAdministracaoApi()">Atualizar</button></div>
         <div class="admin-log-table-wrap"><table class="docket admin-mini-table" id="api-users-table"></table></div>
       </div>
-      <div class="admin-card admin-log-card">
+      <div class="admin-card admin-log-card so-master">
         <div class="admin-log-head"><div><h2>Unidades e tipos de expediente</h2><p class="admin-sub">Configurações cadastradas no banco municipal.</p></div></div>
         <div class="admin-log-table-wrap"><table class="docket admin-mini-table" id="api-config-table"></table></div>
       </div>
@@ -1910,7 +1912,7 @@ function lgSeed(){let a=lgUsers();let r=a.find(u=>u.usuario.toLowerCase()==='ric
 function lgEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function fazerLogin(ev){ev.preventDefault();let name=document.getElementById('login-email').value.trim().toLowerCase(),pass=document.getElementById('login-senha').value;let user=lgUsers().find(u=>u.usuario.toLowerCase()===name&&u.senha===pass&&u.ativo!==false);if(!user){mostrarErro('login-error','Usuário ou senha incorretos.');return false}esconderErro('login-error');sessionStorage.setItem(LG_SESSION,user.id);iniciarSessao({...user,email:user.usuario});return false}
 async function fazerCadastro(ev){ev.preventDefault();let nome=document.getElementById('reg-nome').value.trim(),usuario=document.getElementById('reg-email').value.trim(),senha=document.getElementById('reg-senha').value,senha2=document.getElementById('reg-senha2').value;if(!nome||!usuario||!senha){mostrarErro('register-error','Informe nome, usuário e senha.');return false}if(senha.length<6){mostrarErro('register-error','Senha precisa ter pelo menos 6 caracteres.');return false}if(senha!==senha2){mostrarErro('register-error','Senhas não coincidem.');return false}let a=lgUsers();if(a.some(u=>u.usuario.toLowerCase()===usuario.toLowerCase())){mostrarErro('register-error','Este usuário já existe.');return false}a.push({id:'usr-'+Date.now(),usuario,nome,senha,cargo:document.getElementById('reg-cargo').value||'Servidor Legislativo',setor:document.getElementById('reg-cargo').value||'',orgao:'cam',municipio:LG_MUNICIPIO,ativo:true});lgSaveUsers(a);setAuthTab('login');document.getElementById('login-email').value=usuario;const ok=document.getElementById('login-success');ok.textContent='Usuário cadastrado para testes. Faça login.';ok.style.display='block';return false}
-function iniciarSessao(user){usuarioAtual=user;municipioAtual=LG_MUNICIPIO;aplicarMunicipio();carregarExpedientes();carregarProtocolos();carregarNotificacoes();if(!(window.LG_SYNC&&LG_SYNC.ativo))registrarLog('Login realizado','Câmara Municipal');/* com servidor, o login já fica registrado lá (com o endereço) */document.getElementById('auth-screen').style.display='none';document.getElementById('app').style.display='grid';document.getElementById('user-avatar').textContent=iniciais(user.nome)||'LG';document.getElementById('user-name').textContent=user.nome;document.getElementById('user-cargo').textContent=user.cargo;document.querySelectorAll('.admin-only').forEach(el=>el.style.display=user.orgao==='ambos'?'flex':'none');renderAll();setMode('cam');lgv14Inicio()}
+function iniciarSessao(user){usuarioAtual=user;try{document.body.classList.toggle('nao-master',String((user&&user.usuario)||'').toLowerCase()!=='ricardo')}catch(e){}municipioAtual=LG_MUNICIPIO;aplicarMunicipio();carregarExpedientes();carregarProtocolos();carregarNotificacoes();if(!(window.LG_SYNC&&LG_SYNC.ativo))registrarLog('Login realizado','Câmara Municipal');/* com servidor, o login já fica registrado lá (com o endereço) */document.getElementById('auth-screen').style.display='none';document.getElementById('app').style.display='grid';document.getElementById('user-avatar').textContent=iniciais(user.nome)||'LG';document.getElementById('user-name').textContent=user.nome;document.getElementById('user-cargo').textContent=user.cargo;document.querySelectorAll('.admin-only').forEach(el=>el.style.display=user.orgao==='ambos'?'flex':'none');renderAll();setMode('cam');lgv14Inicio()}
 async function fazerLogout(){registrarLog('Logout realizado','Saída do sistema');sessionStorage.removeItem(LG_SESSION);usuarioAtual=null;municipioAtual='';document.getElementById('app').style.display='none';document.getElementById('auth-screen').style.display='flex';setAuthTab('login')}
 function setMode(mode){document.getElementById('app').dataset.mode='cam';gotoV('cam','painel')}
 async function iniciarApp(){lgSeed();atualizarCargos();const id=sessionStorage.getItem(LG_SESSION),u=lgUsers().find(x=>x.id===id);if(u){iniciarSessao({...u,email:u.usuario})}else{document.getElementById('auth-screen').style.display='flex';document.getElementById('app').style.display='none'}}

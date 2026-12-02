@@ -715,7 +715,7 @@ class Handler(SimpleHTTPRequestHandler):
                         if mudou:
                             _ok, _a, versao = lgapi.gravar(camara, chave, junto, None, u["usuario"])
                         resp = {"ok": True}
-                        if lgapi.Quem(camara, u).adm:
+                        if lgapi.pode_ler(camara, chave, u) is True:   # só o master recebe o registro
                             resp.update({"versao": versao, "valor": junto})
                         return self._json(200, resp)
                     with lgapi._trava:
