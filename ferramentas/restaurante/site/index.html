@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v89">
+<meta name="lg-versao" content="lg-v90">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -994,6 +994,11 @@ nav#nav button[data-v=historico]{--c:#1fa497}
 nav#nav button[data-v=relatorios]{--c:#3fa34d}
 nav#nav button[data-v=movimento]{--c:#2b8a9e}
 nav#nav button[data-v=cardapio]{--c:#d9a21b}
+.pdf-mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:4px}
+.pdf-mod{display:flex;flex-direction:column;gap:3px;text-align:left;border:2px solid var(--line,#ddd);border-radius:12px;padding:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.pdf-mod.act{border-color:#d9a21b;box-shadow:0 0 0 3px #d9a21b33}.pdf-mod i{display:flex;flex-direction:column;gap:4px;height:58px;border:2px solid;border-radius:6px;padding:7px}
+.pdf-mod s{display:block;height:7px;border-radius:3px;width:85%}.pdf-mod s:first-child{width:55%;height:9px}.pdf-mod small{color:var(--mut);font-size:12px;line-height:1.25}
+
 nav#nav button[data-v=config]{--c:#d6457f}
 nav#nav button{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c))!important;color:#fff!important;border:0!important;border-radius:16px!important;
  box-shadow:0 4px 0 color-mix(in srgb,var(--c) 62%,#000),0 8px 16px #0000004d,inset 0 1px 0 #ffffff40!important;text-shadow:0 1px 1px #0000002e;opacity:.93;font-weight:700!important;
@@ -3298,10 +3303,121 @@ function vCardapio(){const c=cdp(),ps=prodList(),noc=ps.filter(p=>c.ids.includes
   <div><label>Fecha às (aparece “Aberto até…”)</label><input value="${esc(c.fecha||'')}" maxlength="8" placeholder="Ex.: 23h" onchange="salvarCdp({fecha:this.value.trim()})"></div></div>
   <div class="grid2"><div><label>Pedido mínimo R$ (opcional)</label><input inputmode="decimal" value="${c.min?String(c.min).replace('.',','):''}" placeholder="0,00" onchange="salvarCdp({min:Math.max(0,num(this.value))})"></div><div></div></div>
   <label>Aviso no topo do cardápio (opcional)</label><input value="${esc(c.aviso)}" maxlength="140" placeholder="Ex.: Entregamos das 18h às 23h" onchange="salvarCdp({aviso:this.value.trim()})"></div></div>
+  ${cartaoCardapioPdf()}
   <div class="card" style="margin-top:14px"><div class="row"><h3 style="margin:0;flex:1">🍽️ Produtos no cardápio (${noc} de ${ps.length})</h3><button class="btn" onclick="salvarCdp({ids:prodList().map(p=>p.id)})">Mostrar todos</button><button class="btn" onclick="salvarCdp({ids:[]})">Tirar todos</button></div>
   <p style="color:var(--mut)">Ligue os produtos que aparecem para o cliente. Foto, preço e descrição vêm do cadastro: toque em ✏️ para mudar.</p>
   ${ps.length?(()=>{const cc=cats.includes(st.cdpCat)?st.cdpCat:'',lista=cc?ps.filter(p=>(p.cat||'Outros')===cc):ps,PG=pagina('cdp',lista,10);return `<div class="g-abas g-cats" style="margin:8px 0 10px">${['',...cats].map(k=>`<button class="${cc===k?'act':''}" onclick="st.cdpCat='${k}';st.pg_cdp=0;render(true)">${k?esc(k):'Todos'}<em>${k?ps.filter(p=>(p.cat||'Outros')===k).length:ps.length}</em></button>`).join('')}</div><div class="cdp-grid" data-pgk="cdp">${PG.itens.map(p=>`<div class="it cdp-it"><div class="thumb">${p.img?`<img src="${p.img}" alt="">`:c.genericas!==false?`<img src="${fotoGenerica(p.nome,p.cat)}" alt=""><span class="ilu">Ilustração</span>`:'🍽️'}</div><div class="nm"><b>${esc(nomeP(p))}</b><small>${brl(p.preco)}${p.desc?' · '+esc(p.desc):' · sem descrição'}</small><small>${p.img?'📷 Foto do restaurante':c.genericas!==false?'✨ Foto ilustrativa (troque pela sua quando quiser)':'Sem foto'}</small></div>
     <button class="btn" onclick="cdpFoto('${p.id}')">📷 ${p.img?'Trocar foto':'Pôr foto'}</button>${p.img?`<button class="btn" title="Tirar a foto" onclick="mutate('produtos','${p.id}',x=>x?{...x,img:''}:ABORT)">🗑️</button>`:''}<button class="btn" onclick="formProduto('${p.id}')">✏️</button><label class="sw"><input type="checkbox" ${c.ids.includes(p.id)?'checked':''} onchange="cdpTrocar('${p.id}',this.checked)"><i></i></label></div>`).join('')}</div>${PG.pager}`})():'<div class="vazio">Cadastre produtos primeiro em Produtos.</div>'}</div>`}
+/* ======================= CARDÁPIO PARA IMPRIMIR (PDF) =======================
+   Monta o cardápio com os produtos cadastrados, em 4 modelos (restaurante, pizzaria, lanchonete e simples).
+   Abre numa janela própria, pronta para "Imprimir > Salvar como PDF". Nada é alterado nos produtos. */
+const PDF_MODELOS={
+  elegante:{n:'Restaurante',d:'Clássico e elegante, letra com serifa, fundo creme',c:['#fbf7ef','#2b2118','#b08a3e']},
+  pizzaria:{n:'Pizzaria / cantina',d:'Faixa vermelha, verde e branco, títulos fortes',c:['#ffffff','#b3261e','#2e7d32']},
+  lanchonete:{n:'Lanchonete',d:'Amarelo e preto, com fotos e preço em destaque',c:['#fff8e1','#111111','#ffc107']},
+  simples:{n:'Simples (preto e branco)',d:'Econômico para imprimir, letra limpa',c:['#ffffff','#111111','#888888']}};
+const cdpPdf=()=>({modelo:'elegante',fotos:false,desc:true,origem:'cardapio',fora:[],colunas:2,qr:true,...(cdp().pdf||{})});
+function salvarPdfCfg(m){return salvarCdp({pdf:{...cdpPdf(),...m}})}
+const PDF_MIN=new Set(['ou','e','de','da','do','das','dos','com','na','no','nas','nos','em','c/','a','o','ao','para','por','sem']);
+function pdfNome(n,cat){let t=String(n||'').replace(/\s+/g,' ').trim();
+  if(/por[cç]/i.test(cat||''))t=t.replace(/^(1\s+)?por[cç][aã]o\s+de\s+/i,'');
+  t=t.split(' ').map((w,i)=>i&&PDF_MIN.has(w.toLowerCase())?w.toLowerCase():w).join(' ');
+  return t.charAt(0).toUpperCase()+t.slice(1)}
+function pdfDesc(d){let t=String(d||'').replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').replace(/([,;])(?=[A-Za-zÀ-ú])/g,'$1 ').replace(/,\s*,/g,',').trim();if(!t)return '';
+  const le=t.replace(/[^A-Za-zÀ-ú]/g,''),mai=le.replace(/[^A-ZÀ-Þ]/g,'').length;
+  if(le.length&&mai/le.length>.6)t=t.toLowerCase().replace(/(^|[.!?]\s+)([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase());
+  t=t.replace(/\bc\/\s*/gi,'com ').replace(/[\s,]+$/,'');return /[.!?)]$/.test(t)?t:t+'.'}
+function pdfMedida(u,nome){const t=String(u||'').trim();if(!t||/^(unidade|un|und|1 por[cç][aã]o|por[cç][aã]o|copo|dose)$/i.test(t)||/por[cç]/i.test(t)&&!/\d/.test(t))return '';
+  const ds=t.match(/\d+(?:[.,]\d+)?/g)||[];if(ds.length&&ds.every(x=>new RegExp('\\b'+x.replace(/[.,]/,'[.,]')+'\\b').test(nome||'')))return '';if(!ds.length&&semAc(nome||'').includes(semAc(t)))return '';return t.replace(/\bMl\b/g,'ml').replace(/\bGrs?\b/gi,'g')}
+const PDF_FRIO=/\b(ceviche|salada|sushi|sashimi|temaki|joy|carpaccio|tartar|niguiri|uramaki|poke|frios?|gelad[oa]|cru)\b/i;
+const PDF_QUENTE=/\b(hot|frit[oa]s?|chapa|empanad[oa]s?|yakisoba|guioza|gyoza|harumaki|mandu|takoyaki|assad[oa]|grelhad[oa]|quente|bolinho|kibe|pastel|calabresa|isca|batata|picanha|f[ií]gado|ancho)\b/i;
+function pdfTemp(p){const n=p.nome||'';if(PDF_QUENTE.test(n))return 'Quentes';if(PDF_FRIO.test(n))return 'Frias';
+  const d=p.desc||'';if(PDF_QUENTE.test(d))return 'Quentes';if(PDF_FRIO.test(d))return 'Frias';return 'Quentes'}
+const PDF_BEB=[['Cervejas e chopp',/cerveja|heineken|corona|long ?neck|chopp|romarinho|skol|brahma|original|spaten|imp[eé]rio|budweiser|stella|amstel|eisenbahn/i],
+  ['Refrigerantes e águas',/coca|refri|guaran|fanta|sprite|pepsi|[aá]gua|t[oô]nica|cotuba|h2o|soda|schweppes|energ/i],['Sucos',/suco|del ?vall?e|natural/i],
+  ['Vinhos',/vinho/i],['Drinks e destilados',/caipiri|cacha[cç]a|dose|vodka|whisk|gin\b|drink|licor|tequila|rum\b/i]];
+function pdfSub(p,cat){if(/^bebida/i.test(cat)){const f=PDF_BEB.find(([,r])=>r.test(p.nome||''));return f?f[0]:'Outras bebidas'}
+  if(/por[cç]|oriental|petisc|entrada/i.test(cat))return pdfTemp(p);return ''}
+const PDF_ORDEM=['Pratos','Executivos','Porções','Petiscos','Oriental','Pizzas','Esfihas','Pastéis','Lanches','Sobremesas','Doces','Bebidas'];
+function pdfSecoes(){const o=cdpPdf(),c=cdp();let ps=prodList().filter(p=>p&&!p.inativo&&+p.preco>0);
+  if(o.origem==='cardapio'&&c.ids.length)ps=ps.filter(p=>c.ids.includes(p.id));
+  const temOri=ps.some(p=>p.cat==='Oriental');
+  const catDe=p=>{let k=p.cat||'Outros';if(/^bebida/i.test(k)&&/\b(temaki|sushi|hot|por[cç][aã]o|combo)\b/i.test(p.nome||''))k=temOri?'Oriental':'Pratos';return k};
+  const g={};ps.forEach(p=>{const k=catDe(p);if((o.fora||[]).includes(k))return;(g[k]=g[k]||[]).push(p)});
+  const ord=k=>{const i=PDF_ORDEM.indexOf(k);return i<0?PDF_ORDEM.indexOf('Sobremesas')-.5:i};
+  return Object.keys(g).sort((a,b)=>ord(a)-ord(b)||a.localeCompare(b)).map(k=>{const subs={};
+    g[k].forEach(p=>{const s=pdfSub(p,k);(subs[s]=subs[s]||[]).push(p)});
+    const ks=Object.keys(subs),ordS=/^bebida/i.test(k)?PDF_BEB.map(x=>x[0]).concat('Outras bebidas'):['Quentes','Frias',''];
+    ks.sort((a,b)=>ordS.indexOf(a)-ordS.indexOf(b));
+    const titS=s=>s&&ks.length>1?(/^(Quentes|Frias)$/.test(s)?(/por[cç]/i.test(k)?'Porções '+s.toLowerCase():s):s):'';
+    return {cat:k,subs:ks.map(s=>({t:titS(s),itens:subs[s].sort((a,b)=>(+a.preco-+b.preco)||String(a.nome).localeCompare(b.nome))}))}})}
+function pdfTodasCats(){const o=cdpPdf(),c=cdp();let ps=prodList().filter(p=>p&&+p.preco>0);if(o.origem==='cardapio'&&c.ids.length)ps=ps.filter(p=>c.ids.includes(p.id));return [...new Set(ps.map(p=>p.cat||'Outros'))]}
+const PDF_CSS={
+ base:`@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .barra{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#1f2937;color:#fff;font:600 14px system-ui,sans-serif}
+  .barra button{font:600 14px system-ui,sans-serif;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:#fff;color:#111}.barra button.pri{background:#22c55e;color:#fff}.barra small{opacity:.8;font-weight:400}
+  .folha{width:210mm;min-height:297mm;margin:16px auto;padding:13mm 13mm 11mm;box-shadow:0 4px 30px #0003;position:relative}
+  .cols{column-gap:9mm}.cols.c2{column-count:2}.sec{break-inside:auto;margin:0 0 6mm}.sec h2,.sec h3{break-after:avoid}.it{break-inside:avoid;display:flex;gap:3mm;align-items:flex-start;margin:0 0 3.2mm}
+  .it img{width:17mm;height:17mm;object-fit:cover;border-radius:2mm;flex:none}.it .tx{flex:1;min-width:0}.lin{display:flex;gap:3mm;align-items:baseline}.lin b{flex:1}.pr{white-space:nowrap;font-weight:700}
+  .ds{display:block;margin-top:.6mm}.md{font-weight:400}.topo{text-align:center}.topo .lg{width:24mm;height:24mm;object-fit:contain;border-radius:3mm}
+  .rod{margin-top:6mm;padding-top:3mm;display:flex;gap:6mm;align-items:center;justify-content:space-between;font-size:9pt;break-inside:avoid}.rod .qr{display:flex;gap:3mm;align-items:center;text-align:left}.rod .qr div{width:22mm;height:22mm}.rod .qr svg{width:100%;height:100%}
+  @media print{.barra{display:none}.folha{margin:0;box-shadow:none;width:auto;min-height:297mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
+  .cab{break-inside:avoid}
+  @media screen and (max-width:820px){.folha{width:auto;margin:8px;padding:6mm}.cols.c2{column-count:1}}`,
+ elegante:`body{background:#e9e4da;font:10pt/1.35 'Lato',Arial,sans-serif;color:#2b2118}.folha{background:#fbf7ef;border:1.2mm double #b08a3e;outline:4mm solid #fbf7ef}
+  .topo h1{font:600 30pt/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.06em;margin:3mm 0 1mm;text-transform:uppercase}.topo p{margin:.6mm 0;font-size:9pt;color:#6b5a45}
+  .orn{display:flex;align-items:center;gap:3mm;justify-content:center;color:#b08a3e;margin:3mm 0 6mm;font:italic 12pt 'Cormorant Garamond',Georgia,serif}.orn:before,.orn:after{content:'';height:.3mm;width:30mm;background:#b08a3e}
+  .sec h2{font:600 17pt/1 'Cormorant Garamond',Georgia,serif;text-transform:uppercase;letter-spacing:.12em;text-align:center;margin:0 0 1mm;color:#2b2118}
+  .sec h2+.fio{height:.3mm;width:18mm;background:#b08a3e;margin:0 auto 4mm}.sec h3{font:italic 600 12.5pt 'Cormorant Garamond',Georgia,serif;color:#8a6a2c;margin:3mm 0 2mm;text-align:center}
+  .lin b{font:700 11.5pt 'Cormorant Garamond',Georgia,serif}.pr{font:700 11.5pt 'Cormorant Garamond',Georgia,serif;color:#8a6a2c}.ds{font-size:8.6pt;color:#6b5a45;font-style:italic}.md{font-size:8pt;color:#9a8466}
+  .rod{border-top:.3mm solid #b08a3e;color:#6b5a45}
+  .moldura{display:none}@media print{body{background:#fbf7ef}.folha{border:0;outline:0;padding:14mm 15mm 12mm}.moldura{display:block;z-index:3;position:fixed;top:5mm;left:5mm;right:5mm;bottom:5mm;border:1.2mm double #b08a3e}}`,
+ pizzaria:`body{background:#e7e2dc;font:10pt/1.35 'Roboto',Arial,sans-serif;color:#222}.folha{background:#fff;padding-top:0}
+  .faixa{height:3mm;margin:0 -13mm 0;background:linear-gradient(90deg,#2e7d32 33.3%,#fff 33.3% 66.6%,#b3261e 66.6%)}
+  .topo{background:#b3261e;color:#fff;margin:0 -13mm 6mm;padding:6mm 13mm 5mm}.topo h1{font:700 28pt/1 'Oswald',Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:2mm 0 1.5mm}.topo p{margin:.5mm 0;font-size:9pt;opacity:.92}.topo .lg{background:#fff;padding:1.5mm;border-radius:50%}
+  .orn{display:none}.sec h2{display:inline-block;font:700 14pt/1 'Oswald',Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;background:#b3261e;color:#fff;padding:2mm 4mm;border-radius:1.5mm;margin:0 0 3mm}
+  .sec h2+.fio{display:none}.sec h3{font:700 11pt 'Oswald',Impact,sans-serif;text-transform:uppercase;color:#2e7d32;margin:2mm 0 2mm;border-bottom:.4mm solid #2e7d3255;padding-bottom:1mm}
+  .lin b{font-size:10.5pt}.pr{color:#b3261e;font-size:11pt}.ds{font-size:8.6pt;color:#555}.md{font-size:8pt;color:#777}.rod{border-top:.6mm solid #b3261e}@media print{body{background:#fff}}`,
+ lanchonete:`body{background:#d9d3c2;font:10pt/1.3 'Poppins',Arial,sans-serif;color:#111}.folha{background:#fff8e1}
+  .topo{background:#111;color:#fff;margin:-13mm -13mm 6mm;padding:7mm 13mm 6mm;border-bottom:3mm solid #ffc107}.topo h1{font:400 34pt/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.05em;margin:2mm 0 1mm;color:#ffc107}.topo p{margin:.5mm 0;font-size:9pt;opacity:.9}
+  .orn{display:none}.sec h2{font:400 22pt/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.06em;margin:0 0 2.5mm;display:flex;align-items:center;gap:3mm}.sec h2:after{content:'';flex:1;height:1.2mm;background:#ffc107;border-radius:1mm}
+  .sec h2+.fio{display:none}.sec h3{font:600 9.5pt 'Poppins',Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#7a5b00;margin:2mm 0 2mm}
+  .it{background:#fff;border-radius:2.5mm;padding:2.2mm;box-shadow:0 .3mm 0 #0001}.lin b{font-size:10pt;font-weight:600}.pr{background:#ffc107;color:#111;border-radius:1.5mm;padding:.4mm 2mm;font-size:10pt}.ds{font-size:8.2pt;color:#555}.md{font-size:7.8pt;color:#777}
+  .rod{border-top:1mm solid #111}@media print{body{background:#fff8e1}}`,
+ simples:`body{background:#e5e7eb;font:9.6pt/1.35 'Inter',Arial,sans-serif;color:#111}.folha{background:#fff}
+  .topo h1{font:700 22pt/1.1 'Inter',Arial,sans-serif;margin:2mm 0 1mm}.topo p{margin:.4mm 0;font-size:8.8pt;color:#444}.orn{height:.4mm;background:#111;margin:4mm 0 5mm;font-size:0}
+  .sec h2{font:800 11.5pt 'Inter',Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;margin:0 0 1mm}.sec h2+.fio{height:.3mm;background:#bbb;margin:0 0 2.5mm}
+  .sec h3{font:600 9.5pt 'Inter',Arial,sans-serif;color:#555;margin:2mm 0 1.5mm}.lin b{font-weight:600}.pr{font-size:10pt}.ds{font-size:8.3pt;color:#555}.md{font-size:7.8pt;color:#777}.rod{border-top:.3mm solid #111}@media print{body{background:#fff}}`};
+const PDF_FONTES={elegante:'Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Lato:ital,wght@0,400;0,700;1,400',pizzaria:'Oswald:wght@600;700&family=Roboto:wght@400;700',lanchonete:'Bebas+Neue&family=Poppins:wght@400;600;700',simples:'Inter:wght@400;600;700;800'};
+function pdfHtml(){const o=cdpPdf(),c=cdp(),cf=S.config||{},m=PDF_MODELOS[o.modelo]?o.modelo:'elegante',secs=pdfSecoes();
+  const foto=p=>o.fotos&&p.img&&!String(p.img).startsWith('data:image/svg')?`<img src="${p.img}" alt="">`:'';
+  const item=(p,k)=>{const md=pdfMedida(p.unidade,p.nome),ds=o.desc?pdfDesc(p.desc):'';
+    return `<div class="it">${foto(p)}<div class="tx"><div class="lin"><b>${esc(pdfNome(p.nome,k))}${md?` <span class="md">· ${esc(md)}</span>`:''}</b><span class="pr">${brl(p.preco)}</span></div>${ds?`<span class="ds">${esc(ds)}</span>`:''}</div></div>`};
+  const fone=c.whatsapp||cf.fone||'',info=[cf.endereco,fone?(c.whatsapp?'WhatsApp ':'Telefone ')+fone:'',c.horario?c.horario:(c.fecha?'Aberto até '+c.fecha:'')].filter(Boolean);
+  const pedir=[c.tipos.local?'comer no local':'',c.tipos.retirada?'retirada':'',c.tipos.entrega?'entrega':''].filter(Boolean);
+  const nome=cf.razao||'Cardápio';
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cardápio · ${esc(nome)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=${PDF_FONTES[m]}&display=swap" rel="stylesheet">
+  <style>${PDF_CSS.base}${PDF_CSS[m]}</style></head><body>
+  <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="close()">Fechar</button><small>Na janela de impressão, escolha “Salvar como PDF”, papel A4, e ligue “Gráficos de plano de fundo”.</small></div>
+  ${m==='elegante'?'<div class="moldura"></div>':''}<div class="folha">${m==='pizzaria'?'<div class="faixa"></div>':''}<header class="topo">${cf.logo?`<img class="lg" src="${cf.logo}" alt="">`:''}<h1>${esc(nome)}</h1>${info.map(x=>`<p>${esc(x)}</p>`).join('')}${c.aviso?`<p><b>${esc(c.aviso)}</b></p>`:''}</header>
+  <div class="orn">Cardápio</div>
+  <main class="cols ${o.colunas===1?'':'c2'}">${secs.map(s=>`<section class="sec">${s.subs.map((b,i)=>`<div class="cab">${i?'':`<h2>${esc(s.cat)}</h2><div class="fio"></div>`}${b.t?`<h3>${esc(b.t)}</h3>`:''}${b.itens.slice(0,1).map(p=>item(p,s.cat)).join('')}</div>${b.itens.slice(1).map(p=>item(p,s.cat)).join('')}`).join('')}</section>`).join('')||'<p>Nenhum produto para mostrar.</p>'}</main>
+  <footer class="rod"><div>${c.pagamentos.length?`<b>Pagamento:</b> ${esc(c.pagamentos.join(', '))}<br>`:''}${pedir.length?`<b>Atendemos:</b> ${esc(pedir.join(', '))}<br>`:''}<span>Preços em reais, sujeitos a alteração. Atualizado em ${new Date().toLocaleDateString('pt-BR')}.</span></div>
+  ${o.qr?`<div class="qr"><div id="qr"></div><span><b>Peça pelo celular</b><br>aponte a câmera</span></div>`:''}</footer></div>
+  ${o.qr?`<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script><script>try{var q=qrcode(0,'M');q.addData(${JSON.stringify(linkCardapio())});q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){document.querySelector('.qr').remove()}<\/script>`:''}
+  </body></html>`}
+function gerarCardapioPdf(){const w=window.open('','_blank');if(!w)return toast('Libere as janelas (pop-up) deste site para abrir o cardápio.');w.document.open();w.document.write(pdfHtml());w.document.close()}
+function cartaoCardapioPdf(){const o=cdpPdf(),cats=pdfTodasCats();
+  const mod=k=>{const x=PDF_MODELOS[k];return `<button class="pdf-mod ${o.modelo===k?'act':''}" onclick="salvarPdfCfg({modelo:'${k}'${k==='lanchonete'?',fotos:true':''})"><i style="background:${x.c[0]};border-color:${x.c[2]}"><s style="background:${x.c[1]}"></s><s style="background:${x.c[2]}"></s><s style="background:${x.c[2]};width:60%"></s></i><b>${x.n}</b><small>${x.d}</small></button>`};
+  const ck=(k,t)=>`<label class="chk"><input type="checkbox" ${o[k]?'checked':''} onchange="salvarPdfCfg({${k}:this.checked})"><span>${t}</span></label>`;
+  return `<div class="card" style="margin-top:14px"><div class="row" style="flex-wrap:wrap"><h3 style="margin:0;flex:1">🖨️ Cardápio para imprimir (PDF)</h3><button class="btn pri" onclick="gerarCardapioPdf()">📄 Gerar cardápio em PDF</button></div>
+  <p style="color:var(--mut)">Monta o cardápio impresso com os produtos cadastrados, separado por categoria (porções quentes e frias, bebidas por tipo), com preço, medida e descrição. Abre numa janela própria: é só tocar em <b>Imprimir</b> e escolher <b>Salvar como PDF</b>.</p>
+  <label>Modelo</label><div class="pdf-mods">${Object.keys(PDF_MODELOS).map(mod).join('')}</div>
+  <div class="grid2" style="margin-top:10px"><div>${ck('desc','Mostrar a descrição dos produtos')}${ck('fotos','Mostrar as fotos dos produtos')}${ck('qr','QR code para pedir pelo celular')}</div>
+  <div><label class="chk"><input type="checkbox" ${o.origem==='cardapio'?'checked':''} onchange="salvarPdfCfg({origem:this.checked?'cardapio':'todos'})"><span>Só os produtos ligados no cardápio digital</span></label>
+  <label class="chk"><input type="checkbox" ${o.colunas===1?'checked':''} onchange="salvarPdfCfg({colunas:this.checked?1:2})"><span>Uma coluna só (letra maior)</span></label></div></div>
+  ${cats.length?`<label>Categorias no cardápio impresso</label><div class="row" style="flex-wrap:wrap;gap:4px 14px">${cats.map(k=>`<label class="chk"><input type="checkbox" ${(o.fora||[]).includes(k)?'':'checked'} onchange="const f=cdpPdf().fora.filter(x=>x!==${esc(JSON.stringify(k))});if(!this.checked)f.push(${esc(JSON.stringify(k))});salvarPdfCfg({fora:f})"><span>${esc(k)}</span></label>`).join('')}</div>`:''}</div>`}
 /* videoaulas do sistema (quem usa o sistema já tem acesso; as aulas também ficam em grsoftware.com.br/aulas) */
 const AULAS={restaurante:[{t:'Aula 1 · Conhecendo o sistema',d:'Uma volta rápida por todas as telas.',u:'https://cdn.creativeclaw.co/u/73c2a5e0/videos/057362fd-c37f-4d12-bb33-c0847a183600.mp4'}],acougue:[]};
 function cartaoAulas(){const k=ACG?'acougue':'restaurante',ls=AULAS[k]||[],i=Math.min(st.aulaI||0,Math.max(0,ls.length-1)),a=ls[i];
