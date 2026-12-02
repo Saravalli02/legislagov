@@ -36,8 +36,32 @@ def _db():
                 c.execute("INSERT OR IGNORE INTO ct_gastos(id, dados, criado) VALUES(?,?,?)", (g["id"], json.dumps(g, ensure_ascii=False), time.time()))
             c.execute("INSERT OR REPLACE INTO ct_config VALUES('gastos_iniciais', '1')")
             c.execute("INSERT OR IGNORE INTO ct_config VALUES('dolar', '5.55')")
+        _ajustes(c)
         _pronto["ok"] = True
     return c
+
+
+def _ajustes(c):
+    """Ajustes pedidos pelo Ricardo em 02/12/2026: fatura da AWS no débito automático do cartão (sem aviso)
+    e os dois domínios anuais (R$ 40) sem lembrete."""
+    if c.execute("SELECT 1 FROM ct_config WHERE chave='ajuste_20261202'").fetchone():
+        return
+    def mudar(gid, novo, padrao=None):
+        r = c.execute("SELECT dados FROM ct_gastos WHERE id=?", (gid,)).fetchone()
+        g = json.loads(r["dados"]) if r else dict(padrao or {}, id=gid)
+        if not r and not padrao:
+            return
+        g.update(novo)
+        c.execute("INSERT OR REPLACE INTO ct_gastos(id, dados, criado) VALUES(?,?,coalesce((SELECT criado FROM ct_gastos WHERE id=?),?))",
+                  (gid, json.dumps(g, ensure_ascii=False), gid, time.time()))
+    mudar("g-fatura-aws", {"venc": "2027-01-02", "auto": True, "semAviso": True, "pagamento": "Débito automático no cartão de crédito (em reais)",
+                           "obs": "A Amazon fecha a fatura todo dia 2 e cobra sozinha no cartão. Enquanto houver créditos, a fatura vem zerada. Situação atualizada no quadro “Fatura da Amazon”."})
+    dom = {"categoria": "Domínio e DNS", "fornecedor": "Registro.br", "valor": 40.0, "moeda": "BRL", "period": "anual",
+           "pagamento": "Registro.br (renovação anual)", "semAviso": True}
+    mudar("g-dominio", dict(dom, obs="R$ 40 por ano. Sem lembrete: renova no Registro.br."))
+    mudar("g-dominio-gr", dict(dom, obs="R$ 40 por ano. Sem lembrete: renova no Registro.br."),
+          padrao=dict(dom, nome="Domínio grsoftware.com.br", venc=""))
+    c.execute("INSERT OR REPLACE INTO ct_config VALUES('ajuste_20261202', '1')")
 
 
 # ------------------------------------------------------------------ gastos
@@ -103,6 +127,10 @@ def gastos(c):
     pago = sum((float(p.get("valor") or 0) * (cot if p.get("moeda") == "USD" else 1)) for p in pags)
     hoje = dt.date.today()
     for g in lista:
+        if g.get("auto") and g.get("venc"):
+            n = PERIODOS.get(g.get("period"), 1) or 1
+            while dt.date.fromisoformat(g["venc"]) < hoje:
+                g["venc"] = _somar_meses(g["venc"], n)
         g["dias"] = (dt.date.fromisoformat(g["venc"]) - hoje).days if g.get("venc") else None
     lista.sort(key=lambda g: (g.get("ativo", True) is False, g["dias"] if g["dias"] is not None else 9999, g.get("nome", "")))
     return {"gastos": lista, "pagamentos": pags[:200], "dolar": cot, "mensal": round(mensal, 2), "ano": round(ano, 2), "pago": round(pago, 2)}
@@ -284,10 +312,10 @@ def verificar(externos=None):
         pass
     # envio de e-mails
     ses = bool(os.environ.get("LG_SES_CHAVE") and os.environ.get("LG_SES_SEGREDO"))
-    leituras.append(("ses", "Envio de e-mails (SES)", "Serviços", "ok" if ses else "aviso", "ativo" if ses else "sem chave",
-                     "nao-responda@legislagov.com.br" if ses else "“Esqueci a senha” não manda e-mail",
-                     "Envio de e-mails desligado" if not ses else None,
-                     "Falta colocar a chave do SES em /etc/legislagov.env. Sem ela o “Esqueci a senha” e os avisos por e-mail não funcionam." if not ses else None))
+    # desligado de propósito até ter cliente: fica só como informação, sem abrir aviso
+    leituras.append(("ses", "Envio de e-mails (SES)", "Serviços", "ok" if ses else "info", "ativo" if ses else "desligado",
+                     "nao-responda@legislagov.com.br" if ses else "desligado até ter cliente · opções de e-mail em Gastos",
+                     None, None))
     # atualização automática (GitHub → servidor)
     try:
         fh = os.path.join(PASTA, ".git", "FETCH_HEAD")
@@ -329,7 +357,7 @@ def _vencimentos(c):
     """Avisos de pagamento: vence em até 10 dias, ou já venceu."""
     out = []
     for g in gastos(c)["gastos"]:
-        if g.get("ativo", True) is False or g["dias"] is None or g["dias"] > 10:
+        if g.get("ativo", True) is False or g.get("semAviso") or g["dias"] is None or g["dias"] > 10:
             continue
         if not float(g.get("valor") or 0) and g.get("period") != "anual" and not g.get("resumo"):
             continue
@@ -338,7 +366,7 @@ def _vencimentos(c):
         out.append({"id": "v-" + g["id"] + "-" + g.get("venc", ""), "tipo": "vencimento", "nivel": "critico" if g["dias"] <= 2 else "aviso",
                     "titulo": f"{g['nome']}: {quando}", "texto": f"{v} · {g.get('pagamento') or ''} · {dt.date.fromisoformat(g['venc']).strftime('%d/%m/%Y')}", "gasto": g["id"]})
     for g in gastos(c)["gastos"]:
-        if g.get("ativo", True) is not False and g.get("period") == "anual" and not g.get("venc"):
+        if g.get("ativo", True) is not False and not g.get("semAviso") and g.get("period") == "anual" and not g.get("venc"):
             out.append({"id": "sv-" + g["id"], "tipo": "vencimento", "nivel": "aviso", "titulo": f"{g['nome']}: informe o vencimento",
                         "texto": "Sem a data, o sistema não consegue avisar antes de vencer.", "gasto": g["id"]})
     return out
@@ -359,7 +387,7 @@ def resumo(c):
     vistos = json.loads((c.execute("SELECT valor FROM ct_config WHERE chave='msgs_vistas'").fetchone() or {"valor": "[]"})["valor"])
     m = mensagens()
     return {"ok": True, "monitor": mon, "alertas": alertas, "historico": historico, "vencimentos": _vencimentos(c),
-            "ultima": float(ult["valor"]) if ult else None, "mensagens": m.get("mensagens", []), "aws": m.get("aws"), "msgsVistas": vistos, **gastos(c)}
+            "ultima": float(ult["valor"]) if ult else None, "mensagens": m.get("mensagens", []), "aws": m.get("aws"), "emailHosts": m.get("emailHosts"), "msgsVistas": vistos, **gastos(c)}
 
 
 def marcar_visto(c, ids):

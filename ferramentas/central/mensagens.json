@@ -1,24 +1,91 @@
 {
- "atualizado": "2026-11-18T17:40:00-03:00",
+ "atualizado": "2026-12-02T20:30:00-03:00",
  "aws": {
-  "quando": "2026-11-18",
-  "mes": "novembro de 2026 (de 1 a 18)",
-  "uso": 1.11,
-  "suporte": 18.39,
-  "creditos_usados": 19.51,
+  "quando": "2026-12-02",
+  "mes": "dezembro de 2026 (de 1 a 2)",
+  "uso": 2.03,
+  "suporte": 29.0,
+  "creditos_usados": 31.03,
   "a_pagar": 0.0,
-  "creditos_restantes": 140.49,
+  "creditos_restantes": 108.03,
   "estimativa_mensal": 43.0,
   "estimativa_sem_suporte": 14.0,
-  "creditos_ate": "fevereiro de 2027 (com o plano de suporte) ou setembro de 2027 (sem ele)",
-  "obs": "Valores do Cost Explorer da AWS. Os créditos estão cobrindo tudo; a fatura do cartão em novembro deve vir zerada."
+  "creditos_ate": "fevereiro de 2027 (com o plano de suporte) ou julho de 2027 (sem ele)",
+  "pagamento": "Débito automático no cartão de crédito, cobrado em reais pela Amazon AWS Serviços Brasil",
+  "fechamento": "todo dia 2 (a Amazon fecha a fatura do mês anterior e cobra sozinha)",
+  "ultima_fatura": {
+   "mes": "novembro de 2026",
+   "emitida": "2026-12-02",
+   "total_brl": 119.99,
+   "creditos_brl": 119.99,
+   "cobrado_brl": 0.0,
+   "numero": "2945888585"
+  },
+  "proxima_fatura": {
+   "mes": "dezembro de 2026",
+   "data": "2027-01-02",
+   "cobrado_brl": 0.0,
+   "texto": "Deve vir zerada: os créditos cobrem o mês inteiro."
+  },
+  "primeira_cobranca": "Pela conta de hoje, a primeira cobrança de verdade no cartão vem por volta de 2 de abril de 2027 (fatura de março), uns US$ 33 (perto de R$ 190). Sem o plano de suporte, os créditos vão até julho de 2027 e depois a conta fica perto de US$ 14 por mês (uns R$ 80).",
+  "obs": "Valores conferidos na AWS (fatura e Cost Explorer). O plano de suporte (US$ 29/mês) é o maior gasto: sem ele os créditos duram uns 5 meses a mais."
  },
  "mensagens": [
-  {"id": "m-20261118-suporte", "quando": "2026-11-18", "nivel": "aviso", "titulo": "Plano de suporte pago ativo na AWS",
-   "texto": "A conta está no AWS Business Support+, que custa a partir de US$ 29 por mês. Em novembro ele já gastou US$ 18,39 dos créditos. É o maior gasto da conta hoje: sozinho, faz os créditos acabarem uns 7 meses antes. Se vocês não precisam de atendimento técnico da Amazon, voltem para o plano Basic (grátis): Console da AWS > Support > Planos de suporte > Basic. Eu não mudo isso sem vocês pedirem."},
-  {"id": "m-20261118-dominio", "quando": "2026-11-18", "nivel": "aviso", "titulo": "Falta a data de vencimento do domínio",
-   "texto": "O domínio legislagov.com.br (R$ 40 por ano) está na lista de gastos sem data. Entre no Registro.br, veja a data de expiração e coloque em Gastos > Domínio. A partir daí o aviso aparece aqui 10 dias antes."},
-  {"id": "m-20261118-boasvindas", "quando": "2026-11-18", "nivel": "info", "titulo": "Administração ligada",
-   "texto": "A cada 10 minutos o servidor confere disco, memória, banco de dados, cópias, cadeados (HTTPS) e se cada sistema está no ar. Quando algo sai do normal, aparece aqui e no aviso ao entrar na Central; quando volta ao normal, o aviso fecha sozinho. Os gastos da AWS eu atualizo aqui quando conferir a conta."}
- ]
+  {
+   "id": "m-20261118-suporte",
+   "quando": "2026-11-18",
+   "nivel": "aviso",
+   "titulo": "Plano de suporte pago ativo na AWS",
+   "texto": "A conta está no AWS Business Support+, que custa a partir de US$ 29 por mês. Em novembro ele já gastou US$ 18,39 dos créditos. É o maior gasto da conta hoje: sozinho, faz os créditos acabarem uns 7 meses antes. Se vocês não precisam de atendimento técnico da Amazon, voltem para o plano Basic (grátis): Console da AWS > Support > Planos de suporte > Basic. Eu não mudo isso sem vocês pedirem."
+  },
+  {
+   "id": "m-20261118-boasvindas",
+   "quando": "2026-11-18",
+   "nivel": "info",
+   "titulo": "Administração ligada",
+   "texto": "A cada 10 minutos o servidor confere disco, memória, banco de dados, cópias, cadeados (HTTPS) e se cada sistema está no ar. Quando algo sai do normal, aparece aqui e no aviso ao entrar na Central; quando volta ao normal, o aviso fecha sozinho. Os gastos da AWS eu atualizo aqui quando conferir a conta."
+  }
+ ],
+ "emailHosts": {
+  "quando": "2026-12-02",
+  "texto": "Para quando um cliente (prefeitura, câmara, comércio) quiser e-mail com o próprio domínio. Preços de entrada por caixa, por mês, no plano anual; podem mudar.",
+  "lista": [
+   {
+    "nome": "Hostinger Mail",
+    "preco": "a partir de R$ 2,49/mês (promoção; preço cheio R$ 11,99)",
+    "obs": "Mais barato. Bom para comércio.",
+    "url": "https://www.hostinger.com/br/email-profissional"
+   },
+   {
+    "nome": "KingHost Email Pro",
+    "preco": "a partir de R$ 3,99/mês (10 GB)",
+    "obs": "Empresa brasileira (grupo Locaweb), preço fixo em reais, emite nota.",
+    "url": "https://king.host"
+   },
+   {
+    "nome": "Zoho Mail",
+    "preco": "grátis até 5 contas · Lite a partir de R$ 5/mês",
+    "obs": "Barato e bom; cobra em reais.",
+    "url": "https://www.zoho.com/pt-br/mail/"
+   },
+   {
+    "nome": "Locaweb Email Go",
+    "preco": "a partir de R$ 9,98/mês (10 GB)",
+    "obs": "A mais conhecida no Brasil; boa para prefeituras (nota fiscal e suporte em português 24h).",
+    "url": "https://www.locaweb.com.br/solucoes-de-email/email-go"
+   },
+   {
+    "nome": "Microsoft 365 Business Basic",
+    "preco": "R$ 33,40/usuário/mês (Exchange só e-mail: R$ 22,90)",
+    "obs": "Outlook + Teams + 1 TB. Muito usado em órgãos públicos.",
+    "url": "https://www.microsoft.com/pt-br/microsoft-365/business/microsoft-365-business-basic"
+   },
+   {
+    "nome": "Google Workspace Starter",
+    "preco": "R$ 32,72/usuário/mês na promoção (depois R$ 40,90)",
+    "obs": "Gmail com o domínio, Drive e Meet. O mais completo.",
+    "url": "https://workspace.google.com/intl/pt-BR/business/"
+   }
+  ]
+ }
 }

@@ -304,7 +304,7 @@ button.kpi{cursor:pointer}button.kpi:hover{border-color:var(--cor)}
 .gx-v{grid-area:v;text-align:right;display:flex;flex-direction:column}.gx-v b{font-size:15px;white-space:nowrap}.gx-v small{color:var(--sub);font-size:11.5px}
 .gx-a{grid-area:a;display:flex;gap:8px;justify-content:flex-end}.gx-a .btn{min-height:36px}
 .gl{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linha);background:transparent;padding:9px 4px;cursor:pointer;color:inherit;font:inherit}
-.gl:hover{background:var(--chip)}.gl span{display:flex;flex-direction:column;min-width:0}.gl span:last-child{text-align:right;white-space:nowrap}.gl b{font-size:14px;color:var(--forte)}.gl small{color:var(--sub);font-size:12px}
+a.gl{text-decoration:none}.gl.eh span:last-child{white-space:normal;max-width:48%}.gl:hover{background:var(--chip)}.gl span{display:flex;flex-direction:column;min-width:0}.gl span:last-child{text-align:right;white-space:nowrap}.gl b{font-size:14px;color:var(--forte)}.gl small{color:var(--sub);font-size:12px}
 .pmes{border:1px solid var(--linha);border-radius:12px;padding:0 12px;margin-bottom:8px;background:var(--papel2)}.pmes summary{display:flex;justify-content:space-between;gap:10px;padding:11px 0;cursor:pointer;list-style:none}.pmes summary::-webkit-details-marker{display:none}
 .pg{display:grid;grid-template-columns:84px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--linha);font-size:14px}.pg small{display:block;color:var(--sub);font-size:12px}
 @media(max-width:640px){.gx{grid-template-columns:70px minmax(0,1fr);grid-template-areas:"d t" "d v" "a a"}.gx-v{text-align:left}.pg{grid-template-columns:70px minmax(0,1fr)}}
@@ -702,7 +702,7 @@ function desenharGastos(){const d=ADM.d,box=$('#gaBox');if(!box)return;
   const mesAtual=new Date().toISOString().slice(0,7),pagoMes=d.pagamentos.filter(p=>String(p.data).slice(0,7)===mesAtual).reduce((s,p)=>s+(p.moeda==='USD'?p.valor*d.dolar:p.valor),0);
   const card=g=>`<div class="gx ${g.dias<0?'venc':g.dias<=3?'urg':''}"><div class="gx-d"><b>${g.dias<0?'Venceu':g.dias===0?'Hoje':g.dias===1?'Amanhã':'Em '+g.dias+' dias'}</b><small>${dataBR(g.venc)}</small></div>
     <div class="gx-t"><b>${esc(g.nome)}</b><small>${esc(g.fornecedor||'')}${g.pagamento?' · '+esc(g.pagamento):''}</small></div><div class="gx-v"><b>${moeda(g.valor,g.moeda)}</b><small>${PER[g.period]||''}</small></div>
-    <div class="gx-a"><button class="btn pri" data-pagar="${esc(g.id)}">✅ Paguei</button><button class="btn" data-editar="${esc(g.id)}">Editar</button></div></div>`;
+    <div class="gx-a">${g.auto?'<span class="dica">Cobrança automática</span>':`<button class="btn pri" data-pagar="${esc(g.id)}">✅ Paguei</button>`}<button class="btn" data-editar="${esc(g.id)}">Editar</button></div></div>`;
   const grupo=(t,l,vz)=>l.length?`<h3 class="gtit">${t} <span>${l.length}</span></h3>${l.map(card).join('')}`:(vz?`<h3 class="gtit">${t}</h3><p class="dica" style="margin:0 0 10px">${vz}</p>`:'');
   const cats={};ativos.forEach(g=>(cats[g.categoria||'Outros']=cats[g.categoria||'Outros']||[]).push(g));
   const pm={};d.pagamentos.forEach(p=>{const k=String(p.data).slice(0,7);(pm[k]=pm[k]||[]).push(p)});
@@ -713,17 +713,29 @@ function desenharGastos(){const d=ADM.d,box=$('#gaBox');if(!box)return;
     <div class="kpi ${vencidos.length?'alerta':''}"><span><small>A pagar em 7 dias</small><b>${vencidos.length+semana.length}</b><small>${vencidos.length?vencidos.length+' vencido(s)':'conta(s)'}</small></span></div>
     <div class="kpi"><span><small>Pago em ${nomeMes(mesAtual).split(' ')[0]}</small><b>${brl(pagoMes)}</b><small>${d.pagamentos.filter(p=>String(p.data).slice(0,7)===mesAtual).length} pagamento(s)</small></span></div></div>
   <div class="barra-acao"><button class="btn pri" id="novoG">➕ Novo gasto</button><button class="btn" id="pagAv">💸 Registrar um pagamento</button><button class="btn" id="dolar">💵 Cotação do dólar</button></div>
-  ${d.aws?`<p class="dica">A Amazon (AWS) hoje é paga pelos créditos (restam US$ ${d.aws.creditos_restantes.toFixed(2).replace('.',',')}). Os valores são o preço cheio, para saber quanto vai custar quando os créditos acabarem.</p>`:''}
+  ${blocoFaturaAws(d.aws)}
   <div class="dois"><section class="bloco"><div class="bloco-c"><div><h3>📌 O que pagar</h3><small>Em ordem de vencimento. Tocou em “Paguei”, o sistema guarda e passa para o próximo vencimento.</small></div></div>
     ${grupo('🔴 Vencidos',vencidos)}${grupo('🟠 Nos próximos 7 dias',semana,'Nada vence nesta semana.')}${grupo('🟡 Até 30 dias',mes)}
     ${!fila.length?'<div class="vazio">Cadastre as datas de vencimento para o assessor avisar.</div>':''}</section>
   <section class="bloco"><div class="bloco-c"><div><h3>🗂️ Todos os gastos</h3><small>Por categoria. ${ativos.length} ativo(s).</small></div></div>
     ${Object.keys(cats).sort().map(c=>`<h3 class="gtit">${esc(c)}</h3>${cats[c].map(g=>`<button class="gl" data-editar="${esc(g.id)}"><span><b>${esc(g.nome)}</b><small>${esc(g.fornecedor||'')}${g.venc?' · próximo '+dataBR(g.venc):/fatura/.test(g.pagamento||'')?' · vem na fatura':''}</small></span><span><b>${moeda(g.valor,g.moeda)}</b><small>${PER[g.period]||''}</small></span></button>`).join('')}`).join('')||'<div class="vazio">Nenhum gasto cadastrado.</div>'}
     ${d.gastos.some(g=>g.ativo===false)?`<details><summary class="dica" style="cursor:pointer;margin-top:10px">Desativados (${d.gastos.filter(g=>g.ativo===false).length})</summary>${d.gastos.filter(g=>g.ativo===false).map(g=>`<button class="gl" data-editar="${esc(g.id)}" style="opacity:.6"><span><b>${esc(g.nome)}</b></span><span>${moeda(g.valor,g.moeda)}</span></button>`).join('')}</details>`:''}</section></div>
+  ${blocoEmailHosts(d.emailHosts)}
   <section class="bloco" style="margin-top:16px"><div class="bloco-c"><div><h3>🧾 Pagamentos feitos</h3><small>Mês a mês, com o total de cada mês.</small></div></div>
     ${Object.keys(pm).sort().reverse().map(k=>{const l=pm[k],t=l.reduce((s,p)=>s+(p.moeda==='USD'?p.valor*d.dolar:p.valor),0);return `<details ${k===mesAtual?'open':''} class="pmes"><summary><b>${nomeMes(k)}</b><span>${l.length} pagamento(s) · <b>${brl(t)}</b></span></summary>
       ${l.map(p=>`<div class="pg"><span>${dataBR(p.data)}</span><span><b>${esc(p.nome)}</b><small>${p.obs?esc(p.obs)+' · ':''}por ${esc(p.por)}</small></span><b>${moeda(p.valor,p.moeda)}</b><button class="lkbtn" data-delp="${esc(p.id)}" style="color:var(--erro)">Apagar</button></div>`).join('')}</details>`}).join('')||'<div class="vazio">Nenhum pagamento registrado ainda.</div>'}</section>`;
   ligarAdmin();const pa=$('#pagAv');if(pa)pa.onclick=()=>{if(!ativos.length)return editarGasto('');modal(`<h2>Qual conta você pagou?</h2><div class="uns">${ativos.map(g=>`<button class="un" data-pg="${esc(g.id)}"><b>${esc(g.nome)}</b><small>${moeda(g.valor,g.moeda)}${g.venc?' · vence '+dataBR(g.venc):''}</small></button>`).join('')}</div><div class="rod"><button class="btn" id="cn">Fechar</button></div>`,f=>{$('#cn',f).onclick=fechar;f.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>pagarGasto(b.dataset.pg))})}}
+function blocoFaturaAws(a){if(!a)return '';const usd=v=>'US$ '+Number(v||0).toFixed(2).replace('.',','),u=a.ultima_fatura||{},p=a.proxima_fatura||{};
+  return `<section class="bloco" style="margin-bottom:16px"><div class="bloco-c"><div><h3>🧾 Fatura da Amazon (AWS)</h3><small>Conferido em ${dataBR(a.quando)} · ${esc(a.pagamento||'cartão de crédito')}</small></div></div>
+  <div class="kpis kpis-g">
+    <div class="kpi"><span><small>Última fatura (${esc(u.mes||'')})</small><b>${brl(u.cobrado_brl||0)}</b><small>${u.total_brl?brl(u.total_brl)+' pagos pelos créditos':''}</small></span></div>
+    <div class="kpi"><span><small>Próxima cobrança</small><b>${brl(p.cobrado_brl||0)}</b><small>${p.data?'em '+dataBR(p.data)+' · automática':'automática'}</small></span></div>
+    <div class="kpi"><span><small>Créditos que restam</small><b>${usd(a.creditos_restantes)}</b><small>duram até ${esc((a.creditos_ate||'').split(' (')[0])}</small></span></div>
+    <div class="kpi"><span><small>Gasto deste mês</small><b>${usd((a.uso||0)+(a.suporte||0))}</b><small>${esc(a.mes||'')}</small></span></div></div>
+  <p class="dica">${esc(a.primeira_cobranca||'')}${a.fechamento?' A fatura fecha '+esc(a.fechamento)+'.':''}</p>${a.obs?`<p class="dica">${esc(a.obs)}</p>`:''}</section>`}
+function blocoEmailHosts(e){if(!e||!e.lista)return '';
+  return `<section class="bloco" style="margin-top:16px"><details><summary style="cursor:pointer"><b>📧 E-mail profissional para clientes</b> <small class="dica">· envio de e-mails desligado até ter cliente · opções e preços (conferidos em ${dataBR(e.quando)})</small></summary>
+  <p class="dica">${esc(e.texto||'')}</p>${e.lista.map(h=>`<a class="gl eh" href="${esc(h.url)}" target="_blank" rel="noopener"><span><b>${esc(h.nome)}</b><small>${esc(h.obs||'')}</small></span><span><b>${esc(h.preco)}</b><small>abrir o site ↗</small></span></a>`).join('')}</details></section>`}
 /* ---------- Administração ---------- */
 async function carregarAdmin(){try{ADM.d=await api('admin/resumo')}catch(e){const b=$('#admBox');if(b&&e.message!=='sessao')b.innerHTML=`<div class="vazio">${esc(e.message)}</div>`;return}desenharAdmin()}
 
