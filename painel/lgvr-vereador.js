@@ -320,6 +320,7 @@
   };
   /* ações refeitas por quem autoriza uma assinatura à mão (lgs-assinatura.js): recebem tudo pelos argumentos */
   const ACOES = window.LG_ACOES = window.LG_ACOES || {};
+  const quemFaz = () => { try { return (typeof usuarioAtual !== 'undefined' && usuarioAtual && (usuarioAtual.nome || usuarioAtual.usuario)) || ''; } catch (e) { return ''; } };
   const achaP = id => { const p = listaProt().find(x => x.id === id); if (!p) throw new Error('matéria não encontrada'); return p; };
   const achaV = id => { const v = verPorId(id); if (!v) throw new Error('vereador não encontrado'); return v; };
   const notaAut = ass => ass && ass.autorizacao ? [{ date: agoraTL(), label: `Assinatura à mão conferida e autorizada por ${ass.autorizacao.por}` }] : [];
@@ -330,7 +331,8 @@
       if (listaProt().some(x => x.id === pid)) throw new Error('esta propositura já foi protocolada');
       const ano = new Date().getFullYear(), n = proximoNumero(g.tipo, ano);
       const p = { id: pid, numero: `${g.tipo} ${n}/${ano}`, full: `${g.tipo}-${ano}-${n.padStart(5, '0')}`, autor: 'Ver. ' + v.nome + ((g.coautores || []).length ? ' e outros' : ''), ementa: g.ementa, unidade: 'Gabinete do Vereador ' + v.nome, comissao: '', status: 'protocolado', data: hojeBR(), docs: [T.nome + '.pdf'],
-        timeline: [{ date: agoraTL(), label: `${T.nome} ${comoAss(ass)} por ${v.nome} (${ass.manual ? 'motivo: ' + ass.motivo : ass.metodo})` }, ...notaAut(ass), { date: agoraTL(), label: `Protocolado automaticamente: ${g.tipo} ${n}/${ano}` }, { date: agoraTL(), label: 'Encaminhado ao Presidente para despacho' }],
+        timeline: [{ date: agoraTL(), label: `${T.nome} ${comoAss(ass)} por ${v.nome} (${ass.manual ? 'motivo: ' + ass.motivo : ass.metodo})` }, ...notaAut(ass), { date: agoraTL(), label: `Protocolado automaticamente: ${g.tipo} ${n}/${ano}${quemFaz() ? ' — por ' + quemFaz() : ''}` }, { date: agoraTL(), label: 'Encaminhado ao Presidente para despacho' }],
+        protocoladoPor: quemFaz() || v.nome, protocoladoEm: new Date().toISOString(),
         origem: 'portal-vereador', tipo: g.tipo, tipoNome: T.nome, texto: g.texto, justificativa: g.justificativa, autorId: v.id, coautores: g.coautores || [], assinaturas: [ass] };
       const enc = (g.encaminhar || []).filter(Boolean);
       if (enc.length) { p.encaminhadoPara = enc; p.timeline.push({ date: agoraTL(), label: `Encaminhado também para: ${enc.join(', ')}` }); }
@@ -353,11 +355,20 @@
   };
 
   /* ---- detalhe / andamento ---- */
+  /* quem protocolou e quando: a hora e o usuário gravados pelo servidor (não dependem do relógio do computador) */
+  window.lgQuemProtocolou = function (p) {
+    if (!p) return '';
+    const iso = p.registradoEm || p.protocoladoEm; const d = iso ? new Date(iso) : null;
+    const quando = d && !isNaN(d) ? d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : (p.data || '');
+    let quem = p.protocoladoPor || '';
+    if (!quem && p.registradoPor) { try { const u = (typeof lgUsers === 'function' ? lgUsers() : []).find(x => String(x.usuario || '').toLowerCase() === String(p.registradoPor).toLowerCase()); quem = u ? (u.nome || u.usuario) : p.registradoPor; } catch (e) { quem = p.registradoPor; } }
+    return quando ? `Protocolado em ${quando}${quem ? ' por ' + quem : ''}` : '';
+  };
   window.lgvrVer = function (id) {
     const p = listaProt().find(x => x.id === id); if (!p) return; const a = atual(); const c = comp();
     const minha = a && ehMinha(p, a.v); const falta = a && (p.coautores || []).includes(a.v.id) && !(p.assinaturas || []).some(s => s.vereadorId === a.v.id);
     UI().abrirModal(`<div class="lgt-form"><div class="lgt-modal-cab"><h2 id="lgt-modal-t">${esc(p.numero)} ${tag(p)}</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
-      <div class="lgvr-det"><p class="lgvr-tipo-l">${esc(p.tipoNome || TIPOS[tipoDe(p)].nome)} · ${esc(p.autor || '')}</p><h3>${esc(p.ementa)}</h3>
+      <div class="lgvr-det"><p class="lgvr-tipo-l">${esc(p.tipoNome || TIPOS[tipoDe(p)].nome)} · ${esc(p.autor || '')}</p><h3>${esc(p.ementa)}</h3>${lgQuemProtocolou(p) ? `<p class="lgvr-tipo-l">${esc(lgQuemProtocolou(p))}</p>` : ''}
         ${p.texto ? `<details ${minha ? '' : 'open'}><summary>Texto da propositura</summary><div class="lgvr-texto">${esc(p.texto).replace(/\n/g, '<br>')}</div></details>` : ''}
         ${(p.assinaturas || []).length ? `<h4>Assinaturas</h4><ul class="lgvr-ass">${p.assinaturas.map(s => `<li>${ic('assinar')}<span><b>${esc(s.nome)}</b><small>${new Date(s.data).toLocaleString('pt-BR')} · ${esc(s.metodo)}${s.certificado ? ' · certificado: ' + esc(s.certificado) : ''}${s.emissor ? ' · ' + esc(s.emissor) : ''}${s.conferencia && s.conferencia.nomeConfere === false ? ' · nome confirmado manualmente' : ''}</small></span></li>`).join('')}${(p.coautores || []).filter(id => !(p.assinaturas || []).some(s => s.vereadorId === id)).map(id => `<li class="pend">${ic('assinar')}<span><b>${esc(verPorId(id)?.completo || '')}</b><small>Coautor · assinatura pendente</small></span></li>`).join('')}</ul>` : ''}
         ${window.lgcmResumo ? lgcmResumo(p) : ''}

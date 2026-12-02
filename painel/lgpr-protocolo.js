@@ -57,6 +57,30 @@
     return { vence: vence.toISOString(), desde: ini.toISOString(), dias, cor, com: r.to, cfg: { nome: 'Prazo do protocolo', quem: r.to },
       txt: resta < 0 ? `vencido há ${Math.max(1, -dias)} dia(s)` : dias <= 0 ? 'vence hoje' : dias === 1 ? 'vence amanhã' : `vence em ${dias} dias (${dBR(r.prazo)})` };
   }
+  /* ---- para quem vai: setor e, se quiser, uma pessoa; e o pedido de "marcar como recebido" ---- */
+  const lc = x => String(x || '').trim().toLocaleLowerCase('pt-BR');
+  const pessoas = () => { try { return (window.lgtUsuariosLista ? lgtUsuariosLista() : []).filter(u => u && u.usuario); } catch (e) { return []; } };
+  const doSetor = (u, setor) => { try { return !!window.lgSetoresDe && lgSetoresDe(u).some(x => lc(x) === lc(setor)); } catch (e) { return false; } };
+  function opcPessoas(setor, sel) {
+    const l = pessoas().sort((a, b) => String(a.nome || a.usuario).localeCompare(String(b.nome || b.usuario), 'pt-BR'));
+    const op = u => `<option value="${esc(u.usuario)}" ${lc(u.usuario) === lc(sel) ? 'selected' : ''}>${esc(u.nome || u.usuario)}${u.cargo ? ' — ' + esc(u.cargo) : ''}</option>`;
+    const d = l.filter(u => doSetor(u, setor)), o = l.filter(u => !doSetor(u, setor));
+    return `<option value="">Qualquer pessoa do setor</option>${d.length ? `<optgroup label="Do setor ${esc(setor)}">${d.map(op).join('')}</optgroup>` : ''}${o.length ? `<optgroup label="Outras pessoas">${o.map(op).join('')}</optgroup>` : ''}`;
+  }
+  const campoPessoa = (id, setor, sel) => `<div class="lgpr-2col lgpr-quem"><label>Pessoa (opcional)<select id="${id}">${opcPessoas(setor, sel)}</select></label>
+    <label class="lgpr-check"><input type="checkbox" id="${id}-rec"> <span>Pedir que marque <b>Recebido</b> quando o documento chegar</span></label></div>`;
+  function ligarPessoa(id, selSetor) { const s = $(selSetor), p = $('#' + id); if (s && p) s.addEventListener('change', () => { p.innerHTML = opcPessoas(s.value, p.value); }); }
+  function lerPessoa(id) { const p = $('#' + id); const login = p ? p.value : ''; const u = login ? pessoas().find(x => lc(x.usuario) === lc(login)) : null; return { login: u ? u.usuario : '', nome: u ? (u.nome || u.usuario) : '', recibo: !!($('#' + id + '-rec') || {}).checked }; }
+  const comQuem = r => (r.to || '—') + (r.toPessoa ? ' — ' + r.toPessoa : '');
+  // quem pode marcar "Recebido": a pessoa indicada; sem pessoa, quem é do setor; e o administrador
+  function possoReceber(r) {
+    const rec = r && r.recebimento; const me = eu(); if (!rec || !me) return false;
+    if (rec.login) return lc(rec.login) === lc(me.usuario) || (window.lgPerfil && lgPerfil(me) === 'adm');
+    return doSetor(me, rec.setor) || (window.lgPerfil && lgPerfil(me) === 'adm');
+  }
+  const chipRec = r => r.recebimento && r.status !== 'concluido' ? `<span class="lgav-chip c-amarelo lgpr-chip-rec">Aguardando recebimento</span>` : '';
+  window.lgprAguardandoRecebimento = () => registros().filter(r => r.recebimento && r.status !== 'concluido');
+  window.lgprDestino = r => r.toLogin ? ['u:' + r.toLogin] : ['setor:' + r.to];
   const chipPrazo = pz => pz ? `<span class="lgav-chip c-${pz.cor}">${ic('prazo')}${esc(pz.txt)}</span>` : '';
   window.lgprSemaforo = semaforo;
   window.lgprComPrazo = () => registros().map(r => ({ r, pz: semaforo(r) })).filter(x => x.pz);
@@ -115,7 +139,7 @@
       if (filtro.st === 'reservado' && !['reservado', 'rascunho'].includes(r.status)) return false;
       if (filtro.tipo && r.type !== filtro.tipo) return false;
       if (filtro.ano && String(r.year) !== filtro.ano) return false;
-      if (q && ![numero(r), r.subject, r.description, r.from, r.to, r.pessoa, r.user].join(' ').toLowerCase().includes(q)) return false;
+      if (q && ![numero(r), r.subject, r.description, r.from, r.to, r.toPessoa, r.pessoa, r.user].join(' ').toLowerCase().includes(q)) return false;
       return true;
     });
     const n = s => todos.filter(r => s.includes(r.status)).length;
@@ -150,12 +174,12 @@
   function linha(r) {
     const [st, cls] = ST[r.status] || ['—', 'res'];
     const anexos = (r.anexos || []).length + (r.fileName && !(r.anexos || []).length ? 1 : 0);
-    const onde = r.status === 'concluido' ? 'Concluído' : (r.to ? 'Com: ' + r.to : '');
+    const onde = r.status === 'concluido' ? 'Concluído' : (r.to ? 'Com: ' + comQuem(r) : '');
     return `<li><button type="button" class="lgpr-item" onclick="lgprVer('${esc(r.id)}')">
       <span class="lgpr-num">${esc(r.type)} <b>${esc(r.number)}</b></span>
       <span class="lgpr-assunto">${esc(r.subject)}</span>
-      <span class="lgpr-meta">${esc(r.pessoa || r.from || '')}${r.to ? ' → ' + esc(r.to) : ''} · ${esc(quando(r.createdAt))}${anexos ? ` · ${anexos} anexo(s)` : ''}</span>
-      <span class="lgpr-st ${cls}">${st}</span>${onde && r.status !== 'concluido' ? `<span class="lgpr-onde">${esc(onde)}</span>` : ''}${chipPrazo(semaforo(r))}</button></li>`;
+      <span class="lgpr-meta">${esc(r.pessoa || r.from || '')}${r.to ? ' → ' + esc(r.to) : ''} · ${esc(quando(r.registradoEm || r.createdAt))} · por ${esc(r.user || '—')}${anexos ? ` · ${anexos} anexo(s)` : ''}</span>
+      <span class="lgpr-st ${cls}">${st}</span>${onde && r.status !== 'concluido' ? `<span class="lgpr-onde">${esc(onde)}</span>` : ''}${semaforo(r) || chipRec(r) ? `<span class="lgpr-chips-it">${chipPrazo(semaforo(r))}${chipRec(r)}</span>` : ''}</button></li>`;
   }
 
   /* ================= protocolar ================= */
@@ -176,8 +200,9 @@
         <fieldset><legend>2. De onde veio e para quem vai?</legend>
           <div class="lgpr-2col">
             <label>Veio de<select name="from"><option value="${FORA}">Pessoa ou órgão de fora</option>${opc(res ? res.from : '')}</select></label>
-            <label>Vai para<select name="to">${opc(res ? res.to : 'Secretaria')}</select></label>
+            <label>Vai para<select name="to" id="lgpr-to-novo">${opc(res ? res.to : 'Secretaria')}</select></label>
           </div>
+          ${campoPessoa('lgpr-ps-novo', res ? res.to : 'Secretaria', '')}
           ${campoPrazo('lgpr-pz-novo')}
           <label class="lgpr-pessoa">Nome de quem trouxe ou enviou<input name="pessoa" maxlength="120" autocomplete="off" placeholder="Ex.: Maria Aparecida, Prefeitura Municipal, Sabesp"></label>
           <label class="lgpr-pessoa">Telefone ou e-mail para retorno (opcional)<input name="contato" maxlength="120" autocomplete="off" inputmode="email"></label>
@@ -206,7 +231,7 @@
     const tipoOutro = () => { const t = f.querySelector('input[name=tipo]:checked'); $('.lgpr-outro', f).hidden = !(t && t.value === 'Outro'); };
     f.from.onchange = quemFora; f.querySelectorAll('input[name=tipo]').forEach(i => i.onchange = tipoOutro);
     if (res && res.from) f.from.value = res.from;
-    quemFora(); tipoOutro(); ligarPrazo('lgpr-pz-novo');
+    quemFora(); tipoOutro(); ligarPrazo('lgpr-pz-novo'); ligarPessoa('lgpr-ps-novo', '#lgpr-to-novo');
     const anexar = async files => {
       for (const file of files) {
         if (file.size > 10 * 1024 * 1024) { aviso(file.name + ': o limite é 10 MB.', 'erro'); continue; }
@@ -227,6 +252,7 @@
       if (fora && !pessoa) { erro.textContent = 'Escreva o nome de quem trouxe ou enviou o documento.'; f.pessoa.focus(); return; }
       if (!subject) { erro.textContent = 'Escreva o assunto.'; f.subject.focus(); return; }
       let prazo = ''; try { prazo = lerPrazo('lgpr-pz-novo'); } catch (x) { erro.textContent = x.message; return; }
+      const ps = lerPessoa('lgpr-ps-novo');
       const bt = $('#lgpr-ok'); bt.disabled = true; bt.textContent = 'Protocolando…';
       try {
         const ano = res ? res.year : (+(f.ano && f.ano.value) || new Date().getFullYear());
@@ -240,16 +266,18 @@
           anexos: novos.slice(), fileName: novos[0] ? novos[0].nome : '', user: meuNome(), antigo: !!manual,
           login: (eu() && eu().usuario) || '', cargo: (eu() && (eu().cargo || eu().setor)) || '',
           prazo, prazoDesde: prazo ? new Date().toISOString() : '',
+          toPessoa: ps.nome, toLogin: ps.login,
+          recebimento: ps.recibo ? { setor: f.to.value, pessoa: ps.nome, login: ps.login, desde: new Date().toISOString() } : null,
         };
         let r;
         if (res) {
-          r = atualizar(res.id, x => { Object.assign(x, base, { createdAt: x.createdAt }); x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Protocolado', para: base.to, ...(prazo ? { prazo } : {}) }]); });
+          r = atualizar(res.id, x => { Object.assign(x, base, { createdAt: x.createdAt }); x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Protocolado', para: base.to, ...(ps.nome ? { pessoa: ps.nome } : {}), ...(ps.recibo ? { pedeRecibo: true } : {}), ...(prazo ? { prazo } : {}) }]); });
         } else {
-          r = { id: 'n' + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: agora, ...base, andamento: [{ em: agora, por: meuNome(), acao: manual ? 'Registro de documento antigo' : 'Protocolado', para: base.to, ...(prazo ? { prazo } : {}) }] };
+          r = { id: 'n' + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: agora, ...base, andamento: [{ em: agora, por: meuNome(), acao: manual ? 'Registro de documento antigo' : 'Protocolado', para: base.to, ...(ps.nome ? { pessoa: ps.nome } : {}), ...(ps.recibo ? { pedeRecibo: true } : {}), ...(prazo ? { prazo } : {}) }] };
           const l = registros(); l.push(r); if (!gravar(l)) throw new Error('Não foi possível gravar.');
         }
         if (!r) throw new Error('Não foi possível gravar.');
-        try { window.lgv10Notify && lgv10Notify('setor:' + r.to, 'Novo protocolo para ' + r.to, numero(r) + ' • ' + r.subject + ' • por ' + meuNome() + (r.prazo ? ' • prazo até ' + dBR(r.prazo) : ''), 'protocolo:' + r.id); } catch (e) { }
+        try { window.lgv10Notify && lgv10Notify(r.toLogin || ('setor:' + r.to), 'Novo protocolo para ' + comQuem(r), numero(r) + ' • ' + r.subject + ' • por ' + meuNome() + (r.prazo ? ' • prazo até ' + dBR(r.prazo) : '') + (r.recebimento ? ' • marque Recebido quando chegar' : ''), 'protocolo:' + r.id); } catch (e) { }
         try { window.registrarLog && registrarLog('Protocolo', numero(r) + ' — ' + r.subject); } catch (e) { }
         if (/^projeto de lei$/i.test(r.type)) paraTramitacao(r);
         sucesso(r);
@@ -273,10 +301,10 @@
     } catch (e) { console.warn('protocolo → tramitação', e); }
   }
   function sucesso(r) {
-    aviso(`${r.type} nº ${r.number} protocolado e enviado para ${r.to}.`, 'ok', /^projeto de lei$/i.test(r.type) ? 'Projeto de lei protocolado com sucesso' : 'Protocolo realizado com sucesso');
+    aviso(`${r.type} nº ${r.number} protocolado e enviado para ${comQuem(r)}.`, 'ok', /^projeto de lei$/i.test(r.type) ? 'Projeto de lei protocolado com sucesso' : 'Protocolo realizado com sucesso');
     UI().abrirModal(`<div class="lgt-form lgpr-feito"><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Protocolado</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
       <div class="lgpr-selo" role="status"><span>${esc(r.type)}</span><b>${esc(r.number)}</b><small>${esc(quando(r.createdAt))}</small></div>
-      <p class="lgt-p" style="text-align:center;padding:0 22px">${esc(r.subject)}<br>Enviado para <b>${esc(r.to)}</b>${r.prazo ? `, com prazo até <b>${esc(dBR(r.prazo))}</b>` : ''}. ${/^projeto de lei$/i.test(r.type) ? 'Também entrou na caixa de matérias da Câmara.' : ''}</p>
+      <p class="lgt-p" style="text-align:center;padding:0 22px">${esc(r.subject)}<br>Enviado para <b>${esc(comQuem(r))}</b>${r.prazo ? `, com prazo até <b>${esc(dBR(r.prazo))}</b>` : ''}. ${/^projeto de lei$/i.test(r.type) ? 'Também entrou na caixa de matérias da Câmara.' : ''}</p>
       <div class="lgt-modal-rod lgpr-rod3"><button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprNovo()">Protocolar outro</button><button type="button" class="lgt-btn primario" onclick="lgtFechar();lgprVer('${esc(r.id)}')">Ver protocolo</button></div></div>`);
   }
 
@@ -296,19 +324,21 @@
           <div><dt>Protocolado em</dt><dd>${esc(quando(r.registradoEm || r.createdAt))}</dd></div>
           <div><dt>Por</dt><dd>${esc(r.user || '—')}</dd></div>
           <div><dt>Veio de</dt><dd>${esc(r.pessoa ? r.pessoa + ' (fora da Câmara)' : (r.from || '—'))}${r.contato ? '<br><small>' + esc(r.contato) + '</small>' : ''}</dd></div>
-          <div><dt>Está com</dt><dd>${esc(r.status === 'concluido' ? 'Concluído' : (r.to || '—'))}</dd></div>
+          <div><dt>Está com</dt><dd>${esc(r.status === 'concluido' ? 'Concluído' : comQuem(r))}</dd></div>
           ${r.prazo && r.status !== 'concluido' ? `<div><dt>Prazo</dt><dd>até ${esc(dBR(r.prazo))} ${chipPrazo(semaforo(r))}</dd></div>` : ''}
         </dl>
+        ${r.recebimento && r.status !== 'concluido' ? `<div class="lgpr-receber" role="status"><span><b>Aguardando recebimento</b> por ${esc(r.recebimento.pessoa || r.recebimento.setor)} desde ${esc(quando(r.recebimento.desde))}.</span>${!ro && possoReceber(r) ? `<button type="button" class="lgt-btn primario" onclick="lgprReceber('${esc(r.id)}')">Marcar como recebido</button>` : ''}</div>` : ''}
         ${r.description ? `<p class="lgpr-desc">${esc(r.description).replace(/\n/g, '<br>')}</p>` : ''}
         ${reservado ? '' : `<p class="lgpr-trava">${ic('cadeado')}<span><b>Protocolo travado.</b> ${r.registradoEm ? 'Registrado no servidor em ' + esc(quando(r.registradoEm)) + '. ' : ''}Número, data, assunto, quem apresentou e anexos não podem ser alterados nem apagados. Correções entram como andamento.</span></p>`}
         <h3>Anexos</h3>
         <ul class="lgpr-anexos">${anexos.map(a => `<li><a href="${esc(a.url)}" target="_blank" rel="noopener" download="${esc(a.nome)}">${esc(a.nome)}</a></li>`).join('')}${antigo}${!anexos.length && !antigo ? '<li class="lgpr-dica">Nenhum anexo.</li>' : ''}</ul>
         <label class="lgt-btn lgpr-mais-anexo" ${ro ? 'hidden' : ''}>Anexar arquivo<input type="file" id="lgpr-add" multiple accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.jpg,.jpeg,.png,image/*" hidden></label>
         <h3>Andamento</h3>
-        <ol class="lgpr-and">${and.map(a => `<li><b>${esc(a.acao)}</b>${a.para ? ' → ' + esc(a.para) : ''}${a.prazo ? ` <small class="lgpr-pz">prazo até ${esc(dBR(a.prazo))}</small>` : ''}<small>${esc(quando(a.em))} · ${esc(a.por || '')}</small>${a.nota ? `<span>${esc(a.nota)}</span>` : ''}</li>`).join('')}</ol>
+        <ol class="lgpr-and">${and.map(a => `<li><b>${esc(a.acao)}</b>${a.para ? ' → ' + esc(a.para) + (a.pessoa ? ' — ' + esc(a.pessoa) : '') : ''}${a.pedeRecibo ? ' <small class="lgpr-pz">pediu confirmação de recebimento</small>' : ''}${a.prazo ? ` <small class="lgpr-pz">prazo até ${esc(dBR(a.prazo))}</small>` : ''}<small>${esc(quando(a.servidorEm || a.em))} · ${esc(a.por || '')}${a.login ? ' (' + esc(a.login) + ')' : ''}</small>${a.nota ? `<span>${esc(a.nota)}</span>` : ''}</li>`).join('')}</ol>
         ${reservado || ro ? '' : `<div class="lgpr-encaminhar" ${r.status === 'concluido' ? 'hidden' : ''}>
           <h3>Encaminhar ou concluir</h3>
           <label>Para<select id="lgpr-para">${setores().map(s => `<option ${s === r.to ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+          ${campoPessoa('lgpr-ps', r.to, '')}
           ${campoPrazo('lgpr-pz')}
           <label>Observação (opcional)<input id="lgpr-nota" maxlength="300" placeholder="Ex.: Para análise e resposta"></label>
           <button type="button" class="lgt-btn lgpr-corrigir" onclick="lgprMover('${esc(r.id)}','corrigir')">Registrar correção</button>
@@ -319,7 +349,7 @@
         : r.status === 'concluido' ? `<button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprMover('${esc(r.id)}','reabrir')">Reabrir</button>`
         : `<button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprMover('${esc(r.id)}','concluir')">Concluir</button><button type="button" class="lgt-btn primario" onclick="lgprMover('${esc(r.id)}','encaminhar')">Encaminhar</button>`}
       </div></div>`);
-    ligarPrazo('lgpr-pz');
+    ligarPrazo('lgpr-pz'); ligarPessoa('lgpr-ps', '#lgpr-para');
     const add = $('#lgpr-add');
     if (add) add.onchange = async e => {
       const files = [...e.target.files]; const lista = [];
@@ -332,18 +362,32 @@
   window.lgprMover = function (id, acao) {
     const para = $('#lgpr-para')?.value, nota = ($('#lgpr-nota')?.value || '').trim(), agora = new Date().toISOString();
     let prazo = ''; if (acao === 'encaminhar') { try { prazo = lerPrazo('lgpr-pz'); } catch (x) { aviso(x.message, 'erro', 'Não encaminhado'); return; } }
+    const ps = acao === 'encaminhar' ? lerPessoa('lgpr-ps') : { login: '', nome: '', recibo: false };
     if (acao === 'corrigir' && !nota) { aviso('Escreva na observação o que está errado e qual é a informação certa. O registro original continua como está.', 'erro', 'Correção não registrada'); $('#lgpr-nota')?.focus(); return; }
     const r = atualizar(id, x => {
-      if (acao === 'encaminhar') { x.to = para; x.status = 'encaminhado'; x.prazo = prazo; x.prazoDesde = prazo ? agora : ''; x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Encaminhado', para, nota, ...(prazo ? { prazo } : {}) }]); }
-      if (acao === 'concluir') { x.status = 'concluido'; x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Concluído', nota }]); }
+      if (acao === 'encaminhar') { x.to = para; x.toPessoa = ps.nome; x.toLogin = ps.login; x.status = 'encaminhado'; x.prazo = prazo; x.prazoDesde = prazo ? agora : '';
+        x.recebimento = ps.recibo ? { setor: para, pessoa: ps.nome, login: ps.login, desde: agora } : null;
+        x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Encaminhado', para, ...(ps.nome ? { pessoa: ps.nome } : {}), ...(ps.recibo ? { pedeRecibo: true } : {}), nota, ...(prazo ? { prazo } : {}) }]); }
+      if (acao === 'concluir') { x.status = 'concluido'; x.recebimento = null; x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Concluído', nota }]); }
       if (acao === 'corrigir') { x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Correção registrada', nota }]); }
       if (acao === 'reabrir') { x.status = 'registrado'; x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Reaberto', para: x.to }]); }
     });
     if (!r) return;
-    if (acao === 'encaminhar') { try { window.lgv10Notify && lgv10Notify('setor:' + para, 'Protocolo encaminhado para ' + para, numero(r) + ' • ' + r.subject + (prazo ? ' • prazo até ' + dBR(prazo) : '') + (nota ? ' • ' + nota : ''), 'protocolo:' + r.id); } catch (e) { } }
-    try { window.registrarLog && registrarLog('Protocolo ' + ({ encaminhar: 'encaminhado', concluir: 'concluído', corrigir: 'corrigido', reabrir: 'reaberto' }[acao] || acao), numero(r) + (acao === 'encaminhar' ? ' → ' + para + (prazo ? ' (prazo até ' + dBR(prazo) + ')' : '') : '')); } catch (e) { }
-    aviso(acao === 'encaminhar' ? 'Encaminhado para ' + para + (prazo ? ', prazo até ' + dBR(prazo) : '') + '.' : acao === 'concluir' ? 'Protocolo concluído.' : acao === 'corrigir' ? 'Correção registrada no andamento. O registro original foi mantido.' : 'Protocolo reaberto.');
+    if (acao === 'encaminhar') { try { window.lgv10Notify && lgv10Notify(ps.login || ('setor:' + para), 'Protocolo encaminhado para ' + comQuem(r), numero(r) + ' • ' + r.subject + ' • por ' + meuNome() + (prazo ? ' • prazo até ' + dBR(prazo) : '') + (ps.recibo ? ' • marque Recebido quando chegar' : '') + (nota ? ' • ' + nota : ''), 'protocolo:' + r.id); } catch (e) { } }
+    try { window.registrarLog && registrarLog('Protocolo ' + ({ encaminhar: 'encaminhado', concluir: 'concluído', corrigir: 'corrigido', reabrir: 'reaberto' }[acao] || acao), numero(r) + (acao === 'encaminhar' ? ' → ' + comQuem(r) + (prazo ? ' (prazo até ' + dBR(prazo) + ')' : '') : '')); } catch (e) { }
+    aviso(acao === 'encaminhar' ? 'Encaminhado para ' + comQuem(r) + (prazo ? ', prazo até ' + dBR(prazo) : '') + '.' : acao === 'concluir' ? 'Protocolo concluído.' : acao === 'corrigir' ? 'Correção registrada no andamento. O registro original foi mantido.' : 'Protocolo reaberto.');
     lgprVer(id); desenhar();
+  };
+
+  window.lgprReceber = function (id) {
+    const r0 = registros().find(x => x.id === id); if (!r0 || !r0.recebimento) return;
+    if (!possoReceber(r0)) { aviso('Só ' + (r0.recebimento.pessoa || 'quem é do setor ' + r0.recebimento.setor) + ' pode marcar como recebido.', 'erro'); return; }
+    const agora = new Date().toISOString(), pedido = r0.recebimento;
+    const r = atualizar(id, x => { x.recebimento = null; x.recebidoEm = agora; x.recebidoPor = meuNome(); x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Recebido', para: x.to, ...(x.toPessoa ? { pessoa: x.toPessoa } : {}) }]); });
+    if (!r) return;
+    try { const quem = (r.andamento || []).slice().reverse().find(a => a.pedeRecibo); const login = quem && pessoas().find(u => lc(u.nome || u.usuario) === lc(quem.por)); window.lgv10Notify && lgv10Notify(login ? login.usuario : 'setor:' + (r.from || 'Protocolo'), 'Protocolo recebido: ' + numero(r), r.subject + ' • recebido por ' + meuNome() + ' (' + (pedido.pessoa || pedido.setor) + ') em ' + quando(agora), 'protocolo:' + r.id); } catch (e) { }
+    try { window.registrarLog && registrarLog('Protocolo recebido', numero(r) + ' — por ' + meuNome()); } catch (e) { }
+    aviso('Recebimento registrado com data e hora.', 'ok'); lgprVer(id); desenhar();
   };
 
   /* ================= reservar número ================= */
@@ -413,7 +457,7 @@
       ['Data e hora', dataHora],
       ['Assunto', r.subject || '—', 3],
       ['Apresentado por', (r.pessoa || r.from || '—') + (r.contato ? ' — ' + r.contato : ''), 2],
-      ['Encaminhado para', r.to || '—'],
+      ['Encaminhado para', comQuem(r)],
       ['Anexos', anexos.length ? anexos.length + ' — ' + anexos.join('; ') : 'Nenhum', 2],
       ['Protocolado por', (r.user || '—') + (r.login ? ` (usuário: ${r.login})` : '') + (r.cargo ? ` — ${r.cargo}` : ''), 2],
     ];
@@ -493,10 +537,10 @@
   window.lgprRelacao = function () {
     const l = registros().filter(r => (!filtro.tipo || r.type === filtro.tipo) && (!filtro.ano || String(r.year) === filtro.ano)).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
     janela('Relação de protocolos', `<div class="cab"><div><h1>Câmara Municipal de ${esc(municipio())}</h1><div class="p">Relação de protocolos${filtro.tipo ? ' — ' + esc(filtro.tipo) : ''}${filtro.ano ? ' — ' + esc(filtro.ano) : ''} · emitida em ${esc(quando(new Date().toISOString()))}</div></div></div>
-      <table><thead><tr><th>Número</th><th>Data</th><th>Assunto</th><th>De → Para</th><th>Situação</th></tr></thead><tbody>${l.map(r => `<tr><td>${esc(numero(r))}</td><td>${esc(quando(r.createdAt))}</td><td>${esc(r.subject)}</td><td>${esc(r.pessoa || r.from || '')} → ${esc(r.to || '')}</td><td>${esc((ST[r.status] || ['—'])[0])}</td></tr>`).join('') || '<tr><td colspan="5">Nenhum protocolo.</td></tr>'}</tbody></table>`);
+      <table><thead><tr><th>Número</th><th>Data</th><th>Assunto</th><th>De → Para</th><th>Protocolado por</th><th>Situação</th></tr></thead><tbody>${l.map(r => `<tr><td>${esc(numero(r))}</td><td>${esc(quando(r.registradoEm || r.createdAt))}</td><td>${esc(r.subject)}</td><td>${esc(r.pessoa || r.from || '')} → ${esc(comQuem(r))}</td><td>${esc(r.user || '')}</td><td>${esc((ST[r.status] || ['—'])[0])}</td></tr>`).join('') || '<tr><td colspan="6">Nenhum protocolo.</td></tr>'}</tbody></table>`);
   };
   window.lgprPlanilha = function () {
-    const campos = [['Número', r => numero(r)], ['Tipo', r => r.type], ['Ano', r => r.year], ['Data', r => quando(r.createdAt)], ['Assunto', r => r.subject], ['Veio de', r => r.pessoa || r.from], ['Contato', r => r.contato], ['Está com', r => r.to], ['Situação', r => (ST[r.status] || ['—'])[0]], ['Protocolado por', r => r.user], ['Anexos', r => (r.anexos || []).map(a => a.nome).join(' | ')]];
+    const campos = [['Número', r => numero(r)], ['Tipo', r => r.type], ['Ano', r => r.year], ['Data', r => quando(r.createdAt)], ['Assunto', r => r.subject], ['Veio de', r => r.pessoa || r.from], ['Contato', r => r.contato], ['Está com', r => r.to], ['Pessoa', r => r.toPessoa], ['Situação', r => (ST[r.status] || ['—'])[0] + (r.recebimento && r.status !== 'concluido' ? ' (aguardando recebimento)' : '')], ['Recebido por', r => r.recebidoPor ? r.recebidoPor + ' em ' + quando(r.recebidoEm) : ''], ['Protocolado por', r => r.user], ['Usuário', r => r.login], ['Registrado no servidor', r => r.registradoEm ? quando(r.registradoEm) : ''], ['Anexos', r => (r.anexos || []).map(a => a.nome).join(' | ')]];
     const csv = '﻿' + campos.map(c => c[0]).join(';') + '\r\n' + registros().map(r => campos.map(c => '"' + String(c[1](r) ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'protocolos.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
@@ -582,6 +626,11 @@
   .lgpr-encaminhar{display:flex;flex-direction:column;gap:8px}.lgpr-encaminhar label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
   .lgpr-encaminhar select,.lgpr-encaminhar input{height:44px;border-radius:9px;border:1px solid var(--lg28-stroke);padding:0 10px;font-size:15px;background:var(--lg28-panel);color:var(--lg28-ink)}
   .lgpr-mais-anexo{align-self:flex-start}
+  .lgpr-form [hidden],.lgpr-det [hidden]{display:none!important}
+  .lgpr-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-weight:500;align-self:end;padding-bottom:10px}.lgpr-check input{width:20px;height:20px;flex:none;margin:0}
+  .lgpr-receber{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin:2px 0 0;padding:10px 12px;border-radius:10px;background:#fbf1d9;color:#5c4100;font-size:13.5px;line-height:1.45}
+  html[data-lgv31-layout] .lgpr-receber{background:color-mix(in srgb,#c58a00 16%,var(--lg28-panel));color:var(--lg28-ink)}
+  .lgpr-chips-it{grid-area:pz;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
   .lgpr-trava{display:flex;gap:10px;align-items:flex-start;margin:2px 0 0;padding:10px 12px;border-radius:10px;background:#eef4fb;color:#1f3b57;font-size:13px;line-height:1.45}
   .lgpr-trava .lgv31-ic{width:18px;height:18px;flex:0 0 18px;margin-top:1px;color:#1f4e79}
   html[data-lgv31-layout] .lgpr-trava{background:color-mix(in srgb,#1f4e79 14%,var(--lg28-panel));color:var(--lg28-ink)}

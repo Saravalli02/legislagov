@@ -118,6 +118,7 @@
     // e quem "vê como" um vereador (demonstração) também não
     if (dest.startsWith('v:')) return !!me.v && !me.demo && me.v.id === dest.slice(2);
     if (dest === 'eu') return true;
+    if (dest.startsWith('u:')) return !!me.u && !me.demo && String(me.u.usuario || '').toLowerCase() === dest.slice(2).toLowerCase();
     if (dest === 'pres') return me.pres && !me.demo;
     if (dest.startsWith('perfil:')) return me.perfil === dest.slice(7);
     if (dest.startsWith('setor:')) { const n = x => String(x || '').trim().toLocaleLowerCase('pt-BR'); const alvo = n(dest.slice(6)); return !!window.lgSetoresDe && lgSetoresDe(me.u).some(x => n(x) === alvo); }
@@ -161,7 +162,10 @@
     try { (A().dados().rascunhos || []).filter(r => !r.pendenteMao).forEach(r => add(['v:' + r.autorId], { chave: `rasc:${r.id}`, titulo: `Rascunho a assinar: ${A().TIPOS[r.tipo]?.nome || ''}`, texto: r.ementa, acao: "lgvrAbrir('assinar')", area: 'vereador' })); } catch (e) { }
     try { if (window.lgfxPendencias) lgfxPendencias().forEach(x => add(x.dest, x)); } catch (e) { }
     // protocolos com prazo: quem está com o documento (setor) responde até a data
-    try { if (window.lgprComPrazo) lgprComPrazo().forEach(({ r, pz }) => add(['setor:' + r.to], { chave: `prot:${r.id}:${r.prazoDesde || ''}`, prazo: pz, titulo: `Protocolo ${r.type} ${r.number}: ${r.subject}`, texto: `Com ${r.to}${r.pessoa ? ' · apresentado por ' + r.pessoa : ''}`, acao: `lgprVer('${r.id}')`, area: '' })); } catch (e) { }
+    const destProt = r => window.lgprDestino ? lgprDestino(r) : ['setor:' + r.to];
+    try { if (window.lgprComPrazo) lgprComPrazo().filter(({ r }) => !r.recebimento).forEach(({ r, pz }) => add(destProt(r), { chave: `prot:${r.id}:${r.prazoDesde || ''}`, prazo: pz, titulo: `Protocolo ${r.type} ${r.number}: ${r.subject}`, texto: `Com ${r.to}${r.toPessoa ? ' — ' + r.toPessoa : ''}${r.pessoa ? ' · apresentado por ' + r.pessoa : ''}`, acao: `lgprVer('${r.id}')`, area: '' })); } catch (e) { }
+    // documento encaminhado com pedido de "marcar como recebido": aparece para quem vai receber até marcar
+    try { if (window.lgprAguardandoRecebimento) lgprAguardandoRecebimento().forEach(r => { const rc = r.recebimento; add(rc.login ? ['u:' + rc.login] : ['setor:' + rc.setor], { chave: `rec:${r.id}:${rc.desde || ''}`, data: rc.desde, ...(window.lgprSemaforo && lgprSemaforo(r) ? { prazo: lgprSemaforo(r) } : {}), titulo: `Marcar como recebido: ${r.type} ${r.number}`, texto: `${r.subject} · enviado para ${rc.pessoa || rc.setor}`, acao: `lgprVer('${r.id}')`, area: '' }); }); } catch (e) { }
     try { if (window.lgsPendencias) lgsPendencias().forEach(x => add(x.dest, x)); } catch (e) { }
     // segurança: muitas senhas erradas numa conta (o servidor manda ao administrador todas e a cada um só as suas)
     try {

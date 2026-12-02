@@ -586,10 +586,15 @@ PROT_FIXOS = ("id", "type", "year", "sequence", "number", "subject", "from", "pe
               "user", "login", "cargo", "createdAt", "antigo", "registradoEm", "registradoPor")
 PROT_FIXOS_RESERVA = ("id", "type", "year", "sequence", "number", "createdAt", "registradoEm", "registradoPor")
 PROT_LISTAS = ("andamento", "anexos")
-MAT_FIXOS = ("id", "numero", "full", "autor", "ementa", "data", "unidade", "texto", "justificativa", "origem", "autorId",
+MAT_FIXOS = ("id", "numero", "full", "autor", "ementa", "data", "unidade", "texto", "justificativa", "origem", "autorId", "protocoladoPor", "protocoladoEm",
              "tipo", "registradoEm", "registradoPor")
 MAT_LISTAS = ("timeline", "anexos", "docs", "assinaturas")
 CARIMBOS = ("registradoEm", "registradoPor")
+AND_CARIMBOS = ("servidorEm", "login")   # hora do servidor e usuário em cada passo do andamento (o computador não altera)
+
+
+def _sem_carimbo(lista):
+    return [{k: v for k, v in e.items() if k not in AND_CARIMBOS} if isinstance(e, dict) else e for e in lista]
 
 
 def eh_chave_protocolo(chave):
@@ -650,7 +655,7 @@ def protocolo_ok(chave, antigo, novo):
         for k in listas:
             va, vn = a.get(k), n.get(k)
             if isinstance(va, list) and va:
-                if not isinstance(vn, list) or len(vn) < len(va) or vn[:len(va)] != va:
+                if not isinstance(vn, list) or len(vn) < len(va) or _sem_carimbo(vn[:len(va)]) != _sem_carimbo(va):
                     return False, f"{_rotulo_prot(a)} já foi protocolado: o que já está em \"{k}\" não pode ser alterado nem apagado"
     if not materia:   # número dado pelo servidor: o mesmo número nunca aparece em dois registros
         vistos = set()
@@ -678,10 +683,28 @@ def carimbar_protocolo(antigo_txt, valor_txt, u):
     t = time.time()
     hora = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t)) + ".%03dZ" % (int(t * 1000) % 1000)
     mudou = False
+    login = (u or {}).get("usuario", "")
     for x in novo:
         if not isinstance(x, dict) or x.get("id") is None:
             continue
         a = velhos.get(str(x["id"]))
+        # cada passo do andamento: os antigos guardam o carimbo que já tinham; os novos recebem hora e usuário do servidor
+        va = (a or {}).get("andamento") if isinstance((a or {}).get("andamento"), list) else []
+        if isinstance(x.get("andamento"), list):
+            for i, e in enumerate(x["andamento"]):
+                if not isinstance(e, dict):
+                    continue
+                if i < len(va) and isinstance(va[i], dict):
+                    for k in AND_CARIMBOS:
+                        if va[i].get(k) != e.get(k):
+                            if k in va[i]:
+                                e[k] = va[i][k]
+                            else:
+                                e.pop(k, None)
+                            mudou = True
+                elif e.get("servidorEm") != hora or e.get("login") != login:
+                    e["servidorEm"], e["login"] = hora, login
+                    mudou = True
         if a is None:
             if "registradoEm" not in x:
                 x["registradoEm"] = hora
@@ -1702,7 +1725,7 @@ def _so_meus(valor_txt, login_):
 # Matéria só vai para o site quando entra na fase pública (lida e enviada às comissões, na Ordem do Dia, votada,
 # com o Prefeito, concluída). Antes disso — rascunho, protocolo, despacho, parecer, devolvida — é trâmite interno.
 MATERIA_PUBLICA = {"comissao", "votacao", "aguardando_exec", "concluido", "rejeitado"}
-MATERIA_SO_INTERNO = {"assinaturas", "registradoPor", "registradoEm", "encaminhadoPara", "criadoPor", "notas", "obsInterna"}
+MATERIA_SO_INTERNO = {"assinaturas", "registradoPor", "registradoEm", "encaminhadoPara", "protocoladoPor", "criadoPor", "notas", "obsInterna"}
 
 
 def materia_publica(p):
