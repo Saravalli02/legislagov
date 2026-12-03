@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v95">
+<meta name="lg-versao" content="lg-v96">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -3297,7 +3297,7 @@ function vCardapio(){const c=cdp(),ps=prodList(),noc=ps.filter(p=>c.ids.includes
   <div class="calc" style="margin-top:12px"><b>🔳 QR code para as mesas</b><div class="mut" style="font-size:.9rem;margin:2px 0 8px">Gera um PDF só com o QR code do cardápio, em plaquinhas para recortar e pôr nas mesas.</div>
   <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><span>Por folha:</span>${[1,2,4,6].map(v=>`<button class="btn ${cdpQr().porFolha===v?'pri':''}" onclick="salvarCdp({qrm:{...cdpQr(),porFolha:${v}}})">${v}</button>`).join('')}</div>
   <label class="chk" style="margin-top:6px"><input type="checkbox" ${cdpQr().numerar?'checked':''} onchange="salvarCdp({qrm:{...cdpQr(),numerar:this.checked}})"><span>Numerar (Mesa 1 até Mesa ${+(S.config||{}).mesas||0||1}, uma plaquinha por mesa)</span></label>
-  <button class="btn pri" style="margin-top:8px" onclick="gerarQrMesas()">🔳 Gerar QR code das mesas (PDF)</button></div>
+  <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn pri" onclick="gerarQrMesas()">🔳 Gerar QR code das mesas (PDF)</button><button class="btn" onclick="baixarQrPng()">⬇️ Baixar só o QR code (PNG)</button></div></div>
   <label class="chk" style="margin-top:12px"><input type="checkbox" ${c.ativo?'checked':''} onchange="salvarCdp({ativo:this.checked})"><span><b>Receber pedidos pelo cardápio</b> (só quando o movimento do dia está aberto)</span></label>
   <label class="chk"><input type="checkbox" ${c.genericas!==false?'checked':''} onchange="salvarCdp({genericas:this.checked})"><span><b>Usar foto ilustrativa</b> nos produtos que ainda não têm foto (aparece escrito “Ilustração”)</span></label>
   <label style="margin-top:12px">🎨 Cor do cardápio</label><div class="row" style="flex-wrap:wrap;gap:8px">${Object.entries(CDP_CORES).map(([k,v])=>`<button title="${k}" aria-label="Cor ${k}" onclick="salvarCdp({visual:{...(cdp().visual||{}),cor:'${k}'}})" style="width:38px;height:38px;border-radius:50%;border:3px solid ${((c.visual||{}).cor||'vermelho')===k?'var(--txt)':'transparent'};background:${v};cursor:pointer"></button>`).join('')}</div>
@@ -3484,6 +3484,13 @@ function pdfHtml(){const o=cdpPdf(),c=cdp(),cf=S.config||{},m=PDF_MODELOS[o.mode
   </body></html>`}
 /* QR code do cardápio para as mesas: folha A4 com 1, 2, 4 ou 6 plaquinhas para recortar */
 const cdpQr=()=>({porFolha:4,numerar:true,...(cdp().qrm||{})});
+/* só o quadro do QR code, em PNG (1200 px, fundo branco) */
+function libQr(){return window.qrcode?Promise.resolve():new Promise((ok,er)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';t.onload=ok;t.onerror=er;document.head.appendChild(t)})}
+async function baixarQrPng(){try{await libQr()}catch(e){return toast('Sem internet para gerar o QR code. Tente de novo.')}
+  const q=qrcode(0,'M');q.addData(linkCardapio());q.make();const n=q.getModuleCount(),m=4,T=1200,cel=Math.floor(T/(n+2*m)),tam=cel*(n+2*m);
+  const cv=document.createElement('canvas');cv.width=cv.height=tam;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,tam,tam);g.fillStyle='#000';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+m)*cel,(y+m)*cel,cel,cel);
+  const a=document.createElement('a');a.download='qrcode-cardapio-'+String((S.config||{}).razao||'loja').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();toast('QR code baixado (PNG)')}
 function gerarQrMesas(){const o=cdpQr(),c=cdp(),cf=S.config||{},link=linkCardapio(),cor=CDP_CORES[(c.visual||{}).cor]||CDP_CORES.vermelho;
   const n=+o.porFolha||4,G={1:[1,1],2:[1,2],4:[2,2],6:[2,3]}[n]||[2,2],W=210/G[0],H=297/G[1];
   const mesas=Math.max(1,Math.min(200,+cf.mesas||0));const tot=o.numerar?mesas:n;
