@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v93">
+<meta name="lg-versao" content="lg-v94">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -3276,6 +3276,7 @@ function fotoGenerica(nome,cat){const n=String(nome||'').toLowerCase().normalize
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><radialGradient id="b" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="${B[0]}"/><stop offset="1" stop-color="${B[1]}"/></radialGradient></defs><rect width="200" height="200" fill="url(#b)"/><ellipse cx="100" cy="182" rx="56" ry="7" fill="#000" opacity=".07"/>${D}</svg>`;
   return 'data:image/svg+xml,'+encodeURIComponent(svg)}
 
+const CDP_CORES={vermelho:'#d62828',laranja:'#ea6a12',verde:'#16794a',azul:'#1f6feb',roxo:'#7c3aed',vinho:'#8e1b3a',dourado:'#b8892b'};
 const cdp=()=>({ativo:true,genericas:true,tipos:{retirada:true,local:true,entrega:false},taxa:0,pagamentos:['Pix','Crédito','Débito','Dinheiro'],whatsapp:'',aviso:'',ids:[],...((S.config||{}).cardapio||{})});
 const linkCardapio=()=>{const c=lsGet('lg-cli','');if(/grsoftware\.com\.br$/.test(location.hostname)&&(!c||c==='restaurante-1'))return 'https://casasaravalli.grsoftware.com.br/';
   return location.origin+'/cardapio'+(c&&c!=='restaurante-1'?'?c='+encodeURIComponent(c):'')};
@@ -3294,7 +3295,10 @@ function vCardapio(){const c=cdp(),ps=prodList(),noc=ps.filter(p=>c.ids.includes
   <div class="calc" style="word-break:break-all;font-weight:600">${esc(linkCardapio())}</div>
   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" onclick="copiar(linkCardapio(),'Link do cardápio copiado')">📋 Copiar link</button><button class="btn" onclick="window.open('https://wa.me/?text='+encodeURIComponent('Confira nosso cardápio e faça seu pedido: '+linkCardapio()),'_blank')">💬 Enviar no WhatsApp</button></div>
   <label class="chk" style="margin-top:12px"><input type="checkbox" ${c.ativo?'checked':''} onchange="salvarCdp({ativo:this.checked})"><span><b>Receber pedidos pelo cardápio</b> (só quando o movimento do dia está aberto)</span></label>
-  <label class="chk"><input type="checkbox" ${c.genericas!==false?'checked':''} onchange="salvarCdp({genericas:this.checked})"><span><b>Usar foto ilustrativa</b> nos produtos que ainda não têm foto (aparece escrito “Ilustração”)</span></label></div>
+  <label class="chk"><input type="checkbox" ${c.genericas!==false?'checked':''} onchange="salvarCdp({genericas:this.checked})"><span><b>Usar foto ilustrativa</b> nos produtos que ainda não têm foto (aparece escrito “Ilustração”)</span></label>
+  <label style="margin-top:12px">🎨 Cor do cardápio</label><div class="row" style="flex-wrap:wrap;gap:8px">${Object.entries(CDP_CORES).map(([k,v])=>`<button title="${k}" aria-label="Cor ${k}" onclick="salvarCdp({visual:{...(cdp().visual||{}),cor:'${k}'}})" style="width:38px;height:38px;border-radius:50%;border:3px solid ${((c.visual||{}).cor||'vermelho')===k?'var(--txt)':'transparent'};background:${v};cursor:pointer"></button>`).join('')}</div>
+  <label>Fundo</label><div class="row" style="flex-wrap:wrap;gap:6px">${[['auto','Igual ao celular do cliente'],['claro','Sempre claro'],['escuro','Sempre escuro']].map(([k,t])=>`<button class="btn ${((c.visual||{}).tema||'auto')===k?'pri':''}" onclick="salvarCdp({visual:{...(cdp().visual||{}),tema:'${k}'}})">${t}</button>`).join('')}</div>
+  <small style="color:var(--mut);display:block;margin-top:6px">A foto do topo do cardápio é o logo salvo em Ajustes › Meu comércio.</small></div>
   <div class="card"><h3>⚙️ Como o cliente pode pedir</h3>${tg('retirada','🥡 Retirar no local')}${tg('local','🍽️ Comer no local')}${tg('entrega','🛵 Entrega (delivery)')}
   <div class="grid2"><div><label>Taxa de entrega R$</label><input inputmode="decimal" value="${c.taxa?String(c.taxa).replace('.',','):''}" placeholder="0,00" onchange="salvarCdp({taxa:Math.max(0,num(this.value))})"></div>
   <div><label>WhatsApp do restaurante</label><input inputmode="tel" value="${esc(c.whatsapp)}" placeholder="(17) 99999-9999" onchange="salvarCdp({whatsapp:this.value.trim()})"></div></div>
