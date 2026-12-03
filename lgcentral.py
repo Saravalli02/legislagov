@@ -72,6 +72,11 @@ SISTEMAS = [
      "desc": "Agenda por profissional, pacientes, prontuário, financeiro e confirmação pelo WhatsApp.",
      "abrir": ["Abrir a demonstração da clínica", "https://clinica.grsoftware.com.br/"],
      "acessos": [{"nome": "Instalar o app", "tipo": "celular", "url": "https://clinica.grsoftware.com.br/", "qr": True}], "demo": False},
+    {"id": "barbearia-pedro", "grupo": "personalizados", "nome": "Barbearia do Pedro Negueba", "icone": "em-barbearia.svg", "cor": "#8b5e34",
+     "desc": "Personalizado (base GR Comércio), feito para o celular: serviços e produtos, lançamento rápido do atendimento, clientes e quantas vezes vêm, relatório do dia e do mês. Entra com PIN.",
+     "abrir": ["Abrir o sistema da barbearia", "https://barbearia.grsoftware.com.br/"],
+     "acessos": [{"nome": "Instalar no celular do Pedro", "tipo": "celular", "url": "https://barbearia.grsoftware.com.br/", "qr": True}],
+     "acoes": ["clientes-comercio"], "demo": False},
     {"id": "rural", "grupo": "comercio", "nome": "GR Rural", "icone": "em-rural.png", "cor": "#3fae4f",
      "desc": "Rotas, vendedores, troco, trocas, fiado, despesas e rastreio da horta.",
      "abrir": ["Abrir o Rural", "https://rural.grsoftware.com.br/"],
@@ -743,7 +748,8 @@ def rota(h, metodo):
                     cod = lgacesso.ponte_criar(ac, s["usuario"], cli)
                     _log(c, s["usuario"], "Entrou no caixa pelo suporte", k["nome"], ip)
                     app = str(corpo.get("app") or "")
-                    base = ("https://papelaria.grsoftware.com.br/" if "papelaria" in (k["nome"] or "").lower() else "https://acougue.grsoftware.com.br/") if (k["tipo"] or "") == "acougue" else "https://restaurante.grsoftware.com.br/"
+                    nm = (k["nome"] or "").lower()
+                    base = ("https://papelaria.grsoftware.com.br/" if "papelaria" in nm else "https://barbearia.grsoftware.com.br/" if "barbearia" in nm else "https://acougue.grsoftware.com.br/") if (k["tipo"] or "") == "acougue" else "https://restaurante.grsoftware.com.br/"
                     return _resp(h, 200, {"ok": True, "url": base + "?entrar=" + cod, "nome": k["nome"]})
                 if acao == "admin/rest/teste" and metodo == "POST":
                     pap = corpo.get("tipo") == "papelaria"   # papelaria = comércio aberto no endereço papelaria.

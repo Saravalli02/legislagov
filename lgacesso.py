@@ -44,6 +44,9 @@ def _db():
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='pedro-garcom'").fetchone():
             c.execute("UPDATE ct_rest_usuarios SET perfil='garcom' WHERE cliente='restaurante-1' AND (lower(nome) LIKE 'pedro%' OR lower(usuario) LIKE 'pedro%')")
             c.execute("INSERT INTO ct_migr VALUES('pedro-garcom', ?)", (time.time(),))
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='barbearia-pedro'").fetchone():   # venda de 03/12/2026: sistema personalizado
+            c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'barbearia-pedro', 'Barbearia do Pedro Negueba', 'Pedro Negueba', 'Personalizado · barbearia.grsoftware.com.br · só celular, entra com PIN', ?, 'acougue')", (time.time(),))
+            c.execute("INSERT INTO ct_migr VALUES('barbearia-pedro', ?)", (time.time(),))
         _cache["set"] = {(r["sistema"], r["cliente"], r["usuario"]) for r in c.execute("SELECT * FROM ct_acesso WHERE bloqueado IS NOT NULL")}
         _cache["ok"] = True
     return c

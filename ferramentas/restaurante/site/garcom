@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v96">
+<meta name="lg-versao" content="lg-v97">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -174,9 +174,22 @@ body.gmode main{padding:0;max-width:640px}
 .glogin{padding:28px 18px;max-width:420px;margin:auto}
 .gnomes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .gnomes button{background:#fff;padding:18px 8px;font-weight:800;font-size:1.05rem;box-shadow:0 1px 3px #0001}
+html.barb nav [data-v=cardapio],html.barb nav [data-v=listas],html.barb nav [data-v=pedidos]{display:none!important}
+html.barb .pdv-p{display:none}html.barb .pdv-busca{grid-template-columns:1fr!important}
+.bg-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.bg-cats::-webkit-scrollbar{display:none}
+.bg-cats button{flex:none;border-radius:999px;padding:8px 14px;font-weight:700;background:var(--chip,#f1f1f3);border:0;color:inherit}.bg-cats button.on{background:#d32f2f;color:#fff}
+.bg-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.bg-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:16px;background:var(--card,#fff);border:1.5px solid var(--line,#e5e5e8);box-shadow:0 1px 3px #0000000f;min-height:92px;cursor:pointer;color:inherit}
+.bg-t:active{transform:scale(.97)}.bg-t span{font-size:1.5rem;line-height:1}.bg-t b{font-size:.98rem;line-height:1.2}.bg-t em{font-style:normal;font-weight:800;color:#d32f2f;margin-top:auto;font-size:1.05rem}
+.bg-t img{width:100%;height:70px;object-fit:cover;border-radius:10px}
+@media(max-width:520px){.bg-grade{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.pdv>*{min-width:0}}
+@media(max-width:600px){html.barb .pdv-main{padding:12px;min-height:0}html.barb .pdv-tab table{font-size:.92rem}html.barb .pdv-tab th:nth-child(1),html.barb .pdv-tab td:nth-child(1),html.barb .pdv-tab th:nth-child(4),html.barb .pdv-tab td:nth-child(4){display:none}
+  html.barb .pdv-tab td,html.barb .pdv-tab th{padding:9px 6px}html.barb .pdv-tab .acs .btn{padding:6px 8px}html.barb .stats{grid-template-columns:1fr 1fr!important}html.barb .stat{padding:10px 12px}}
 .pindots{display:flex;justify-content:center;gap:14px;margin:8px 0 18px}
 .pindots span{width:18px;height:18px;border-radius:50%;border:2px solid var(--pri)}.pindots span.on{background:var(--pri)}
 .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#pinTr{position:fixed;inset:0;z-index:99990;background:var(--bg,#f6f6f7);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#pinTr .pin-in{width:100%;max-width:330px;text-align:center}#pinTr .lgent-logo{margin:0 auto 8px}#pinTr h2{margin:6px 0 2px}.pin-er{color:#c62828;min-height:1.3em;margin:0 0 8px;font-weight:600}.pin-lk{background:none;border:0;box-shadow:none;color:var(--mut);text-decoration:underline;margin-top:16px;cursor:pointer;font-size:.92rem}
 .pinpad button{background:#fff;padding:18px 0;font-size:1.5rem;font-weight:800;box-shadow:0 1px 3px #0001}
 .hdr-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sino{position:relative;background:#ffffff22;color:#fff;font-size:1.5rem;width:46px;height:46px;border-radius:50%}
@@ -636,10 +649,14 @@ body.tela-fixa{overflow:hidden!important;padding-bottom:0!important}.pdv-tab th{
 .pap-colar summary{cursor:pointer;font-weight:700}.pap-colar textarea{width:100%;margin:8px 0}.pap-nao{margin:4px 0 0;padding-left:18px;font-size:.88rem}.pap-fx{display:block;color:var(--mut)}
 </style>
 <script>/* LegislaGov Açougue: mesmo sistema, cores amarelas (troca os vermelhos do tema) */
-(function(){var ph=/^papelaria\./i.test(location.hostname)||/[#?&]papelaria\b/i.test(location.href),a=ph||/^\/acougue/i.test(location.pathname)||/^acougue\./i.test(location.hostname)||/[#?&]acougue\b/i.test(location.href),t=null,sg=null;
+(function(){var ph=/^papelaria\./i.test(location.hostname)||/[#?&]papelaria\b/i.test(location.href),bb=/^barbearia\./i.test(location.hostname)||/[#?&]barbearia\b/i.test(location.href),a=ph||bb||/^\/acougue/i.test(location.pathname)||/^acougue\./i.test(location.hostname)||/[#?&]acougue\b/i.test(location.href),t=null,sg=null;
 try{if(localStorage.getItem('lg-tok'))t=localStorage.getItem('lg-tipo');sg=localStorage.getItem('lg-seg')}catch(e){}
 var acg=t==='acougue'||t==='restaurante'?t==='acougue':a;window.LG_ACG=acg;if(!acg)return;document.documentElement.classList.add('acg');
-var pap=sg?sg==='papelaria':ph;window.LG_PAP=pap;window.LG_SEGN=pap?'Papelaria':'Açougue';
+var pap=sg?sg==='papelaria':ph,barb=sg?sg==='barbearia':bb;window.LG_PAP=pap;window.LG_BARB=barb;window.LG_SEGN=pap?'Papelaria':barb?'Barbearia':'Açougue';
+if(barb){document.documentElement.classList.add('barb');var BB={'d32f2f':'8b5e34','e53935':'a0703f','c62828':'7a4f2a','b71c1c':'6a4424','9b1717':'5a391e','8e1414':'4f321a','d62828':'8b5e34','ff8a80':'e0b987','ff8f8a':'e0b987',
+'fdecea':'f6eee4','f3b8b4':'e2cdb3','f0b3ae':'e0c9ae','fff6f5':'fbf7f2','7a1c1f':'5a391e','2a1517':'241a12','3a1d20':'33261a','ffd7ad':'f0dcc0'};
+var rr=new RegExp('(#|%23)('+Object.keys(BB).join('|')+')','gi');document.querySelectorAll('style').forEach(function(x){x.textContent=x.textContent.replace(rr,function(m,h,c){return h+BB[c.toLowerCase()]})});
+document.title='GR Barbearia';return}
 if(pap){document.documentElement.classList.add('pap');var B={'d32f2f':'1e6fd9','e53935':'2f80ed','c62828':'1a5fc0','b71c1c':'154c9c','9b1717':'123f82','8e1414':'103a78','d62828':'1e6fd9','ff8a80':'8ab8ff','ff8f8a':'8ab8ff',
 'fdecea':'e8f1fd','f3b8b4':'b7d2f6','f0b3ae':'b3cff5','fff6f5':'f5f9ff','7a1c1f':'123f82','2a1517':'111c2e','3a1d20':'17263d','ffd7ad':'cfe2ff'};
 var rb=new RegExp('(#|%23)('+Object.keys(B).join('|')+')','gi');document.querySelectorAll('style').forEach(function(x){x.textContent=x.textContent.replace(rb,function(m,h,c){return h+B[c.toLowerCase()]})});
@@ -1170,21 +1187,24 @@ const SEGS={restaurante:{n:'Restaurante',e:'🍽️',f:'r',cats:['Pratos','Porç
   hortifruti:{n:'Hortifrúti',e:'🥬',f:'c',bal:1,cats:['Frutas','Verduras','Legumes','Temperos','Outros']},
   papelaria:{n:'Papelaria',e:'✏️',f:'c',bal:0,cats:['Escolar','Escritório','Papéis','Artes','Presentes','Informática','Serviços','Outros']},
   loja:{n:'Loja e variedades',e:'🛍️',f:'c',bal:0,cats:['Roupas','Calçados','Acessórios','Utilidades','Presentes','Outros']},
-  petshop:{n:'Pet shop',e:'🐾',f:'c',bal:0,cats:['Rações','Petiscos','Higiene','Acessórios','Brinquedos','Outros']}};
-const segK=()=>{const k=(S.config||{}).segmento;return SEGS[k]&&(SEGS[k].f==='c')===ACG?k:(ACG?(window.LG_PAP?'papelaria':'acougue'):'restaurante')};
+  petshop:{n:'Pet shop',e:'🐾',f:'c',bal:0,cats:['Rações','Petiscos','Higiene','Acessórios','Brinquedos','Outros']},
+  barbearia:{n:'Barbearia',e:'💈',f:'c',bal:0,cats:['Serviços','Pomadas e cosméticos','Bebidas','Outros']}};
+const segK=()=>{const k=(S.config||{}).segmento;return SEGS[k]&&(SEGS[k].f==='c')===ACG?k:(ACG?(window.LG_PAP?'papelaria':window.LG_BARB?'barbearia':'acougue'):'restaurante')};
+const BARB=()=>segK()==='barbearia';
 const SEG=()=>SEGS[segK()];
 Object.assign(CATIC,{Hambúrgueres:'🍔','Pizzas doces':'🍫',Hortifrúti:'🥬',Frios:'🧀',Padaria:'🥖',Limpeza:'🧽',Higiene:'🧴',Pães:'🥖',Bolos:'🎂',Frutas:'🍎',Verduras:'🥬',Legumes:'🥕',Temperos:'🌿',
-  Escolar:'🎒',Escritório:'🖇️',Papéis:'📄',Artes:'🎨',Presentes:'🎁',Informática:'💾',Roupas:'👕',Calçados:'👟',Acessórios:'👜',Utilidades:'🧺',Rações:'🦴',Brinquedos:'🧸'});
+  'Pomadas e cosméticos':'🧴',Serviços:'💈',Escolar:'🎒',Escritório:'🖇️',Papéis:'📄',Artes:'🎨',Presentes:'🎁',Informática:'💾',Roupas:'👕',Calçados:'👟',Acessórios:'👜',Utilidades:'🧺',Rações:'🦴',Brinquedos:'🧸'});
 function escolherSeg(k,auto){const g=SEGS[k];if(!g)return;if(!auto&&!window.LG_GR&&(S.config||{}).segmento)return segTravado();mutate('config','geral',c=>{c={...(c||{})};c.segmento=k;
     if(g.cats){const ex=new Set(c.catsExtra||[]);g.cats.forEach(x=>{if(!TODAS_CATS.includes(x))ex.add(x)});c.catsExtra=[...ex];
       const usadas=new Set(Object.values(S.produtos||{}).map(p=>p.cat));c.categorias=[...new Set([...g.cats,...[...usadas].filter(Boolean)])]}
-    return c});catsExtra();fecharModal();toast(`${g.e} Pronto: sistema ajustado para ${g.n}`);lsSet('lg-seg',k);if(ACG&&(k==='papelaria')!==!!window.LG_PAP)setTimeout(()=>location.reload(),900);else setTimeout(()=>render(true),200)}
+    return c});catsExtra();fecharModal();toast(`${g.e} Pronto: sistema ajustado para ${g.n}`);lsSet('lg-seg',k);if(ACG&&((k==='papelaria')!==!!window.LG_PAP||(k==='barbearia')!==!!window.LG_BARB))setTimeout(()=>location.reload(),900);else setTimeout(()=>render(true),200)}
 function segTravado(){abrirModal(`<div style="text-align:center"><div style="font-size:2.6rem">🔒</div><h2>Tipo de comércio travado</h2><p>O tipo do sistema (${esc(SEG().e+' '+SEG().n)}) foi definido pela GR Software no seu link e não muda por aqui, para ninguém trocar sem querer.</p><p class="mut">Precisa mudar? Fale com a GR Software pelo botão verde “Fale com o desenvolvedor”.</p></div><button class="btn" style="width:100%;margin-top:10px" onclick="fecharModal()">Entendi</button>`)}
 function cartaoSegmento(){const k=segK();if(!window.LG_GR&&(S.config||{}).segmento)return `<div class="card"><h3>🏷️ Tipo de comércio</h3><div class="row" style="align-items:center;gap:12px"><span style="font-size:2rem">${SEG().e}</span><div style="flex:1"><b style="font-size:1.1rem">${esc(SEG().n)}</b><br><small style="color:var(--mut)">🔒 Definido pela GR Software. Só a GR troca o tipo, entrando pela Central.</small></div></div></div>`;
   return `<div class="card"><h3>🏷️ Tipo de comércio${window.LG_GR?' <small style="color:var(--mut);font-weight:600">· liberado porque você entrou como GR</small>':''}</h3><p style="color:var(--mut);margin:0 0 10px;font-size:.9rem">O tipo ajusta o nome do sistema, as categorias dos produtos e os ícones${ACG?', e mostra ou esconde a balança':''}.</p>
   <div class="seg-g">${Object.entries(SEGS).filter(([,g])=>(g.f==='c')===ACG).map(([kk,g])=>`<button class="seg ${kk===k?'on':''}" onclick="escolherSeg('${kk}')"><span>${g.e}</span><b>${g.n}</b></button>`).join('')}</div></div>`}
 function perguntarSeg(){if(GARCOM||!apiKey||(S.config||{}).segmento||Object.keys(S.produtos||{}).length||window.__segP)return;window.__segP=1;
   {const q=new URLSearchParams(location.search).get('seg');if(q&&SEGS[q]&&(SEGS[q].f==='c')===ACG&&q!=='papelaria'){escolherSeg(q,1);return}}
+  if(ACG&&window.LG_BARB){escolherSeg('barbearia',1);return}
   if(!window.LG_GR&&!(ACG&&window.LG_PAP))return;   /* o tipo é escolhido pela GR (Central) ou vem do link; o cliente não escolhe */
   if(ACG&&window.LG_PAP){escolherSeg('papelaria',1);setTimeout(()=>abrirModal(`<div style="text-align:center"><div style="font-size:3rem">✏️</div><h2>Bem-vindo à GR Papelaria!</h2><p>Quer começar com <b>produtos de exemplo</b> (material escolar, papéis, escritório, cópias e 2 listas escolares) para conhecer o sistema?</p></div><div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Não, começar vazio</button><button class="btn ok" style="flex:1" onclick="fecharModal();carregarExemploPap()">📦 Sim, carregar exemplos</button></div>`),1200);return}
   abrirModal(`<h2>👋 Bem-vindo! Que tipo de comércio é este?</h2><p style="color:var(--mut)">Assim o sistema já vem com as categorias e os ícones certos. Dá para trocar depois em Ajustes › Meu comércio.</p>
@@ -1364,6 +1384,31 @@ async function entrarPonte(){/* veio da Central (GR suporte): entra direto no co
     if(r.ok&&d.token){apiKey=d.token;lsSet('lg-tok',apiKey);lsSet('lg-nome',d.nome||'');lsSet('lg-perfil','adm');lsSet('lg-cli',d.cliente||'');lsSet('lg-unidade',d.unidade||'');const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);
       ['lg-cache','lg-estado'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});window.__ponte=d.unidade||'';if(t!==TIPO){location.replace((t==='acougue'?'/acougue':'/'));return 'x'}}
     else alert(d.erro||'Não foi possível entrar por este link. Abra de novo pela Central.')}catch(e){alert('Sem internet para entrar pelo link da Central.')}}
+/* ===== PIN do aparelho: a senha é pedida uma vez; depois o app abre com 4 números (pedido de 03/12/2026, barbearia) ===== */
+const PINK='lg-pinh';
+async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lgpin|'+(lsGet('lg-cli','')||'')+'|'+(lsGet('lg-nome','')||'')+'|'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let pinE={p:'',erro:'',modo:'abrir',novo:''};
+function pinTravar(){if(GARCOM||!apiKey||!lsGet(PINK,'')||sessionStorage.getItem('lg-pinok'))return;pinE={p:'',erro:'',modo:'abrir',novo:''};pinDesenha()}
+function pinDesenha(){let o=document.getElementById('pinTr');if(!o){o=document.createElement('div');o.id='pinTr';document.body.appendChild(o)}
+  const t={abrir:'Digite o seu PIN',novo:'Crie um PIN de 4 números',rep:'Digite o PIN de novo'}[pinE.modo];
+  o.innerHTML=`<div class="pin-in"><div class="lgent-logo">${LOGO_X()}</div><h2>${t}</h2><p class="mut">${esc(lsGet('lg-nome','')||'')}</p>
+  <div class="pindots">${[0,1,2,3].map(i=>`<span class="${pinE.p.length>i?'on':''}"></span>`).join('')}</div><p class="pin-er">${esc(pinE.erro||'')}</p>
+  <div class="pinpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="pinTecla('${k}')">${k}</button>`).join('')}</div>
+  ${pinE.modo==='abrir'?'<button class="pin-lk" onclick="pinEsqueci()">Esqueci o PIN (entrar com a senha)</button>':'<button class="pin-lk" onclick="pinFechar()">Agora não</button>'}</div>`}
+async function pinTecla(k){if(k==='⌫'){pinE.p=pinE.p.slice(0,-1);return pinDesenha()}if(pinE.p.length>=4)return;pinE.p+=k;pinE.erro='';pinDesenha();if(pinE.p.length<4)return;
+  if(pinE.modo==='abrir'){if(await pinHash(pinE.p)===lsGet(PINK,'')){lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');return pinFechar()}
+    const f=(+lsGet('lg-pinf','0')||0)+1;lsSet('lg-pinf',String(f));if(f>=5){lsSet(PINK,'');lsSet('lg-pinf','0');return sairRest()}
+    pinE.erro=`PIN errado. Mais ${5-f} tentativa(s) e o app pede a senha.`;pinE.p='';return pinDesenha()}
+  if(pinE.modo==='novo'){pinE.novo=pinE.p;pinE.p='';pinE.modo='rep';return pinDesenha()}
+  if(pinE.p!==pinE.novo){pinE.erro='Os dois PINs não bateram. Comece de novo.';pinE.p='';pinE.modo='novo';return pinDesenha()}
+  lsSet(PINK,await pinHash(pinE.p));lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');pinFechar();toast('🔒 Pronto! Agora o app abre com o seu PIN.');render(true)}
+function pinFechar(){const o=document.getElementById('pinTr');if(o)o.remove()}
+function pinEsqueci(){if(!confirm('Sair deste aparelho? Para entrar de novo use o usuário e a senha; depois você cria um PIN novo.'))return;lsSet(PINK,'');sairRest()}
+function pinCriar(){pinE={p:'',erro:'',modo:'novo',novo:''};pinDesenha()}
+function pinTirar(){lsSet(PINK,'');toast('PIN desligado neste aparelho');render(true)}
+function cartaoPin(){if(GARCOM)return '';const on=!!lsGet(PINK,'');return `<div class="card"><h3>🔒 PIN deste aparelho</h3><p style="color:var(--mut);margin:0 0 10px;font-size:.9rem">${on?'Ligado: o app pede o PIN de 4 números ao abrir (e depois de 5 minutos fora dele). Errou 5 vezes, pede a senha.':'Entre com a senha uma vez e, depois, abra o app só com 4 números. Bom para celular.'}</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap">${on?'<button class="btn" onclick="pinCriar()">🔁 Trocar o PIN</button><button class="btn" onclick="pinTirar()">Desligar o PIN</button>':'<button class="btn ok" onclick="pinCriar()">🔒 Criar PIN</button>'}</div></div>`}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){lsSet('lg-pinsai',String(Date.now()))}else if(lsGet(PINK,'')&&Date.now()-(+lsGet('lg-pinsai','0')||0)>5*60000){sessionStorage.removeItem('lg-pinok');pinTravar()}});
 async function iniciar(){
   if(!GARCOM&&await entrarPonte()==='x')return;
   try{
@@ -1378,9 +1423,10 @@ async function iniciar(){
       const r=await fetch('/api/ping').catch(()=>null);
       if(r&&r.ok){mode='api';
         const L=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)};
-        L('manifest',ACG?'/manifest-acougue.json':GARCOM?'/manifest-garcom.json':'/manifest.json');L('apple-touch-icon',ACG?'https://central.legislagov.com.br/restaurante/acougue-180.png':'/apple-touch-icon.png');
+        L('manifest',window.LG_BARB?'/manifest-barbearia.json':ACG?'/manifest-acougue.json':GARCOM?'/manifest-garcom.json':'/manifest.json');L('apple-touch-icon',window.LG_BARB?'/barbearia-180.png':ACG?'https://central.legislagov.com.br/restaurante/acougue-180.png':'/apple-touch-icon.png');
         const M=document.createElement('meta');M.name='apple-mobile-web-app-capable';M.content='yes';document.head.appendChild(M);
-        if(!apiKey){$('#loading').classList.add('hidden');pedirChave()}
+        if(!apiKey){$('#loading').classList.add('hidden');pedirChave()}else pinTravar();
+        setTimeout(()=>{if(apiKey&&!GARCOM&&BARB()&&!lsGet(PINK,'')&&!lsGet('lg-pinperg','')){lsSet('lg-pinperg','1');pinCriar()}},3000);
         await apiSync();setInterval(apiSync,GARCOM?2500:2000);
         document.addEventListener('visibilitychange',()=>{if(!document.hidden)apiSync()});
         if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
@@ -1476,7 +1522,7 @@ async function conferirVersao(){if(mode!=='api'||!VERSAO)return;try{const r=awai
 setTimeout(conferirVersao,20000);setInterval(conferirVersao,5*60000);
 addEventListener('load',()=>{try{const t=+lsGet('lg-atualizado','0');if(t&&Date.now()-t<15000){lsSet('lg-atualizado','');setTimeout(()=>toast('✅ Sistema atualizado'),1200)}}catch(e){}});
 function trocarTema(){const t=document.documentElement.dataset.tema==='escuro'?'claro':'escuro';document.documentElement.dataset.tema=t;try{localStorage.setItem('lg-tema',t)}catch(e){}}
-function marcaTopo(){if(ACG&&(S.config||{}).segmento&&lsGet('lg-seg','')!==segK()){lsSet('lg-seg',segK());if((segK()==='papelaria')!==!!window.LG_PAP)setTimeout(()=>location.reload(),300)}const c=S.config||{},b=document.querySelector('.brand b'),sp=document.querySelector('.brand span');if(!b||!sp)return;const tipo=SEG().n;
+function marcaTopo(){if(ACG&&(S.config||{}).segmento&&lsGet('lg-seg','')!==segK()){lsSet('lg-seg',segK());if((segK()==='papelaria')!==!!window.LG_PAP||(segK()==='barbearia')!==!!window.LG_BARB)setTimeout(()=>location.reload(),300)}const c=S.config||{},b=document.querySelector('.brand b'),sp=document.querySelector('.brand span');if(!b||!sp)return;const tipo=SEG().n;
   if(c.razao){b.textContent=c.razao;sp.textContent='GR '+tipo;document.title=c.razao+' — GR '+tipo}else{b.textContent='GR Software';sp.textContent=tipo}}
 function render(force){try{marcaTopo()}catch(e){}document.body.classList.toggle('v-mesas',view==='mesas');document.body.classList.toggle('logado',!!apiKey);aplicarBobina();atualizarCats();
   if(!prontoFeito)return;
@@ -2366,10 +2412,10 @@ function vPdv(){const its=pdvIts(),tot=totItens(its),ult=ultimaVenda(),m=movAber
   return `${m||!ACG?'':`<div class="aviso">⚠️ O movimento do dia ainda <b>não foi aberto</b> <button class="btn ok" onclick="abrirMov();go(ACG?'pdv':'mesas')">▶️ Começar movimento</button></div>`}
   <div class="pdv" data-fit>
   <section class="card pdv-main">
-    <div class="pdv-busca"><div class="pdv-q"><label for="pdq">${ACG&&SEG().bal!==0?'Código, código de barras, etiqueta da balança ou nome':'Código, código de barras ou nome do produto'}</label>
-      <input id="pdq" class="lupa" autocomplete="off" placeholder="Passe o leitor ou digite o código e aperte Enter" oninput="pdvSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();pdvEnter()}else if(event.key==='ArrowDown'){event.preventDefault();$('#pdpeso').focus()}"></div>
+    <div class="pdv-busca"><div class="pdv-q"><label for="pdq">${BARB()?'Procurar serviço ou produto (ou toque nos botões abaixo)':ACG&&SEG().bal!==0?'Código, código de barras, etiqueta da balança ou nome':'Código, código de barras ou nome do produto'}</label>
+      <input id="pdq" class="lupa" autocomplete="off" placeholder="${BARB()?'Ex.: corte, barba, pomada':'Passe o leitor ou digite o código e aperte Enter'}" oninput="pdvSugerir()" onkeydown="if(event.key==='Enter'){event.preventDefault();pdvEnter()}else if(event.key==='ArrowDown'){event.preventDefault();$('#pdpeso').focus()}"></div>
       <div class="pdv-p"><label for="pdpeso">${ACG&&SEG().bal!==0?'Peso ou quantidade':'Quantidade'}</label><input id="pdpeso" inputmode="decimal" autocomplete="off" placeholder="${ACG&&SEG().bal!==0?'1,250 · 350g · 2':'1'}" onkeydown="if(event.key==='Enter'){event.preventDefault();pdvEnter()}"></div></div>
-    <div id="pdsug" class="bal-sug"></div>${papServicos()}
+    <div id="pdsug" class="bal-sug"></div>${papServicos()}${barbGrade()}
     <div class="pdv-tab">${its.length?`<table><thead><tr><th class="n">#</th><th>Produto</th><th class="n">Qtd / peso</th><th class="n">Preço</th><th class="n">Total</th><th></th></tr></thead><tbody>${linhas}</tbody></table>`
       :`<div class="pdv-vazio"><div style="font-size:2.6rem">${ACG?SEG().e:'🧾'}</div><b>Caixa livre</b><p>${ACG&&SEG().bal!==0?'Passe o leitor na etiqueta da balança':'Passe o leitor'} ou digite o código do produto e aperte <kbd class="k">Enter</kbd>.${PAP()?'<br>Para várias unidades: <b>3*12</b> = 3 unidades do código 12. Cópias e serviços: digite a quantidade ao lado e toque no serviço.':''}${ACG&&SEG().bal!==0?`<br>Para carne sem etiqueta, digite o peso no campo ao lado (ex.: <b>1,250</b> ou <b>350g</b>).<br>Para várias unidades: <b>3*12</b> = 3 unidades do código 12.`:''}</p></div>`}</div>
   </section>
@@ -2679,7 +2725,24 @@ function cartaoClientesCfg(){const c=S.config||{},px=c.pix||{};
   <div><label>Nome de quem recebe</label><input id="pxn" maxlength="25" value="${esc(px.nome||'')}" placeholder="Como está no banco"></div><div><label>Cidade</label><input id="pxd" maxlength="15" value="${esc(px.cidade||'')}" placeholder="Neves Paulista"></div></div>
   <button class="btn ok" style="margin-top:10px" onclick="mutate('config','geral',x=>({...(x||{}),pix:{chave:$('#pxc').value.trim(),nome:$('#pxn').value.trim(),cidade:$('#pxd').value.trim()}}));toast('✅ Dados do Pix salvos')">💾 Salvar Pix</button></div>`}
 /* tela Clientes */
-function vClientes(){const q=(st.cq||'').trim(),l=q?cliBusca(q).concat([]):cliList();
+/* barbearia: quantas vezes cada cliente vem (vendas com o cliente escolhido no caixa) */
+function freqCli(c){const dk=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  const ks=[...new Set(Object.values(S.vendas||{}).filter(v=>v.cliId===c.id&&!v.cancelada&&v.data&&!(+v.total<0)).map(v=>dk(v.data)))].sort(),hoje=dk(new Date()),mes=hoje.slice(0,7),ms=k=>+new Date(k+'T12:00:00');
+  const int=ks.slice(1).map((k,i)=>(ms(k)-ms(ks[i]))/864e5),med=int.length?Math.round(int.reduce((a,b)=>a+b,0)/int.length):null,ult=ks.length?ms(ks[ks.length-1]):null;
+  return {total:ks.length,mes:ks.filter(k=>k.slice(0,7)===mes).length,med,ult,sem:ult!=null?Math.round((ms(hoje)-ult)/864e5):null}}
+function vClientesBarb(){const q=(st.cq||'').trim(),l0=q?cliBusca(q).concat([]):cliList(),fs={};l0.forEach(c=>fs[c.id]=freqCli(c));const todos=cliList().map(c=>[c,freqCli(c)]);
+  const ord=st.cqo||'ult',l=l0.slice().sort((a,b)=>ord==='mes'?fs[b.id].mes-fs[a.id].mes||fs[b.id].total-fs[a.id].total:ord==='nome'?String(a.nome).localeCompare(b.nome):((fs[b.id].ult||0)-(fs[a.id].ult||0)));
+  const vieram=todos.filter(([,f])=>f.mes>0).length,atend=todos.reduce((s,[,f])=>s+f.mes,0),sumidos=todos.filter(([,f])=>f.sem!=null&&f.sem>45).length;
+  return `<div class="row" style="margin-bottom:12px"><h2 style="margin:0;flex:1">👤 Clientes</h2><button class="btn acc" onclick="formCliente()">➕ Novo</button></div>
+  <div class="stats"><div class="stat"><small>Clientes</small><b>${cliList().length}</b></div><div class="stat"><small>Vieram este mês</small><b>${vieram}</b></div><div class="stat"><small>Atendimentos no mês</small><b>${atend}</b></div><div class="stat"><small>Sumidos (+45 dias)</small><b>${sumidos}</b></div></div>
+  <input class="lupa" placeholder="Procurar por nome ou telefone" value="${esc(st.cq||'')}" oninput="st.cq=this.value;render(true);setTimeout(()=>{const i=document.querySelector('#view input.lupa');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},0)" style="margin:12px 0 8px">
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${[['ult','Última visita'],['mes','Mais vezes no mês'],['nome','Nome']].map(([k,t])=>`<button class="btn ${ord===k?'pri':''}" style="padding:6px 12px" onclick="st.cqo='${k}';render(true)">${t}</button>`).join('')}</div>
+  ${l.length?`<div class="hist">${l.map(c=>{const f=fs[c.id];return `<div class="erow ${f.sem!=null&&f.sem>45?'baixo':'ok'}" style="cursor:pointer" onclick="cliVer('${c.id}')"><div class="thumb">💈</div>
+    <div style="min-width:0"><b>${esc(c.nome)}</b><br><small style="color:var(--mut)">${c.fone?esc(c.fone)+' · ':''}${f.ult?'última vez '+(f.sem===0?'hoje':f.sem===1?'ontem':'há '+f.sem+' dias'):'ainda não veio'}${f.med?' · volta a cada ~'+f.med+' dias':''}</small></div>
+    <div class="enum"><b>${f.mes}x</b><small>no mês · ${f.total} no total</small></div></div>`}).join('')}</div>`
+   :`<div class="card vazio">${q?'Nenhum cliente encontrado.':'Nenhum cliente cadastrado ainda.'}<br><br><button class="btn acc" onclick="formCliente(null,st.cq)">➕ Cadastrar cliente</button></div>`}
+  <p class="mut" style="font-size:.85rem;margin-top:10px">💡 Para contar as visitas, escolha o cliente no caixa antes de finalizar o atendimento.</p>`}
+function vClientes(){if(BARB())return vClientesBarb();const q=(st.cq||'').trim(),l=q?cliBusca(q).concat([]):cliList();
   const tot=cliList().reduce((s,c)=>s+Math.max(0,usoCli(c).devendo),0);
   return `<div class="row" style="margin-bottom:12px"><h2 style="margin:0;flex:1">👤 Clientes</h2><button class="btn acc" onclick="formCliente()">➕ Novo cliente</button></div>
   <div class="stats"><div class="stat"><small>Clientes</small><b>${cliList().length}</b></div><div class="stat"><small>A receber na conta</small><b>${brl(tot)}</b></div>
@@ -3679,6 +3742,13 @@ const faixasTxt=p=>(p&&p.faixas||[]).map(f=>`${f.de}=${String(f.preco.toFixed(2)
 function precoQ(p,q){let v=+p.preco||0;(p.faixas||[]).forEach(f=>{if(q>=f.de)v=f.preco});return v}
 function faixasDica(p){return (p.faixas||[]).length?`<small class="pap-fx">a partir de ${p.faixas.map(f=>`${f.de}: ${brl(f.preco)}`).join(' · ')}</small>`:''}
 /* chips de serviços no caixa */
+/* barbearia: grade de toques para lançar o atendimento rápido no celular */
+function barbGrade(){if(!BARB())return '';const ps=prodList().filter(p=>+p.preco>0);
+  if(!ps.length)return `<div class="calc" style="margin:4px 0 12px">💈 Cadastre os seus <b>serviços</b> (corte, barba…) e <b>produtos</b> (pomadas, bebidas) e eles aparecem aqui em botões grandes para lançar com um toque.<br><button class="btn ok" style="margin-top:8px" onclick="go('produtos')">➕ Cadastrar serviços e produtos</button></div>`;
+  const cats=[...new Set(ps.map(p=>p.cat||'Outros'))].sort((a,b)=>{const o=SEG().cats||[];return (o.indexOf(a)<0?99:o.indexOf(a))-(o.indexOf(b)<0?99:o.indexOf(b))});
+  const c=cats.includes(st.bcat)?st.bcat:cats[0],l=ps.filter(p=>(p.cat||'Outros')===c).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR'));
+  return `<div class="bg-cats">${cats.map(k=>`<button class="${k===c?'on':''}" onclick="st.bcat='${esc(k)}';render(true)">${k==='Serviços'?'💈':CATIC[k]||'🏷️'} ${esc(k)}</button>`).join('')}</div>
+  <div class="bg-grade">${l.map(p=>`<button type="button" class="bg-t" onclick="pdvComProduto(S.produtos['${p.id}'],'')">${p.img&&!String(p.img).startsWith('data:image/svg')?`<img src="${p.img}" alt="">`:`<span>${p.cat==='Serviços'?'💈':CATIC[p.cat]||'💈'}</span>`}<b>${esc(p.nome)}</b><em>${brl(p.preco)}</em></button>`).join('')}</div>`}
 function papServicos(){if(!PAP())return '';const l=prodList().filter(p=>p.cat==='Serviços').slice(0,10);if(!l.length)return '';
   return `<div class="pap-serv"><span>🖨️ Serviços</span>${l.map(p=>`<button type="button" class="btn" onclick="pdvComProduto(S.produtos['${p.id}'],$('#pdpeso').value.trim())" title="Digite a quantidade no campo ao lado antes, se for mais de 1">${esc(p.nome)}<b>${brl(p.preco)}</b></button>`).join('')}</div>`}
 
@@ -4346,7 +4416,7 @@ function navSorteio(){{const bw=document.querySelector('nav [data-v="whats"]');i
 function vConfig(){const c=S.config||{},l=c.logo,gs=c.garcons||[];
   let ab=st.cfgAba||lsGet('lg-cfgaba','loja');if(!CFG_ABAS.some(a=>a[0]===ab))ab='loja';
   const sec={
-    loja:()=>cartaoSegmento()+cartaoExemploPap()+`<div class="card"><h3>Logo do comércio</h3>
+    loja:()=>cartaoSegmento()+cartaoPin()+cartaoExemploPap()+`<div class="card"><h3>Logo do comércio</h3>
   <div class="row"><div class="imgprev" onclick="$('#limg').click()">${l?`<img src="${l}" style="object-fit:contain">`:`<div class="logo">${LOGO_X()}</div>`}</div>
   <div style="flex:1"><button class="btn pri" onclick="$('#limg').click()">📷 Escolher logo</button>${l?` <button class="btn" onclick="mutate('config','geral',c=>({...(c||{}),logo:''}))">Remover</button>`:''}
   <p style="color:var(--mut);font-size:.85rem">Aparece no topo do sistema${ACG?' e no recibo':' e no app do garçom'}.</p></div></div>
