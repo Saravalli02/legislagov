@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v101">
+<meta name="lg-versao" content="lg-v102">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/barbearia-180.png">
@@ -2283,7 +2283,7 @@ function formProduto(id){
   <div id="fobsw" class="${p.pedeObs?'':'hidden'}"><label>Opções para tocar <small style="color:var(--mut);font-weight:500">(separe por vírgula)</small></label><input id="fobsd" maxlength="160" value="${esc(p.obsDica||'')}" placeholder="Ex.: Doritos, cebolinha, gergelim, tarê"></div>`}
   <button type="button" class="btn fp-maisb" id="fmaisb" data-n="${preench?` <small>· ${preench} preenchida(s)</small>`:''}" onclick="fpMais()">➕ Mais opções${preench?` <small>· ${preench} preenchida(s)</small>`:''}</button>
   <div id="fmais" class="hidden fp-mais"><p class="fp-dica">Tudo aqui é opcional. O caixa funciona sem isso; use se quiser controlar custo, lucro e estoque.</p>
-  <div class="grid2"><div><label>Quanto pagou (custo) R$</label><input id="fcus" inputmode="decimal" onblur="fmtReal(this)" value="${p.custo?vReal(p.custo):''}" placeholder="0,00" oninput="fpPelaPct()"></div>
+  <div class="grid2"><div><label>Quanto pagou (custo) R$</label><input id="fcus" inputmode="decimal" onblur="fmtReal(this)" value="${p.custo?vReal(p.custo):''}" placeholder="0,00" oninput="fpPeloCusto()"></div>
   <div><label>Quero ganhar em cima do custo (%)</label><input id="fmg" inputmode="decimal" value="${lucroPctDe(p)}" placeholder="Ex.: 100 (paga 4, vende 8)" oninput="fpPelaPct()"></div></div>
   <div class="calc" id="fcalc"></div>
   <div class="grid2">${ACG&&SEG().bal!==0?`<div><label>Código na balança (se for outro)</label><input id="fplu" inputmode="numeric" value="${esc(p.plu||'')}" placeholder="Igual ao código do produto"></div>`:''}
@@ -2297,9 +2297,11 @@ function formProduto(id){
 function fmtReal(el){const v=String(el.value||'').trim();if(!v)return;const n=num(v);if(!isFinite(n))return;el.value=n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});calcLucro()}
 const vReal=v=>v===''||v==null||isNaN(+v)?(v??''):(+v).toFixed(2).replace('.',',');
 /* % de lucro em cima do custo (paga 4 + 100% = vende 8). "margem" antiga era sobre o preço de venda: converte */
-function lucroPctDe(p){if(p.lucroPct!=null&&p.lucroPct!=='')return String(+p.lucroPct).replace('.',',');if(p.margem!=null&&p.margem!==''&&+p.margem<100){const m=+p.margem;return String(Math.round(m/(100-m)*1000)/10).replace('.',',')}return ''}
+function lucroPctDe(p){if(+p.custo>0&&+p.preco>0)return String(Math.round((p.preco/p.custo-1)*1000)/10).replace('.',',');if(p.lucroPct!=null&&p.lucroPct!=='')return String(+p.lucroPct).replace('.',',');if(p.margem!=null&&p.margem!==''&&+p.margem<100){const m=+p.margem;return String(Math.round(m/(100-m)*1000)/10).replace('.',',')}return ''}
 function fpPelaPct(){const c=num($('#fcus').value),t=String($('#fmg').value||'').trim();if(c>0&&t!==''){const x=num(t);if(x>=0)$('#fpre').value=(Math.round(c*(1+x/100)*100)/100).toFixed(2).replace('.',',')}calcLucro()}
-function fpPctPeloPreco(){const c=num($('#fcus').value),v=num($('#fpre').value),m=$('#fmg');if(m&&c>0&&v>0&&String(m.value).trim()!=='')m.value=String(Math.round((v/c-1)*1000)/10).replace('.',',');calcLucro()}
+/* triangulação: custo + preço → mostra o %; digitou o % → muda o preço */
+function fpPctPeloPreco(){const c=num($('#fcus').value),v=num($('#fpre').value),m=$('#fmg');if(m&&c>0&&v>0)m.value=String(Math.round((v/c-1)*1000)/10).replace('.',',');calcLucro()}
+function fpPeloCusto(){const v=num($('#fpre').value);if(v>0)return fpPctPeloPreco();fpPelaPct()}
 function calcLucro(){const el=$('#fcalc');if(!el)return;const c=num($('#fcus').value),v=num($('#fpre').value),l=v-c,m=v>0?l/v*100:0;
   if(!(c>0)){el.innerHTML='🧮 Coloque quanto pagou e quanto quer ganhar (%). O preço de venda é calculado sozinho.';el.style.background='var(--chip)';return}
   el.innerHTML=`🧮 Paga ${brl(c)} e vende por ${brl(v)}: lucro de <span class="${l>=0?'lucro':'prej'}">${brl(l)}</span> por ${ACG&&$('#fkg')&&$('#fkg').value==='kg'?'quilo':'unidade'} = <b>${(l/c*100).toFixed(0)}%</b> em cima do custo<br><small style="color:var(--mut)">De cada venda, ${m.toFixed(0)}% é lucro.</small>`;
