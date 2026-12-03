@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v97">
+<meta name="lg-versao" content="lg-v98">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -189,7 +189,7 @@ html.barb .pdv-p{display:none}html.barb .pdv-busca{grid-template-columns:1fr!imp
 .pindots{display:flex;justify-content:center;gap:14px;margin:8px 0 18px}
 .pindots span{width:18px;height:18px;border-radius:50%;border:2px solid var(--pri)}.pindots span.on{background:var(--pri)}
 .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-#pinTr{position:fixed;inset:0;z-index:99990;background:var(--bg,#f6f6f7);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#pinTr .pin-in{width:100%;max-width:330px;text-align:center}#pinTr .lgent-logo{margin:0 auto 8px}#pinTr h2{margin:6px 0 2px}.pin-er{color:#c62828;min-height:1.3em;margin:0 0 8px;font-weight:600}.pin-lk{background:none;border:0;box-shadow:none;color:var(--mut);text-decoration:underline;margin-top:16px;cursor:pointer;font-size:.92rem}
+body.pin-on #modalBg{z-index:99995!important}#pinTr{position:fixed;inset:0;z-index:99990;background:var(--bg,#f6f6f7);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#pinTr .pin-in{width:100%;max-width:330px;text-align:center}#pinTr .lgent-logo{margin:0 auto 8px}#pinTr h2{margin:6px 0 2px}.pin-app{margin:16px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}.pin-er{color:#c62828;min-height:1.3em;margin:0 0 8px;font-weight:600}.pin-lk{background:none;border:0;box-shadow:none;color:var(--mut);text-decoration:underline;margin-top:16px;cursor:pointer;font-size:.92rem}
 .pinpad button{background:#fff;padding:18px 0;font-size:1.5rem;font-weight:800;box-shadow:0 1px 3px #0001}
 .hdr-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sino{position:relative;background:#ffffff22;color:#fff;font-size:1.5rem;width:46px;height:46px;border-radius:50%}
@@ -1389,12 +1389,14 @@ const PINK='lg-pinh';
 async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lgpin|'+(lsGet('lg-cli','')||'')+'|'+(lsGet('lg-nome','')||'')+'|'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 let pinE={p:'',erro:'',modo:'abrir',novo:''};
 function pinTravar(){if(GARCOM||!apiKey||!lsGet(PINK,'')||sessionStorage.getItem('lg-pinok'))return;pinE={p:'',erro:'',modo:'abrir',novo:''};pinDesenha()}
-function pinDesenha(){let o=document.getElementById('pinTr');if(!o){o=document.createElement('div');o.id='pinTr';document.body.appendChild(o)}
+function pinDesenha(){let o=document.getElementById('pinTr');if(!o){o=document.createElement('div');o.id='pinTr';document.body.appendChild(o)}document.body.classList.add('pin-on');
   const t={abrir:'Digite o seu PIN',novo:'Crie um PIN de 4 números',rep:'Digite o PIN de novo'}[pinE.modo];
   o.innerHTML=`<div class="pin-in"><div class="lgent-logo">${LOGO_X()}</div><h2>${t}</h2><p class="mut">${esc(lsGet('lg-nome','')||'')}</p>
   <div class="pindots">${[0,1,2,3].map(i=>`<span class="${pinE.p.length>i?'on':''}"></span>`).join('')}</div><p class="pin-er">${esc(pinE.erro||'')}</p>
   <div class="pinpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="pinTecla('${k}')">${k}</button>`).join('')}</div>
+  ${appInstalado()?'':`<div class="lgl-card lgl-app pin-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1;text-align:left"><b>Baixe o app no celular</b><small>Fica na tela inicial: toca no ícone e digita o PIN.</small></div><button class="lgl-bx" type="button" onclick="baixarApp()">Baixar</button></div>`}
   ${pinE.modo==='abrir'?'<button class="pin-lk" onclick="pinEsqueci()">Esqueci o PIN (entrar com a senha)</button>':'<button class="pin-lk" onclick="pinFechar()">Agora não</button>'}</div>`}
+const appInstalado=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 async function pinTecla(k){if(k==='⌫'){pinE.p=pinE.p.slice(0,-1);return pinDesenha()}if(pinE.p.length>=4)return;pinE.p+=k;pinE.erro='';pinDesenha();if(pinE.p.length<4)return;
   if(pinE.modo==='abrir'){if(await pinHash(pinE.p)===lsGet(PINK,'')){lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');return pinFechar()}
     const f=(+lsGet('lg-pinf','0')||0)+1;lsSet('lg-pinf',String(f));if(f>=5){lsSet(PINK,'');lsSet('lg-pinf','0');return sairRest()}
@@ -1402,12 +1404,12 @@ async function pinTecla(k){if(k==='⌫'){pinE.p=pinE.p.slice(0,-1);return pinDes
   if(pinE.modo==='novo'){pinE.novo=pinE.p;pinE.p='';pinE.modo='rep';return pinDesenha()}
   if(pinE.p!==pinE.novo){pinE.erro='Os dois PINs não bateram. Comece de novo.';pinE.p='';pinE.modo='novo';return pinDesenha()}
   lsSet(PINK,await pinHash(pinE.p));lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');pinFechar();toast('🔒 Pronto! Agora o app abre com o seu PIN.');render(true)}
-function pinFechar(){const o=document.getElementById('pinTr');if(o)o.remove()}
+function pinFechar(){const o=document.getElementById('pinTr');if(o)o.remove();document.body.classList.remove('pin-on')}
 function pinEsqueci(){if(!confirm('Sair deste aparelho? Para entrar de novo use o usuário e a senha; depois você cria um PIN novo.'))return;lsSet(PINK,'');sairRest()}
 function pinCriar(){pinE={p:'',erro:'',modo:'novo',novo:''};pinDesenha()}
 function pinTirar(){lsSet(PINK,'');toast('PIN desligado neste aparelho');render(true)}
 function cartaoPin(){if(GARCOM)return '';const on=!!lsGet(PINK,'');return `<div class="card"><h3>🔒 PIN deste aparelho</h3><p style="color:var(--mut);margin:0 0 10px;font-size:.9rem">${on?'Ligado: o app pede o PIN de 4 números ao abrir (e depois de 5 minutos fora dele). Errou 5 vezes, pede a senha.':'Entre com a senha uma vez e, depois, abra o app só com 4 números. Bom para celular.'}</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap">${on?'<button class="btn" onclick="pinCriar()">🔁 Trocar o PIN</button><button class="btn" onclick="pinTirar()">Desligar o PIN</button>':'<button class="btn ok" onclick="pinCriar()">🔒 Criar PIN</button>'}</div></div>`}
+  <div class="row" style="gap:8px;flex-wrap:wrap">${on?'<button class="btn" onclick="pinCriar()">🔁 Trocar o PIN</button><button class="btn" onclick="pinTirar()">Desligar o PIN</button>':'<button class="btn ok" onclick="pinCriar()">🔒 Criar PIN</button>'}${appInstalado()?'':'<button class="btn" onclick="baixarApp()">📲 Baixar o app no celular</button>'}</div></div>`}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){lsSet('lg-pinsai',String(Date.now()))}else if(lsGet(PINK,'')&&Date.now()-(+lsGet('lg-pinsai','0')||0)>5*60000){sessionStorage.removeItem('lg-pinok');pinTravar()}});
 async function iniciar(){
   if(!GARCOM&&await entrarPonte()==='x')return;
