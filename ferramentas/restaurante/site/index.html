@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v100">
+<meta name="lg-versao" content="lg-v101">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -2249,7 +2249,8 @@ function padronizarTodos(){const l=Object.values(S.produtos||{}).filter(p=>p&&p.
     l.forEach(p=>mutate('produtos',p.id,c=>c?{...c,nome:padNome(c.nome),unidade:padNome(c.unidade||'')}:ABORT));toast(`✅ ${l.length} nome(s) padronizado(s)`)})}
 const fpVitrineTem=id=>ACG?(resCfg().ids||[]).includes(id):cdpTem(id);
 function fpSw(el){el.setAttribute('aria-checked',el.getAttribute('aria-checked')==='true'?'false':'true')}
-function fpCat(c){$('#fcat').value=c;document.querySelectorAll('.fp-cats button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+function fpPrevGen(){if(!BARB()||fImg)return;const b=$('#fprev');if(b)b.innerHTML='<img src="'+fotoGenerica(($('#fnome')||{}).value,($('#fcat')||{}).value||'Serviços')+'">'}
+function fpCat(c){$('#fcat').value=c;setTimeout(fpPrevGen,0);document.querySelectorAll('.fp-cats button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
   if(ACG&&c==='Assados'&&!$('#fpcp').dataset.mexeu)$('#fpcp').setAttribute('aria-checked','true')}
 function fpKg(v){$('#fkg').value=v;document.querySelectorAll('.fp-kg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   const l=$('#fprel');if(l)l.textContent=v==='kg'?'Preço do quilo R$ *':'Preço de venda R$ *';calcLucro()}
@@ -2260,15 +2261,15 @@ function formProduto(id){
   const preench=[+p.custo>0,p.margem!=null&&p.margem!=='',!!p.plu,controla(p),!!p.desc].filter(Boolean).length;
   const vit=id?fpVitrineTem(id):(!ACG);
   abrirModal(`<h2>${id?'✏️ Editar':'➕ Novo'} produto</h2>
-  <div class="fp-top"><div class="imgprev fp-foto" id="fprev" onclick="$('#fimg').click()" title="Foto (opcional)">${fImg?`<img src="${fImg}">`:'📷'}</div>
-    <div style="flex:1;min-width:0"><label style="margin-top:0">Nome do produto *</label><input id="fnome" value="${esc(p.nome)}" placeholder="${BARB()?'Ex.: Corte com barba':ACG?'Ex.: Carne Moída':'Ex.: Coca-Cola'}" onblur="padCampo(this);avisoDup('${p.id||''}')" autocomplete="off"><div id="fdupw"></div>
+  <div class="fp-top"><div class="imgprev fp-foto" id="fprev" onclick="$('#fimg').click()" title="Foto (opcional)">${fImg?`<img src="${fImg}">`:BARB()?`<img src="${fotoGenerica(p.nome,p.cat||'Serviços')}">`:'📷'}</div>
+    <div style="flex:1;min-width:0"><label style="margin-top:0">Nome do produto *</label><input id="fnome" value="${esc(p.nome)}" placeholder="${BARB()?'Ex.: Corte com barba':ACG?'Ex.: Carne Moída':'Ex.: Coca-Cola'}" onblur="padCampo(this);avisoDup('${p.id||''}');fpPrevGen()" autocomplete="off"><div id="fdupw"></div>
     <div class="fp-cod">${codLivre()?`<span class="fp-codin">Código <input id="fcod" inputmode="numeric" value="${p.codigo||proxCodigo()}" data-v="${p.codigo||proxCodigo()}"></span><small>se já existir, troca com o outro</small>`:`<span>Código <b>${p.codigo||proxCodigo()}</b></span><small>${p.codigo?'fixo':'gerado sozinho'}</small>`}
-      ${fImg?`<button class="lnk" onclick="fImg=null;$('#fprev').innerHTML='📷'">tirar foto</button>`:`<button class="lnk" onclick="fImg=fotoGenerica($('#fnome').value,$('#fcat').value);$('#fprev').innerHTML='<img src=&quot;'+fImg+'&quot;>'">✨ foto ilustrativa</button>`}</div></div></div>
+      ${fImg?`<button class="lnk" onclick="fImg=null;$('#fprev').innerHTML='📷';fpPrevGen()">tirar foto</button>`:`<button class="lnk" onclick="fImg=fotoGenerica($('#fnome').value,$('#fcat').value);$('#fprev').innerHTML='<img src=&quot;'+fImg+'&quot;>'">✨ foto ilustrativa</button>`}</div></div></div>
   <input type="file" id="fimg" accept="image/*" class="hidden" onchange="lerImgProduto(this.files[0],480,u=>{fImg=u;fImgC=1;$('#fprev').innerHTML='<img src='+u+'>'})">
   <label>Categoria *</label><input type="hidden" id="fcat" value="${esc(p.cat||'')}">
   <div class="fp-cats">${cats.map(c=>`<button type="button" data-c="${c}" class="${p.cat===c?'on':''}" onclick="fpCat('${c}')">${CATIC[c]||''} ${c}</button>`).join('')}</div>
   ${ACG&&SEG().bal!==0?`<label>Vende por</label><input type="hidden" id="fkg" value="${kg?'kg':'un'}"><div class="fp-kg"><button type="button" data-v="kg" class="${kg?'on':''}" onclick="fpKg('kg')">⚖️ Quilo</button><button type="button" data-v="un" class="${kg?'':'on'}" onclick="fpKg('un')">📦 Unidade</button></div>`:''}
-  <div class="grid2"><div><label id="fprel">${kg?'Preço do quilo R$ *':'Preço de venda R$ *'}</label><input id="fpre" inputmode="decimal" onblur="fmtReal(this)" value="${vReal(p.preco)}" placeholder="0,00" oninput="calcLucro()"></div>
+  <div class="grid2"><div><label id="fprel">${kg?'Preço do quilo R$ *':'Preço de venda R$ *'}</label><input id="fpre" inputmode="decimal" onblur="fmtReal(this)" value="${vReal(p.preco)}" placeholder="0,00" oninput="fpPctPeloPreco()"></div>
   <div><label>Tamanho / medida</label><input id="fun" value="${esc(p.unidade)}" placeholder="${BARB()?'Ex.: Pote 120g, lata 350ml':ACG?'Ex.: Bandeja 1kg':'Ex.: Lata 350ml'}" onblur="padCampo(this)"></div></div>
   <label>Código de barras <small style="color:var(--mut);font-weight:500">(opcional)</small></label><input id="fbar" inputmode="numeric" value="${esc(p.barras||'')}" placeholder="Clique e passe o leitor" onkeydown="if(event.key==='Enter')event.preventDefault()">
   ${nfceOn()?`<label>NCM <small style="color:var(--mut);font-weight:500">(código fiscal de 8 números, para a NFC-e)</small></label><input id="fncm" inputmode="numeric" maxlength="8" value="${esc(p.ncm||'')}" placeholder="${esc(nfCfg().ncm||'Ex.: 21069090')}">`:''}
@@ -2277,22 +2278,26 @@ function formProduto(id){
   <div id="fobsw" class="${p.pedeObs?'':'hidden'}"><label>Opções para tocar <small style="color:var(--mut);font-weight:500">(separe por vírgula)</small></label><input id="fobsd" maxlength="160" value="${esc(p.obsDica||'')}" placeholder="Ex.: Doritos, cebolinha, gergelim, tarê"></div>`}
   <button type="button" class="btn fp-maisb" id="fmaisb" data-n="${preench?` <small>· ${preench} preenchida(s)</small>`:''}" onclick="fpMais()">➕ Mais opções${preench?` <small>· ${preench} preenchida(s)</small>`:''}</button>
   <div id="fmais" class="hidden fp-mais"><p class="fp-dica">Tudo aqui é opcional. O caixa funciona sem isso; use se quiser controlar custo, lucro e estoque.</p>
-  <div class="grid2"><div><label>Quanto pagou (custo) R$</label><input id="fcus" inputmode="decimal" onblur="fmtReal(this)" value="${p.custo?vReal(p.custo):''}" placeholder="0,00" oninput="calcLucro()"></div>
-  <div><label>Margem de lucro que quer (%)</label><input id="fmg" inputmode="decimal" value="${p.margem??''}" placeholder="Ex.: 35" oninput="if(num(this.value)>0&&num(this.value)<100&&num($('#fcus').value)>0){$('#fpre').value=(num($('#fcus').value)/(1-num(this.value)/100)).toFixed(2).replace('.',',')};calcLucro()"></div></div>
+  <div class="grid2"><div><label>Quanto pagou (custo) R$</label><input id="fcus" inputmode="decimal" onblur="fmtReal(this)" value="${p.custo?vReal(p.custo):''}" placeholder="0,00" oninput="fpPelaPct()"></div>
+  <div><label>Quero ganhar em cima do custo (%)</label><input id="fmg" inputmode="decimal" value="${lucroPctDe(p)}" placeholder="Ex.: 100 (paga 4, vende 8)" oninput="fpPelaPct()"></div></div>
   <div class="calc" id="fcalc"></div>
-  <div class="grid2">${ACG?`<div><label>Código na balança (se for outro)</label><input id="fplu" inputmode="numeric" value="${esc(p.plu||'')}" placeholder="Igual ao código do produto"></div>`:''}
-  <div><label>Quantidade em estoque${ACG?' (kg ou un.)':''}</label><input id="fest" inputmode="${ACG?'decimal':'numeric'}" value="${p.estoque??''}" placeholder="Em branco = não controla"></div>
+  <div class="grid2">${ACG&&SEG().bal!==0?`<div><label>Código na balança (se for outro)</label><input id="fplu" inputmode="numeric" value="${esc(p.plu||'')}" placeholder="Igual ao código do produto"></div>`:''}
+  <div><label>Quantidade em estoque${ACG&&SEG().bal!==0?' (kg ou un.)':''}</label><input id="fest" inputmode="${ACG?'decimal':'numeric'}" value="${p.estoque??''}" placeholder="Em branco = não controla"></div>
   <div><label>🔔 Avisar quando restar</label><input id="fmin" inputmode="numeric" value="${p.estoqueMin??3}" placeholder="3"></div></div>
-  ${ACG?`<label>Preço por quantidade <small style="color:var(--mut);font-weight:500">(opcional · ex.: 50=0,35; 100=0,25 → a partir de 50 un. sai R$ 0,35)</small></label><input id="ffx" value="${esc(faixasTxt(p))}" placeholder="Ex.: 50=0,35; 100=0,25">`:''}
+  ${ACG&&!BARB()?`<label>Preço por quantidade <small style="color:var(--mut);font-weight:500">(opcional · ex.: 50=0,35; 100=0,25 → a partir de 50 un. sai R$ 0,35)</small></label><input id="ffx" value="${esc(faixasTxt(p))}" placeholder="Ex.: 50=0,35; 100=0,25">`:''}
   ${ACG?'':`<label for="fdesc">Descrição no cardápio digital <small id="fdescn" style="color:var(--mut);font-weight:500">${(p.desc||'').length}/400</small></label><textarea id="fdesc" maxlength="400" rows="4" style="width:100%;min-height:96px;resize:vertical;font:inherit;line-height:1.4" oninput="$('#fdescn').textContent=this.value.length+'/400'" placeholder="Ex.: 8 peças de salmão com cream cheese, cebolinha e molho tarê. Serve 2 pessoas.">${esc(p.desc||'')}</textarea>`}</div>
   <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" style="flex:2" onclick="salvarProduto('${id||''}')">💾 Salvar</button></div>`);
   calcLucro();setTimeout(()=>{const n=$('#fnome');if(n&&!id)n.focus()},50);
 }
 function fmtReal(el){const v=String(el.value||'').trim();if(!v)return;const n=num(v);if(!isFinite(n))return;el.value=n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});calcLucro()}
 const vReal=v=>v===''||v==null||isNaN(+v)?(v??''):(+v).toFixed(2).replace('.',',');
+/* % de lucro em cima do custo (paga 4 + 100% = vende 8). "margem" antiga era sobre o preço de venda: converte */
+function lucroPctDe(p){if(p.lucroPct!=null&&p.lucroPct!=='')return String(+p.lucroPct).replace('.',',');if(p.margem!=null&&p.margem!==''&&+p.margem<100){const m=+p.margem;return String(Math.round(m/(100-m)*1000)/10).replace('.',',')}return ''}
+function fpPelaPct(){const c=num($('#fcus').value),t=String($('#fmg').value||'').trim();if(c>0&&t!==''){const x=num(t);if(x>=0)$('#fpre').value=(Math.round(c*(1+x/100)*100)/100).toFixed(2).replace('.',',')}calcLucro()}
+function fpPctPeloPreco(){const c=num($('#fcus').value),v=num($('#fpre').value),m=$('#fmg');if(m&&c>0&&v>0&&String(m.value).trim()!=='')m.value=String(Math.round((v/c-1)*1000)/10).replace('.',',');calcLucro()}
 function calcLucro(){const el=$('#fcalc');if(!el)return;const c=num($('#fcus').value),v=num($('#fpre').value),l=v-c,m=v>0?l/v*100:0;
-  if(!(c>0)){el.innerHTML='🧮 Coloque quanto pagou para ver o lucro. Com a margem, o preço de venda é calculado sozinho.';el.style.background='var(--chip)';return}
-  el.innerHTML=`🧮 Lucro por ${ACG&&$('#fkg')&&$('#fkg').value==='kg'?'quilo':'unidade'}: <span class="${l>=0?'lucro':'prej'}">${brl(l)}</span> · margem ${m.toFixed(1)}% · markup ${(l/c*100).toFixed(0)}%`;
+  if(!(c>0)){el.innerHTML='🧮 Coloque quanto pagou e quanto quer ganhar (%). O preço de venda é calculado sozinho.';el.style.background='var(--chip)';return}
+  el.innerHTML=`🧮 Paga ${brl(c)} e vende por ${brl(v)}: lucro de <span class="${l>=0?'lucro':'prej'}">${brl(l)}</span> por ${ACG&&$('#fkg')&&$('#fkg').value==='kg'?'quilo':'unidade'} = <b>${(l/c*100).toFixed(0)}%</b> em cima do custo<br><small style="color:var(--mut)">De cada venda, ${m.toFixed(0)}% é lucro.</small>`;
   el.style.background=l>=0?'#eef7f1':'#fde8e6'}
 /* produto repetido: mesmo nome (sem ligar para maiúsculas e acentos) e mesma unidade/tamanho */
 const nomeChave=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
@@ -2308,7 +2313,7 @@ function salvarProduto(id){
   const plu=ACG?soDig(($('#fplu')||{value:''}).value):'';if(plu&&Object.values(S.produtos).some(x=>x.id!==id&&(String(+x.plu||'')===String(+plu)||(!x.plu&&String(x.codigo)===String(+plu)))))return toast('Esse código da balança já é de outro produto.');
   const codigo=(old&&+old.codigo)||proxCodigo(),barras=soDig($('#fbar').value);
   const dupb=barras&&Object.values(S.produtos).find(x=>x.id!==id&&x.barras===barras);if(dupb)return toast(`Esse código de barras já é do produto ${dupb.nome}.`);
-  const campos={...($('#fncm')?{ncm:soDig($('#fncm').value).slice(0,8)}:{}),codigo,barras,nome,unidade:padNome($('#fun').value),cat,custo:num($('#fcus').value),preco,estoqueMin:Math.max(0,Math.round(num($('#fmin').value))),img:fImg||'',imgCentro:fImg&&fImgC&&!String(fImg).startsWith('data:image/svg')?1:0,desc:($('#fdesc')||{value:''}).value.trim(),...(ACG?{}:{pedeObs:($('#fpobs')||{getAttribute:()=>''}).getAttribute('aria-checked')==='true',obsDica:($('#fobsd')||{value:''}).value.trim()}),margem:($('#fmg').value.trim()?num($('#fmg').value):null),...(ACG?{porKg:kgp,plu,faixas:lerFaixas(($('#ffx')||{value:''}).value)}:{})};
+  const campos={...($('#fncm')?{ncm:soDig($('#fncm').value).slice(0,8)}:{}),codigo,barras,nome,unidade:padNome($('#fun').value),cat,custo:num($('#fcus').value),preco,estoqueMin:Math.max(0,Math.round(num($('#fmin').value))),img:fImg||'',imgCentro:fImg&&fImgC&&!String(fImg).startsWith('data:image/svg')?1:0,desc:($('#fdesc')||{value:''}).value.trim(),...(ACG?{}:{pedeObs:($('#fpobs')||{getAttribute:()=>''}).getAttribute('aria-checked')==='true',obsDica:($('#fobsd')||{value:''}).value.trim()}),margem:($('#fmg').value.trim()?r2(num($('#fmg').value)/(100+num($('#fmg').value))*100):null),lucroPct:($('#fmg').value.trim()?num($('#fmg').value):null),...(ACG?{porKg:kgp,plu,faixas:lerFaixas(($('#ffx')||{value:''}).value)}:{})};
   const pid=id||uid(),oldE=old?(controla(old)?+old.estoque:''):null,mudouEst=!old||String(oldE)!==String(est);
   mutate('produtos',pid,cur=>{const p={...(cur||{}),...campos,id:pid};if(cur&&+cur.codigo)p.codigo=+cur.codigo;
     if(!cur){p.estoque=est;if(est!=='')p.hist=histEst(p,'cadastro',est)}
@@ -3386,10 +3391,15 @@ function fotoGenerica(nome,cat){const n=String(nome||'').toLowerCase().normalize
     [/agua/,'agua'],[/suco|limonada|laranjada|vitamina|shake|batida/,'suco'],[/sushi|temaki|sashimi|hot ?roll|uramaki|niguiri|joe|combinado|japa|yakisoba/,'sushi'],[/pizza|esfiha/,'pizza'],
     [/burger|lanche|x-|xis|sanduiche|hot ?dog|cachorro|misto|bauru/,'lanche'],[/batata|frita|porc|calabresa|frango|isca|mandioca|polenta|petisco|pastel|coxinha|salgad/,'porcao'],
     [/sorvete|acai|pudim|doce|sobremesa|bolo|torta|mousse|brigadeiro|petit|pave|cocada/,'sobremesa']];
-  let t=(T.find(([r])=>r.test(n))||[])[1]||({Bebidas:'lata','Porções':'porcao',Oriental:'sushi',Lanches:'lanche',Doces:'sobremesa',Sobremesas:'sobremesa',Pratos:'prato'}[c])||'prato';
+  if(window.LG_BARB)T.unshift([/corte|cabelo|tesour|degrade|pezinho|sobrancel|luzes|pigment|progress|platinad|infantil|social|navalhad/,'tesoura'],[/barba|navalha|bigode/,'navalha'],[/pomada|cera|gel|creme|po modelador/,'pomada'],[/shampoo|oleo|balm|tonico|perfume|locao|condicionador|minoxidil/,'frasco']);
+  let t=(T.find(([r])=>r.test(n))||[])[1]||(window.LG_BARB&&{'Serviços':'tesoura',Produtos:'pomada'}[c])||({Bebidas:'lata','Porções':'porcao',Oriental:'sushi',Lanches:'lanche',Doces:'sobremesa',Sobremesas:'sobremesa',Pratos:'prato'}[c])||'prato';
   const cor=/guarana|kuat/.test(n)?'#2e9d3a':/fanta|laranja|sukita/.test(n)?'#f08c00':/sprite|soda|limao/.test(n)?'#27a35a':/tonica|schweppes/.test(n)?'#d9b021':'#d62828';
-  const B={cerveja:['#fff6e0','#ffe2a8'],lata:['#fff0ef','#ffd9d6'],agua:['#eef7ff','#d3e9ff'],suco:['#fff5e6','#ffe0b8'],sushi:['#f3f7f2','#dfeadb'],pizza:['#fff4e8','#ffe1c2'],lanche:['#fff6ea','#ffe3c4'],porcao:['#fff8e8','#ffe9b8'],sobremesa:['#fff0f6','#ffd9e9'],prato:['#f5f6f8','#e4e8ee']}[t];
+  const B={cerveja:['#fff6e0','#ffe2a8'],lata:['#fff0ef','#ffd9d6'],agua:['#eef7ff','#d3e9ff'],suco:['#fff5e6','#ffe0b8'],sushi:['#f3f7f2','#dfeadb'],pizza:['#fff4e8','#ffe1c2'],lanche:['#fff6ea','#ffe3c4'],porcao:['#fff8e8','#ffe9b8'],sobremesa:['#fff0f6','#ffd9e9'],prato:['#f5f6f8','#e4e8ee'],tesoura:['#f7f0e7','#e9d9c4'],navalha:['#f3f0ec','#e2d9cf'],pomada:['#f8f1e6','#ecdcc2'],frasco:['#eef4f8','#d6e5ef']}[t];
   const D={
+   tesoura:'<circle cx="72" cy="150" r="20" fill="none" stroke="#8b5e34" stroke-width="10"/><circle cx="128" cy="150" r="20" fill="none" stroke="#8b5e34" stroke-width="10"/><path d="M84 134L128 36" stroke="#aeb6bf" stroke-width="12" stroke-linecap="round"/><path d="M116 134L72 36" stroke="#cfd6dd" stroke-width="12" stroke-linecap="round"/><circle cx="100" cy="98" r="7" fill="#4a3426"/>',
+   navalha:'<rect x="36" y="112" width="112" height="26" rx="13" fill="#8b5e34"/><rect x="44" y="119" width="70" height="5" rx="2.5" fill="#fff" opacity=".3"/><path d="M58 112L150 58l14 18-86 38z" fill="#cfd6dd"/><path d="M150 58l14 18" stroke="#9aa3ad" stroke-width="4"/><circle cx="60" cy="118" r="6" fill="#3b2a1d"/>',
+   pomada:'<rect x="56" y="68" width="88" height="28" rx="9" fill="#3b2a1d"/><rect x="62" y="74" width="76" height="6" rx="3" fill="#fff" opacity=".15"/><rect x="60" y="96" width="80" height="72" rx="14" fill="#c9a36a"/><rect x="70" y="112" width="60" height="32" rx="7" fill="#fff" opacity=".88"/><path d="M82 128h36" stroke="#8b5e34" stroke-width="5" stroke-linecap="round"/>',
+   frasco:'<rect x="90" y="32" width="20" height="18" rx="4" fill="#3b2a1d"/><rect x="84" y="48" width="32" height="16" rx="4" fill="#5a4030"/><path d="M76 64h48a10 10 0 0 1 10 10v86a12 12 0 0 1-12 12H78a12 12 0 0 1-12-12V74a10 10 0 0 1 10-10z" fill="#3f7fa8"/><rect x="74" y="98" width="52" height="36" rx="6" fill="#fff" opacity=".88"/><rect x="80" y="72" width="8" height="90" rx="4" fill="#fff" opacity=".25"/>',
    cerveja:'<path d="M138 92h12a16 16 0 0 1 16 16v22a16 16 0 0 1-16 16h-12" fill="none" stroke="#e39a17" stroke-width="10"/><rect x="58" y="74" width="82" height="100" rx="12" fill="#f4b02a"/><rect x="66" y="84" width="10" height="78" rx="5" fill="#fff" opacity=".35"/><circle cx="96" cy="120" r="3" fill="#fff" opacity=".7"/><circle cx="114" cy="140" r="4" fill="#fff" opacity=".6"/><circle cx="104" cy="156" r="2.5" fill="#fff" opacity=".7"/><path d="M54 80c0-14 12-22 24-18 6-12 26-12 32 0 12-6 30 2 30 18z" fill="#fffdf6"/>',
    lata:'<rect x="68" y="44" width="64" height="118" rx="12" fill="'+cor+'"/><ellipse cx="100" cy="46" rx="32" ry="9" fill="#cfd4da"/><ellipse cx="100" cy="46" rx="22" ry="5" fill="#aeb5bd"/><path d="M68 98c20-14 44 14 64-2v24c-20 16-44-12-64 2z" fill="#fff" opacity=".9"/><rect x="76" y="56" width="9" height="96" rx="4.5" fill="#fff" opacity=".28"/><ellipse cx="100" cy="161" rx="32" ry="7" fill="#9aa1a9"/>',
    agua:'<rect x="88" y="30" width="24" height="16" rx="4" fill="#2b6cb0"/><path d="M84 52c0-6 32-6 32 0l8 22v88a12 12 0 0 1-12 12H88a12 12 0 0 1-12-12V74z" fill="#9fd3f5"/><rect x="76" y="98" width="48" height="34" fill="#fff"/><path d="M90 115c4-8 8-8 10 0s6 8 10 0" fill="none" stroke="#2b6cb0" stroke-width="3" stroke-linecap="round"/><rect x="84" y="60" width="7" height="100" rx="3.5" fill="#fff" opacity=".45"/>',
