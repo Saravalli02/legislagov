@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v94">
+<meta name="lg-versao" content="lg-v95">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -3294,6 +3294,10 @@ function vCardapio(){const c=cdp(),ps=prodList(),noc=ps.filter(p=>c.ids.includes
   <div class="card"><h3>🔗 Link do cardápio digital</h3><p style="color:var(--mut);margin-top:0">Mande este link no WhatsApp ou no Instagram. O cliente escolhe os produtos, diz se vai retirar, comer no local ou receber em casa, escolhe como vai pagar e faz o pedido. O pedido cai em <b>Retirada / Delivery</b> e sai na impressora do caixa.</p>
   <div class="calc" style="word-break:break-all;font-weight:600">${esc(linkCardapio())}</div>
   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" onclick="copiar(linkCardapio(),'Link do cardápio copiado')">📋 Copiar link</button><button class="btn" onclick="window.open('https://wa.me/?text='+encodeURIComponent('Confira nosso cardápio e faça seu pedido: '+linkCardapio()),'_blank')">💬 Enviar no WhatsApp</button></div>
+  <div class="calc" style="margin-top:12px"><b>🔳 QR code para as mesas</b><div class="mut" style="font-size:.9rem;margin:2px 0 8px">Gera um PDF só com o QR code do cardápio, em plaquinhas para recortar e pôr nas mesas.</div>
+  <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><span>Por folha:</span>${[1,2,4,6].map(v=>`<button class="btn ${cdpQr().porFolha===v?'pri':''}" onclick="salvarCdp({qrm:{...cdpQr(),porFolha:${v}}})">${v}</button>`).join('')}</div>
+  <label class="chk" style="margin-top:6px"><input type="checkbox" ${cdpQr().numerar?'checked':''} onchange="salvarCdp({qrm:{...cdpQr(),numerar:this.checked}})"><span>Numerar (Mesa 1 até Mesa ${+(S.config||{}).mesas||0||1}, uma plaquinha por mesa)</span></label>
+  <button class="btn pri" style="margin-top:8px" onclick="gerarQrMesas()">🔳 Gerar QR code das mesas (PDF)</button></div>
   <label class="chk" style="margin-top:12px"><input type="checkbox" ${c.ativo?'checked':''} onchange="salvarCdp({ativo:this.checked})"><span><b>Receber pedidos pelo cardápio</b> (só quando o movimento do dia está aberto)</span></label>
   <label class="chk"><input type="checkbox" ${c.genericas!==false?'checked':''} onchange="salvarCdp({genericas:this.checked})"><span><b>Usar foto ilustrativa</b> nos produtos que ainda não têm foto (aparece escrito “Ilustração”)</span></label>
   <label style="margin-top:12px">🎨 Cor do cardápio</label><div class="row" style="flex-wrap:wrap;gap:8px">${Object.entries(CDP_CORES).map(([k,v])=>`<button title="${k}" aria-label="Cor ${k}" onclick="salvarCdp({visual:{...(cdp().visual||{}),cor:'${k}'}})" style="width:38px;height:38px;border-radius:50%;border:3px solid ${((c.visual||{}).cor||'vermelho')===k?'var(--txt)':'transparent'};background:${v};cursor:pointer"></button>`).join('')}</div>
@@ -3478,6 +3482,33 @@ function pdfHtml(){const o=cdpPdf(),c=cdp(),cf=S.config||{},m=PDF_MODELOS[o.mode
       if(ch&&c.classList.contains('c2')&&z>e*1.25){c.classList.remove('c2');var z1=aj(f,c);if(z1<e*1.05){c.classList.add('c2');aj(f,c)}else c.classList.add('c1')}});b.classList.remove('medir')}
     (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(enc,150)});window.addEventListener('beforeprint',enc)})()<\/script>
   </body></html>`}
+/* QR code do cardápio para as mesas: folha A4 com 1, 2, 4 ou 6 plaquinhas para recortar */
+const cdpQr=()=>({porFolha:4,numerar:true,...(cdp().qrm||{})});
+function gerarQrMesas(){const o=cdpQr(),c=cdp(),cf=S.config||{},link=linkCardapio(),cor=CDP_CORES[(c.visual||{}).cor]||CDP_CORES.vermelho;
+  const n=+o.porFolha||4,G={1:[1,1],2:[1,2],4:[2,2],6:[2,3]}[n]||[2,2],W=210/G[0],H=297/G[1];
+  const mesas=Math.max(1,Math.min(200,+cf.mesas||0));const tot=o.numerar?mesas:n;
+  const esc2=esc,nome=cf.razao||'Cardápio',wa=c.whatsapp||cf.fone||'';
+  const cart=i=>`<div class="pl"><div class="in">${cf.logo?`<img class="lg" src="${cf.logo}" alt="">`:''}<b class="nm">${esc2(nome)}</b><span class="tt">Cardápio digital</span>
+    <div class="qr"></div><p class="cm">Aponte a câmera do celular<br>para ver o cardápio${c.ativo!==false?' e fazer o pedido':''}</p>${o.numerar?`<span class="ms">Mesa ${i+1}</span>`:''}${wa?`<small class="wa">WhatsApp ${esc2(wa)}</small>`:''}</div></div>`;
+  const pgs=[];for(let i=0;i<tot;i+=n)pgs.push(`<div class="pg">${Array.from({length:Math.min(n,tot-i)},(_,k)=>cart(i+k)).join('')}</div>`);
+  const z=Math.min(W/105,H/148.5);/* tamanho relativo à plaquinha de 1/4 de folha */
+  const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QR code do cardápio · ${esc2(nome)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet"><style>
+  @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e5e7eb;font-family:Poppins,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .barra{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#1f2937;color:#fff;font:600 14px system-ui,sans-serif}
+  .barra button{font:600 14px system-ui,sans-serif;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:#fff;color:#111}.barra button.pri{background:#22c55e;color:#fff}.barra small{opacity:.8;font-weight:400}
+  .pg{width:210mm;height:297mm;margin:16px auto;background:#fff;display:grid;grid-template-columns:repeat(${G[0]},${W}mm);grid-template-rows:repeat(${G[1]},${H}mm);box-shadow:0 4px 30px #0003;overflow:hidden}
+  .pl{border:.3mm dashed #bbb;padding:${5*z}mm;display:flex}.in{flex:1;border-radius:${5*z}mm;background:${cor};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:${5*z}mm;gap:${1.6*z}mm}
+  .lg{width:${18*z}mm;height:${18*z}mm;border-radius:50%;object-fit:cover;border:${.9*z}mm solid #fff;background:#fff}.nm{font-size:${15*z}pt;font-weight:800;line-height:1.05}
+  .tt{font-size:${8.5*z}pt;font-weight:700;letter-spacing:.3em;text-transform:uppercase;opacity:.9}
+  .qr{width:${46*z}mm;height:${46*z}mm;background:#fff;border-radius:${3*z}mm;padding:${3*z}mm;margin:${1.5*z}mm 0}.qr svg{width:100%;height:100%;display:block}
+  .cm{margin:0;font-size:${8.5*z}pt;line-height:1.3;font-weight:600}.ms{background:#fff;color:${cor};font-weight:800;font-size:${14*z}pt;border-radius:${20*z}mm;padding:${.8*z}mm ${6*z}mm}.wa{font-size:${7*z}pt;opacity:.9}
+  @media print{body{background:#fff}.barra{display:none}.pg{margin:0;box-shadow:none;break-after:page}}
+  @media screen and (max-width:820px){.pg{zoom:.45}}</style></head><body>
+  <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="close()">Fechar</button><small>Papel A4, “Gráficos de plano de fundo” ligado. Recorte na linha tracejada.</small></div>
+  ${pgs.join('')}
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script><script>try{var q=qrcode(0,'M');q.addData(${JSON.stringify(link)});q.make();var s=q.createSvgTag({cellSize:4,margin:0,scalable:true});document.querySelectorAll('.qr').forEach(function(e){e.innerHTML=s})}catch(e){document.querySelectorAll('.qr').forEach(function(e){e.innerHTML='<small style="color:#111">Sem internet para gerar o QR code. Tente de novo.</small>'})}<\/script></body></html>`;
+  const w=window.open('','_blank');if(!w)return toast('Libere as janelas (pop-up) deste site para abrir o QR code.');w.document.open();w.document.write(html);w.document.close()}
 function gerarCardapioPdf(){const w=window.open('','_blank');if(!w)return toast('Libere as janelas (pop-up) deste site para abrir o cardápio.');w.document.open();w.document.write(pdfHtml());w.document.close()}
 function cartaoCardapioPdf(){const o=cdpPdf(),cats=pdfTodasCats();
   const mod=k=>{const x=PDF_MODELOS[k];return `<button class="pdf-mod ${o.modelo===k?'act':''}" onclick="salvarPdfCfg({modelo:'${k}'${['lanchonete','burger','madeira','doceria'].includes(k)?',fotos:true':''})"><i style="background:${x.c[0]};border-color:${x.c[2]}"><s style="background:${x.c[1]}"></s><s style="background:${x.c[2]}"></s><s style="background:${x.c[2]};width:60%"></s></i><b>${x.n}</b><small>${x.d}</small></button>`};
