@@ -1,16 +1,16 @@
 {
- "atualizado": "2026-12-02T20:30:00-03:00",
+ "atualizado": "2026-12-03T14:19:00-03:00",
  "aws": {
-  "quando": "2026-12-02",
-  "mes": "dezembro de 2026 (de 1 a 2)",
-  "uso": 2.03,
+  "quando": "2026-12-03",
+  "mes": "dezembro de 2026 (de 1 a 3)",
+  "uso": 2.08,
   "suporte": 29.0,
-  "creditos_usados": 31.03,
+  "creditos_usados": 31.08,
   "a_pagar": 0.0,
-  "creditos_restantes": 108.03,
-  "estimativa_mensal": 43.0,
-  "estimativa_sem_suporte": 14.0,
-  "creditos_ate": "fevereiro de 2027 (com o plano de suporte) ou julho de 2027 (sem ele)",
+  "creditos_restantes": 107.98,
+  "estimativa_mensal": 33.0,
+  "estimativa_sem_suporte": 4.0,
+  "creditos_ate": "início de abril de 2027 (com o plano de suporte) ou bem mais de um ano (sem ele)",
   "pagamento": "Débito automático no cartão de crédito, cobrado em reais pela Amazon AWS Serviços Brasil",
   "fechamento": "todo dia 2 (a Amazon fecha a fatura do mês anterior e cobra sozinha)",
   "ultima_fatura": {
@@ -25,10 +25,10 @@
    "mes": "dezembro de 2026",
    "data": "2027-01-02",
    "cobrado_brl": 0.0,
-   "texto": "Deve vir zerada: os créditos cobrem o mês inteiro."
+   "texto": "Deve vir zerada: os créditos cobrem o mês inteiro (uns US$ 33)."
   },
-  "primeira_cobranca": "Pela conta de hoje, a primeira cobrança de verdade no cartão vem por volta de 2 de abril de 2027 (fatura de março), uns US$ 33 (perto de R$ 190). Sem o plano de suporte, os créditos vão até julho de 2027 e depois a conta fica perto de US$ 14 por mês (uns R$ 80).",
-  "obs": "Valores conferidos na AWS (fatura e Cost Explorer). O plano de suporte (US$ 29/mês) é o maior gasto: sem ele os créditos duram uns 5 meses a mais."
+  "primeira_cobranca": "Pelo gasto real (uns US$ 4 de uso por mês mais US$ 29 do suporte), os créditos cobrem dezembro, janeiro, fevereiro e março e acabam no começo de abril de 2027. A primeira cobrança de verdade no cartão vem por volta de 2 de maio de 2027 (fatura de abril), uns US$ 26 (perto de R$ 150); daí em diante uns US$ 33 por mês (perto de R$ 190). Sem o plano de suporte, o uso de hoje (uns US$ 4/mês) faria os créditos durarem bem mais de um ano.",
+  "obs": "Valores conferidos na AWS (fatura, créditos e Cost Explorer). O uso real está bem baixo (US$ 2,56 em novembro; em dezembro US$ 2,03 no dia 1 e poucos centavos por dia depois). O plano de suporte (US$ 29/mês) é quase todo o gasto. Câmbio da última fatura: R$ 5,73 por dólar."
  },
  "mensagens": [
   {
