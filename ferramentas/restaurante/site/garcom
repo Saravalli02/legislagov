@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v98">
+<meta name="lg-versao" content="lg-v99">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -189,7 +189,7 @@ html.barb .pdv-p{display:none}html.barb .pdv-busca{grid-template-columns:1fr!imp
 .pindots{display:flex;justify-content:center;gap:14px;margin:8px 0 18px}
 .pindots span{width:18px;height:18px;border-radius:50%;border:2px solid var(--pri)}.pindots span.on{background:var(--pri)}
 .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-body.pin-on #modalBg{z-index:99995!important}#pinTr{position:fixed;inset:0;z-index:99990;background:var(--bg,#f6f6f7);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#pinTr .pin-in{width:100%;max-width:330px;text-align:center}#pinTr .lgent-logo{margin:0 auto 8px}#pinTr h2{margin:6px 0 2px}.pin-app{margin:16px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}.pin-er{color:#c62828;min-height:1.3em;margin:0 0 8px;font-weight:600}.pin-lk{background:none;border:0;box-shadow:none;color:var(--mut);text-decoration:underline;margin-top:16px;cursor:pointer;font-size:.92rem}
+body.pin-on #modalBg{z-index:99995!important}#pinTr{position:fixed;inset:0;z-index:99990;background:var(--bg,#f6f6f7);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#pinTr .pin-in{width:100%;max-width:330px;text-align:center}#pinTr .lgent-logo{margin:0 auto 8px}#pinTr h2{margin:6px 0 2px}#lgLogin .pindots span,#pinTr .pindots span{border-color:#d32f2f}#lgLogin .pindots span.on,#pinTr .pindots span.on{background:#d32f2f}#lgLogin .pin-er{text-align:center}.pin-app{margin:16px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}.pin-er{color:#c62828;min-height:1.3em;margin:0 0 8px;font-weight:600}.pin-lk{background:none;border:0;box-shadow:none;color:var(--mut);text-decoration:underline;margin-top:16px;cursor:pointer;font-size:.92rem}
 .pinpad button{background:#fff;padding:18px 0;font-size:1.5rem;font-weight:800;box-shadow:0 1px 3px #0001}
 .hdr-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sino{position:relative;background:#ffffff22;color:#fff;font-size:1.5rem;width:46px;height:46px;border-radius:50%}
@@ -1321,7 +1321,7 @@ async function gEntPin(k){if(k==='←'){gEnt.id=null;gEnt.pin='';gEnt.erro='';re
     gEnt.erro=d.erro||'Não foi possível entrar.'}catch(e){gEnt.erro='Sem internet. Tente de novo.'}
   gEnt.pin='';gEntDesenha()}
 function pedirChave(){if(GARCOM){if(!$('#lgLogin'))gEntrarTela();return}
-  if($('#lgLogin'))return;$('#loading').classList.add('hidden');fecharModal();
+  if($('#lgLogin'))return;if(appC()&&!window.__semPin&&!window.__pinTent){window.__pinTent=1;pinLoginTalvez().then(ok=>{if(!ok)pedirChave()});return}$('#loading').classList.add('hidden');fecharModal();
   const d=document.createElement('div');d.id='lgLogin';
   d.innerHTML=`<div class="lgl-in"><div class="lgl-cab"><div class="lgent-logo">${LOGO_X()}</div><h2>Entrar</h2><p>Use o usuário e a senha que você recebeu.</p></div>
   <form class="lgl-card" id="lgForm"><label for="lgu">Usuário</label><input id="lgu" autocomplete="username" autocapitalize="none" spellcheck="false">
@@ -1368,7 +1368,7 @@ async function avisoPlano(){try{if(GARCOM||!apiKey)return;const cli=lsGet('lg-cl
   const q=d.dias<0?`venceu em ${d.vence}. O sistema será travado em breve`:d.dias===0?'vence hoje':`vence em ${d.dias} dia${d.dias>1?'s':''} (${d.vence})`;
   b.innerHTML=`<span>⏰ ${d.teste?'Seu período de teste':'Sua assinatura'} ${q}. Para renovar, fale com a GR Software: <a style="color:#7fe3f5" target="_blank" rel="noopener" href="https://wa.me/5517981874267?text=${encodeURIComponent('Olá! Quero renovar meu sistema GR.')}">WhatsApp</a></span><button style="background:none;border:0;color:#aaa;font-size:1.2rem;cursor:pointer" onclick="this.parentNode.remove()" aria-label="Fechar">×</button>`}catch(e){}}
 setTimeout(avisoPlano,8000);setInterval(avisoPlano,4*3600e3);
-function sairRest(){fetch('/api/sair',{method:'POST',headers:{'x-lg-token':apiKey}}).catch(()=>{});apiKey='';lsSet('lg-tok','');lsSet('lg-tipo','');lsSet('lg-cli','');lsSet('lg-perfil','');lsSet('lg-garcom','');lsSet('lg-gusr','');location.reload()}
+function sairRest(){fetch('/api/sair',{method:'POST',headers:{'x-lg-token':apiKey}}).catch(()=>{});apiKey='';lsSet('lg-apppin','');sessionStorage.removeItem('lg-pinok');lsSet('lg-tok','');lsSet('lg-tipo','');lsSet('lg-cli','');lsSet('lg-perfil','');lsSet('lg-garcom','');lsSet('lg-gusr','');location.reload()}
 /* --- gravação única para os 3 modos --- */
 function mutate(col,id,fn){
   if(SINGLE[col])id=SINGLE[col];
@@ -1385,6 +1385,34 @@ async function entrarPonte(){/* veio da Central (GR suporte): entra direto no co
       ['lg-cache','lg-estado'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});window.__ponte=d.unidade||'';if(t!==TIPO){location.replace((t==='acougue'?'/acougue':'/'));return 'x'}}
     else alert(d.erro||'Não foi possível entrar por este link. Abra de novo pela Central.')}catch(e){alert('Sem internet para entrar pelo link da Central.')}}
 /* ===== PIN do aparelho: a senha é pedida uma vez; depois o app abre com 4 números (pedido de 03/12/2026, barbearia) ===== */
+/* ===== app de celular com PIN: o cliente tem um dono só, que entra com 4 números (padrão 1530; troca em Ajustes) ===== */
+const appC=()=>{const c=new URLSearchParams(location.search).get('c')||lsGet('lg-appc','');return /^[a-z0-9-]{1,60}$/.test(c)?c:''};
+let PL={c:'',info:{},p:'',erro:'',ocup:0};
+async function pinLoginTalvez(){const c=appC();if(!c||window.__semPin||GARCOM)return false;
+  try{const d=await (await fetch('/api/app-pin?c='+encodeURIComponent(c))).json();if(!d||!d.pin)return false;lsSet('lg-appc',c);
+    $('#loading').classList.add('hidden');fecharModal();let el=$('#lgLogin');if(!el){el=document.createElement('div');el.id='lgLogin';document.body.appendChild(el)}
+    PL={c,info:d,p:'',erro:'',ocup:0};plDesenha();return true}catch(e){return false}}
+function plDesenha(){const el=$('#lgLogin');if(!el)return;
+  el.innerHTML=`<div class="lgl-in"><div class="lgl-cab"><div class="lgent-logo">${LOGO_X()}</div><h2>Olá, ${esc(PL.info.nome||'')}!</h2><p>${esc(PL.info.loja||'')}<br>Digite o seu PIN de 4 números</p></div>
+  <div class="lgl-card" style="padding:18px"><div class="pindots">${[0,1,2,3].map(i=>`<span class="${PL.p.length>i?'on':''}"></span>`).join('')}</div><p class="pin-er">${esc(PL.erro||'')}</p>
+  <div class="pinpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="plTecla('${k}')" ${PL.ocup?'disabled':''}>${k}</button>`).join('')}</div></div>
+  ${appInstalado()?'':`<div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app no celular</b><small>Fica na tela inicial: toca no ícone e digita o PIN.</small></div><button class="lgl-bx" type="button" onclick="baixarApp()">Baixar</button></div>`}
+  <p style="text-align:center;margin:6px 0"><button class="pin-lk" onclick="window.__semPin=1;const x=document.getElementById('lgLogin');if(x)x.remove();pedirChave()">Entrar com usuário e senha</button></p>
+  <p class="lgl-rod">GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'} · App</p></div>`}
+async function plTecla(k){if(PL.ocup)return;if(k==='⌫'){PL.p=PL.p.slice(0,-1);return plDesenha()}if(PL.p.length>=4)return;PL.p+=k;PL.erro='';plDesenha();if(PL.p.length===4)entrarPinApp()}
+async function entrarPinApp(){PL.ocup=1;plDesenha();
+  try{const r=await fetch('/api/entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usuario:'pin:'+PL.c,senha:PL.p,tipo:TIPO,dev:lgDev(),ua:navigator.userAgent,...(window.LGSEG?LGSEG.extra:{})})});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok&&d.token){if(window.LGSEG)LGSEG.limpar();apiKey=d.token;lsSet('lg-tok',apiKey);lsSet('lg-nome',d.nome||'');lsSet('lg-perfil',d.perfil||'');if(d.cliente)lsSet('lg-cli',d.cliente);lsSet('lg-apppin','1');lsSet('lg-pinperg','1');
+      lsSet(PINK,await pinHash(PL.p));lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);
+      if(t!==TIPO){location.reload();return}const x=$('#lgLogin');if(x)x.remove();apiSync();return}
+    if(window.LGSEG&&(d.precisaTermos||d.precisaCaptcha)){PL.ocup=0;if(await LGSEG.trata(d))return entrarPinApp();PL.erro=d.precisaTermos?'Para usar o app é preciso aceitar os Termos de uso.':'Confirme que você não é um robô.';PL.p='';return plDesenha()}
+    PL.erro=d.erro||'Não foi possível entrar.'}catch(e){PL.erro='Sem internet. Tente de novo quando conectar.'}
+  PL.p='';PL.ocup=0;plDesenha()}
+async function trocarPinEntrada(){const a=$('#pa').value,n=$('#pn').value,n2=$('#pn2').value;$('#pm').textContent='';
+  if(!/^\d{4}$/.test(n))return $('#pm').textContent='O PIN novo precisa ter 4 números.';if(n!==n2)return $('#pm').textContent='Os dois PINs novos não batem.';
+  try{const r=await fetch('/api/pin',{method:'POST',headers:{'content-type':'application/json','x-lg-token':apiKey},body:JSON.stringify({atual:a,novo:n})}),d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.ok)return $('#pm').textContent=d.erro||'Não deu certo. Tente de novo.';lsSet(PINK,await pinHash(n));toast('🔒 PIN trocado! Use o novo da próxima vez.');render(true)}catch(e){$('#pm').textContent='Sem internet. Tente de novo.'}}
 const PINK='lg-pinh';
 async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lgpin|'+(lsGet('lg-cli','')||'')+'|'+(lsGet('lg-nome','')||'')+'|'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 let pinE={p:'',erro:'',modo:'abrir',novo:''};
@@ -1405,10 +1433,13 @@ async function pinTecla(k){if(k==='⌫'){pinE.p=pinE.p.slice(0,-1);return pinDes
   if(pinE.p!==pinE.novo){pinE.erro='Os dois PINs não bateram. Comece de novo.';pinE.p='';pinE.modo='novo';return pinDesenha()}
   lsSet(PINK,await pinHash(pinE.p));lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');pinFechar();toast('🔒 Pronto! Agora o app abre com o seu PIN.');render(true)}
 function pinFechar(){const o=document.getElementById('pinTr');if(o)o.remove();document.body.classList.remove('pin-on')}
-function pinEsqueci(){if(!confirm('Sair deste aparelho? Para entrar de novo use o usuário e a senha; depois você cria um PIN novo.'))return;lsSet(PINK,'');sairRest()}
+function pinEsqueci(){if(lsGet('lg-apppin','')){abrirModal(`<h2>Esqueceu o PIN?</h2><p>Fale com a GR Software pelo botão verde “Fale com o desenvolvedor”: ela volta o seu PIN para o padrão <b>1530</b>.</p><button class="btn pri big" style="width:100%" onclick="fecharModal()">Entendi</button>`);return}if(!confirm('Sair deste aparelho? Para entrar de novo use o usuário e a senha; depois você cria um PIN novo.'))return;lsSet(PINK,'');sairRest()}
 function pinCriar(){pinE={p:'',erro:'',modo:'novo',novo:''};pinDesenha()}
 function pinTirar(){lsSet(PINK,'');toast('PIN desligado neste aparelho');render(true)}
-function cartaoPin(){if(GARCOM)return '';const on=!!lsGet(PINK,'');return `<div class="card"><h3>🔒 PIN deste aparelho</h3><p style="color:var(--mut);margin:0 0 10px;font-size:.9rem">${on?'Ligado: o app pede o PIN de 4 números ao abrir (e depois de 5 minutos fora dele). Errou 5 vezes, pede a senha.':'Entre com a senha uma vez e, depois, abra o app só com 4 números. Bom para celular.'}</p>
+function cartaoPin(){if(GARCOM)return '';if(lsGet('lg-apppin',''))return `<div class="card"><h3>🔒 PIN de entrada</h3><p style="color:var(--mut);margin:0 0 10px;font-size:.9rem">É com ele que você abre o app. O PIN que veio de fábrica é <b>1530</b>: troque por um só seu.</p>
+  <div class="grid2"><div><label>PIN atual</label><input id="pa" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></div><div><label>PIN novo</label><input id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 números"></div></div>
+  <label>Repita o PIN novo</label><input id="pn2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 números"><p id="pm" class="pin-er" style="text-align:left"></p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ok" onclick="trocarPinEntrada()">💾 Trocar o PIN</button>${appInstalado()?'':'<button class="btn" onclick="baixarApp()">📲 Baixar o app no celular</button>'}</div></div>`;const on=!!lsGet(PINK,'');return `<div class="card"><h3>🔒 PIN deste aparelho</h3><p style="color:var(--mut);margin:0 0 10px;font-size:.9rem">${on?'Ligado: o app pede o PIN de 4 números ao abrir (e depois de 5 minutos fora dele). Errou 5 vezes, pede a senha.':'Entre com a senha uma vez e, depois, abra o app só com 4 números. Bom para celular.'}</p>
   <div class="row" style="gap:8px;flex-wrap:wrap">${on?'<button class="btn" onclick="pinCriar()">🔁 Trocar o PIN</button><button class="btn" onclick="pinTirar()">Desligar o PIN</button>':'<button class="btn ok" onclick="pinCriar()">🔒 Criar PIN</button>'}${appInstalado()?'':'<button class="btn" onclick="baixarApp()">📲 Baixar o app no celular</button>'}</div></div>`}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){lsSet('lg-pinsai',String(Date.now()))}else if(lsGet(PINK,'')&&Date.now()-(+lsGet('lg-pinsai','0')||0)>5*60000){sessionStorage.removeItem('lg-pinok');pinTravar()}});
 async function iniciar(){
@@ -1425,10 +1456,10 @@ async function iniciar(){
       const r=await fetch('/api/ping').catch(()=>null);
       if(r&&r.ok){mode='api';
         const L=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)};
-        L('manifest',window.LG_BARB?'/manifest-barbearia.json':ACG?'/manifest-acougue.json':GARCOM?'/manifest-garcom.json':'/manifest.json');L('apple-touch-icon',window.LG_BARB?'/barbearia-180.png':ACG?'https://central.legislagov.com.br/restaurante/acougue-180.png':'/apple-touch-icon.png');
+        L('manifest',window.LG_BARB?(appC()?'/api/manifest-app?c='+encodeURIComponent(appC()):'/manifest-barbearia.json'):ACG?'/manifest-acougue.json':GARCOM?'/manifest-garcom.json':'/manifest.json');L('apple-touch-icon',window.LG_BARB?'https://central.legislagov.com.br/restaurante/barbearia-180.png':ACG?'https://central.legislagov.com.br/restaurante/acougue-180.png':'/apple-touch-icon.png');
         const M=document.createElement('meta');M.name='apple-mobile-web-app-capable';M.content='yes';document.head.appendChild(M);
         if(!apiKey){$('#loading').classList.add('hidden');pedirChave()}else pinTravar();
-        setTimeout(()=>{if(apiKey&&!GARCOM&&BARB()&&!lsGet(PINK,'')&&!lsGet('lg-pinperg','')){lsSet('lg-pinperg','1');pinCriar()}},3000);
+        setTimeout(()=>{if(apiKey&&!GARCOM&&BARB()&&!lsGet('lg-apppin','')&&!lsGet(PINK,'')&&!lsGet('lg-pinperg','')){lsSet('lg-pinperg','1');pinCriar()}},3000);
         await apiSync();setInterval(apiSync,GARCOM?2500:2000);
         document.addEventListener('visibilitychange',()=>{if(!document.hidden)apiSync()});
         if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

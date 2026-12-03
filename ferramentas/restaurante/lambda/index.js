@@ -401,10 +401,16 @@ const mk=base=>async e=>{
     return J(200,{ok:1,token:gTok({cli,gid,ph:pinH(cli,gid,pin),exp:n+30*86400000}),nome:x.nome,id:x.id,cliente:cli,tipo:a.tipo})}
   if(p==='/entrar'&&m==='POST'){const b=corpo(e);
     try{const r=await post('rest/entrar',{usuario:b.usuario,senha:b.senha,tipo:b.tipo==='acougue'?'acougue':'restaurante',dev:String(b.dev||'').slice(0,64),ip:String((e.headers||{})['x-forwarded-for']||'').split(',')[0].trim()||(e.requestContext.http&&e.requestContext.http.sourceIp)||'',ua:String(b.ua||(e.headers||{})['user-agent']||'').slice(0,300),codigo:String(b.codigo||'').replace(/\D/g,'').slice(0,6),captchaId:String(b.captchaId||'').slice(0,60)||undefined,captcha:String(b.captcha||'').replace(/\D/g,'').slice(0,10),aceite:String(b.aceite||'').slice(0,20)||undefined,ponte:String(b.ponte||'').slice(0,64)||undefined});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor. Tente de novo em instantes.'})}}
+  if(p==='/manifest-app'&&m==='GET'){const c=String((e.queryStringParameters||{}).c||''),ok=CLI_RE.test(c),I='https://central.legislagov.com.br/restaurante/barbearia-';
+    return {statusCode:200,headers:{'content-type':'application/manifest+json','cache-control':'public, max-age=3600'},body:JSON.stringify({name:'GR Barbearia',short_name:'GR Barbearia',start_url:ok?'/?c='+c:'/',scope:'/',display:'standalone',background_color:'#ffffff',theme_color:'#33261a',lang:'pt-BR',
+      icons:[{src:I+'192.png',sizes:'192x192',type:'image/png'},{src:I+'512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:I+'512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]})}}
+  if(p==='/app-pin'&&m==='GET'){const c=String((e.queryStringParameters||{}).c||'');if(!CLI_RE.test(c))return J(200,{ok:true,pin:false});
+    try{const r=await post('rest/appinfo',{cliente:c});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
   if(p==='/sair'&&m==='POST'){if(t){SES.delete(t);try{await post('rest/sair',{token:t})}catch(x){}}return J(200,{ok:1})}
   const ss=await sessao(t,base),v=ss.v;
   if(v===0)return J(401,{erro:'login'});if(v===2)return J(423,{erro:'suspenso'});if(v===3)return J(503,{erro:'central'});
   const st=base(ss.cli);
+  if(p==='/pin'&&m==='POST'){const b=corpo(e);try{const r=await post('rest/pin',{token:t,atual:String(b.atual||'').slice(0,8),novo:String(b.novo||'').slice(0,8)});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
   if(p==='/qz-assinar'&&m==='POST'){const b=corpo(e),d=String(b.d||'');if(!d||d.length>20000)return J(400,{erro:'dados'});
     const x=await qzCert(base(LEGADO));return{statusCode:200,headers:{'content-type':'text/plain','cache-control':'no-store'},body:CR.sign('sha512',Buffer.from(d),x.chave).toString('base64')}}
   if(p==='/plano'&&m==='GET'){if(ss.garcom)return J(403,{erro:'garçom'});try{const r=await post('rest/plano',{token:t});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}

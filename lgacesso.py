@@ -44,9 +44,26 @@ def _db():
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='pedro-garcom'").fetchone():
             c.execute("UPDATE ct_rest_usuarios SET perfil='garcom' WHERE cliente='restaurante-1' AND (lower(nome) LIKE 'pedro%' OR lower(usuario) LIKE 'pedro%')")
             c.execute("INSERT INTO ct_migr VALUES('pedro-garcom', ?)", (time.time(),))
+        try:   # app de celular: um usuário só (o dono), entra com PIN de 4 números (03/12/2026)
+            c.execute("ALTER TABLE ct_clientes ADD COLUMN app_pin INTEGER NOT NULL DEFAULT 0")
+        except Exception:
+            pass
+        try:
+            c.execute("ALTER TABLE ct_rest_usuarios ADD COLUMN pin TEXT")
+        except Exception:
+            pass
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='barbearia-pedro'").fetchone():   # venda de 03/12/2026: sistema personalizado
             c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'barbearia-pedro', 'Barbearia do Pedro Negueba', 'Pedro Negueba', 'Personalizado · barbearia.grsoftware.com.br · só celular, entra com PIN', ?, 'acougue')", (time.time(),))
             c.execute("INSERT INTO ct_migr VALUES('barbearia-pedro', ?)", (time.time(),))
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='barbearia-pedro-pin'").fetchone():   # dono com PIN padrão 1530 (ele troca em Ajustes)
+            c.execute("UPDATE ct_clientes SET app_pin=1 WHERE sistema='restaurante' AND id='barbearia-pedro'")
+            if not c.execute("SELECT 1 FROM ct_rest_usuarios WHERE cliente='barbearia-pedro'").fetchone():
+                login, n = "pedro", 2
+                while c.execute("SELECT 1 FROM ct_rest_usuarios WHERE usuario=?", (login,)).fetchone():
+                    login, n = f"pedro{n}", n + 1
+                c.execute("INSERT INTO ct_rest_usuarios(id, cliente, usuario, nome, perfil, senha, criado, pin) VALUES(?,?,?,?,?,?,?,?)",
+                          ("r" + uuid.uuid4().hex[:10], "barbearia-pedro", login, "Pedro Negueba", "adm", lgapi.hash_senha(secrets.token_urlsafe(18)), time.time(), lgapi.hash_senha(PIN_PADRAO)))
+            c.execute("INSERT INTO ct_migr VALUES('barbearia-pedro-pin', ?)", (time.time(),))
         _cache["set"] = {(r["sistema"], r["cliente"], r["usuario"]) for r in c.execute("SELECT * FROM ct_acesso WHERE bloqueado IS NOT NULL")}
         _cache["ok"] = True
     return c
@@ -265,6 +282,12 @@ def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None,
     if ponte:
         return _ponte_entrar(c, ponte)
     login = str(login or "").strip().lower()
+    pin_cli = login[4:] if login.startswith("pin:") else None
+    if pin_cli is not None:   # app de celular: o cliente tem um dono só e ele entra com o PIN
+        u = dono_app(c, pin_cli)
+        if not u:
+            return 401, {"ok": False, "erro": "Este endereço não entra com PIN. Use o usuário e a senha."}
+        login = u["usuario"]
     u = c.execute("SELECT * FROM ct_rest_usuarios WHERE usuario=?", (login,)).fetchone()
     agora = time.time()
     nome_m = master(login, senha) if login in MASTERS else None
@@ -281,13 +304,13 @@ def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None,
         return 401, {"ok": False, "erro": "Usuário ou senha incorretos."}
     if u["bloqueio"] > agora:
         return 429, {"ok": False, "erro": f"Muitas tentativas erradas. Tente de novo em {int((u['bloqueio'] - agora) // 60) + 1} minuto(s)."}
-    if not lgapi.confere_senha(str(senha or ""), u["senha"]):
+    if not (confere_pin(u, senha) if pin_cli is not None else lgapi.confere_senha(str(senha or ""), u["senha"])):
         dentro = agora - u["janela"] < 900
         falhas = (u["falhas"] if dentro else 0) + 1
         c.execute("UPDATE ct_rest_usuarios SET falhas=?, janela=?, bloqueio=? WHERE id=?",
                   (falhas, u["janela"] if dentro else agora, agora + 1800 if falhas >= 3 else 0, u["id"]))
         return (429, {"ok": False, "erro": "Muitas tentativas erradas. Espere 30 minutos e tente de novo."}) if falhas >= 3 else \
-               (401, {"ok": False, "erro": "Usuário ou senha incorretos."})
+               (401, {"ok": False, "erro": "PIN errado." if pin_cli is not None else "Usuário ou senha incorretos."})
     if bloqueado("restaurante", u["cliente"], u["id"]):
         return 423, {"ok": False, "erro": MSG}
     em = email_porta(c, "restaurante", "restaurante:" + u["id"], u["nome"], codigo)
@@ -306,6 +329,51 @@ def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None,
     c.execute("UPDATE ct_rest_usuarios SET falhas=0, bloqueio=0, ultimo=? WHERE id=?", (agora, u["id"]))
     c.execute("DELETE FROM ct_rest_sess WHERE expira < ?", (agora,))
     return 200, {"ok": True, "token": t, "nome": u["nome"], "cliente": u["cliente"], "tipo": tipo_cliente(c, u["cliente"]), "perfil": u["perfil"]}
+
+
+PIN_PADRAO = "1530"
+
+
+def dono_app(c, cli):
+    """O dono (primeiro administrador) de um cliente que usa o app de celular com PIN."""
+    k = c.execute("SELECT app_pin FROM ct_clientes WHERE sistema='restaurante' AND id=?", (str(cli),)).fetchone()
+    if not k or not k["app_pin"]:
+        return None
+    return c.execute("SELECT * FROM ct_rest_usuarios WHERE cliente=? ORDER BY (perfil='adm') DESC, criado LIMIT 1", (str(cli),)).fetchone()
+
+
+def confere_pin(u, pin):
+    pin = re.sub(r"\D", "", str(pin or ""))
+    if len(pin) != 4:
+        return False
+    h = u["pin"] if "pin" in u.keys() else None
+    return lgapi.confere_senha(pin, h) if h else pin == PIN_PADRAO
+
+
+def rest_appinfo(c, cli):
+    u = dono_app(c, cli)
+    if not u:
+        return 200, {"ok": True, "pin": False}
+    k = c.execute("SELECT nome FROM ct_clientes WHERE sistema='restaurante' AND id=?", (str(cli),)).fetchone()
+    return 200, {"ok": True, "pin": True, "nome": (u["nome"] or "").split(" ")[0], "loja": k["nome"] if k else ""}
+
+
+def rest_pin(c, token, atual, novo):
+    r = c.execute("SELECT * FROM ct_rest_sess WHERE token=?", (_resumo(token),)).fetchone() if token else None
+    if not r or r["expira"] < time.time() or r["uid"].startswith("master:"):
+        return 401, {"ok": False, "erro": "Entre de novo no app."}
+    u = c.execute("SELECT * FROM ct_rest_usuarios WHERE id=?", (r["uid"],)).fetchone()
+    if not u:
+        return 401, {"ok": False, "erro": "Entre de novo no app."}
+    if u["bloqueio"] > time.time():
+        return 429, {"ok": False, "erro": "Muitas tentativas erradas. Espere e tente de novo."}
+    if not confere_pin(u, atual):
+        return 400, {"ok": False, "erro": "O PIN atual está errado."}
+    novo = re.sub(r"\D", "", str(novo or ""))
+    if len(novo) != 4:
+        return 400, {"ok": False, "erro": "O PIN novo precisa ter 4 números."}
+    c.execute("UPDATE ct_rest_usuarios SET pin=? WHERE id=?", (lgapi.hash_senha(novo), u["id"]))
+    return 200, {"ok": True}
 
 
 def rest_sessao(c, token):
@@ -369,7 +437,7 @@ def rest_senha(c, uid, senha):
     u = c.execute("SELECT * FROM ct_rest_usuarios WHERE id=?", (str(uid),)).fetchone()
     if not u:
         return 404, {"ok": False, "erro": "Usuário não encontrado."}
-    c.execute("UPDATE ct_rest_usuarios SET senha=?, falhas=0, bloqueio=0 WHERE id=?", (lgapi.hash_senha(senha), u["id"]))
+    c.execute("UPDATE ct_rest_usuarios SET senha=?, pin=NULL, falhas=0, bloqueio=0 WHERE id=?", (lgapi.hash_senha(senha), u["id"]))   # PIN volta ao padrão 1530
     c.execute("DELETE FROM ct_rest_sess WHERE uid=?", (u["id"],))   # sai de todos os aparelhos
     return 200, {"ok": True, "usuario": u["usuario"]}
 

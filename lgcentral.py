@@ -74,8 +74,8 @@ SISTEMAS = [
      "acessos": [{"nome": "Instalar o app", "tipo": "celular", "url": "https://clinica.grsoftware.com.br/", "qr": True}], "demo": False},
     {"id": "barbearia-pedro", "grupo": "personalizados", "nome": "Barbearia do Pedro Negueba", "icone": "em-barbearia.svg", "cor": "#8b5e34",
      "desc": "Personalizado (base GR Comércio), feito para o celular: serviços e produtos, lançamento rápido do atendimento, clientes e quantas vezes vêm, relatório do dia e do mês. Entra com PIN.",
-     "abrir": ["Abrir o sistema da barbearia", "https://barbearia.grsoftware.com.br/"],
-     "acessos": [{"nome": "Instalar no celular do Pedro", "tipo": "celular", "url": "https://barbearia.grsoftware.com.br/", "qr": True}],
+     "abrir": ["Abrir o sistema da barbearia", "https://barbearia.grsoftware.com.br/?c=barbearia-pedro"],
+     "acessos": [{"nome": "Instalar no celular do Pedro (entra com PIN)", "tipo": "celular", "url": "https://barbearia.grsoftware.com.br/?c=barbearia-pedro", "qr": True}],
      "acoes": ["clientes-comercio"], "demo": False},
     {"id": "rural", "grupo": "comercio", "nome": "GR Rural", "icone": "em-rural.png", "cor": "#3fae4f",
      "desc": "Rotas, vendedores, troco, trocas, fiado, despesas e rastreio da horta.",
@@ -484,6 +484,10 @@ def rota(h, metodo):
                     return _resp(h, *lgassin.usar_chave(rc, ss["cliente"], corpo.get("chave"), ss.get("nome", "")))
                 if acao == "rest/sessao":
                     return _resp(h, *lgacesso.rest_sessao(rc, str(corpo.get("token") or "")))
+                if acao == "rest/appinfo":   # tela de entrada do app de celular: o cliente entra com PIN?
+                    return _resp(h, *lgacesso.rest_appinfo(rc, str(corpo.get("cliente") or "")[:60]))
+                if acao == "rest/pin":   # o dono troca o PIN de entrada (Ajustes do app)
+                    return _resp(h, *lgacesso.rest_pin(rc, str(corpo.get("token") or ""), corpo.get("atual"), corpo.get("novo")))
                 if acao == "rest/sair":
                     return _resp(h, *lgacesso.rest_sair(rc, str(corpo.get("token") or "")))
                 if acao == "rest/ativo":   # o app do garçom (entra com nome + PIN) confere se o cliente está liberado
