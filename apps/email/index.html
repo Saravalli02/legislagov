@@ -122,11 +122,14 @@ h1{font-size:24px;margin:0 0 2px;letter-spacing:-.01em}
 .cartao input{width:100%;padding:12px;border:1px solid #cdd3da;border-radius:10px;font-size:17px}
 .cartao .btn{width:100%;margin-top:16px}
 .baixar{display:flex;gap:12px;align-items:center;margin-top:14px}
-.baixar img{width:44px;height:44px;border-radius:11px}.baixar div{flex:1}.baixar small{display:block;color:var(--sub);font-size:13px}
+.baixar img{width:44px;height:44px;border-radius:11px;flex:none}.baixar div{flex:1;min-width:0}.baixar .btn{width:auto;flex:none;white-space:nowrap}.baixar small{display:block;color:var(--sub);font-size:13px}
 .rod{text-align:center;color:var(--sub);font-size:13px;margin-top:22px}
 </style>
 <style>/* sem tracinho piscando fora dos campos (modo "cursor de texto" do navegador) */html,body{caret-color:transparent}input,textarea,select,[contenteditable],[contenteditable] *{caret-color:auto}</style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
+<style>@media (min-width:901px){html.grl-on body{padding-right:var(--grl-w)}}</style>
+<script src="/_gr/gr-login.js?v=2"></script>
+<script>GRLogin({alvo:".cx.entrada",sistema:"LegislaGov",frase:"E-mails oficiais da Câmara, criados e cuidados num só lugar.",selo:"#fEnt"})</script>
 </head>
 <body>
 <div id="app"></div>

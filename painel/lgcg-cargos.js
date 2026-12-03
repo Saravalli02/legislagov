@@ -151,9 +151,9 @@
     box.dataset.a = assin;
     const vs = comp().vereadores || [];
     box.innerHTML = `<h3>Cadastros aguardando liberação (${lista.length})</h3><p class="lgt-p">Confira se a pessoa é mesmo do cargo antes de liberar. Depois de liberada, ela entra com a senha que criou.</p>
-      <div class="lgt-tabela-wrap"><table class="lgt-tabela"><thead><tr><th>Nome</th><th>Usuário</th><th>Cargo</th><th>Pedido em</th><th class="acoes-col">Ações</th></tr></thead><tbody>${lista.map(u => {
+      <div class="lgt-tabela-wrap"><table class="lgt-tabela"><thead><tr><th>Nome</th><th>Usuário</th><th>CPF e e-mail</th><th>Cargo</th><th>Pedido em</th><th class="acoes-col">Ações</th></tr></thead><tbody>${lista.map(u => {
         const v = u.vereadorPedido && vs.find(x => x.id === u.vereadorPedido);
-        return `<tr><td><b>${esc(u.nome)}</b>${v ? `<small>Diz ser: ${esc(v.completo || v.nome)}</small>` : ''}</td><td>${esc(u.usuario)}</td><td>${esc(u.cargo || '')}</td><td>${u.criadoEm ? esc(new Date(u.criadoEm).toLocaleDateString('pt-BR')) : '—'}</td>
+        return `<tr><td><b>${esc(u.nome)}</b>${v ? `<small>Diz ser: ${esc(v.completo || v.nome)}</small>` : ''}</td><td>${esc(u.usuario)}</td><td>${u.cpf ? esc(String(u.cpf).replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')) : '—'}${u.email ? `<small>${esc(u.email)} · ${u.emailConfirmado === false ? '<span style="color:#b54708">e-mail ainda não confirmado</span>' : 'e-mail confirmado'}</small>` : ''}</td><td>${esc(u.cargo || '')}</td><td>${u.criadoEm ? esc(new Date(u.criadoEm).toLocaleDateString('pt-BR')) : '—'}</td>
         <td class="acoes-col"><button class="lgt-mini" type="button" data-lib="${esc(u.id)}">Liberar</button><button class="lgt-mini perigo" type="button" data-rec="${esc(u.id)}">Recusar</button></td></tr>`; }).join('')}</tbody></table></div>`;
     box.querySelectorAll('[data-lib]').forEach(b => b.onclick = () => decidir(b.dataset.lib, true));
     box.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => decidir(b.dataset.rec, false));

@@ -46,6 +46,13 @@
     const nav = document.querySelector('aside.sidebar nav.primary-nav') || document.querySelector('aside.sidebar');
     if (nav) { const b = document.createElement('button'); b.className = 'nav-item'; b.dataset.nav = 'lgct'; b.hidden = true; b.style.display = 'none'; nav.appendChild(b); }
   }
+  window.lgctGoogleDesligar = async function () {
+    const r = await fetch('/api/google/desligar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-LG': '1' }, body: '{}' });
+    let d = {}; try { d = await r.json(); } catch (e) { }
+    if (!d.ok) { window.lgtUI && lgtUI().aviso(d.erro || 'Não foi possível desligar agora.', 'erro'); return; }
+    try { if (LG_SYNC.eu) { delete LG_SYNC.eu.googleEmail; delete LG_SYNC.eu.googleSub; } } catch (e) { }
+    window.lgtUI && lgtUI().aviso('A conta Google foi desligada do seu usuário.'); lgctAbrir();
+  };
   window.lgctAbrir = function (qual) {
     if (!atual()) return;
     criarView(); if (qual) aba = qual; fotoNova = null;
@@ -87,6 +94,7 @@
       </div></fieldset>
       <fieldset><legend>Segurança</legend>
         <div class="lgct-seg"><div><b>Senha</b><small>Troque a senha quando quiser. Depois de 3 senhas erradas seguidas a conta é bloqueada.</small></div><button type="button" class="lgt-btn" onclick="window.lgTrocarSenha && lgTrocarSenha()">Alterar senha</button></div>
+        ${window.LG_SYNC && LG_SYNC.google ? `<div class="lgct-seg"><div><b>Entrar com Google</b><small>${(LG_SYNC.eu || {}).googleEmail ? 'Ligada à conta ' + esc(LG_SYNC.eu.googleEmail) + '. Na tela de login, toque em “Conta Google”.' : 'Ligue a sua conta Google para entrar sem digitar a senha. O Google só confirma quem você é; o acesso continua sendo liberado pela Câmara.'}</small></div>${(LG_SYNC.eu || {}).googleEmail ? '<button type="button" class="lgt-btn" onclick="lgctGoogleDesligar()">Desligar</button>' : '<button type="button" class="lgt-btn" onclick="lgcadGoogle(\'vincular\')">Ligar conta Google</button>'}</div>` : ''}
         <div class="lgct-seg"><div><b>Verificação em duas etapas</b><small>Pede um código enviado ao seu e-mail ao entrar. Fica disponível quando o envio de e-mails do sistema estiver ativado.</small></div><label class="lgct-chk"><input type="checkbox" disabled> Em breve</label></div>
       </fieldset>
       <p class="lgt-erro" role="alert" id="lgct-erro"></p>

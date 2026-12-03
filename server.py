@@ -507,6 +507,8 @@ class Handler(SimpleHTTPRequestHandler):
             if tam > 21_000_000:
                 return self._json(413, {"ok": False, "erro": "Conteúdo grande demais."})
             self._bruto = self.rfile.read(tam) if tam > 0 else b""
+        if caminho.startswith("/api/google/"):
+            return self._google(metodo, caminho, camara, modo)
         self._fila = []
         try:
             with lgapi._trava:
@@ -516,6 +518,100 @@ class Handler(SimpleHTTPRequestHandler):
         for fn, args, kw in fila:
             fn(*args, **kw)
         return r
+
+    def _ir(self, url, cookie=None, extras=None):
+        """Redireciona (302). Usado fora da trava do banco."""
+        self.send_response(302)
+        self.send_header("Location", url)
+        self.send_header("Cache-Control", "no-store")
+        seguro = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""
+        if cookie:
+            self.send_header("Set-Cookie", f"lg_sessao={cookie}; Path=/; HttpOnly; SameSite=Lax; Max-Age={lgapi.SESSAO_DIAS * 86400}{seguro}")
+        for c in extras or []:
+            self.send_header("Set-Cookie", c + seguro)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return True
+
+    def _google(self, metodo, caminho, camara, modo):
+        """Entrar com Google: /api/google/entrar → Google → /api/google/retorno → /api/google/concluir (na Câmara)."""
+        import lggoogle
+        q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+        p = lambda k: (q.get(k) or [""])[0]
+        proto = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
+        aqui = f"{proto}://{self.headers.get('Host')}"
+        ip = self._ip()
+        if not lggoogle.ligado():
+            return self._ir("/painel/?google=erro")
+        ck = SimpleCookie(self.headers.get("Cookie", ""))
+        token = ck["lg_sessao"].value if "lg_sessao" in ck else ""
+        if caminho == "/api/google/entrar" and metodo == "GET":
+            modo_g = "vincular" if p("modo") == "vincular" else "entrar"
+            with lgapi._trava:
+                if self._entrada and modo_g == "entrar":
+                    camara = self._camara_valida(p("camara"))
+                else:
+                    camara = self._camara_valida(camara) if self._entrada else camara
+                if not camara:
+                    return self._ir("/painel/?google=erro")
+                uid = ""
+                if modo_g == "vincular":
+                    u = lgapi.sessao(token, camara)
+                    if not u:
+                        return self._ir("/painel/?google=erro")
+                    uid = u["id"]
+            return self._ir(lggoogle.endereco_google(camara, modo_g, uid, aqui))
+        if caminho == "/api/google/retorno" and metodo == "GET":
+            st = lggoogle.pegar_estado(p("state"))
+            if not st:
+                return self._ir("/painel/?google=erro")
+            volta = st["volta"]
+            if p("error") or not p("code"):
+                return self._ir(volta + "/painel/?google=erro")
+            try:
+                ident = lggoogle.identidade(p("code"))   # fora da trava: fala com o Google pela internet
+            except PermissionError:
+                return self._ir(volta + "/painel/?google=email")
+            except Exception:
+                return self._ir(volta + "/painel/?google=erro")
+            with lgapi._trava:
+                if st["modo"] == "vincular":
+                    r = lgapi.google_ligar(st["camara"], st["uid"], ident["sub"], ident["email"], ip)
+                    return self._ir(volta + "/painel/?google=" + (r or "ligada"))
+                u, erro = lgapi.login_google(st["camara"], ident["sub"], ip)
+                if not u:
+                    if erro != "naoligada":
+                        lgapi._falha_ip(ip, st["camara"])
+                    return self._ir(volta + "/painel/?google=" + ("naoligada" if erro == "naoligada" else "erro"))
+                import lgseg
+                if lgseg.termos_porta("camara", "camara:" + u["id"]):
+                    return self._ir(volta + "/painel/?google=termos")
+                cod = lggoogle.codigo_volta(st["camara"], u["id"])
+            return self._ir(volta + "/api/google/concluir?c=" + urllib.parse.quote(cod))
+        if caminho == "/api/google/concluir" and metodo == "GET":
+            c = lggoogle.pegar_codigo(p("c"))
+            if not c:
+                return self._ir("/painel/?google=erro")
+            if not self._entrada and c["camara"] != camara:
+                return self._ir("/painel/?google=erro")
+            with lgapi._trava:
+                u = lgapi._usuario(c["uid"])
+                if not u:
+                    return self._ir("/painel/?google=erro")
+                tok = lgapi.criar_sessao(u)
+            extras = [f"lg_camara={c['camara']}; Path=/; HttpOnly; SameSite=Lax; Max-Age={lgapi.SESSAO_DIAS * 86400}"] if self._entrada else []
+            return self._ir("/painel/", cookie=tok, extras=extras)
+        if caminho == "/api/google/desligar" and metodo == "POST":
+            if self.headers.get("X-LG") != "1":
+                return self._json(403, {"ok": False, "erro": "Requisição recusada."})
+            with lgapi._trava:
+                camara = self._camara_valida(camara) if self._entrada else camara
+                u = lgapi.sessao(token, camara) if camara else None
+                if not u:
+                    return self._json(401, {"ok": False, "erro": "Entre de novo."})
+                lgapi.google_desligar(camara, u, ip)
+            return self._json(200, {"ok": True})
+        return self._json(404, {"ok": False, "erro": "Não encontrado."})
 
     def _camara_valida(self, camara):
         i = lgapi.camara_info(camara) if camara else None
@@ -528,7 +624,8 @@ class Handler(SimpleHTTPRequestHandler):
                 if metodo != "GET" and self.headers.get("X-LG") != "1":
                     return self._json(403, {"ok": False, "erro": "Requisição recusada."})
                 corpo_cam = ""
-                if caminho in ("/api/login", "/api/senha/esqueci", "/api/senha/redefinir") and metodo == "POST":
+                if caminho in ("/api/login", "/api/senha/esqueci", "/api/senha/redefinir", "/api/cadastro", "/api/cadastro/info",
+                               "/api/cadastro/reenviar", "/api/confirmar-email") and metodo == "POST":
                     d0 = self._corpo(20_000)
                     corpo_cam = str(d0.get("camara") or "")
                     if not self._camara_valida(corpo_cam):
@@ -538,8 +635,9 @@ class Handler(SimpleHTTPRequestHandler):
                 lista = [{"id": c["id"], "nome": c["nome"], "cidade": c.get("cidade") or "", "uf": c.get("uf") or ""} for c in lgapi.camaras(so_ativas=True)]
                 if not camara:
                     if caminho == "/api/inicio" and metodo == "GET":
+                        import lggoogle
                         return self._json(200, {"ok": True, "entrada": True, "camaras": lista, "camara": "", "modo": "sistema", "plano": "completo",
-                                                "eu": None, "dados": {}, "seq": 0, "ocupados": []})
+                                                "eu": None, "dados": {}, "seq": 0, "ocupados": [], "google": lggoogle.ligado()})
                     if caminho == "/api/logout" and metodo == "POST":
                         return self._json(200, {"ok": True}, cookie="")
                     return self._json(401, {"ok": False, "erro": "Escolha a sua Câmara e entre de novo."})
@@ -566,7 +664,7 @@ class Handler(SimpleHTTPRequestHandler):
                 extra = {"entrada": True, "camaras": self._entrada_lista} if self._entrada else {}
                 return self._json(200, {"ok": True, "camara": camara, "modo": modo, "plano": plano_da_camara(camara), "eu": eu, "dados": dados, "seq": seq,
                                         "ocupados": lgapi.cargos_ocupados(camara), "camaraNome": ci.get("nome") or "", "cidade": ci.get("cidade") or "",
-                                        "uf": ci.get("uf") or "", "site": site_da_camara(camara), **extra})
+                                        "uf": ci.get("uf") or "", "site": site_da_camara(camara), "google": __import__("lggoogle").ligado(), **extra})
             if caminho == "/api/cargos" and metodo == "GET":
                 return self._json(200, {"ok": True, "ocupados": lgapi.cargos_ocupados(camara)})
             if caminho == "/api/login" and metodo == "POST":
@@ -598,8 +696,24 @@ class Handler(SimpleHTTPRequestHandler):
                     self._cookies_extras = ["lg_camara=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"]
                 return self._json(200, {"ok": True}, cookie="")
             if caminho == "/api/cadastro" and metodo == "POST":
-                erro = lgapi.cadastro(camara, self._corpo(20_000), ip)
-                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro})
+                proto = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
+                if lgapi.ip_bloqueado(ip, camara):
+                    return self._json(429, {"ok": False, "erro": "Muitas tentativas a partir desta internet. Tente de novo em 1 hora."})
+                erro = lgapi.cadastro(camara, self._corpo(20_000), ip, f"{proto}://{self.headers.get('Host')}", ("&c=" + camara) if self._entrada else "")
+                if erro:
+                    lgapi._falha_ip(ip, camara)
+                import lgenvio
+                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, "email": lgenvio.configurado()})
+            if caminho == "/api/cadastro/info" and metodo == "POST":   # entrada única: cargos ocupados e vereadores sem usuário
+                return self._json(200, {"ok": True, **lgapi.info_cadastro(camara)})
+            if caminho == "/api/cadastro/reenviar" and metodo == "POST":
+                proto = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
+                lgapi.reenviar_confirmacao(camara, str(self._corpo(5_000).get("usuario") or "")[:60], f"{proto}://{self.headers.get('Host')}", ip,
+                                           ("&c=" + camara) if self._entrada else "")
+                return self._json(200, {"ok": True})
+            if caminho == "/api/confirmar-email" and metodo == "POST":
+                erro, nome = lgapi.confirmar_email(camara, self._corpo(5_000).get("token"), ip)
+                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, "nome": nome})
             if caminho.startswith("/api/arquivo/") and metodo == "GET":
                 achado = lgapi.ler_arquivo(camara, caminho[len("/api/arquivo/"):], u)
                 if not achado:
@@ -770,6 +884,16 @@ class Handler(SimpleHTTPRequestHandler):
         if self._api("GET"):
             return
         caminho = self.path.split("?", 1)[0].split("#", 1)[0]
+        # tela de login da GR (banner, estilo e selo), igual em todos os endereços e sistemas: /_gr/...
+        if caminho.startswith("/_gr/"):
+            nome_g = caminho[len("/_gr/"):]
+            if not re.fullmatch(r"[\w\-]+\.(css|js|webp|png|svg)", nome_g):
+                self.send_error(404)
+                return
+            self.directory = os.path.join(PASTA, "assets", "gr")
+            self.path = "/" + nome_g + ("?" + self.path.split("?", 1)[1] if "?" in self.path else "")
+            super().do_GET()
+            return
         # entrada única do painel (painel.legislagov.com.br): a raiz leva direto para o login
         if camara_do_host(self.headers.get("Host"))[1] == "entrada" and caminho in ("/", "/index.html"):
             self.send_response(302)

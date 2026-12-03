@@ -830,6 +830,8 @@ def minha_conta(camara, u, d, ip=""):
         c = re.sub(r"\D", "", str(d.get("cpf") or ""))
         if c and not _cpf_valido(c):
             return "Confira o CPF: os números não conferem.", []
+        if c and _cpf_em_uso(camara, c, u.get("id")):
+            return "Este CPF já está no cadastro de outra pessoa desta Câmara.", []
         novo["cpf"] = c
     if "celular" in d:
         t = re.sub(r"\D", "", str(d.get("celular") or ""))
@@ -1108,9 +1110,27 @@ def bloqueio(u):
     return f"Conta bloqueada por segurança depois de {BLOQUEIO_APOS} senhas erradas. Use “Esqueci minha senha” ou peça ao administrador uma senha nova."
 
 
+def usuario_por_cpf(camara, texto):
+    """Quem digitou o CPF no lugar do usuário: devolve o login da pessoa com esse CPF (ou o próprio texto)."""
+    t = str(texto or "").strip()
+    c = re.sub(r"\D", "", t)
+    if len(c) != 11 or re.search(r"[^\d.\-\s]", t) or not _cpf_valido(c):
+        return t
+    for x in usuarios(camara):
+        if re.sub(r"\D", "", str(x.get("cpf") or "")) == c:
+            return x["usuario"]
+    return t
+
+
+def _mascara_email(e):
+    n, _, d = str(e or "").partition("@")
+    return (n[:2] + "•••@" + d) if d else ""
+
+
 def login(camara, usuario, senha, ip):
     if ip_bloqueado(ip, camara):
         return None, "Muitas tentativas erradas a partir desta internet. Tente de novo em 1 hora."
+    usuario = usuario_por_cpf(camara, usuario)
     chave = (ip, camara, str(usuario).lower())
     r = _cam(camara).execute("SELECT id, senha FROM usuarios WHERE camara=? AND lower(usuario)=lower(?)", (camara, str(usuario).strip())).fetchone()
     u0 = _usuario(r["id"]) if r else None
@@ -1140,6 +1160,8 @@ def login(camara, usuario, senha, ip):
         return None, "Usuário ou senha incorretos."
     u = u0
     if u.get("pendente"):
+        if u.get("emailConfirmado") is False:
+            return None, f"Confirme o seu e-mail: abra o link que mandamos para {_mascara_email(u.get('email'))}. Depois disso, o administrador libera o seu acesso."
         return None, "Seu cadastro ainda está aguardando liberação do administrador."
     if u.get("ativo") is False:
         return None, "Este usuário está desativado. Fale com o administrador."
@@ -1152,6 +1174,47 @@ def login(camara, usuario, senha, ip):
         _marcar_usuarios(camara)
     _tentativas.pop(chave, None)
     registrar(camara, u["usuario"], "Login", "", ip)
+    return u, ""
+
+
+# ---------------------------------------------------------------- entrar com Google
+def google_ligar(camara, uid, sub, email, ip=""):
+    """A própria pessoa (já logada) liga a conta Google ao usuário. Uma conta Google por usuário nesta Câmara."""
+    for x in usuarios(camara):
+        if x.get("googleSub") == sub and x.get("id") != uid:
+            return "jaligada"
+    _gravar_dados_usuario(uid, lambda d: (d.__setitem__("googleSub", sub), d.__setitem__("googleEmail", email), d.__setitem__("googleDesde", agora())))
+    _marcar_usuarios(camara)
+    u = _usuario(uid) or {}
+    registrar(camara, u.get("usuario", "?"), "Conta Google ligada", _mascara_email(email), ip)
+    return ""
+
+
+def google_desligar(camara, u, ip=""):
+    _gravar_dados_usuario(u["id"], lambda d: (d.pop("googleSub", None), d.pop("googleEmail", None), d.pop("googleDesde", None)))
+    _marcar_usuarios(camara)
+    registrar(camara, u.get("usuario"), "Conta Google desligada", "", ip)
+
+
+def login_google(camara, sub, ip):
+    """Entrar com a conta Google já ligada. Mesmas regras do login com senha (pendente, desativado, bloqueado)."""
+    if ip_bloqueado(ip, camara):
+        return None, "Muitas tentativas erradas a partir desta internet. Tente de novo em 1 hora."
+    x = next((x for x in usuarios(camara) if sub and x.get("googleSub") == sub), None)
+    if not x:
+        return None, "naoligada"
+    u = _usuario(x["id"])
+    msg = bloqueio(u)
+    if msg:
+        return None, msg
+    if u.get("pendente"):
+        return None, "Seu cadastro ainda está aguardando liberação do administrador."
+    if u.get("ativo") is False:
+        return None, "Este usuário está desativado. Fale com o administrador."
+    import lgacesso
+    if lgacesso.bloqueado("camara", camara, u["id"]):
+        return None, lgacesso.MSG
+    registrar(camara, u["usuario"], "Login com Google", "", ip)
     return u, ""
 
 
@@ -1234,24 +1297,114 @@ def trocar_senha(u, atual, nova):
     return ""
 
 
-def cadastro(camara, d, ip):
+def _cpf_em_uso(camara, cpf, menos_uid=None):
+    return any(re.sub(r"\D", "", str(x.get("cpf") or "")) == cpf and x.get("id") != menos_uid for x in usuarios(camara)) if cpf else False
+
+
+def _email_em_uso(camara, email, menos_uid=None):
+    e = str(email or "").strip().lower()
+    return any(str(x.get("email") or "").strip().lower() == e and x.get("id") != menos_uid for x in usuarios(camara)) if e else False
+
+
+def _enviar_confirmacao(camara, uid, base_url, sufixo=""):
+    """Manda (de novo) o link que confirma o e-mail do cadastro. Vale 48 horas."""
+    import lgenvio
+    u = _usuario(uid)
+    if not u or not u.get("email"):
+        return False
+    t = secrets.token_urlsafe(32)
+    _gravar_dados_usuario(uid, lambda d: d.__setitem__("confirmaEmail", {"h": _resumo(t), "ate": time.time() + 48 * 3600, "enviadoEm": time.time()}))
+    link = str(base_url or "").rstrip("/") + "/painel/index.html?confirmar=" + t + sufixo
+    nome = (u.get("nome") or u["usuario"]).split(" ")[0]
+    texto = (f"Olá, {nome}.\n\nVocê pediu um cadastro no painel da {municipio_da_camara(camara) and 'Câmara de ' + municipio_da_camara(camara) or 'Câmara'} "
+             f"(usuário {u['usuario']}).\nPara confirmar que este e-mail é seu, abra o link abaixo em até 48 horas:\n{link}\n\n"
+             "Depois de confirmar, o administrador da Câmara libera o seu acesso.\n"
+             "Se não foi você, ignore este e-mail: nada será liberado.\n\nLegislaGov — mensagem automática, não responda.")
+    threading.Thread(target=lgenvio.enviar, args=(u["email"], "Confirme o seu e-mail — painel da Câmara", texto), daemon=True).start()
+    return True
+
+
+def confirmar_email(camara, token, ip):
+    """Link do e-mail do cadastro. Devolve (erro, nome)."""
+    h = _resumo(str(token or ""))
+    for x in usuarios(camara):
+        ce = x.get("confirmaEmail") or {}
+        if ce.get("h") == h:
+            if ce.get("ate", 0) < time.time():
+                return "Este link venceu. Faça o cadastro de novo ou fale com o administrador da Câmara.", ""
+            _gravar_dados_usuario(x["id"], lambda d: (d.pop("confirmaEmail", None), d.__setitem__("emailConfirmado", True), d.__setitem__("emailConfirmadoEm", agora())))
+            _marcar_usuarios(camara)
+            registrar(camara, x["usuario"], "E-mail do cadastro confirmado", _mascara_email(x.get("email")), ip)
+            return "", (x.get("nome") or x["usuario"]).split(" ")[0]
+    return "Este link já foi usado ou não é válido.", ""
+
+
+def info_cadastro(camara):
+    """Para o cadastro na entrada única: cargos que já têm dono e vereadores ainda sem usuário (nomes públicos)."""
+    vs = []
+    try:
+        r = _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave='lgv_camara_v1'", (camara,)).fetchone()
+        cc = json.loads(r["valor"]) if r else {}
+        vs = [{k: v.get(k) for k in ("id", "nome", "completo", "partido")} for v in (cc.get("vereadores") or [])
+              if isinstance(v, dict) and not v.get("usuario") and not v.get("temUsuario")]
+    except Exception:
+        pass
+    return {"ocupados": cargos_ocupados(camara), "vereadores": vs}
+
+
+def reenviar_confirmacao(camara, login_, base_url, ip, sufixo=""):
+    """Manda o link de confirmação de novo (no máximo 1 vez a cada 10 minutos). Responde sempre igual."""
+    if ip_bloqueado(ip, camara):
+        return
+    _falha_ip(ip, camara)
+    login_ = usuario_por_cpf(camara, login_)
+    r = _cam(camara).execute("SELECT id FROM usuarios WHERE camara=? AND lower(usuario)=lower(?)", (camara, str(login_).strip())).fetchone()
+    u = _usuario(r["id"]) if r else None
+    if not u or u.get("emailConfirmado") is not False:
+        return
+    if time.time() - float((u.get("confirmaEmail") or {}).get("enviadoEm") or 0) < 600:
+        return
+    _enviar_confirmacao(camara, u["id"], base_url, sufixo)
+    registrar(camara, u["usuario"], "Link de confirmação do e-mail reenviado", _mascara_email(u.get("email")), ip)
+
+
+def cadastro(camara, d, ip, base_url="", sufixo=""):
     nome, login_, senha = str(d.get("nome", "")).strip(), str(d.get("usuario", "")).strip(), str(d.get("senha", ""))
     cargo_id = str(d.get("cargoId", ""))
+    cpf = re.sub(r"\D", "", str(d.get("cpf") or ""))
+    email = str(d.get("email") or "").strip().lower()
     if not nome or not re.fullmatch(r"[\w.\-]{3,30}", login_) or len(senha) < 8:
         return "Informe nome, usuário (3 a 30 letras ou números) e senha com pelo menos 8 caracteres."
+    if not _cpf_valido(cpf):
+        return "Confira o CPF: os números não conferem."
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or len(email) > 120:
+        return "Informe um e-mail válido: é para ele que mandamos o link de confirmação."
     if _cam(camara).execute("SELECT 1 FROM usuarios WHERE camara=? AND lower(usuario)=lower(?)", (camara, login_)).fetchone():
         return "Este usuário já existe."
+    if _cpf_em_uso(camara, cpf):
+        return "Já existe um cadastro com este CPF nesta Câmara. Use “Esqueci minha senha” ou fale com o administrador."
+    if _email_em_uso(camara, email):
+        return "Este e-mail já está em outro cadastro nesta Câmara."
     if cargo_id in CARGOS_UNICOS and cargo_id in cargos_ocupados(camara):
         return "Esse cargo já tem um usuário cadastrado. Fale com o administrador."
     dados = {"usuario": login_, "nome": nome[:120], "cargoId": cargo_id, "cargo": str(d.get("cargo", ""))[:80],
              "setor": str(d.get("setor", ""))[:80], "perfil": str(d.get("perfil", "usuario"))[:20], "orgao": "cam",
              "municipio": municipio_da_camara(camara), "ativo": False, "pendente": True, "criadoEm": agora(),
-             "vereadorPedido": str(d.get("vereadorId", ""))[:20], "telefone": re.sub(r"[^\d]", "", str(d.get("telefone", "")))[:13]}
+             "vereadorPedido": str(d.get("vereadorId", ""))[:20], "telefone": re.sub(r"[^\d]", "", str(d.get("telefone", "")))[:13],
+             "cpf": cpf, "email": email, "emailConfirmado": False}
     if dados["perfil"] in ("admin",):
         dados["perfil"] = "usuario"
     with _trava:
-        _criar_usuario(camara, dados, senha)
+        uid = _criar_usuario(camara, dados, senha)
     registrar(camara, login_, "Pedido de cadastro", dados["cargo"], ip)
+    try:
+        if not uid:
+            r = _cam(camara).execute("SELECT id FROM usuarios WHERE camara=? AND lower(usuario)=lower(?)", (camara, login_)).fetchone()
+            uid = r["id"] if r else None
+        if uid and base_url:
+            _enviar_confirmacao(camara, uid, base_url, sufixo)
+    except Exception:
+        pass
     return ""
 
 

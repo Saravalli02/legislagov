@@ -1,0 +1,44 @@
+/* GR Software — tela de login: formulário à esquerda, banner da GR à direita (telas dos sistemas + emblema).
+   Usado por todos os sistemas: <link rel="stylesheet" href="/_gr/gr-login.css"> e <script src="/_gr/gr-login.js"></script>.
+   Some no celular (até 900 px): lá fica só o formulário. */
+:root{--grl-w:min(48vw,760px);--grl-m:20px}
+.grl-banner{display:none}
+html.grl-on .grl-banner{display:block;position:fixed;top:var(--grl-m);right:var(--grl-m);bottom:var(--grl-m);width:calc(var(--grl-w) - var(--grl-m));
+  border-radius:28px;overflow:hidden;background:#040a1c url(/_gr/gr-login-fundo.webp) center/cover no-repeat;color:#fff;
+  box-shadow:0 30px 60px -30px rgba(4,10,28,.55);isolation:isolate}
+.grl-banner::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(circle at 50% 40%,rgba(25,227,208,.20),rgba(47,107,255,.10) 28%,transparent 55%)}
+.grl-meio{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:48px 40px 56px}
+.grl-emb{width:min(56%,320px);height:auto;filter:drop-shadow(0 0 28px rgba(25,227,208,.45)) drop-shadow(0 0 70px rgba(47,107,255,.35));margin-bottom:22px}
+.grl-marca{margin:0 0 30px;font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.32em;text-indent:.32em;color:#b9f6ef}
+.grl-frase{margin:0 auto 28px;max-width:16em;font:700 clamp(24px,2.3vw,36px)/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.grl-sis{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;max-width:30em}
+.grl-sis li{display:inline-flex;align-items:center;gap:7px;padding:7px 13px 7px 10px;border-radius:999px;font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.grl-sis li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,#19e3d0);box-shadow:0 0 10px var(--c,#19e3d0)}
+.grl-sis li.este{background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1.5px var(--c,#19e3d0)}
+.grl-pe{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:500 12px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:rgba(255,255,255,.62)}
+
+/* selo de conexão segura (fica embaixo do formulário) */
+.grl-selo{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;margin:22px auto 0;font:500 12.5px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#4b5563;text-align:center}
+.grl-selo .grl-cad{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;background:#ecfdf3;color:#05603a;font-weight:600;box-shadow:inset 0 0 0 1px #abefc6}
+.grl-selo svg{width:15px;height:15px;flex:none}
+.grl-selo a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]):not(.claro) .grl-selo{color:#c3c7cf}html:not([data-theme=light]):not(.claro) .grl-selo .grl-cad{background:rgba(18,183,106,.14);color:#75e0a7;box-shadow:inset 0 0 0 1px rgba(117,224,167,.35)}}
+html[data-theme=dark] .grl-selo,html.escuro .grl-selo,body.escuro .grl-selo,body.dark .grl-selo{color:#c3c7cf}
+html[data-theme=dark] .grl-selo .grl-cad,html.escuro .grl-selo .grl-cad,body.escuro .grl-selo .grl-cad,body.dark .grl-selo .grl-cad{background:rgba(18,183,106,.14);color:#75e0a7;box-shadow:inset 0 0 0 1px rgba(117,224,167,.35)}
+
+/* "ou entre com" (Google, CPF) */
+.grl-ou{display:flex;align-items:center;gap:12px;margin:20px 0 14px;font:600 11.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.06em;color:#6b7280}
+.grl-ou::before,.grl-ou::after{content:"";flex:1;height:1px;background:currentColor;opacity:.3}
+.grl-alt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grl-alt button,.grl-alt a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid #d0d5dd;background:#fff;color:#1d2939;
+  font:600 14px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;text-decoration:none}
+.grl-alt button:hover,.grl-alt a:hover{background:#f6f7f9}
+.grl-alt button:focus-visible,.grl-alt a:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+.grl-alt svg{width:20px;height:20px;flex:none}
+.grl-alt .so{grid-column:1/-1}
+
+@media (max-width:900px){html.grl-on .grl-banner{display:none}:root{--grl-w:0px}}
+@media (prefers-reduced-motion:no-preference){html.grl-on .grl-emb{animation:grl-luz 6s ease-in-out infinite alternate}
+  @keyframes grl-luz{from{filter:drop-shadow(0 0 22px rgba(25,227,208,.35)) drop-shadow(0 0 60px rgba(47,107,255,.25))}to{filter:drop-shadow(0 0 34px rgba(25,227,208,.55)) drop-shadow(0 0 90px rgba(47,107,255,.45))}}}
