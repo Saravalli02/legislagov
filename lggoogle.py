@@ -24,12 +24,21 @@ _estados = {}    # state -> {camara, modo, uid, volta, ate}
 _codigos = {}    # código de uso único (volta para a Câmara) -> {camara, uid, ate}
 
 
+def _env(k):
+    """Valor limpo do /etc/legislagov.env (sem espaços nem aspas coladas junto)."""
+    return os.environ.get(k, "").strip().strip("'\"").strip()
+
+
 def cid():
-    return os.environ.get("LG_GOOGLE_CLIENT_ID", "").strip()
+    return _env("LG_GOOGLE_CLIENT_ID")
+
+
+def segredo():
+    return _env("LG_GOOGLE_CLIENT_SECRET")
 
 
 def ligado():
-    return bool(cid() and os.environ.get("LG_GOOGLE_CLIENT_SECRET", "").strip())
+    return bool(cid() and len(segredo()) >= 20)
 
 
 def retorno():
@@ -67,7 +76,7 @@ def _b64(s):
 
 def identidade(code):
     """Troca o código pelo id_token direto com o Google (HTTPS) e devolve {sub, email, nome} ou levanta erro."""
-    corpo = urllib.parse.urlencode({"code": code, "client_id": cid(), "client_secret": os.environ.get("LG_GOOGLE_CLIENT_SECRET", ""),
+    corpo = urllib.parse.urlencode({"code": code, "client_id": cid(), "client_secret": segredo(),
                                     "redirect_uri": retorno(), "grant_type": "authorization_code"}).encode()
     req = urllib.request.Request(TOKEN, data=corpo, headers={"Content-Type": "application/x-www-form-urlencoded"})
     with urllib.request.urlopen(req, timeout=15) as r:
