@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v105">
+<meta name="lg-versao" content="lg-v106">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -3685,7 +3685,7 @@ function pdfHtml(){const o=cdpPdf(),c=cdp(),cf=S.config||{},m=PDF_MODELOS[o.mode
   const foto=p=>o.fotos&&real(p)?`<img src="${p.img}" alt="">`:'';
   const item=(p,k)=>{const md=pdfMedida(p.unidade,p.nome),ds=o.desc?pdfDesc(p.desc):'';
     return `<div class="it">${foto(p)}<div class="tx"><div class="lin"><b>${esc(pdfNome(p.nome,k))}${md?` <span class="md">· ${esc(md)}</span>`:''}</b><i class="pts"></i><span class="pr">${brl(p.preco)}</span></div>${ds?`<span class="ds">${esc(ds)}</span>`:''}</div></div>`};
-  const corpo=s=>s.subs.map((b,i)=>`<div class="cab">${i||pag?'':`<h2>${esc(s.cat)}</h2><div class="fio"></div>`}${b.t?`<h3>${esc(b.t)}</h3>`:''}${b.itens.slice(0,1).map(p=>item(p,s.cat)).join('')}</div>${b.itens.slice(1).map(p=>item(p,s.cat)).join('')}`).join('');
+  const corpo=s=>s.subs.map((b,i)=>`<div class="cab">${b.t?`<h3>${esc(b.t)}</h3>`:''}${b.itens.slice(0,1).map(p=>item(p,s.cat)).join('')}</div>${b.itens.slice(1).map(p=>item(p,s.cat)).join('')}`).join('');
   const fone=c.whatsapp||cf.fone||'',nome=cf.razao||'Cardápio';
   const info=[cf.endereco,fone?(c.whatsapp?'WhatsApp ':'Telefone ')+fone:'',c.horario?c.horario:(c.fecha?'Aberto até '+c.fecha:'')].filter(Boolean);
   const pedir=[c.tipos.local?'comer no local':'',c.tipos.retirada?'retirada':'',c.tipos.entrega?'entrega':''].filter(Boolean);
