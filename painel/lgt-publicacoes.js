@@ -46,7 +46,7 @@
   const AREAS_KEY = 'lgt_areas_v1';
   /* Painéis travados e escondidos de todos (nem aparecem com cadeado). Para reativar, tire da lista.
      Financeiro: travado em 11/11/2026 a pedido do Ricardo (não será usado por enquanto). */
-  const PAINEIS_OCULTOS = ['financeiro'].concat(window.lgPlano === 'protocolo' ? ['procuradoria', 'vereador', 'transparencia', 'site', 'ouvidoria'] : []);   // pacote só Protocolo e Tramitação: um painel
+  const PAINEIS_OCULTOS = ['financeiro'].concat(window.lgPlano === 'protocolo' ? ['procuradoria', 'vereador', 'transparencia', 'site', 'ouvidoria', 'licitacoes'] : []);   // pacote só Protocolo e Tramitação: um painel
   window.lgPainelOculto = k => PAINEIS_OCULTOS.includes(k);
   const ACESSO_TOTAL_PADRAO = ['ricardo'];
   const AREAS_INFO = [
@@ -57,11 +57,13 @@
     ['financeiro', 'Painel Financeiro', 'Empenhos, pagamentos, dotações, contratos e vencimentos.'],
     ['site', 'Portal de Publicações', 'Notícias, fotos, vereadores e menus do site.'],
     ['ouvidoria', 'Painel da Ouvidoria', 'Manifestações com identidade protegida, e-SIC, ofícios, pedidos aos setores e relatórios.'],
+    ['licitacoes', 'Licitações e Contratos', 'PCA, processos de contratação, contratos, aditivos, atas e fornecedores (Lei 14.133/2021).'],
   ].filter(a => !PAINEIS_OCULTOS.includes(a[0]));
   const PERFIS = {
-    adm: { nome: 'Administrador do sistema', areas: { procuradoria: 'edicao', legislativo: 'edicao', vereador: 'edicao', transparencia: 'edicao', financeiro: 'edicao', site: 'edicao', ouvidoria: 'edicao' } },
+    adm: { nome: 'Administrador do sistema', areas: { procuradoria: 'edicao', legislativo: 'edicao', vereador: 'edicao', transparencia: 'edicao', financeiro: 'edicao', site: 'edicao', ouvidoria: 'edicao', licitacoes: 'edicao' } },
     procurador: { nome: 'Procurador(a)', areas: { procuradoria: 'edicao' } },
     ouvidor: { nome: 'Ouvidor(a)', areas: { ouvidoria: 'edicao' } },
+    licitacao: { nome: 'Licitações e Contratos', areas: { licitacoes: 'edicao', transparencia: 'edicao' } },
     secretaria: { nome: 'Secretaria', areas: { legislativo: 'edicao' } },
     financeiro: { nome: 'Tesouraria e Transparência', areas: { financeiro: 'edicao', transparencia: 'edicao' } },
     vereador: { nome: 'Vereador(a)', areas: { vereador: 'edicao' } },
@@ -77,6 +79,7 @@
     if (/vereador|presidente da c[aâ]mara/i.test(t)) return 'vereador';   // vereador ainda sem vínculo com a composição
     if (/procurad/i.test(t)) return 'procurador';
     if (/ouvid/i.test(t) || u.cargoId === 'ouvidor') return 'ouvidor';
+    if (/licita|pregoeir|contrata|compras/i.test(t) || u.cargoId === 'licitacao') return 'licitacao';
     if (/tesour|contab|financ/i.test(t)) return 'financeiro';
     if (/secret/i.test(t)) return 'secretaria';
     return 'servidor';
@@ -528,6 +531,7 @@
     ['financeiro', 'Painel Financeiro', 'Empenhos, liquidação, pagamentos, dotações, contratos e vencimentos.', 'moeda'],
     ['site', 'Portal de Publicações', 'Notícias, fotos, vereadores e menus do site da Câmara.', 'site'],
     ['ouvidoria', 'Painel da Ouvidoria', 'Manifestações, pedidos de informação, ofícios e relatórios da Ouvidoria.', 'ouvidoria'],
+    ['licitacoes', 'Licitações e Contratos', 'Planejamento, processos de contratação, contratos, atas e fornecedores.', 'contrato'],
   ].filter(p => !PAINEIS_OCULTOS.includes(p[0]));
   const nivelTxt = { edicao: 'Acesso liberado', consulta: 'Somente consulta', nenhum: 'Sem permissão' };
   function escolherPainel(auto) {

@@ -683,6 +683,7 @@ CARGOS_CAMARA = [  # mesmos cargos do painel (painel/lgcg-cargos.js)
     {"id": "contabil", "nome": "Técnico(a) Contábil", "perfil": "financeiro", "setor": "Contabilidade", "unico": True},
     {"id": "tesoureira", "nome": "Tesoureiro(a)", "perfil": "financeiro", "setor": "Tesouraria", "unico": True},
     {"id": "ouvidor", "nome": "Ouvidor(a)", "perfil": "ouvidor", "setor": "Ouvidoria", "unico": False},
+    {"id": "licitacao", "nome": "Agente de contratação / Pregoeiro(a)", "perfil": "licitacao", "setor": "Licitações e Contratos", "unico": False},
     {"id": "servidor", "nome": "Servidor(a)", "perfil": "servidor", "setor": "", "unico": False},
 ]
 

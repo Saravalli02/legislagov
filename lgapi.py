@@ -1601,9 +1601,10 @@ def migrar_arquivos(camara):
 # ---------------------------------------------------------------- permissões (conferidas aqui, não só na tela)
 # Mesmo modelo do painel (lgt-publicacoes.js): perfil → painéis; exceções em "Áreas e acessos" (lgt_areas_v1).
 PERFIS_AREAS = {
-    "adm": {"procuradoria": "edicao", "legislativo": "edicao", "vereador": "edicao", "transparencia": "edicao", "financeiro": "edicao", "site": "edicao", "ouvidoria": "edicao"},
+    "adm": {"procuradoria": "edicao", "legislativo": "edicao", "vereador": "edicao", "transparencia": "edicao", "financeiro": "edicao", "site": "edicao", "ouvidoria": "edicao", "licitacoes": "edicao"},
     "procurador": {"procuradoria": "edicao"},
     "ouvidor": {"ouvidoria": "edicao"},
+    "licitacao": {"licitacoes": "edicao", "transparencia": "edicao"},
     "secretaria": {"legislativo": "edicao"},
     "financeiro": {"financeiro": "edicao", "transparencia": "edicao"},
     "vereador": {"vereador": "edicao"},
@@ -1612,7 +1613,8 @@ PERFIS_AREAS = {
 
 
 SETORES_DO_CARGO = {"diretora": ["Secretaria", "Secretaria Legislativa", "Protocolo"], "contabil": ["Contabilidade"], "tesoureira": ["Tesouraria"],
-                    "procurador": ["Procuradoria Legislativa"], "vereador": ["Vereadores", "Gabinete"], "ouvidor": ["Ouvidoria"]}
+                    "procurador": ["Procuradoria Legislativa"], "vereador": ["Vereadores", "Gabinete"], "ouvidor": ["Ouvidoria"],
+                    "licitacao": ["Licitações e Contratos", "Compras"]}
 
 
 def _norm(x):
@@ -1694,6 +1696,8 @@ class Quem:
             return "procurador"
         if re.search(r"ouvid", t, re.I) or u.get("cargoId") == "ouvidor":
             return "ouvidor"
+        if re.search(r"licita|pregoeir|contrata|compras", t, re.I) or u.get("cargoId") == "licitacao":
+            return "licitacao"
         if re.search(r"tesour|contab|financ", t, re.I):
             return "financeiro"
         if re.search(r"secret", t, re.I):
@@ -1713,6 +1717,8 @@ class Quem:
             out.add("Procuradoria Legislativa")
         if p == "ouvidor":
             out.add("Ouvidoria")
+        if p == "licitacao":
+            out.update(SETORES_DO_CARGO["licitacao"])
         if p == "vereador":
             out.update(SETORES_DO_CARGO["vereador"])
         if self.presidente:
@@ -1742,7 +1748,7 @@ class Quem:
 
     @property
     def edita_algo(self):
-        return self.edita("procuradoria", "legislativo", "vereador", "transparencia", "site", "financeiro", "ouvidoria")
+        return self.edita("procuradoria", "legislativo", "vereador", "transparencia", "site", "financeiro", "ouvidoria", "licitacoes")
 
     @property
     def ouvidoria(self):
@@ -1783,6 +1789,10 @@ def _regra(chave, q):
         return q.ouvidoria
     if chave == "lgou_pedidos_v1":   # pedidos de informação da Ouvidoria aos setores (sem identidade do manifestante)
         return q.ouvidoria or q.edita_algo
+    if chave == "lglc_v1":   # Licitações e Contratos; a Procuradoria grava os pareceres jurídicos (art. 53)
+        return q.edita("licitacoes") or q.perfil == "procurador"
+    if chave == "lglc_fiscal_v1":   # ocorrências anotadas por gestores e fiscais de contrato (art. 117)
+        return q.edita_algo
     if chave in ("lgll_v1", "lgv11_agenda_v1"):
         return q.edita("legislativo") or q.presidente
     if chave == "lgpl_v1":

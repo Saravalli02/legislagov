@@ -15,12 +15,13 @@
     { id: 'tesoureira', nome: 'Tesoureiro(a)', perfil: 'financeiro', setor: 'Tesouraria', unico: true, funcao: 'Tesouraria e Portal da Transparência' },
     { id: 'procurador', nome: 'Procurador(a) Legislativo', perfil: 'procurador', setor: 'Procuradoria Legislativa', unico: true, funcao: 'Pareceres jurídicos, vereadores, Presidente e permissões' },
     { id: 'vereador', nome: 'Vereador(a)', perfil: 'usuario', setor: 'Gabinete', unico: false, funcao: 'Painel do Vereador' },
+    { id: 'licitacao', nome: 'Agente de contratação / Pregoeiro(a)', perfil: 'licitacao', setor: 'Licitações e Contratos', unico: false, funcao: 'Painel de Licitações e Contratos: processos, contratos, atas e fornecedores' },
     { id: 'ouvidor', nome: 'Ouvidor(a)', perfil: 'ouvidor', setor: 'Ouvidoria', unico: false, funcao: 'Painel da Ouvidoria: manifestações, e-SIC, ofícios e relatórios' },
   ];
   window.LG_CARGOS = CARGOS;
   /* setores de quem está logado: usados para entregar expedientes, protocolos e avisos "para o setor" */
   const SETORES_DO_CARGO = { diretora: ['Secretaria', 'Secretaria Legislativa', 'Protocolo'], contabil: ['Contabilidade'], tesoureira: ['Tesouraria'],
-    procurador: ['Procuradoria Legislativa'], vereador: ['Vereadores', 'Gabinete'], ouvidor: ['Ouvidoria'] };
+    procurador: ['Procuradoria Legislativa'], vereador: ['Vereadores', 'Gabinete'], ouvidor: ['Ouvidoria'], licitacao: ['Licitações e Contratos', 'Compras'] };
   window.lgSetoresDe = function (u) {
     u = u || (typeof usuarioAtual !== 'undefined' ? usuarioAtual : null); if (!u) return [];
     const out = new Set([u.setor, u.cargo].filter(Boolean));
@@ -29,6 +30,7 @@
     if (p === 'secretaria') SETORES_DO_CARGO.diretora.forEach(x => out.add(x));
     if (p === 'procurador') out.add('Procuradoria Legislativa');
     if (p === 'ouvidor') out.add('Ouvidoria');
+    if (p === 'licitacao') SETORES_DO_CARGO.licitacao.forEach(x => out.add(x));
     if (p === 'vereador') SETORES_DO_CARGO.vereador.forEach(x => out.add(x));
     if (window.lgEhPresidente && lgEhPresidente(u)) out.add('Presidente da Câmara');
     return [...out];
@@ -45,6 +47,7 @@
     if (u.orgao === 'ambos' || u.perfil === 'admin') return '';
     if (/procurad/i.test(t)) return 'procurador';
     if (/ouvid/i.test(t)) return 'ouvidor';
+    if (/licita|pregoeir|contrata|compras/i.test(t)) return 'licitacao';
     if (/tesour/i.test(t)) return 'tesoureira';
     if (/cont[aá]b/i.test(t)) return 'contabil';
     if (/diretor|secret/i.test(t)) return 'diretora';

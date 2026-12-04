@@ -1251,7 +1251,7 @@ function funcaoRest(u){
     <div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Salvar</button></div>`,f=>{$('#cn',f).onclick=fechar;ligarEscolha(f);
     $('#ok',f).onclick=async()=>{try{await api('admin/rest/perfil',{metodo:'POST',corpo:{id:u.id,perfil:escolhido(f,'fun')}});fechar();carregarSistemas()}catch(e){if(e.message!=='sessao')$('#fm',f).textContent=e.message}}});
 }
-const CARGOS_CAM=[['vereador','Vereador(a)'],['procurador','Procurador(a) Legislativo'],['diretora','Diretor(a) de Secretaria'],['contabil','Técnico(a) Contábil'],['tesoureira','Tesoureiro(a)'],['ouvidor','Ouvidor(a)'],['servidor','Servidor(a)']];
+const CARGOS_CAM=[['vereador','Vereador(a)'],['procurador','Procurador(a) Legislativo'],['diretora','Diretor(a) de Secretaria'],['contabil','Técnico(a) Contábil'],['tesoureira','Tesoureiro(a)'],['ouvidor','Ouvidor(a)'],['licitacao','Licitações e Contratos'],['servidor','Servidor(a)']];
 const fmtCnpj=c=>String(c||'').replace(/\D/g,'').replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
 const UFS=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 function editarCamara(x){
