@@ -317,7 +317,14 @@ def camara_do_host(host):
 
 
 def site_da_camara(camara):
-    """Endereço do site público da Câmara (primeiro endereço 'site' dela no dominios.txt)."""
+    """Endereço do site público da Câmara: o site próprio vinculado na Central (quando a Câmara não usa o nosso)
+    ou o primeiro endereço 'site' dela no dominios.txt."""
+    try:
+        ext = (lgapi.camara_info(camara) or {}).get("site_externo") if lgapi.ativo() else ""
+    except Exception:
+        ext = ""
+    if ext:
+        return ext
     camara_do_host("")
     doms = sorted((d for d, (c, m) in _dominios["mapa"].items() if c == camara and m == "site"),
                   key=lambda d: (d.endswith(".legislagov.com.br"), d.startswith("www."), len(d)))
@@ -691,7 +698,7 @@ class Handler(SimpleHTTPRequestHandler):
                 extra = {"entrada": True, "camaras": self._entrada_lista} if self._entrada else {}
                 return self._json(200, {"ok": True, "camara": camara, "modo": modo, "plano": plano_da_camara(camara), "eu": eu, "dados": dados, "seq": seq,
                                         "ocupados": lgapi.cargos_ocupados(camara), "camaraNome": ci.get("nome") or "", "cidade": ci.get("cidade") or "",
-                                        "uf": ci.get("uf") or "", "site": site_da_camara(camara), "google": __import__("lggoogle").ligado(), **extra})
+                                        "uf": ci.get("uf") or "", "site": site_da_camara(camara), "siteExterno": bool(ci.get("site_externo")), "google": __import__("lggoogle").ligado(), **extra})
             if caminho == "/api/cargos" and metodo == "GET":
                 return self._json(200, {"ok": True, "ocupados": lgapi.cargos_ocupados(camara)})
             if caminho == "/api/login" and metodo == "POST":

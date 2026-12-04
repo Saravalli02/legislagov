@@ -141,6 +141,17 @@ def painel_url(camara):
         return ""
 
 
+def site_url(camara):
+    """Site LegislaGov da Câmara (endereço 'site' no dominios.txt), ou '' se ainda não tem."""
+    try:
+        arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ferramentas", "aws", "dominios.txt")
+        doms = [p[0] for p in (ln.split("#")[0].split() for ln in open(arq, encoding="utf-8")) if len(p) >= 3 and p[1] == camara and p[2] == "site"]
+        doms.sort(key=lambda d: (d.endswith(".legislagov.com.br"), d.startswith("www."), len(d)))
+        return f"https://{doms[0]}/" if doms else ""
+    except OSError:
+        return ""
+
+
 def painel(c):
     """Tudo o que a aba "Sistemas e clientes" mostra."""
     _db()
@@ -160,7 +171,8 @@ def painel(c):
         us.sort(key=lambda x: x["nome"].lower())
         ci = lgapi.camara_info(cam) or {}
         camaras.append({"id": cam, "nome": ci.get("nome") or NOMES_CAMARA.get(cam, cam), "cidade": ci.get("cidade") or "", "uf": ci.get("uf") or "",
-                        "cnpj": ci.get("cnpj") or "", "ativa": bool(ci.get("ativo", 1)), "painel": painel_url(cam), "usuarios": us, **_info(c, "camara", cam)})
+                        "cnpj": ci.get("cnpj") or "", "ativa": bool(ci.get("ativo", 1)), "painel": painel_url(cam), "usuarios": us,
+                        "site_externo": ci.get("site_externo") or "", "site": ci.get("site_externo") or site_url(cam), **_info(c, "camara", cam)})
     out["camara"] = camaras
     # Rural (cada horta é um cliente; a suspensão da horta usa a regra que o Rural já tinha)
     try:

@@ -27,7 +27,7 @@
   const ver = {}, base = {};
   let seq = info.seq || 0, eu = info.eu || null;
   const SYNC = window.LG_SYNC = { ativo: true, camara: info.camara, modo: info.modo, plano: info.plano || 'completo', eu, ocupados: info.ocupados || [],
-    entrada: !!info.entrada, google: !!info.google, camaras: info.camaras || [], camaraNome: info.camaraNome || '', cidade: info.cidade || '', uf: info.uf || '', site: info.site || '' };
+    entrada: !!info.entrada, google: !!info.google, camaras: info.camaras || [], camaraNome: info.camaraNome || '', cidade: info.cidade || '', uf: info.uf || '', site: info.site || '', siteExterno: !!info.siteExterno };
   const LEMBRAR = 'lg_camara_lembrar';
   try { document.documentElement.classList.add('lg-sincronizado'); } catch (e) { }
 

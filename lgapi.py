@@ -169,6 +169,7 @@ def _semear_cadastro():
 
 def camaras(so_ativas=False):
     _semear_cadastro()
+    _coluna_site()
     q = "SELECT * FROM camaras" + (" WHERE ativo=1" if so_ativas else "") + " ORDER BY (id='teste'), nome"
     return [dict(r) for r in _geral().execute(q)]
 
@@ -177,8 +178,29 @@ def camaras_ids():
     return [c["id"] for c in camaras()]
 
 
+def _coluna_site():
+    g = _geral()
+    if not getattr(_coluna_site, "ok", False):
+        if "site_externo" not in {r[1] for r in g.execute("PRAGMA table_info(camaras)").fetchall()}:
+            g.execute("ALTER TABLE camaras ADD COLUMN site_externo TEXT")
+        _coluna_site.ok = True
+
+
+def site_externo_ok(url):
+    """Site próprio da Câmara (vinculado na Central). Devolve o endereço limpo ou '' (vazio = site LegislaGov)."""
+    u = str(url or "").strip()
+    if not u:
+        return ""
+    if not re.match(r"^https?://", u, re.I):
+        u = "https://" + u
+    if not re.fullmatch(r"https?://[\w.-]+\.[a-z]{2,}(:\d+)?(/[^\s<>\"']*)?", u, re.I):
+        return None
+    return u if u.count("/") > 2 else u + "/"
+
+
 def camara_info(camara):
     _semear_cadastro()
+    _coluna_site()
     r = _geral().execute("SELECT * FROM camaras WHERE id=?", (str(camara or ""),)).fetchone()
     return dict(r) if r else None
 
@@ -223,6 +245,10 @@ def salvar_camara(d, por):
         return 400, {"ok": False, "erro": "Escolha o estado (UF)."}
     if cnpj and not cnpj_ok(cnpj):
         return 400, {"ok": False, "erro": "CNPJ inválido. Confira os números."}
+    site = site_externo_ok(d.get("site_externo"))
+    if site is None:
+        return 400, {"ok": False, "erro": "Endereço do site inválido. Exemplo: https://www.camaracb.sp.gov.br/"}
+    _coluna_site()
     g = _geral()
     if cnpj and g.execute("SELECT 1 FROM camaras WHERE cnpj=? AND id<>?", (cnpj, cid)).fetchone():
         return 409, {"ok": False, "erro": "Já existe uma Câmara com este CNPJ."}
@@ -230,15 +256,15 @@ def salvar_camara(d, por):
         if not camara_info(cid):
             return 404, {"ok": False, "erro": "Câmara não encontrada."}
         ativo = 1 if d.get("ativo", True) else 0
-        g.execute("UPDATE camaras SET nome=?, cidade=?, uf=?, cnpj=?, ativo=? WHERE id=?", (nome, cidade, uf, cnpj, ativo, cid))
-        registrar(cid, por, "Cadastro da Câmara alterado", f"{nome} · {cidade}/{uf}")
+        g.execute("UPDATE camaras SET nome=?, cidade=?, uf=?, cnpj=?, ativo=?, site_externo=? WHERE id=?", (nome, cidade, uf, cnpj, ativo, site, cid))
+        registrar(cid, por, "Cadastro da Câmara alterado", f"{nome} · {cidade}/{uf}" + (f" · site vinculado {site}" if site else " · site LegislaGov"))
         return 200, {"ok": True, "camara": camara_info(cid)}
     base = re.sub(r"[^a-z0-9]+", "-", _sem_acentos(cidade).lower()).strip("-")[:50] + "-" + uf.lower()
     cid, n = base, 2
     while camara_info(cid) or os.path.exists(os.path.join(PASTA_CAMARAS, cid + ".db")):
         cid, n = f"{base}-{n}", n + 1
-    g.execute("INSERT INTO camaras(id, nome, cidade, uf, cnpj, ativo, criado, por) VALUES(?,?,?,?,?,1,?,?)",
-              (cid, nome, cidade, uf, cnpj, agora(), por))
+    g.execute("INSERT INTO camaras(id, nome, cidade, uf, cnpj, ativo, criado, por, site_externo) VALUES(?,?,?,?,?,1,?,?,?)",
+              (cid, nome, cidade, uf, cnpj, agora(), por, site))
     semear(cid)   # banco novo da Câmara, com os administradores da GR
     registrar(cid, por, "Câmara cadastrada", f"{nome} · {cidade}/{uf}" + (f" · CNPJ {cnpj}" if cnpj else ""))
     return 200, {"ok": True, "camara": camara_info(cid)}
