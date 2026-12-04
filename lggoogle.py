@@ -90,6 +90,25 @@ def identidade(code):
     return {"sub": str(p["sub"]), "email": str(p.get("email", "")).lower(), "nome": str(p.get("name", ""))}
 
 
+_pre = {}       # primeira vez com o Google: código -> {camara, sub, email, nome, ate} (30 minutos para completar o cadastro)
+
+
+def guardar_pre(camara, ident):
+    c = secrets.token_urlsafe(24)
+    with _trava:
+        _limpar(_pre)
+        if len(_pre) > 2000:
+            _pre.clear()
+        _pre[c] = {"camara": camara, **ident, "ate": time.time() + 1800}
+    return c
+
+
+def ver_pre(c, tirar=False):
+    with _trava:
+        _limpar(_pre)
+        return (_pre.pop if tirar else _pre.get)(str(c or ""), None)
+
+
 def codigo_volta(camara, uid):
     c = secrets.token_urlsafe(24)
     with _trava:

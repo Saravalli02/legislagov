@@ -580,9 +580,12 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._ir(volta + "/painel/?google=" + (r or "ligada"))
                 u, erro = lgapi.login_google(st["camara"], ident["sub"], ip)
                 if not u:
-                    if erro != "naoligada":
-                        lgapi._falha_ip(ip, st["camara"])
-                    return self._ir(volta + "/painel/?google=" + ("naoligada" if erro == "naoligada" else "erro"))
+                    if erro == "naoligada":   # primeira vez: completar o cadastro (fica aguardando liberação)
+                        return self._ir(volta + "/painel/?google=completar&t=" + urllib.parse.quote(lggoogle.guardar_pre(st["camara"], ident)))
+                    if erro == "pendente":
+                        return self._ir(volta + "/painel/?google=pendente")
+                    lgapi._falha_ip(ip, st["camara"])
+                    return self._ir(volta + "/painel/?google=erro")
                 import lgseg
                 if lgseg.termos_porta("camara", "camara:" + u["id"]):
                     return self._ir(volta + "/painel/?google=termos")
@@ -601,6 +604,30 @@ class Handler(SimpleHTTPRequestHandler):
                 tok = lgapi.criar_sessao(u)
             extras = [f"lg_camara={c['camara']}; Path=/; HttpOnly; SameSite=Lax; Max-Age={lgapi.SESSAO_DIAS * 86400}"] if self._entrada else []
             return self._ir("/painel/", cookie=tok, extras=extras)
+        if caminho == "/api/google/pre" and metodo == "POST":   # dados que o Google mandou, para preencher o cadastro
+            pre = lggoogle.ver_pre(self._corpo(5_000).get("t"))
+            if not pre or (not self._entrada and pre["camara"] != camara):
+                return self._json(404, {"ok": False, "erro": "O tempo para completar o cadastro acabou. Toque em Conta Google de novo."})
+            with lgapi._trava:
+                info = lgapi.info_cadastro(pre["camara"])
+                cn = next((c.get("nome") for c in lgapi.camaras() if c.get("id") == pre["camara"]), "") or pre["camara"]
+            return self._json(200, {"ok": True, "camara": pre["camara"], "camaraNome": cn, "nome": pre.get("nome", ""), "email": pre.get("email", ""), **info})
+        if caminho == "/api/google/cadastro" and metodo == "POST":
+            if self.headers.get("X-LG") != "1":
+                return self._json(403, {"ok": False, "erro": "Requisição recusada."})
+            corpo = self._corpo(20_000)
+            pre = lggoogle.ver_pre(corpo.get("t"))
+            if not pre or (not self._entrada and pre["camara"] != camara):
+                return self._json(404, {"ok": False, "erro": "O tempo para completar o cadastro acabou. Toque em Conta Google de novo."})
+            with lgapi._trava:
+                if lgapi.ip_bloqueado(ip, pre["camara"]):
+                    return self._json(429, {"ok": False, "erro": "Muitas tentativas a partir desta internet. Tente de novo em 1 hora."})
+                erro = lgapi.cadastro_google(pre["camara"], corpo, pre, ip)
+                if erro:
+                    lgapi._falha_ip(ip, pre["camara"])
+                    return self._json(400, {"ok": False, "erro": erro})
+            lggoogle.ver_pre(corpo.get("t"), tirar=True)
+            return self._json(200, {"ok": True})
         if caminho == "/api/google/desligar" and metodo == "POST":
             if self.headers.get("X-LG") != "1":
                 return self._json(403, {"ok": False, "erro": "Requisição recusada."})

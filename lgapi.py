@@ -1111,8 +1111,12 @@ def bloqueio(u):
 
 
 def usuario_por_cpf(camara, texto):
-    """Quem digitou o CPF no lugar do usuário: devolve o login da pessoa com esse CPF (ou o próprio texto)."""
+    """Quem digitou o CPF ou o e-mail no lugar do usuário: devolve o login da pessoa (ou o próprio texto)."""
     t = str(texto or "").strip()
+    if "@" in t:
+        e = t.lower()
+        achados = [x for x in usuarios(camara) if str(x.get("email") or "").strip().lower() == e]
+        return achados[0]["usuario"] if len(achados) == 1 else t
     c = re.sub(r"\D", "", t)
     if len(c) != 11 or re.search(r"[^\d.\-\s]", t) or not _cpf_valido(c):
         return t
@@ -1196,6 +1200,29 @@ def google_desligar(camara, u, ip=""):
     registrar(camara, u.get("usuario"), "Conta Google desligada", "", ip)
 
 
+def cadastro_google(camara, d, ident, ip):
+    """Primeira vez com o Google: a pessoa completa usuário, CPF, senha e cargo. O e-mail já vem confirmado pelo Google.
+    Fica aguardando liberação do administrador, como qualquer cadastro."""
+    if any(x.get("googleSub") == ident["sub"] for x in usuarios(camara)):
+        return "Esta conta Google já tem cadastro nesta Câmara. Use o botão Conta Google para entrar."
+    if _email_em_uso(camara, ident["email"]):
+        return "Este e-mail já tem cadastro nesta Câmara. Entre com usuário e senha e ligue o Google em Minha conta."
+    d = dict(d or {})
+    d["email"] = ident["email"]
+    d["nome"] = str(d.get("nome") or ident.get("nome") or "").strip()
+    erro = cadastro(camara, d, ip)   # sem endereço: não manda o link de confirmação (o Google já confirmou o e-mail)
+    if erro:
+        return erro
+    r = _cam(camara).execute("SELECT id FROM usuarios WHERE camara=? AND lower(usuario)=lower(?)", (camara, str(d.get("usuario", "")).strip())).fetchone()
+    if r:
+        _gravar_dados_usuario(r["id"], lambda x: (x.__setitem__("emailConfirmado", True), x.__setitem__("emailConfirmadoEm", agora()),
+                                                  x.__setitem__("googleSub", ident["sub"]), x.__setitem__("googleEmail", ident["email"]),
+                                                  x.__setitem__("googleDesde", agora())))
+        _marcar_usuarios(camara)
+        registrar(camara, d.get("usuario", "?"), "Pedido de cadastro com Google", _mascara_email(ident["email"]), ip)
+    return ""
+
+
 def login_google(camara, sub, ip):
     """Entrar com a conta Google já ligada. Mesmas regras do login com senha (pendente, desativado, bloqueado)."""
     if ip_bloqueado(ip, camara):
@@ -1208,7 +1235,7 @@ def login_google(camara, sub, ip):
     if msg:
         return None, msg
     if u.get("pendente"):
-        return None, "Seu cadastro ainda está aguardando liberação do administrador."
+        return None, "pendente"
     if u.get("ativo") is False:
         return None, "Este usuário está desativado. Fale com o administrador."
     import lgacesso

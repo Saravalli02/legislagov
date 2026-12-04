@@ -29,8 +29,8 @@
   function ajustarLogin() {
     const u = $('login-email'); if (!u || u.dataset.lgcad) return; u.dataset.lgcad = '1';
     const l = u.closest('.field-group') && u.closest('.field-group').querySelector('label');
-    if (l) { l.textContent = 'Usuário ou CPF'; l.setAttribute('for', 'login-email'); }
-    u.placeholder = 'Seu usuário ou CPF'; u.autocapitalize = 'none'; u.spellcheck = false;
+    if (l) { l.textContent = 'Usuário, e-mail ou CPF'; l.setAttribute('for', 'login-email'); }
+    u.placeholder = 'Seu usuário, e-mail ou CPF'; u.autocapitalize = 'none'; u.spellcheck = false;
   }
 
   /* ---------- cadastro: CPF e e-mail ---------- */
@@ -72,14 +72,24 @@
       const e = m => { const x = $('register-error'); if (x) { x.textContent = m; x.style.display = 'block'; } return false; };
       if (!SYNC()) return antes(ev);
       const cpf = soDig(($('reg-cpf') || {}).value), mail = String(($('reg-mail') || {}).value || '').trim();
-      if (SYNC().entrada && !($('reg-camara') || {}).value) return e('Escolha a sua Câmara.');
+      const gT = window.__lgcadGoogleT || '';
+      if (SYNC().entrada && !gT && !($('reg-camara') || {}).value) return e('Escolha a sua Câmara.');
       if (!cpfValido(cpf)) return e('Confira o CPF: os números não conferem.');
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return e('Informe um e-mail válido: é para ele que mandamos o link de confirmação.');
+      if (!gT && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return e('Informe um e-mail válido: é para ele que mandamos o link de confirmação.');
       // o cadastro de lgcg-cargos.js chama /api/cadastro: junta CPF, e-mail e a Câmara no mesmo pedido
+      // (vindo do Google, vai para /api/google/cadastro com o código; o e-mail é o que o Google confirmou)
       const api0 = SYNC().api;
-      SYNC().api = (url, corpo, ...r) => url === '/api/cadastro' ? api0(url, { ...corpo, cpf, email: mail, ...(SYNC().entrada ? { camara: $('reg-camara').value } : {}) }, ...r) : api0(url, corpo, ...r);
+      SYNC().api = (url, corpo, ...r) => url !== '/api/cadastro' ? api0(url, corpo, ...r)
+        : gT ? api0('/api/google/cadastro', { ...corpo, cpf, t: gT }, ...r)
+        : api0(url, { ...corpo, cpf, email: mail, ...(SYNC().entrada ? { camara: $('reg-camara').value } : {}) }, ...r);
       try { await antes(ev); } finally { SYNC().api = api0; }
       const ok = $('login-success');
+      if (gT && ok && ok.style.display === 'block' && /Cadastro enviado/.test(ok.textContent)) {
+        window.__lgcadGoogleT = ''; const av = $('lgcad-gaviso'); if (av) av.remove();
+        const mc = $('reg-mail'); if (mc) { mc.readOnly = false; mc.value = ''; }
+        ok.innerHTML = '<b>Cadastro enviado!</b> Agora é só aguardar o administrador liberar o seu acesso. Depois, entre pelo botão <b>Conta Google</b>, ou com o seu usuário, e-mail ou CPF e a senha que você criou.';
+        return false;
+      }
       if (ok && ok.style.display === 'block' && /Cadastro enviado/.test(ok.textContent)) {
         ok.innerHTML = `<b>Falta um passo:</b> mandamos um link para <b>${esc(mail)}</b>. Abra o e-mail e confirme. Depois, o administrador da Câmara libera o seu acesso. <button type="button" class="link-btn" id="lgcad-reenviar">Não chegou? Mandar de novo</button>`;
         const usu = ($('login-email') || {}).value || '';
@@ -110,18 +120,54 @@
   function botaoGoogle() {
     const f = $('login-form'); if (!f || $('lgcad-google') || !(SYNC() && SYNC().google)) return;
     f.insertAdjacentHTML('beforeend', `<div id="lgcad-google"><div class="grl-ou">OU ENTRE COM</div><div class="grl-alt"><button type="button" class="so" onclick="lgcadGoogle('entrar')">${G_SVG}Conta Google</button></div>
-      <small class="lgcg-ajuda" style="display:block;text-align:center;margin-top:8px">Funciona depois que você liga a sua conta Google em <b>Minha conta</b>.</small></div>`);
+      <small class="lgcg-ajuda" style="display:block;text-align:center;margin-top:8px">Primeira vez? Entre com o Google e complete o cadastro. O acesso é liberado pelo administrador.</small></div>`);
+  }
+  // na entrada única a aba "Cadastrar" não existe: setAuthTab não pode quebrar (o cadastro com Google usa o formulário)
+  if (window.setAuthTab && !window.setAuthTab.lgcad) {
+    const sat = window.setAuthTab;
+    window.setAuthTab = function (tab) {
+      if ($('tab-register') && $('tab-login')) return sat(tab);
+      ['login-form', 'register-form', 'forgot-form', 'forgot-sent', 'reset-form'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
+      const t = $(tab + '-form'); if (t) t.style.display = 'block';
+      ['login-error', 'register-error'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
+    };
+    window.setAuthTab.lgcad = true;
+  }
+  /* primeira vez com o Google: completar o cadastro (usuário, CPF, senha e cargo) — fica aguardando liberação */
+  async function completarGoogle(t) {
+    const d = await post('/api/google/pre', { t });
+    if (!d.ok) { erroLogin(d.erro || 'O tempo para completar o cadastro acabou. Toque em Conta Google de novo.'); return; }
+    window.__lgcadGoogleT = t;
+    tudo();
+    if (window.setAuthTab) setAuthTab('register');
+    const f = $('register-form'); if (!f) return; f.style.display = '';
+    if (SYNC() && SYNC().entrada) {
+      camaraNoCadastro(f);
+      const sel = $('reg-camara');
+      if (sel) { if (![...sel.options].some(o => o.value === d.camara)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(d.camara)}">${esc(d.camaraNome)}</option>`); sel.value = d.camara; sel.disabled = true; }
+      SYNC().ocupados = d.ocupados || [];
+      try { localStorage.setItem('lgv_camara_v1', JSON.stringify({ vereadores: d.vereadores || [] })); } catch (e) { }
+      if (window.atualizarCargos) atualizarCargos();
+    }
+    const nm = $('reg-nome'); if (nm && !nm.value) nm.value = d.nome || '';
+    const mc = $('reg-mail'); if (mc) { mc.value = d.email || ''; mc.readOnly = true; }
+    if (!$('lgcad-gaviso')) f.insertAdjacentHTML('afterbegin', `<div id="lgcad-gaviso" class="lgcad-gaviso">${G_SVG}<div><b>Falta pouco${d.nome ? ', ' + esc(String(d.nome).split(' ')[0]) : ''}!</b><small>O Google confirmou o seu e-mail (${esc(d.email)}). Escolha o usuário, o CPF, a senha e o cargo. Depois o administrador libera o seu acesso, e você entra pelo botão Conta Google ou com usuário, e-mail ou CPF.</small></div></div>`);
+    const aj = f.querySelector('.lgcad-ajuda'); if (aj) aj.textContent = 'Com o CPF ou o e-mail você também pode entrar no lugar do usuário.';
+    const b = f.querySelector('button[type=submit]'); if (b) b.textContent = 'Enviar cadastro';
+    setTimeout(() => { const u = $('reg-email'); if (u) u.focus(); }, 300);
   }
   // o login pela tela de login ou a volta do Google (?google=…)
   function voltaDoGoogle() {
     const q = new URLSearchParams(location.search); const g = q.get('google'); if (!g) return;
     history.replaceState(null, '', location.pathname);
+    if (g === 'completar') { completarGoogle(q.get('t')); return; }
+    if (g === 'pendente') { erroLogin('Seu cadastro com o Google está aguardando a liberação do administrador. Assim que ele liberar, é só tocar em Conta Google.'); return; }
     const msgs = { naoligada: 'Esta conta Google ainda não está ligada a nenhum usuário desta Câmara. Entre com usuário e senha e ligue em Minha conta › Entrar com Google.', ligada: 'Pronto: a sua conta Google foi ligada. Da próxima vez, é só tocar em “Conta Google”.', erro: 'Não foi possível entrar com o Google. Tente de novo.', email: 'O Google não confirmou o e-mail desta conta.', jaligada: 'Esta conta Google já está ligada a outro usuário desta Câmara.', desligada: 'A conta Google foi desligada do seu usuário.', termos: 'Os Termos de uso mudaram: entre uma vez com usuário e senha para ler e aceitar. Depois, o Google volta a funcionar.' };
     const m = msgs[g] || ''; if (!m) return;
-    if (g === 'ligada' || g === 'desligada') { setTimeout(() => { try { window.lgtUI ? lgtUI().aviso(m) : alert(m); } catch (e) { } }, 1500); sucesso(m); } else erroLogin(m);
+    if (g === 'ligada' || g === 'desligada') { setTimeout(() => { try { window.lgtUI && lgtUI().aviso(m); } catch (e) { } }, 1500); sucesso(m); } else erroLogin(m);
   }
 
-  if (!document.getElementById('lgcad-css')) { const st = document.createElement('style'); st.id = 'lgcad-css'; st.textContent = '.lgcad-ajuda{display:block;margin:-6px 0 16px;line-height:1.45}#lgcad-google{margin-top:4px}'; document.head.appendChild(st); }
+  if (!document.getElementById('lgcad-css')) { const st = document.createElement('style'); st.id = 'lgcad-css'; st.textContent = '.lgcad-ajuda{display:block;margin:-6px 0 16px;line-height:1.45}#lgcad-google{margin-top:4px}.lgcad-gaviso{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin:0 0 16px;border-radius:12px;background:#eef4ff;color:#1d2939;line-height:1.45}.lgcad-gaviso svg{width:22px;height:22px;flex:none;margin-top:2px}.lgcad-gaviso b{display:block;font-size:15px}.lgcad-gaviso small{display:block;font-size:13px;color:#475467}input[readonly]#reg-mail{background:#f2f4f7;color:#475467}'; document.head.appendChild(st); }
   function tudo() { ajustarLogin(); ajustarCadastro(); embrulharCadastro(); botaoGoogle(); }
   const iniciar = () => { tudo(); confirmarPeloLink(); voltaDoGoogle(); setTimeout(tudo, 800); setTimeout(tudo, 2500); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', iniciar) : iniciar();
