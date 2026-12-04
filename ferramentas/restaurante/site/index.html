@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v107">
+<meta name="lg-versao" content="lg-v108">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -4654,20 +4654,20 @@ function trocarPin(id){abrirModal(`<h2>🔑 Novo PIN</h2><input id="np" inputmod
 async function copiar(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copiado')}catch(e){toast('Não deu para copiar — selecione o texto')}}
 
 /* ---------- avisos do caixa (pedidos dos garçons, conta, impressão) ---------- */
-function bip(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.frequency.setValueAtTime(660,a.currentTime+.15);o.stop(a.currentTime+.3)}catch(e){}}
+function bipAviso(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.frequency.setValueAtTime(660,a.currentTime+.15);o.stop(a.currentTime+.3)}catch(e){}}
 let avisosCaixa=[];
 function mostrarAvisosCaixa(){const a=$('#alerta');if(!avisosCaixa.length){a.classList.add('hidden');return}
   a.innerHTML=`<h4 style="color:var(--pri)">🔔 Avisos dos garçons <span style="float:right;cursor:pointer" onclick="event.stopPropagation();avisosCaixa=[];mostrarAvisosCaixa()">✕</span></h4>${avisosCaixa.map((x,i)=>`<div class="row" style="border-top:1px solid var(--line);padding:6px 0"><span style="flex:1">${x.html}</span>${x.print?`<button class="btn pri" onclick="event.stopPropagation();imprimirAviso(${i})">🖨️</button>`:''}${x.abrir?`<button class="btn" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa();abrirMesa('${x.abrir}')">Abrir</button>`:''}</div>`).join('')}`;
   a.classList.remove('hidden');clearTimeout(a._h);a.onclick=null}
 function imprimirAviso(i){const x=avisosCaixa[i];avisosCaixa.splice(i,1);mostrarAvisosCaixa();imprimir(x.print,x.nome)}
-function novoAvisoCaixa(x){avisosCaixa.unshift(x);avisosCaixa=avisosCaixa.slice(0,6);bip();mostrarAvisosCaixa()}
+function novoAvisoCaixa(x){avisosCaixa.unshift(x);avisosCaixa=avisosCaixa.slice(0,6);bipAviso();mostrarAvisosCaixa()}
 const filaVista=new Set();
 function processaFila(){if(GARCOM||lsGet('lg-printer','1')!=='1')return;
   for(const [id,f] of Object.entries(S.fila)){if(filaVista.has(id))continue;filaVista.add(id);del('fila',id);
     if(!f.html&&f.ped)f.html=ticketPedido(f.ped);if(!f.html)continue;
     const titulo=f.tipo==='conta'?`🧾 <b>${esc(f.por)}</b> pediu a conta — <b>${esc(f.rotulo)}</b>`:f.tipo==='pedido'?`🍳 <b>${esc(f.rotulo)}</b> para imprimir (${esc(f.por)})`:`🧾 Recibo — <b>${esc(f.rotulo)}</b> (fechado por ${esc(f.por)})`;
-    if(qzPrinter()||impDireta()){bip();enviarDireto(f.html).then(ok=>{if(!ok)novoAvisoCaixa({html:titulo,print:f.html,nome:'impressao-'+id})})}
-    else if(lsGet('lg-autoprint','0')==='1'&&$('#modalBg').classList.contains('hidden')){bip();imprimir(f.html,'impressao-'+id);doPrint()}
+    if(qzPrinter()||impDireta()){bipAviso();enviarDireto(f.html).then(ok=>{if(!ok)novoAvisoCaixa({html:titulo,print:f.html,nome:'impressao-'+id})})}
+    else if(lsGet('lg-autoprint','0')==='1'&&$('#modalBg').classList.contains('hidden')){bipAviso();imprimir(f.html,'impressao-'+id);doPrint()}
     else novoAvisoCaixa({html:titulo,print:f.html,nome:'impressao-'+id})}}
 hooks.push((col,id,old,nw)=>{
   if(ACG&&(col==='*'||col==='reservas')){const n=reservasL().filter(r=>r.status==='nova').length,e=document.getElementById('pedN');if(e)e.textContent=n?n+' nova(s)':'\u00a0'}

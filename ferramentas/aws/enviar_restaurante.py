@@ -10,6 +10,12 @@ PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "restaura
 
 
 def main():
+    # trava: só publica se a verificação dos sistemas passar (ver ferramentas/verificar_sistemas.py)
+    import subprocess
+    v = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "verificar_sistemas.py")])
+    if v.returncode != 0:
+        print("NÃO ENVIADO: a verificação dos sistemas achou problema. O site no ar continua na versão anterior.")
+        sys.exit(1)
     s3 = ce.cliente()
     enviados = []
     for nome in sorted(os.listdir(PASTA)):
