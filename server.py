@@ -947,7 +947,9 @@ class Handler(SimpleHTTPRequestHandler):
         # também abrem no endereço de testes, para testar antes de o domínio principal apontar para cá.
         camara_h, modo_h = camara_do_host(self.headers.get("Host"))
         partes_h = [p for p in caminho.split("/") if p]
-        if modo_h == "portfolio" or (camara_h == "teste" and partes_h and partes_h[0] in ("cliente", "atendimento")):
+        # o Atendimento WhatsApp (/atendimento/) abre no endereço de qualquer Câmara, com os logins dela
+        if modo_h == "portfolio" or (camara_h == "teste" and partes_h and partes_h[0] in ("cliente", "atendimento")) \
+                or (partes_h and partes_h[0] == "atendimento" and lgapi.ativo()):
             if ".." in caminho or (partes_h and partes_h[-1] in ("README.md", "robots.txt") and modo_h != "portfolio"):
                 self.send_error(404)
                 return

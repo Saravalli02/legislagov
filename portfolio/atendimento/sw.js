@@ -2,7 +2,7 @@
    Guarda a "casca" do app para abrir rápido. As páginas sempre buscam a
    versão nova na rede primeiro; o cache só é usado se a internet cair.
    Para forçar atualização em todas as máquinas, troque a VERSAO. */
-const VERSAO = 'atendimento-v2';
+const VERSAO = 'atendimento-v3';
 const CASCA = [
   '/atendimento/',
   '/atendimento/manifest.webmanifest',
