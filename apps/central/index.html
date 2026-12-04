@@ -238,6 +238,33 @@ input,select{height:46px;border:1px solid var(--linha);border-radius:10px;paddin
 [data-tema=escuro] .esc button.act{background:#12321f}
 @media (max-width:560px){.esc{grid-template-columns:1fr}}</style>
 <style>.emst{color:var(--sub,#6b7280)}.emst.ok{color:#1f8a4c}.emst.esp{color:#b7791f}</style>
+<style>/* LegislaGov por Câmara + Gerenciar usuários */
+.g-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.g-hd .g-tit{margin-bottom:0}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:14px}
+.camc{display:flex;flex-direction:column;gap:10px;background:var(--papel);border:1px solid var(--linha);border-top:4px solid #22b8e6;border-radius:16px;padding:16px;box-shadow:var(--sombra);min-width:0}
+.camc.off{border-top-color:var(--erro)}
+.camc-top{display:flex;align-items:center;gap:12px}.camc .selo,.gu-cab .selo{width:52px;height:52px;flex:none}.camc .selo img,.gu-cab .selo img{height:34px}
+.camc-nm{flex:1;min-width:0}.camc-nm small{display:block;font-size:12px;font-weight:700;color:#1683c4;letter-spacing:.02em}.camc-nm b{display:block;font-size:19px;color:var(--forte);line-height:1.2}.camc-nm b span{font-size:13px;color:var(--sub);font-weight:600}
+.camc-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}.camc-dl dt{color:var(--sub)}.camc-dl dd{margin:0;color:var(--tinta);overflow-wrap:anywhere}.camc-dl .pd{color:#b7791f}
+.camc-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}.camc-bt .btn.pri{flex:1 1 100%;text-align:center;justify-content:center}
+.btn.volta{margin-bottom:14px}
+.gu-cab{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:16px;box-shadow:var(--sombra)}
+.gu-t{flex:1;min-width:200px}.gu-t h2{margin:2px 0;font-size:24px;color:var(--forte)}.gu-t small{display:block;color:var(--sub);font-size:12.5px}.gu-t small:first-child{color:#1683c4;font-weight:700}
+.gu-bt{display:flex;gap:8px;flex-wrap:wrap}
+.gu-pend{margin-top:16px;border:1.5px solid #e9b949;background:color-mix(in srgb,#f6c343 10%,var(--papel));border-radius:16px;padding:14px 16px}.gu-pend h3{margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.gu-busca{display:flex;align-items:center;gap:12px;margin:18px 0 10px}.gu-busca input{flex:1;max-width:460px}.gu-busca small{color:var(--sub)}
+.gu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}
+.gu-u{border:1px solid var(--linha);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;background:var(--papel);min-width:0}
+.gu-u.off{background:var(--papel2);opacity:.85}.gu-u.pend{flex-direction:row;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.gu-u b{color:var(--forte)}.gu-u small{display:block;color:var(--sub);font-size:12.5px;overflow-wrap:anywhere}
+.gu-u-t{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.gu-pas{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.lbl2{width:100%;font-size:11.5px;font-weight:700;color:var(--sub)}
+.tptag.barb{background:#f3e9df;color:#8b5e34}:root[data-tema=escuro] .tptag.barb{background:#2b2018;color:#e0b48a}
+.pa{font-size:11.5px;font-weight:700;border-radius:8px;padding:3px 8px;background:var(--ok-bg);color:var(--ok)}.pa.consulta{background:var(--chip);color:var(--sub)}.pa.nenhum{background:var(--chip);color:var(--sub);font-weight:600}
+.gu-ac{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.gu-u.pend .gu-ac{gap:8px}
+.gu-ars{display:grid;gap:8px}.gu-ar{display:grid;grid-template-columns:1fr 240px;align-items:center;gap:10px;margin:0}.gu-ar select{margin:0}
+@media(max-width:560px){.gu-ar{grid-template-columns:1fr}.cams,.gu-grid{grid-template-columns:1fr}}
+</style>
 <style>
 /* ===== moldura nova (02/12/2026): menu lateral ===== */
 .shell{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
@@ -352,7 +379,7 @@ const SETA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const semHttp=u=>String(u).replace(/^https?:\/\//,'').replace(/\/$/,'');
 function cartaoSist(x){
   const ac=(x.acessos||[]).map(a=>`<li><a class="ac" href="${esc(a.url)}" target="_blank" rel="noopener"><span class="ac-ic">${icAc(a.tipo)}</span><span class="ac-tx"><b>${esc(a.nome)}</b><small>${esc(a.dica||semHttp(a.url))}</small></span><span class="ac-seta">${SETA}</span></a>${a.qr?`<button class="ac-qr" data-qr="${esc(a.url)}" data-qrnome="${esc(a.nome)}" data-qrsis="${esc(x.nome)}" title="QR code: ${esc(a.nome)}" aria-label="QR code: ${esc(a.nome)}">${ICQR}<span>QR</span></button>`:''}</li>`).join('');
-  const acoes=[...(x.acoes||[]).map(t=>t==='clientes-rural'?`<button class="btn" data-clientes="rural">Clientes, senhas e acesso</button>`:t==='clientes-comercio'?`<button class="btn" data-adm="sistemas">Clientes e usuários</button>`:t==='aulas'?`<button class="btn" data-aulas="1">🎬 Videoaulas</button>`:''),
+  const acoes=[...(x.acoes||[]).map(t=>t==='clientes-rural'?`<button class="btn" data-clientes="rural">Clientes, senhas e acesso</button>`:t==='clientes-comercio'?`<button class="btn" data-adm="sistemas">Clientes e usuários</button>`:t==='clientes-barbearia'?`<button class="btn" data-sisaba="barbearia">Cliente, usuários e plano</button>`:t==='aulas'?`<button class="btn" data-aulas="1">🎬 Videoaulas</button>`:''),
     x.demo?`<button class="btn demo" data-demo="${esc(x.id)}">Criar demonstração</button>`:''].filter(Boolean).join('');
   return `<section class="card" style="--cor:${esc(x.cor)}" aria-labelledby="t-${esc(x.id)}">
     <div class="cab"><div class="selo"><img src="${esc(x.icone)}" alt=""></div><div><h3 id="t-${esc(x.id)}">${esc(x.nome)}</h3><p>${esc(x.desc)}</p></div></div>
@@ -449,12 +476,105 @@ function painelAdmin(ativas,velhas){return `<h2>Administração</h2>
       <small>No primeiro acesso cada pessoa aceita os Termos de uso (fica guardado data, hora, IP e versão). Depois de 2 senhas erradas, o login pede os números da imagem.</small></div>
       <div class="acoes"><button class="btn" id="tmBt">Ver aceites</button></div></div></section>`}
 const TILE=(id,ic,t,d,cls='')=>`<button class="tile ${cls}" data-t="${id}"><span class="ti">${ic}</span><span class="tt"><b>${t}</b><small>${d}</small></span></button>`;
+/* ---- LegislaGov: cartões por Câmara e "Gerenciar usuários" (04/12/2026) ---- */
+const cidadeCam=x=>x.id==='teste'?'Ambiente de teste':x.cidade||String(x.nome||'').replace(/^C[âa]mara( Municipal)?( de| da| do)?\s+/i,'')||x.id;
+const AREAS_NOME={legislativo:'Painel Administrativo',procuradoria:'Painel da Procuradoria',vereador:'Painel do Vereador',transparencia:'Portal da Transparência',site:'Portal de Publicações',ouvidoria:'Painel da Ouvidoria',licitacoes:'Licitações e Contratos'};
+const NIVEL_NOME={edicao:'Pode mexer',consulta:'Só consulta',nenhum:'Sem acesso'};
+async function carregarCamarasLG(){const el=document.getElementById('camLista');if(!el)return;
+  const nb=$('#lgNovaCam');if(nb)nb.onclick=()=>editarCamara(null);
+  try{SIS=await api('admin/sistemas')}catch(e){el.innerHTML='<div class="vazio">Não consegui carregar as Câmaras.</div>';return}
+  desenharCamarasLG()}
+function desenharCamarasLG(){const el=document.getElementById('camLista');if(!el||!SIS)return;const l=[...(SIS.camara||[])].sort((a,b)=>(a.id==='teste')-(b.id==='teste'));
+  const tl=$('#lgTeste');if(tl)tl.hidden=l.some(x=>x.id==='teste');
+  el.innerHTML=l.length?l.map(x=>{const cid=cidadeCam(x),us=(x.usuarios||[]).length,pd=x.pendentes||0,end=x.painel?semHttp(x.painel):'';
+    return `<article class="camc ${x.bloqueado?'off':''}" data-cam="${esc(x.id)}"><div class="camc-top"><span class="selo"><img src="em-camara.png" alt=""></span>
+      <div class="camc-nm"><small>LegislaGov</small><b>${esc(cid)}${x.uf?' <span>'+esc(x.uf)+'</span>':''}</b></div>
+      <span class="tags">${x.id==='teste'?'<span class="tg">🧪 dados de mentira</span>':''}${x.bloqueado?'<span class="tg bl">🔒 cortada</span>':'<span class="tg ok">ativa</span>'}${x.ativa===false?'<span class="tg">fora da lista</span>':''}</span></div>
+      <dl class="camc-dl"><dt>Painel</dt><dd>${end?esc(end):'—'}</dd><dt>Site</dt><dd>${x.site_externo?'próprio · '+esc(semHttp(x.site_externo)):x.site?esc(semHttp(x.site)):'sem site'}</dd><dt>Usuários</dt><dd>${us}${pd?` · <b class="pd">${pd} esperando aprovação</b>`:''}</dd></dl>
+      <div class="camc-bt">${x.painel?`<a class="btn pri" href="${esc(x.painel)}" target="_blank" rel="noopener">Abrir o painel de ${esc(cid)} ↗</a>`:''}
+        <button class="btn" data-gu>👥 Gerenciar usuários${pd?` <span class="bdg">${pd}</span>`:''}</button>
+        ${x.site_externo||x.site?`<a class="btn" href="${esc(x.site_externo||x.site)}" target="_blank" rel="noopener">🌐 Site</a>`:''}<button class="btn" data-edcam>Editar</button></div></article>`}).join(''):'<div class="vazio">Nenhuma Câmara ainda. Toque em “+ Nova Câmara”.</div>';
+  el.querySelectorAll('[data-cam]').forEach(c=>{const x=l.find(y=>y.id===c.dataset.cam);c.querySelector('[data-gu]').onclick=()=>gerenciarCamara(x.id);c.querySelector('[data-edcam]').onclick=()=>editarCamara(x)})}
+let GU=null;
+async function gerenciarCamara(cam){const box=$('#painel');if(!box)return;
+  if(!GU||GU.cam!==cam)GU={cam,busca:'',d:null};
+  if(!GU.d)box.innerHTML='<div class="vazio">Carregando os usuários…</div>';
+  let d;try{d=await api('admin/camara/lista',{metodo:'POST',corpo:{camara:cam}});if(!SIS)SIS=await api('admin/sistemas')}catch(e){if(e.message!=='sessao')box.innerHTML=`<div class="vazio">${esc(e.message)}</div>`;return}
+  GU.d=d;desenharGU();scrollTo(0,0)}
+function camGU(){return (SIS&&SIS.camara||[]).find(c=>c.id===GU.cam)||{id:GU.cam,nome:GU.d.camara.nome,painel:GU.d.camara.painel}}
+function uGU(u){const x=camGU(),o=(x.usuarios||[]).find(y=>y.id===u.id)||{};return {...u,emailOk:u.emailConfirmado,bloqueado:u.bloqueado??o.bloqueado,motivo:u.motivo||o.motivo}}
+function desenharGU(){const box=$('#painel');if(!box||!GU||!GU.d)return;const d=GU.d,x=camGU(),cid=cidadeCam(x);
+  const pend=d.usuarios.filter(u=>u.pendente),q=GU.busca.trim().toLowerCase();
+  const tod=d.usuarios.filter(u=>!u.pendente&&(!q||[u.nome,u.usuario,u.email,u.cargo].join(' ').toLowerCase().includes(q)));
+  const efetivo=u=>d.areas.map(a=>[a,u.admin?'edicao':(u.areas[a]||u.padrao[a]||'nenhum'),!!u.areas[a]]).filter(([,v])=>v!=='nenhum');
+  const chipsAreas=u=>{const l=efetivo(u);return l.length?l.map(([a,v,ex])=>`<span class="pa ${v}" title="${esc(NIVEL_NOME[v])}${ex?' (escolhido aqui, diferente do cargo)':''}">${esc(AREAS_NOME[a]||a)}${v==='consulta'?' · consulta':''}${ex?' ✱':''}</span>`).join(''):'<span class="pa nenhum">Nenhum painel</span>'};
+  const em=u=>u.email?`<span class="emst ${u.emailConfirmado?'ok':'esp'}">✉ ${esc(u.email)} · ${u.emailConfirmado?'confirmado':'aguardando confirmação'}</span>`:'<span class="emst">✉ sem e-mail</span>';
+  const ids=u=>[u.google?'<span class="tg">Google</span>':'',u.cpf?`<span class="tg">CPF ${esc(u.cpf)}</span>`:'',u.admin?'<span class="tg ok">Administrador</span>':'',u.gr?'<span class="tg">GR Software</span>':'',u.recusado?'<span class="tg bl">cadastro recusado</span>':'',!u.ativo&&!u.recusado&&!u.pendente?'<span class="tg bl">desativado</span>':'',u.trocarSenha?'<span class="tg">troca a senha no próximo acesso</span>':''].join('');
+  box.innerHTML=`<button class="btn volta" id="guVolta">← Câmaras</button>
+    <header class="gu-cab"><span class="selo"><img src="em-camara.png" alt=""></span><div class="gu-t"><small>LegislaGov · Gerenciar usuários</small><h2>${esc(cid)}</h2><small>${esc(x.nome||'')}${x.painel?' · entram em '+esc(semHttp(x.painel)):''}</small></div>
+      <div class="gu-bt">${x.painel?`<a class="btn" href="${esc(x.painel)}" target="_blank" rel="noopener">Abrir o painel ↗</a>`:''}<button class="btn pri" id="guNovo">+ Novo usuário</button></div></header>
+    ${pend.length?`<section class="gu-pend"><h3>Esperando aprovação <span class="bdg">${pend.length}</span></h3><p class="dica">Pessoas que se cadastraram na tela de entrada (pelo formulário ou pelo Google). Confira o cargo antes de aprovar.</p>
+      <div class="gu-grid">${pend.map(u=>`<div class="gu-u pend" data-u="${esc(u.id)}"><div><b>${esc(u.nome)}</b><small>${esc(u.usuario)} · cargo escolhido: <b>${esc(u.cargo||'nenhum')}</b></small><small>${em(u)}</small>${u.criadoEm&&!isNaN(new Date(u.criadoEm))?`<small>cadastrou em ${new Date(u.criadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</small>`:''}<div class="tags" style="justify-content:flex-start">${ids(u)}</div></div>
+        <div class="gu-ac"><button class="btn pri" data-apr>Aprovar</button><button class="btn" data-rec>Recusar</button></div></div>`).join('')}</div></section>`:''}
+    <div class="gu-busca"><input id="guQ" type="search" placeholder="Buscar por nome, usuário, e-mail ou cargo" value="${esc(GU.busca)}" aria-label="Buscar usuário"><small>${tod.length} usuário(s)</small></div>
+    <div class="gu-grid">${tod.map(u=>{const on=u.ativo&&!uGU(u).bloqueado;return `<div class="gu-u ${on?'':'off'}" data-u="${esc(u.id)}">
+      <div class="gu-u-t"><div><b>${esc(u.nome)}</b><small>${esc(u.usuario)}${u.cargo?' · '+esc(u.cargo):''}</small></div>${u.gr?'':chave(!uGU(u).bloqueado,null,'p')}</div>
+      <small>${em(u)}</small><div class="tags" style="justify-content:flex-start">${ids(u)}</div>
+      <div class="gu-pas"><span class="lbl2">Painéis que vê</span>${chipsAreas(u)}</div>
+      ${u.gr?'<small class="dica">Conta da GR Software: entra em todas as Câmaras.</small>':`<div class="gu-ac"><button class="lkbtn" data-cp>Cargo e painéis</button><button class="lkbtn" data-sn>Senha nova</button><button class="lkbtn" data-lk>Link por e-mail</button><button class="lkbtn" data-em>E-mail</button></div>`}</div>`}).join('')||'<div class="vazio">Ninguém encontrado.</div>'}</div>
+    <p class="dica" style="margin-top:16px">Verde: a pessoa entra. Toque para cortar o acesso dela na hora (os dados ficam). <b>✱</b> = painel escolhido aqui, diferente do padrão do cargo. As mesmas regras valem em Procuradoria › Áreas e acessos, dentro do painel.</p>`;
+  $('#guVolta',box).onclick=()=>{GU=null;irMenu('legislagov')};
+  $('#guNovo',box).onclick=()=>usuarioCamara(x,null);
+  const qi=$('#guQ',box);qi.oninput=()=>{GU.busca=qi.value;const p=qi.selectionStart;desenharGU();const n=$('#guQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
+  box.querySelectorAll('[data-u]').forEach(el=>{const u=d.usuarios.find(y=>y.id===el.dataset.u),uu=uGU(u),q=s=>el.querySelector(s);
+    if(q('[data-apr]'))q('[data-apr]').onclick=()=>aprovarGU(x,u);
+    if(q('[data-rec]'))q('[data-rec]').onclick=()=>recusarGU(x,u);
+    if(q('.sw'))q('.sw').onclick=()=>trocarAcesso('camara',x,uu);
+    if(q('[data-cp]'))q('[data-cp]').onclick=()=>cargoPaineisGU(x,u);
+    if(q('[data-sn]'))q('[data-sn]').onclick=()=>senhaCamara(x,uu);
+    if(q('[data-lk]'))q('[data-lk]').onclick=()=>linkSenhaGU(x,u);
+    if(q('[data-em]'))q('[data-em]').onclick=()=>emailUsuario('camara',uu)})}
+const chipsCargo=at=>`<div class="esc chips" data-grupo="cargo">${CARGOS_CAM.map(([k,n])=>`<button type="button" data-v="${k}" class="${at===k?'act':''}"><b>${n}</b></button>`).join('')}</div>`;
+function aprovarGU(x,u){
+  modal(`<h2>Aprovar ${esc(u.nome)}?</h2><p class="dica">A pessoa passa a entrar no painel de ${esc(cidadeCam(x))} com o cargo abaixo (ela escolheu <b>${esc(u.cargo||'nenhum')}</b> no cadastro). Os painéis seguem o cargo; dá para ajustar depois em “Cargo e painéis”.</p>
+    <div class="lbl">Cargo</div>${chipsCargo(u.cargoId)}<p class="msg" id="am"></p>
+    <div class="rod"><button class="btn" id="cn">Voltar</button><button class="btn pri" id="ok">Aprovar</button></div>`,f=>{$('#cn',f).onclick=fechar;ligarEscolha(f);
+    $('#ok',f).onclick=async()=>{const cg=escolhido(f,'cargo');if(!cg){$('#am',f).textContent='Escolha o cargo.';return}
+      try{await api('admin/camara/aprovar',{metodo:'POST',corpo:{camara:x.id,id:u.id,cargoId:cg}});fechar();GU.d=null;gerenciarCamara(x.id)}catch(e){if(e.message!=='sessao')$('#am',f).textContent=e.message}}})}
+function recusarGU(x,u){
+  modal(`<h2>Recusar o cadastro de ${esc(u.nome)}?</h2><p class="dica">A pessoa não entra no painel. O cadastro fica guardado como recusado (aparece na lista, desativado); dá para liberar depois no botão verde/vermelho.</p><p class="msg" id="rm"></p>
+    <div class="rod"><button class="btn" id="cn">Voltar</button><button class="btn pri" id="ok" style="background:var(--erro);border-color:var(--erro);color:#fff">Recusar cadastro</button></div>`,f=>{$('#cn',f).onclick=fechar;
+    $('#ok',f).onclick=async()=>{try{await api('admin/camara/aprovar',{metodo:'POST',corpo:{camara:x.id,id:u.id,acao:'recusar'}});fechar();gerenciarCamara(x.id)}catch(e){if(e.message!=='sessao')$('#rm',f).textContent=e.message}}})}
+function cargoPaineisGU(x,u){const d=GU.d;
+  const sel=a=>{const ex=u.areas[a]||'',pd=u.padrao[a]||'nenhum';return `<label class="gu-ar"><span><b>${esc(AREAS_NOME[a]||a)}</b></span><select data-area="${a}"><option value=""${ex?'':' selected'}>Pelo cargo: ${NIVEL_NOME[pd]}</option>${['edicao','consulta','nenhum'].map(v=>`<option value="${v}"${ex===v?' selected':''}>${NIVEL_NOME[v]}</option>`).join('')}</select></label>`};
+  modal(`<h2>Cargo e painéis · ${esc(u.nome)}</h2>
+    <div class="lbl">Administrador do sistema</div><button type="button" class="sw" data-tg id="adm1" role="switch" aria-checked="${!!u.admin}"><i></i><span></span></button>
+    <div id="cgbox"><div class="lbl" style="margin-top:12px">Cargo</div>${chipsCargo(u.cargoId)}</div>
+    <div id="arbox"><div class="lbl" style="margin-top:14px">Painéis que a pessoa vê</div><p class="dica" style="margin:0 0 8px">“Pelo cargo” segue o cargo escolhido acima. Escolha outra opção só para abrir ou fechar um painel para esta pessoa.</p><div class="gu-ars">${d.areas.map(sel).join('')}</div></div>
+    <p class="msg" id="cpm"></p><div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Salvar</button></div>`,f=>{
+    $('#cn',f).onclick=fechar;ligarEscolha(f);
+    const sw=$('#adm1',f),txt=()=>{const on=sw.getAttribute('aria-checked')==='true';sw.querySelector('span').textContent=on?'Sim: vê e mexe em tudo':'Não: só o que o cargo e os painéis permitem';$('#cgbox',f).hidden=on;$('#arbox',f).hidden=on};txt();sw.addEventListener('click',()=>setTimeout(txt));
+    $('#ok',f).onclick=async()=>{const admin=sw.getAttribute('aria-checked')==='true',cargoId=admin?'':escolhido(f,'cargo');
+      if(!admin&&!cargoId){$('#cpm',f).textContent='Escolha o cargo (ou marque que é administrador).';return}
+      const areas={};f.querySelectorAll('[data-area]').forEach(s=>{if(s.value)areas[s.dataset.area]=s.value});
+      try{if(admin!==!!u.admin||cargoId!==(u.cargoId||''))await api('admin/camara/editar',{metodo:'POST',corpo:{camara:x.id,id:u.id,cargoId,admin}});
+        if(!admin)await api('admin/camara/areas',{metodo:'POST',corpo:{camara:x.id,id:u.id,areas}});
+        fechar();gerenciarCamara(x.id)}catch(e){if(e.message!=='sessao')$('#cpm',f).textContent=e.message}}})}
+function linkSenhaGU(x,u){
+  if(!u.email){modal(`<h2>${esc(u.nome)} não tem e-mail</h2><p class="dica">Para mandar o link é preciso ter um e-mail cadastrado. Cadastre o e-mail ou use “Senha nova” (você passa a senha provisória para a pessoa).</p><div class="rod"><button class="btn" id="cn">Fechar</button><button class="btn pri" id="ok">Cadastrar e-mail</button></div>`,f=>{$('#cn',f).onclick=fechar;$('#ok',f).onclick=()=>emailUsuario('camara',uGU(u))});return}
+  modal(`<h2>Mandar link de senha nova?</h2><p class="dica">${esc(u.nome)} recebe em <b>${esc(u.email)}</b> um link para criar uma senha nova (vale 1 hora). A senha atual continua valendo até ela trocar.</p><p class="msg" id="lm"></p>
+    <div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Mandar o link</button></div>`,f=>{$('#cn',f).onclick=fechar;
+    $('#ok',f).onclick=async()=>{$('#ok',f).disabled=true;try{const r=await api('admin/camara/link',{metodo:'POST',corpo:{camara:x.id,id:u.id}});modal(`<h2>Link enviado</h2><p class="dica">Mandamos o link para ${esc(r.para||u.email)}. Peça para a pessoa olhar a caixa de entrada (e o spam).</p><div class="rod"><button class="btn pri" id="ok">Pronto</button></div>`,g=>$('#ok',g).onclick=fechar)}catch(e){$('#ok',f).disabled=false;if(e.message!=='sessao')$('#lm',f).textContent=e.message}}})}
 function painelSist(k){const S_=id=>P.sistemas.find(x=>x.id===id);
-  if(k==='legislagov'){const l=P.sistemas.filter(x=>x.grupo==='camaras'),st=P.sistemas.filter(x=>x.grupo==='sites');
-    return `<p class="sub">Sistema das Câmaras Municipais. A Câmara pode contratar só o <b>sistema</b>, só <b>e-mails + site</b> ou o <b>pacote completo</b> — tudo é administrado aqui.</p><div class="sist">${l.map(cartaoSist).join('')}</div>
+  if(k==='legislagov'){const l=P.sistemas.filter(x=>x.grupo==='camaras'&&x.id!=='camara'),st=P.sistemas.filter(x=>x.grupo==='sites');setTimeout(carregarCamarasLG,0);
+    return `<p class="sub">Sistema das Câmaras Municipais. Cada Câmara tem o banco de dados dela. Daqui você abre o painel de cada uma e cuida dos usuários: senhas, aprovações, cargos e painéis.</p>
+    <div class="g-hd"><h2 class="g-tit">Câmaras</h2><button class="btn pri" id="lgNovaCam">+ Nova Câmara</button></div>
+    <div id="camLista" class="cams"><div class="vazio">Carregando as Câmaras…</div></div>
+    <p class="dica" id="lgTeste" style="margin-top:10px">🧪 <a href="https://teste.legislagov.com.br/painel/" target="_blank" rel="noopener">Ambiente de teste do painel</a>: dados de mentira, para treinar e mostrar.</p>
+    <h2 class="g-tit">E-mails e área restrita</h2><div class="sist">${l.map(cartaoSist).join('')}</div>
     ${cartaoApr('legislagov')}
     ${st.length?`<h2 class="g-tit">Sites</h2><div class="sites">${st.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`:''}`}
-  if(k==='personalizados'){const l=['rural','clinica'].map(S_).filter(Boolean);return `<p class="sub">Sistemas GR personalizados: feitos sob medida ou para um ramo específico.</p><div class="sist">${l.map(cartaoSist).join('')}</div>`}
+  if(k==='personalizados'){const l=P.sistemas.filter(x=>x.grupo==='personalizados');return `<p class="sub">Sistemas GR personalizados: feitos sob medida para um cliente ou para um ramo específico.</p><div class="sist">${l.map(cartaoSist).join('')}</div>`}
   setTimeout(carregarComercios,0);
   return `<p class="sub">A base GR serve para restaurante, pizzaria, lanchonete, açougue, mercearia, padaria, papelaria, loja e pet shop. O tipo é definido <b>dentro do sistema</b> de cada comércio.</p>
   <h2 class="g-tit">Comércios</h2><div id="comLista" class="coms"><div class="vazio">Carregando os comércios…</div></div>
@@ -469,7 +589,7 @@ function painelSist(k){const S_=id=>P.sistemas.find(x=>x.id===id);
     ${TILE('kit','🖨️','Kit de impressão','Instalador da impressora térmica')}
   </div>
   ${cartaoApr('gr')}`}
-async function carregarComercios(){const el=document.getElementById('comLista');if(!el)return;let l;try{l=((await api('admin/sistemas')).restaurante||[]).filter(x=>!/^Teste /.test(x.nome))}catch(e){el.innerHTML='<div class="vazio">Não consegui carregar.</div>';return}
+async function carregarComercios(){const el=document.getElementById('comLista');if(!el)return;let l;try{l=((await api('admin/sistemas')).restaurante||[]).filter(x=>!/^Teste /.test(x.nome)&&!ehBarb(x))}catch(e){el.innerHTML='<div class="vazio">Não consegui carregar.</div>';return}
   el.innerHTML=l.length?l.map(x=>{const com=(x.tipo||'restaurante')==='acougue',tp=com?'GR Comércio':'GR Restaurante',a=x.assin||{};
     const plano=a.planoNome&&a.plano?esc(a.planoNome)+(a.venceTxt&&a.plano!=='cortesia'?' até '+esc(a.venceTxt):''):'';
     return `<div class="comc ${x.bloqueado?'off':''}" style="--cor:${com?'#e0a21b':'#d32f2f'}"><div class="comc-top"><span class="selo"><img src="${com?'em-acougue.png':'em-restaurante.png'}" alt=""></span>
@@ -530,7 +650,7 @@ const svg=(k,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="n
 const MENU=[['inicio','Início',svg('inicio'),'Resumo do dia: avisos, conectados, mensagens e o que fazer'],
   ['legislagov','LegislaGov','<img src="em-camara.png" alt="">','Sistema das Câmaras Municipais'],
   ['gr','GR Comércio','<img src="gr-emblema.webp" alt="">','Restaurantes, açougues, mercearias e papelarias'],
-  ['personalizados','Personalizados',svg('personalizados'),'Sistemas sob medida: Rural e Clínica'],
+  ['personalizados','Personalizados',svg('personalizados'),'Sistemas sob medida: Rural, Clínica e Barbearia'],
   ['ferramentas','Ferramentas',svg('ferramentas'),'Venda rápida, chaves, demonstrações, robô do WhatsApp e mais'],
   ['usuarios','Clientes e usuários',svg('usuarios'),'Todas as contas de todos os sistemas, separadas por sistema'],
   ['conectados','Conectados',svg('conectados'),'Quem está usando agora e o histórico de entradas e saídas'],
@@ -580,6 +700,7 @@ async function tela(){
   avisoAoEntrar();carregarFale();
   document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>novaDemo(b.dataset.demo));
   document.querySelectorAll('[data-clientes]').forEach(b=>b.onclick=()=>telaRural());
+  document.querySelectorAll('[data-sisaba]').forEach(b=>b.onclick=()=>{SISABA=b.dataset.sisaba;try{localStorage.setItem('lg-central-sis',SISABA)}catch(e){}irMenu('usuarios')});
   document.querySelectorAll('[data-qr]').forEach(b=>b.onclick=()=>verQR(b.dataset.qr,b.dataset.qrnome,b.dataset.qrsis));
   document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>mostrarDemo(P.demos.find(d=>d.id===b.dataset.ver)));
   document.querySelectorAll('[data-fim]').forEach(b=>b.onclick=()=>encerrar(b.dataset.fim));
@@ -1045,16 +1166,18 @@ function editarGasto(id){
 }
 /* ===================== Sistemas e clientes: liga e desliga o acesso ===================== */
 let SIS=null;
-const SISINFO=[['camara','LegislaGov Câmara','em-camara.png','#22b8e6','Cada Câmara é um cliente. Cortar a Câmara bloqueia o painel de todos os usuários dela (o site público continua no ar).'],
-  ['rural','GR Rural','em-rural.png','#3fae4f','Cada horta é um cliente. O administrador da horta e os vendedores aparecem embaixo.'],
-  ['restaurante','GR Restaurante / Açougue','em-restaurante.png','#d32f2f','Base única: cada cliente é um restaurante ou um açougue, com os próprios dados. Quem compra entra com usuário e senha criados aqui.'],
+const SISINFO=[['restaurante','GR Comércio','em-restaurante.png','#d32f2f','Base única: cada cliente é um restaurante, açougue, mercearia ou papelaria, com os próprios dados. Quem compra entra com usuário e senha criados aqui.'],
+  ['barbearia','GR Barbearia','em-barbearia.svg','#8b5e34','Sistema personalizado de barbearia (base GR Comércio), feito para o celular. Cliente: Pedro Negueba. Entra com usuário e senha uma vez e depois com o PIN.'],
   ['email','Painel de e-mails','em-email.png','#7a4fd6','Cada órgão é um cliente.']];
+const ehBarb=x=>/barbearia/i.test((x.id||'')+' '+(x.nome||''));
+const listaSis=k=>k==='barbearia'?(SIS.restaurante||[]).filter(ehBarb):k==='restaurante'?(SIS.restaurante||[]).filter(x=>!ehBarb(x)):(SIS[k]||[]);
+const BARB_URL=x=>'https://barbearia.grsoftware.com.br/?c='+encodeURIComponent(x.id);
 const TIPOCOM={restaurante:'Restaurante',acougue:'Comércio'};
-let SISABA=(()=>{try{return localStorage.getItem('lg-central-sis')||'camara'}catch(e){return 'camara'}})();
+let SISABA=(()=>{try{return localStorage.getItem('lg-central-sis')||'restaurante'}catch(e){return 'restaurante'}})();
 const chave=(on,txt,cl)=>`<button type="button" class="sw ${cl||''}" role="switch" aria-checked="${on}"><i></i>${txt||(on?'Ativo':'Bloqueado')}</button>`;
 async function carregarSistemas(){
-  try{SIS=await api('admin/sistemas')}catch(e){if(e.message!=='sessao')$('#admc').innerHTML=`<div class="vazio">${esc(e.message)}</div>`;return}
-  desenharSistemas();
+  try{SIS=await api('admin/sistemas')}catch(e){if(e.message!=='sessao'&&$('#admc'))$('#admc').innerHTML=`<div class="vazio">${esc(e.message)}</div>`;return}
+  if($('#admc'))desenharSistemas();if($('#camLista'))desenharCamarasLG();if(GU&&$('#guVolta'))gerenciarCamara(GU.cam);
 }
 /* WhatsApp: as chaves vão direto para a Amazon (o Lambda confere se quem manda está logado aqui na Central); nunca ficam neste servidor */
 const WA_API='https://restaurante.grsoftware.com.br/api/wa-cfg';
@@ -1122,15 +1245,16 @@ async function telaWhatsApp(){let d;try{d=await waApi();if(!SIS)SIS=await api('a
       if(!Object.keys(b).length)return fechar();try{await waApi(b);telaWhatsApp()}catch(e){alert(e.message)}}},{travar:true})}
 let MODOCU=(()=>{try{return localStorage.getItem('lg-central-modo')||'clientes'}catch(e){return 'clientes'}})();
 function desenharSistemas(){
-  if(!SISINFO.some(i=>i[0]===SISABA))SISABA='camara';
-  const conta=k=>{const cl=SIS[k]||[],us=cl.reduce((n,c)=>n+(c.usuarios||[]).length,0),bl=cl.filter(c=>c.bloqueado).length+cl.reduce((n,c)=>n+(c.usuarios||[]).filter(u=>u.bloqueado).length,0);return {cl:cl.length,us,bl}};
-  const [k,n,ic,cor,tx]=SISINFO.find(i=>i[0]===SISABA),cl=SIS[k]||[];
+  if(!SISINFO.some(i=>i[0]===SISABA))SISABA='restaurante';
+  const conta=k=>{const cl=listaSis(k),us=cl.reduce((n,c)=>n+(c.usuarios||[]).length,0),bl=cl.filter(c=>c.bloqueado).length+cl.reduce((n,c)=>n+(c.usuarios||[]).filter(u=>u.bloqueado).length,0);return {cl:cl.length,us,bl}};
+  const [k,n,ic,cor,tx]=SISINFO.find(i=>i[0]===SISABA),cl=listaSis(k);
   $('#admc').innerHTML=`<div class="modocu" role="tablist" aria-label="Ver clientes ou usuários"><button type="button" data-modo="clientes" class="${MODOCU==='clientes'?'act':''}">🏢 Clientes<small>quem comprou cada sistema</small></button><button type="button" data-modo="usuarios" class="${MODOCU==='usuarios'?'act':''}">👤 Usuários<small>quem entra em cada sistema</small></button></div>
     <div class="sisres" role="tablist" aria-label="Sistemas">${SISINFO.map(([kk,nn,ii,cc])=>{const c=conta(kk);return `<button type="button" role="tab" class="sisq ${kk===SISABA?'act':''}" style="--cor:${cc}" data-sis="${kk}" aria-selected="${kk===SISABA}">
       <img src="${ii}" alt=""><span><b>${nn}</b><small>${c.cl} cliente(s) · ${c.us} usuário(s)</small>${c.bl?`<small class="blq">${c.bl} cortado(s)</small>`:''}</span></button>`}).join('')}</div>
-    <section class="sisblk" style="--cor:${cor}"><header><img src="${ic}" alt=""><div style="flex:1"><h3>${n}</h3><small>${tx}</small></div>${k==='restaurante'?'<button class="btn" id="novoCli">+ Novo cliente</button><button class="btn pri" id="vendaRap">⚡ Venda rápida</button>':''}${k==='camara'?'<button class="btn" id="novoUsuCam">+ Novo usuário</button><button class="btn pri" id="novaCam">+ Nova Câmara</button>':''}${k==='rural'?'<button class="btn pri" id="novaHortaS">+ Nova horta</button>':''}</header>${k==='restaurante'?`<div class="horta" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>🖨️ Kit de impressão GR</b><small class="dica" style="display:block">Para mini impressoras de cupom (Restaurante, Açougue e outros). Instala o QZ Tray e o certificado da GR de uma vez: imprime direto, sem perguntar.</small></div><a class="btn pri" href="/api/central/kit-impressao" download="GR-Impressao.zip">⬇️ Baixar kit</a><button class="btn" id="kitLink">🔗 Copiar link</button></div>`:''}${k==='restaurante'?`<div class="horta" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>💬 WhatsApp — robô de atendimento GR</b><small class="dica" style="display:block">Responde sozinho no WhatsApp de cada cliente: cardápio, horário e endereço, e passa para um atendente quando pedirem.</small></div><button class="btn pri" id="waCfg">⚙️ Configurar</button></div>`:''}${k==='restaurante'?`<div class="horta" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>🎬 Videoaulas — códigos de acesso</b><small class="dica" style="display:block">Gere o código para quem comprou (vale para um sistema) e cadastre as aulas. Página: grsoftware.com.br/aulas</small></div><button class="btn pri" data-aulas="1">🎬 Abrir</button></div>`:''}
-      ${cl.length?cl.map(x=>cartaoCliente(k,x)).join(''):'<div class="vazio">Nenhum cliente ainda.</div>'}</section>
+    <section class="sisblk" style="--cor:${cor}"><header><img src="${ic}" alt=""><div style="flex:1"><h3>${n}</h3><small>${tx}</small></div>${k==='restaurante'?'<button class="btn" id="novoCli">+ Novo cliente</button><button class="btn pri" id="vendaRap">⚡ Venda rápida</button>':''}${k==='barbearia'&&cl[0]?`<a class="btn pri" href="${esc(BARB_URL(cl[0]))}" target="_blank" rel="noopener">Abrir o sistema ↗</a>`:''}</header>
+      ${cl.length?cl.map(x=>cartaoCliente(k==='barbearia'?'restaurante':k,x)).join(''):'<div class="vazio">Nenhum cliente ainda.</div>'}</section>
     <p class="dica" style="margin-top:18px">Verde: funcionando. Toque para deixar vermelho e cortar o acesso na hora. Os dados ficam guardados; ao ligar de novo, tudo volta como estava.</p>
+    <p class="dica" style="margin-top:6px">As Câmaras (LegislaGov) ficam no menu <b>LegislaGov</b> › Gerenciar usuários. O Rural fica em <b>Personalizados</b>. Kit de impressão, robô do WhatsApp e videoaulas ficam em <b>Ferramentas</b>.</p>
     <div class="horta" style="margin-top:10px;display:flex;gap:12px;align-items:center"><span class="pt"></span><div><b>Acesso master: usuário <code>ricardo</code></b><small class="dica" style="display:block">Entra em todos os sistemas (Câmara, Central, Rural, Restaurante, Açougue, E-mails e os próximos) com a mesma senha do painel da Câmara. Trocou a senha lá, muda em todos.</small></div></div>`;
   $('#admc').querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>{MODOCU=b.dataset.modo;try{localStorage.setItem('lg-central-modo',MODOCU)}catch(e){}desenharSistemas()});
   $('#admc').querySelectorAll('[data-verus]').forEach(b=>b.onclick=()=>{MODOCU='usuarios';try{localStorage.setItem('lg-central-modo',MODOCU)}catch(e){}const id=b.closest('[data-cli]').dataset.cli;desenharSistemas();const al=document.querySelector(`[data-cli="${CSS.escape(id)}"]`);if(al){al.scrollIntoView({block:'center'});al.classList.add('pisca');setTimeout(()=>al.classList.remove('pisca'),1600)}});
@@ -1143,7 +1267,7 @@ function desenharSistemas(){
       const fn=u.querySelector('[data-fn]');if(fn)fn.onclick=()=>funcaoRest(us);const cg=u.querySelector('[data-cg]');if(cg)cg.onclick=()=>usuarioCamara(x,us);
       const csn=u.querySelector('[data-csn]');if(csn)csn.onclick=()=>senhaCamara(x,us);
       const em=u.querySelector('[data-eml]');if(em)em.onclick=()=>emailUsuario(k,us)});
-    const rn2=el.querySelector('[data-ren]');if(rn2)rn2.onclick=()=>renovarPlano(x);const wab=el.querySelector('[data-wa]');if(wab)wab.onclick=()=>pacoteWhats(x);
+    const bq=el.querySelector('[data-bqr]');if(bq)bq.onclick=()=>verQR(BARB_URL(x),'Instalar no celular (entra com PIN)',x.nome);const rn2=el.querySelector('[data-ren]');if(rn2)rn2.onclick=()=>renovarPlano(x);const wab=el.querySelector('[data-wa]');if(wab)wab.onclick=()=>pacoteWhats(x);
     const ncm=el.querySelector('[data-nc]');if(ncm)ncm.onclick=()=>usuarioCamara(x,null);const edc=el.querySelector('[data-edcam]');if(edc)edc.onclick=()=>editarCamara(x);
     if(k==='rural'){const re=el.querySelector('[data-red]');if(re)re.onclick=()=>hortaS(x);const rn=el.querySelector('[data-rnu]');if(rn)rn.onclick=()=>usuarioRuralS(x,null);
       el.querySelectorAll('[data-u]').forEach(u=>{const us=x.usuarios.find(y=>y.id===u.dataset.u);const q=s=>u.querySelector(s);
@@ -1200,11 +1324,11 @@ function emailUsuario(k,u){
     $('#ok',f).onclick=async()=>{try{await api('admin/email',{metodo:'POST',corpo:{sistema:k,id:u.id,email:$('#eml',f).value.trim()}});fechar();carregarSistemas()}catch(e){if(e.message!=='sessao')$('#emm',f).textContent=e.message}}});
 }
 function cartaoCliente(k,x){
-  const on=!x.bloqueado,us=x.usuarios||[],rest=k==='restaurante',tp=x.tipo==='acougue'?'acougue':'restaurante',MU=MODOCU==='usuarios';
+  const on=!x.bloqueado,us=x.usuarios||[],rest=k==='restaurante',barb=rest&&ehBarb(x),tp=x.tipo==='acougue'?'acougue':'restaurante',MU=MODOCU==='usuarios';
   const sub=rest?`Responsável: ${esc(x.responsavel||'—')} · ${us.length} usuário(s)${linhaPlano(x.assin)}`:(k==='camara'&&x.cidade?`${esc(x.cidade)}/${esc(x.uf)}${x.cnpj?' · CNPJ '+esc(fmtCnpj(x.cnpj)):''} · `:'')+`${us.length} usuário(s)`+(k==='camara'&&x.painel?` · entram em ${esc(x.painel.replace(/^https:\/\//,'').replace(/\/$/,''))}`:'')+(k==='camara'?(x.site_externo?` · site próprio: ${esc(x.site_externo.replace(/^https?:\/\//,'').replace(/\/$/,''))}`:x.site?` · site LegislaGov`:` · sem site`):'');
-  return `<div class="cli ${on?'':'off'}" data-cli="${k}|${esc(x.id)}"><div class="cli-c"><div><b>${esc(x.nome)}</b>${rest?` <span class="tptag ${tp}">${TIPOCOM[tp]}</span>`:''}<small>${sub}${x.bloqueado&&x.desde?' · cortado em '+quando(x.desde):''}${x.motivo?' · '+esc(x.motivo):''}</small></div>
-    <div class="cli-d"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${MU?`<button class="btn pri" ${rest?'data-nu':k==='camara'?'data-nc':k==='rural'?'data-rnu':'hidden'}>+ Usuário</button>`:`<button class="btn" data-verus>👤 ${us.length} usuário(s)</button>`}${MU?'':rest?`<button class="btn" data-wa title="Pacote WhatsApp com robô (só a GR libera)" style="${x.whatsapp?'background:#e8f8ee;border-color:#25d366;color:#0d7a3c':''}">💬 ${x.whatsapp?'Robô WhatsApp: ligado':'Robô WhatsApp'}</button><button class="btn" data-ren>📅 Plano</button><button class="btn" data-ed>Editar</button>`:''}${!MU&&k==='camara'?'<button class="btn" data-edcam>Editar</button>':''}${!MU&&k==='rural'?'<button class="btn" data-red>Editar</button>':''}${MU?`<span class="dica">${on?'':'cliente bloqueado'}</span>`:chave(on,on?'Cliente ativo':'Cliente bloqueado')}</div>
-    ${rest&&!MU?`<div class="tpsel" role="group" aria-label="Tipo do comércio"><span>Tipo:</span>${Object.entries(TIPOCOM).map(([t,nm])=>`<button type="button" data-tipo="${t}" class="${tp===t?'act':''}" aria-pressed="${tp===t}">${nm}</button>`).join('')}</div>`:''}</div></div>
+  return `<div class="cli ${on?'':'off'}" data-cli="${k}|${esc(x.id)}"><div class="cli-c"><div><b>${esc(x.nome)}</b>${barb?' <span class="tptag barb">Barbearia</span>':rest?` <span class="tptag ${tp}">${TIPOCOM[tp]}</span>`:''}<small>${sub}${x.bloqueado&&x.desde?' · cortado em '+quando(x.desde):''}${x.motivo?' · '+esc(x.motivo):''}</small></div>
+    <div class="cli-d"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${MU?`<button class="btn pri" ${rest?'data-nu':k==='camara'?'data-nc':k==='rural'?'data-rnu':'hidden'}>+ Usuário</button>`:`<button class="btn" data-verus>👤 ${us.length} usuário(s)</button>`}${MU?'':barb?`<a class="btn" href="${esc(BARB_URL(x))}" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-bqr title="QR code para instalar no celular">📱 QR</button><button class="btn" data-ren>📅 Plano</button><button class="btn" data-ed>Editar</button>`:rest?`<button class="btn" data-wa title="Pacote WhatsApp com robô (só a GR libera)" style="${x.whatsapp?'background:#e8f8ee;border-color:#25d366;color:#0d7a3c':''}">💬 ${x.whatsapp?'Robô WhatsApp: ligado':'Robô WhatsApp'}</button><button class="btn" data-ren>📅 Plano</button><button class="btn" data-ed>Editar</button>`:''}${!MU&&k==='camara'?'<button class="btn" data-edcam>Editar</button>':''}${!MU&&k==='rural'?'<button class="btn" data-red>Editar</button>':''}${MU?`<span class="dica">${on?'':'cliente bloqueado'}</span>`:chave(on,on?'Cliente ativo':'Cliente bloqueado')}</div>
+    ${rest&&!barb&&!MU?`<div class="tpsel" role="group" aria-label="Tipo do comércio"><span>Tipo:</span>${Object.entries(TIPOCOM).map(([t,nm])=>`<button type="button" data-tipo="${t}" class="${tp===t?'act':''}" aria-pressed="${tp===t}">${nm}</button>`).join('')}</div>`:''}</div></div>
     ${!MU?'':us.length?`<div class="usgrid">${us.map(u=>{const uon=!u.bloqueado;return `<div class="usr ${uon&&on?'':'off'}" data-u="${esc(u.id)}"><div><b>${esc(u.nome)}</b><small>${esc(u.cargo||'')}${u.usuario?' · '+esc(u.usuario):''}</small>${(rest||k==='camara'||k==='rural')?`<small class="emst ${u.email?(u.emailOk?'ok':'esp'):''}">${u.email?(u.emailOk?'✉ '+esc(u.email)+' · confirmado':'✉ '+esc(u.email)+' · aguardando confirmação'):'✉ sem e-mail'}</small>`:''}${u.ativo===false?'<small style="color:var(--erro)">desativado pelo administrador da Câmara</small>':''}${u.bloqueado&&u.motivo?`<small>${esc(u.motivo)}</small>`:''}</div>
       <div class="ln">${chave(uon,null,'p')}${rest?'<span><button class="lkbtn" data-eml>E-mail</button><button class="lkbtn" data-fn>Função</button><button class="lkbtn" data-sn>Senha nova</button><button class="lkbtn" data-ex style="color:var(--erro)">Excluir</button></span>':''}${k==='camara'?'<span><button class="lkbtn" data-eml>E-mail</button><button class="lkbtn" data-cg>Cargo</button><button class="lkbtn" data-csn>Senha nova</button></span>':''}${k==='rural'?'<span><button class="lkbtn" data-eml>E-mail</button><button class="lkbtn" data-red-u>Editar</button><button class="lkbtn" data-rsn>Senha nova</button><button class="lkbtn" data-rex style="color:var(--erro)">Excluir</button></span>':''}</div></div>`}).join('')}</div>`:k==='rural'?'<p class="dica" style="margin-top:10px">Nenhum usuário. Toque em “+ Usuário” para criar o administrador da horta.</p>':rest?'<p class="dica" style="margin-top:10px">Nenhum usuário. Toque em “+ Usuário” para criar o acesso de quem comprou.</p>':''}</div>`;
 }

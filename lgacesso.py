@@ -5,7 +5,7 @@ Uma linha em ct_acesso com bloqueado preenchido corta o acesso:
   usuario = id   → só aquela pessoa
 Cada sistema consulta bloqueado() ao entrar e a cada pedido com sessão, então o corte vale na hora.
 """
-import os, re, secrets, time, uuid
+import json, os, re, secrets, time, uuid
 
 import lgapi
 
@@ -159,9 +159,10 @@ def painel(c):
     # Câmara (painel legislativo)
     camaras = []
     for cam in lgapi.camaras_ids():
-        us = []
+        us, pend = [], 0
         for u in lgapi.usuarios(cam):
             if u.get("pendente"):
+                pend += 0 if u.get("recusado") else 1
                 continue
             us.append({"id": u["id"], "nome": u.get("nome") or u["usuario"], "usuario": u["usuario"],
                        "cargo": " · ".join(x for x in (("Administrador" if u.get("perfil") == "admin" or u.get("orgao") == "ambos" else ""),
@@ -171,7 +172,7 @@ def painel(c):
         us.sort(key=lambda x: x["nome"].lower())
         ci = lgapi.camara_info(cam) or {}
         camaras.append({"id": cam, "nome": ci.get("nome") or NOMES_CAMARA.get(cam, cam), "cidade": ci.get("cidade") or "", "uf": ci.get("uf") or "",
-                        "cnpj": ci.get("cnpj") or "", "ativa": bool(ci.get("ativo", 1)), "painel": painel_url(cam), "usuarios": us,
+                        "cnpj": ci.get("cnpj") or "", "ativa": bool(ci.get("ativo", 1)), "painel": painel_url(cam), "usuarios": us, "pendentes": pend,
                         "site_externo": ci.get("site_externo") or "", "site": ci.get("site_externo") or site_url(cam), **_info(c, "camara", cam)})
     out["camara"] = camaras
     # Rural (cada horta é um cliente; a suspensão da horta usa a regra que o Rural já tinha)
@@ -887,3 +888,126 @@ def rest_sessao(c, token):
     except Exception:
         pass
     return st, d
+
+
+# ------------------------------------------------------------------ Central › LegislaGov › Gerenciar usuários (04/12/2026)
+AREAS_LG = ["legislativo", "procuradoria", "vereador", "transparencia", "site", "ouvidoria", "licitacoes"]
+
+
+def _mascara_cpf(c):
+    d = re.sub(r"\D", "", str(c or ""))
+    return f"***.{d[3:6]}.{d[6:9]}-**" if len(d) == 11 else ""
+
+
+def _areas_mapa(cam):
+    r = lgapi._cam(cam).execute("SELECT valor FROM dados WHERE camara=? AND chave='lgt_areas_v1'", (cam,)).fetchone()
+    try:
+        m = json.loads(r["valor"]) if r and r["valor"] else {}
+    except Exception:
+        m = {}
+    return m if isinstance(m, dict) else {}
+
+
+def camara_lista(c, d):
+    """Todos os usuários da Câmara (inclusive os que esperam aprovação), com cargo, e-mail, Google e painéis."""
+    cam = str(d.get("camara") or "")
+    if not lgapi.eh_camara(cam):
+        return 404, {"ok": False, "erro": "Câmara não encontrada."}
+    lgapi.semear(cam)
+    m = _areas_mapa(cam)
+    out = []
+    for u in lgapi.usuarios(cam):
+        q = lgapi.Quem(cam, u)
+        perfil = q.perfil
+        login = str(u.get("usuario") or "").lower()
+        out.append({"id": u["id"], "nome": u.get("nome") or u["usuario"], "usuario": u["usuario"], "cargo": u.get("cargo") or "", "cargoId": u.get("cargoId") or "",
+                    "email": u.get("email") or "", "emailConfirmado": bool(u.get("emailConfirmado")), "cpf": _mascara_cpf(u.get("cpf")),
+                    "google": bool(u.get("googleSub")), "pendente": bool(u.get("pendente")), "recusado": bool(u.get("recusado")),
+                    "ativo": u.get("ativo") is not False, "admin": perfil == "adm", "gr": u.get("orgao") == "ambos" or str(u.get("id", "")).startswith(("usr-ricardo-", "usr-geraldo-")),
+                    "perfil": perfil, "criadoEm": u.get("criadoEm") or "", "trocarSenha": bool(u.get("trocarSenha")),
+                    "areas": {a: v for a, v in (m.get(login) or {}).items() if a in AREAS_LG},
+                    "padrao": {a: lgapi.PERFIS_AREAS.get(perfil, lgapi.PERFIS_AREAS["servidor"]).get(a, "nenhum") for a in AREAS_LG},
+                    **_info(c, "camara", cam, u["id"])})
+    out.sort(key=lambda x: (not x["pendente"], x["gr"], x["nome"].lower()))
+    ci = lgapi.camara_info(cam) or {}
+    return 200, {"ok": True, "camara": {"id": cam, "nome": ci.get("nome") or cam, "painel": painel_url(cam)}, "usuarios": out, "areas": AREAS_LG}
+
+
+def camara_aprovar(c, d, por):
+    cam, uid = str(d.get("camara") or ""), str(d.get("id") or "")
+    u = next((x for x in lgapi.usuarios(cam) if x["id"] == uid), None)
+    if not u:
+        return 404, {"ok": False, "erro": "Usuário não encontrado."}
+    aprovar = d.get("acao") != "recusar"
+    cg = _cargo(str(d.get("cargoId") or u.get("cargoId") or ""))
+    if aprovar and cg and cg["unico"] and _cargo_ocupado(cam, cg["id"], uid):
+        return 409, {"ok": False, "erro": f"Já existe um usuário ativo no cargo {cg['nome']} (é um cargo único). Escolha outro cargo."}
+
+    def muda(x):
+        x.pop("pendente", None)
+        if aprovar:
+            x["ativo"] = True
+            x.pop("recusado", None)
+            if cg:
+                x.update({"cargoId": cg["id"], "cargo": cg["nome"], "setor": x.get("setor") or cg["setor"], "perfil": cg["perfil"] if x.get("perfil") != "admin" else "admin"})
+            x["aprovadoEm"], x["aprovadoPor"] = lgapi.agora(), por
+        else:
+            x["ativo"], x["recusado"] = False, True
+    lgapi._gravar_dados_usuario(uid, muda)
+    lgapi._marcar_usuarios(cam)
+    lgapi.registrar(cam, por, "Cadastro aprovado pela GR Central" if aprovar else "Cadastro recusado pela GR Central", u["usuario"])
+    return 200, {"ok": True}
+
+
+def camara_areas(c, d, por):
+    """Painéis que a pessoa vê: grava só o que é diferente do padrão do cargo (Áreas e acessos do painel)."""
+    cam, uid = str(d.get("camara") or ""), str(d.get("id") or "")
+    u = next((x for x in lgapi.usuarios(cam) if x["id"] == uid), None)
+    if not u:
+        return 404, {"ok": False, "erro": "Usuário não encontrado."}
+    perfil = lgapi.Quem(cam, u).perfil
+    padrao = lgapi.PERFIS_AREAS.get(perfil, lgapi.PERFIS_AREAS["servidor"])
+    novo = {}
+    for a, v in (d.get("areas") or {}).items():
+        if a in AREAS_LG and v in ("edicao", "consulta", "nenhum") and v != padrao.get(a, "nenhum"):
+            novo[a] = v
+    login = str(u["usuario"]).lower()
+    with lgapi._trava:
+        m = _areas_mapa(cam)
+        atual = {k: v for k, v in (m.get(login) or {}).items() if k not in AREAS_LG}   # áreas que esta tela não mostra (ex.: financeiro)
+        atual.update(novo)
+        if atual:
+            m[login] = atual
+        else:
+            m.pop(login, None)
+        lgapi.gravar(cam, "lgt_areas_v1", json.dumps(m, ensure_ascii=False), None, por)
+    lgapi.registrar(cam, por, "Painéis do usuário alterados pela GR Central", f"{u['usuario']}: " + (", ".join(f"{k}={v}" for k, v in novo.items()) or "padrão do cargo"))
+    return 200, {"ok": True}
+
+
+def camara_link(c, d, por):
+    """Manda para o e-mail da pessoa o link para criar uma senha nova (vale 1 hora)."""
+    cam, uid = str(d.get("camara") or ""), str(d.get("id") or "")
+    u = next((x for x in lgapi.usuarios(cam) if x["id"] == uid), None)
+    if not u:
+        return 404, {"ok": False, "erro": "Usuário não encontrado."}
+    email = str(u.get("email") or "").strip()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        return 400, {"ok": False, "erro": "Esta pessoa não tem e-mail cadastrado. Cadastre o e-mail ou use “Senha nova”."}
+    import lgenvio
+    if not lgenvio.configurado():
+        return 503, {"ok": False, "erro": "O envio de e-mails não está configurado no servidor."}
+    pu = painel_url(cam)
+    base = re.sub(r"/painel/?$", "", pu.rstrip("/")) if pu else "https://painel.legislagov.com.br"
+    sufixo = f"&c={cam}" if "//painel." in base else ""
+    t = secrets.token_urlsafe(32)
+    lgapi._cam(cam).execute("INSERT INTO redefinir(token, usuario_id, camara, expira) VALUES(?,?,?,?)", (lgapi._resumo(t), u["id"], cam, time.time() + 3600))
+    link = base + "/painel/index.html?redefinir=" + t + sufixo
+    nome = (u.get("nome") or u["usuario"]).split(" ")[0]
+    texto = (f"Olá, {nome}.\n\nA equipe da GR Software enviou um link para você criar uma senha nova no painel da Câmara (usuário {u['usuario']}).\n"
+             f"Abra este link em até 1 hora:\n{link}\n\nSe você não pediu, ignore este e-mail: a sua senha continua a mesma.\n\nLegislaGov — mensagem automática, não responda.")
+    import threading
+    threading.Thread(target=lgenvio.enviar, args=(email, "Criar senha nova — painel da Câmara", texto), daemon=True).start()
+    lgapi.registrar(cam, por, "Link de senha nova enviado pela GR Central", u["usuario"])
+    dom = email.split("@")
+    return 200, {"ok": True, "para": dom[0][:2] + "***@" + dom[-1]}

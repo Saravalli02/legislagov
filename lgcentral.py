@@ -72,12 +72,12 @@ SISTEMAS = [
      "desc": "Agenda por profissional, pacientes, prontuário, financeiro e confirmação pelo WhatsApp.",
      "abrir": ["Abrir a demonstração da clínica", "https://clinica.grsoftware.com.br/"],
      "acessos": [{"nome": "Instalar o app", "tipo": "celular", "url": "https://clinica.grsoftware.com.br/", "qr": True}], "demo": False},
-    {"id": "barbearia-pedro", "grupo": "personalizados", "nome": "Barbearia do Pedro Negueba", "icone": "em-barbearia.svg", "cor": "#8b5e34",
-     "desc": "Personalizado (base GR Comércio), feito para o celular: serviços e produtos, lançamento rápido do atendimento, clientes e quantas vezes vêm, relatório do dia e do mês. Entra com PIN.",
+    {"id": "barbearia-pedro", "grupo": "personalizados", "nome": "GR Barbearia", "icone": "em-barbearia.svg", "cor": "#8b5e34",
+     "desc": "Cliente: Pedro Negueba. Personalizado (base GR Comércio), feito para o celular: serviços e produtos, lançamento rápido do atendimento, clientes e quantas vezes vêm, relatório do dia e do mês. Entra com PIN.",
      "abrir": ["Abrir o sistema da barbearia", "https://barbearia.grsoftware.com.br/?c=barbearia-pedro"],
      "acessos": [{"nome": "Instalar no celular do Pedro (entra com PIN)", "tipo": "celular", "url": "https://barbearia.grsoftware.com.br/?c=barbearia-pedro", "qr": True}],
-     "acoes": ["clientes-comercio"], "demo": False},
-    {"id": "rural", "grupo": "comercio", "nome": "GR Rural", "icone": "em-rural.png", "cor": "#3fae4f",
+     "acoes": ["clientes-barbearia"], "demo": False},
+    {"id": "rural", "grupo": "personalizados", "nome": "GR Rural", "icone": "em-rural.png", "cor": "#3fae4f",
      "desc": "Rotas, vendedores, troco, trocas, fiado, despesas e rastreio da horta.",
      "abrir": ["Abrir o Rural", "https://rural.grsoftware.com.br/"],
      "acessos": [{"nome": "Endereço de teste", "tipo": "teste", "url": "https://teste.legislagov.com.br/rural/"}],
@@ -791,6 +791,20 @@ def rota(h, metodo):
                 cod, r = lgapi.salvar_camara(corpo, s["usuario"])
                 if cod == 200:
                     _log(c, s["usuario"], "Câmara " + ("alterada" if corpo.get("id") else "cadastrada"), f"{r['camara']['nome']} ({r['camara']['id']})", ip)
+                return _resp(h, cod, r)
+            if acao in ("admin/camara/lista", "admin/camara/aprovar", "admin/camara/areas", "admin/camara/link") and metodo == "POST":
+                import lgacesso
+                ac = lgacesso._db()
+                with lgapi._trava:
+                    if acao == "admin/camara/lista":
+                        cod, r = lgacesso.camara_lista(ac, corpo)
+                    else:
+                        cod, r = {"admin/camara/aprovar": lgacesso.camara_aprovar, "admin/camara/areas": lgacesso.camara_areas,
+                                  "admin/camara/link": lgacesso.camara_link}[acao](ac, corpo, s["usuario"])
+                if cod == 200 and acao != "admin/camara/lista":
+                    _log(c, s["usuario"], {"admin/camara/aprovar": "Câmara: cadastro " + ("recusado" if corpo.get("acao") == "recusar" else "aprovado"),
+                                           "admin/camara/areas": "Câmara: painéis do usuário", "admin/camara/link": "Câmara: link de senha enviado"}[acao],
+                         f"{corpo.get('camara')}/{corpo.get('id')}", ip)
                 return _resp(h, cod, r)
             if acao in ("admin/camara/usuario", "admin/camara/editar", "admin/camara/senha", "admin/rest/perfil") and metodo == "POST":
                 import lgacesso
