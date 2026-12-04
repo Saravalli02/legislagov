@@ -3685,7 +3685,7 @@ function pdfHtml(){const o=cdpPdf(),c=cdp(),cf=S.config||{},m=PDF_MODELOS[o.mode
   const foto=p=>o.fotos&&real(p)?`<img src="${p.img}" alt="">`:'';
   const item=(p,k)=>{const md=pdfMedida(p.unidade,p.nome),ds=o.desc?pdfDesc(p.desc):'';
     return `<div class="it">${foto(p)}<div class="tx"><div class="lin"><b>${esc(pdfNome(p.nome,k))}${md?` <span class="md">· ${esc(md)}</span>`:''}</b><i class="pts"></i><span class="pr">${brl(p.preco)}</span></div>${ds?`<span class="ds">${esc(ds)}</span>`:''}</div></div>`};
-  const corpo=s=>s.subs.map((b,i)=>`<div class="cab">${i||pag?'':`<h2>${esc(s.cat)}</h2><div class="fio"></div>`}${b.t?`<h3>${esc(b.t)}</h3>`:''}${b.itens.slice(0,1).map(p=>item(p,s.cat)).join('')}</div>${b.itens.slice(1).map(p=>item(p,s.cat)).join('')}`).join('');
+  const corpo=s=>s.subs.map((b,i)=>`<div class="cab">${b.t?`<h3>${esc(b.t)}</h3>`:''}${b.itens.slice(0,1).map(p=>item(p,s.cat)).join('')}</div>${b.itens.slice(1).map(p=>item(p,s.cat)).join('')}`).join('');
   const fone=c.whatsapp||cf.fone||'',nome=cf.razao||'Cardápio';
   const info=[cf.endereco,fone?(c.whatsapp?'WhatsApp ':'Telefone ')+fone:'',c.horario?c.horario:(c.fecha?'Aberto até '+c.fecha:'')].filter(Boolean);
   const pedir=[c.tipos.local?'comer no local':'',c.tipos.retirada?'retirada':'',c.tipos.entrega?'entrega':''].filter(Boolean);
