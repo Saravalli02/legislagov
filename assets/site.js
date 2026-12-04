@@ -213,7 +213,7 @@ function montarRodape() {
     </div>
     <div class="base-rodape"><div class="wrap">
       <span>© ${new Date().getFullYear()} ${CONFIG.nome}. Informação de interesse público.</span>
-      <span class="marca-lg">Desenvolvido por <a href="https://legislagov.com.br" target="_blank" rel="noopener"><b>Legisla<i>Gov</i></b></a> · <a href="https://legislagov.com.br" target="_blank" rel="noopener">legislagov.com.br</a></span>
+      <span class="marca-lg">Desenvolvido por <a href="https://grsoftware.com.br" target="_blank" rel="noopener"><b>GR Software</b></a> · <a href="https://grsoftware.com.br" target="_blank" rel="noopener">grsoftware.com.br</a><small style="display:block;font-size:11px;opacity:.8;margin-top:2px">LegislaGov é um sistema privado da GR Software, não é um software governamental.</small></span>
       <span><a href="pagina.html?p=mapa-do-site">Mapa do site</a> · <a href="pagina.html?p=lgpd">Privacidade</a> · <a href="pagina.html?p=acessibilidade">Acessibilidade</a> · <a href="${CONFIG.painel}">Área restrita</a></span>
     </div></div>
   </footer>`;

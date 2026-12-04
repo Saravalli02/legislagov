@@ -1,5 +1,5 @@
 /* GR Software — tela de login com o banner da GR à direita.
-   GRLogin({ alvo: '#tela-de-login', sistema: 'LegislaGov', frase: '...', selo: '#onde-por-o-selo' })
+   GRLogin({ alvo: '#tela-de-login', sistema: 'LegislaGov', frase: '...', selo: '#onde-por-o-selo', banner: '<html próprio do banner>' })
    - alvo: o elemento da tela de login; enquanto ele estiver visível, <html> ganha a classe grl-on e o banner aparece.
    - selo: onde colocar o selo "Conexão segura" (pode ser recriado pela página: o selo volta sozinho).
    Cada sistema ajusta o próprio formulário com html.grl-on (o banner ocupa a largura var(--grl-w) à direita). */
@@ -24,6 +24,7 @@
       <p class="grl-marca">GR SOFTWARE</p><p class="grl-frase">${esc(o.frase || 'Sistemas que trabalham do jeito que você trabalha.')}</p>
       <ul class="grl-sis">${SIS.map(([n, c]) => `<li style="--c:${c}" class="${n === o.sistema ? 'este' : ''}">${esc(n)}</li>`).join('')}</ul></div>
       <p class="grl-pe">grsoftware.com.br</p>`;
+    if (o.banner) { ban.classList.add('grl-proprio'); if (o.bannerClasse) ban.classList.add(o.bannerClasse); ban.innerHTML = o.banner; }   // sistema com arte própria (ex.: LegislaGov)
     const pronto = () => document.body.appendChild(ban);
     document.body ? pronto() : document.addEventListener('DOMContentLoaded', pronto);
 

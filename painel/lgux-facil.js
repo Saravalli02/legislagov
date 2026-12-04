@@ -131,7 +131,7 @@
     const main = document.querySelector('#app > main') || document.querySelector('#app main'); if (!main) return;
     const ja = main.querySelector(':scope > .lgux-rodape'); if (ja) { if (main.lastElementChild !== ja) main.appendChild(ja); return; }   // telas criadas depois ficam acima do rodapé
     const u = 'https://legislagov.com.br', ln = (h, t) => `<a href="${u}${h}" target="_blank" rel="noopener">${t}</a>`;
-    main.insertAdjacentHTML('beforeend', `<footer class="lgux-rodape"><span>Desenvolvido por ${ln('/', '<b>Legisla<i>Gov</i></b>')} · ${ln('/', 'legislagov.com.br')}</span><span>Conheça também: ${ln('/produtos.html#site', 'Site e Transparência')} · ${ln('/produtos.html#email', 'E-mail institucional')} · ${ln('/produtos.html#app', 'App no celular')}</span></footer>`);
+    main.insertAdjacentHTML('beforeend', `<footer class="lgux-rodape"><span>Desenvolvido por <a href="https://grsoftware.com.br" target="_blank" rel="noopener"><b>GR Software</b></a> · <a href="https://grsoftware.com.br" target="_blank" rel="noopener">grsoftware.com.br</a> · O LegislaGov é um sistema privado da GR Software e não é um software governamental.</span><span>Conheça também: ${ln('/produtos.html#site', 'Site e Transparência')} · ${ln('/produtos.html#email', 'E-mail institucional')} · ${ln('/produtos.html#app', 'App no celular')}</span></footer>`);
   }
 
   try { new MutationObserver(() => rodape()).observe(document.querySelector('#app main') || document.body, { childList: true }); } catch (e) { }

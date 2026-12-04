@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="../assets/sincronia.js?v=202612041404"></script>
-<script src="../assets/carregando.js?v=202612041404"></script>
+<script src="../assets/sincronia.js?v=202612041411"></script>
+<script src="../assets/carregando.js?v=202612041411"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="app/app-192.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="LegislaGov">
-<script src="app/instalar.js?v=202612041404" defer></script>
+<script src="app/instalar.js?v=202612041411" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LegislaGov — Câmara Municipal</title>
 <link rel="icon" type="image/png" href="logo-legislagov.png">
@@ -435,9 +435,9 @@ input::placeholder,textarea::placeholder {color:#8498b4!important;}
 body.nao-master .so-master,body.nao-master [data-v31="linhaTempo"]{display:none!important}
 </style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
-<script src="../assets/boasvindas.js?v=202612041404" defer></script>
-<link rel="stylesheet" href="/_gr/gr-login.css?v=202612041404">
-<script src="/_gr/gr-login.js?v=202612041404"></script>
+<script src="../assets/boasvindas.js?v=202612041411" defer></script>
+<link rel="stylesheet" href="/_gr/gr-login.css?v=202612041411">
+<script src="/_gr/gr-login.js?v=202612041411"></script>
 <style>
 /* login no estilo GR: formulário à esquerda, banner da GR à direita */
 @media (min-width:901px){html.grl-on .auth-screen{padding-right:calc(var(--grl-w) + 20px);box-sizing:border-box}}
@@ -446,7 +446,7 @@ html.grl-on #auth-screen .auth-card{box-shadow:none!important}
 </head>
 <body>
 
-<script>window.GRLogin&&GRLogin({alvo:'#auth-screen',sistema:'LegislaGov',frase:'A Câmara inteira num só sistema: protocolo, sessões, leis e transparência.',selo:'#auth-screen .auth-card'});</script>
+<script>window.GRLogin&&GRLogin({alvo:'#auth-screen',sistema:'LegislaGov',selo:'#auth-screen .auth-card',banner:'<div class="lgb"><div class="lgb-topo"><img class="lgb-emb" src="app/app-192.png" alt="" width="52" height="52"><div><p class="lgb-nome">Legisla<span>Gov</span></p><p class="lgb-por">Sistema legislativo da GR Software</p></div></div><p class="lgb-frase">A Câmara inteira num só sistema.</p><p class="lgb-sub">Do protocolo à votação em plenário, com o site e o Portal da Transparência atualizados sozinhos.</p><div class="lgb-telas"><img src="img/lg-login-telas.webp" alt="" width="1400" height="1060" decoding="async"></div><ul class="lgb-mod"><li>Protocolo e tramitação</li><li>Sessões e votação</li><li>Assinatura gov.br</li><li>Comissões e pareceres</li><li>Ouvidoria e e-SIC</li><li>Licitações e contratos</li><li>Portal da Transparência</li><li>Site da Câmara</li></ul></div>'});</script>
 <!-- ============ AUTENTICAÇÃO ============ -->
 <div class="auth-screen" id="auth-screen">
   <div class="auth-card">
@@ -2451,7 +2451,22 @@ html[data-lgv31-font="grande"] body{zoom:1.12}
 .lgv33-area-menu button:hover,.lgv33-area-menu button[aria-checked="true"]{background:rgba(255,255,255,.07)}
 .lgv33-area-menu button.lgv33-bloq{opacity:.55;cursor:not-allowed}.lgv33-area-menu button.lgv33-bloq .lgv33-area-ic{background:rgba(255,255,255,.08)!important;color:#c9ccd2!important}
 .lgv35-site{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;margin:0 0 8px;border-radius:10px;border:1px solid rgba(226,170,28,.45);background:rgba(226,170,28,.1);color:var(--v31-side-ink,#e8e9eb)!important;text-decoration:none;font-weight:600;font-size:13.5px}
-.lg-marca-p{margin:12px 0 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--lg28-muted,#8e9198)}.lg-marca a{color:inherit;text-decoration:none}.lg-marca a:hover{text-decoration:underline}.lg-marca b{font-weight:800;color:var(--lg28-ink,#f2f3f5)}.lg-marca b i{font-style:normal;color:#2bb3e8}
+.lg-marca-p{margin:12px 0 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--lg28-muted,#8e9198)}.lg-marca a{color:inherit;text-decoration:none}.lg-marca a:hover{text-decoration:underline}.lg-marca b{font-weight:800;color:var(--lg28-ink,#f2f3f5)}.lg-marca b i{font-style:normal;color:#2bb3e8}.lg-marca-aviso{display:block;margin-top:3px;font-size:10.5px;opacity:.85}
+/* arte do LegislaGov na tela de entrada (no lugar do banner geral da GR) */
+html.grl-on .grl-banner.grl-proprio{background:#061230;background:radial-gradient(120% 70% at 100% 0%,rgba(34,184,230,.30),transparent 55%),radial-gradient(90% 60% at 0% 100%,rgba(108,92,255,.28),transparent 60%),linear-gradient(160deg,#0a1a3f 0%,#061230 55%,#050b22 100%)}
+.grl-proprio::before{display:none}
+.lgb{position:absolute;inset:0;display:flex;flex-direction:column;padding:clamp(26px,4vh,44px) clamp(28px,3.2vw,48px) clamp(22px,3vh,34px);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+.lgb-topo{display:flex;align-items:center;gap:14px}
+.lgb-emb{width:52px;height:52px;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 10px 30px -8px rgba(34,184,230,.55)}
+.lgb-nome{margin:0;font-weight:800;font-size:26px;line-height:1;letter-spacing:-.01em}.lgb-nome span{color:#2bc4f0}
+.lgb-por{margin:5px 0 0;font-size:12.5px;color:rgba(255,255,255,.62)}
+.lgb-frase{margin:clamp(18px,3.4vh,34px) 0 0;font-weight:800;font-size:clamp(26px,2.5vw,40px);line-height:1.08;letter-spacing:-.02em;max-width:15em;text-wrap:balance}
+.lgb-sub{margin:10px 0 0;max-width:34em;font-size:clamp(13.5px,1.05vw,15.5px);line-height:1.5;color:rgba(232,240,255,.74)}
+.lgb-telas{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:clamp(12px,2.4vh,26px) -8px}
+.lgb-telas img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 24px 40px rgba(0,0,0,.35))}
+.lgb-mod{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.lgb-mod li{padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.2;color:#dff6ff;background:rgba(43,196,240,.10);box-shadow:inset 0 0 0 1px rgba(43,196,240,.28)}
+@media (max-height:700px){.lgb-sub{display:none}.lgb-mod li:nth-child(n+7){display:none}}
 html[data-lg-plano=protocolo] #lgv35-site{display:none!important}
 .lgv35-site:hover{background:rgba(226,170,28,.18)}.lgv35-site span{flex:1}.lgv35-site .lgv31-ic{width:18px;height:18px}.lgv35-site .lgv31-ext{width:14px;height:14px;opacity:.7}
 .lgv33-area-menu .lgv33-area-tx small{text-transform:none;letter-spacing:0;font-size:12px}
@@ -3084,7 +3099,7 @@ function wrap(name,keyFn){const f=window[name];if(typeof f!=='function'||f.__v31
 function syncBadge(){if(window.lgavContagem)return;const src=document.getElementById('lgv10-count');const n=src&&src.style.display!=='none'?src.textContent.trim():'';['lgv31-badge','lgv31-menu-count'].forEach(id=>{const b=document.getElementById(id);if(b){b.textContent=n;b.style.display=n&&n!=='0'?'inline-flex':'none';}});}
 
 /* Assinatura da marca no rodapé (login e menu lateral) */
-const MARCA='<span class="lg-marca">Desenvolvido por <a href="https://legislagov.com.br" target="_blank" rel="noopener"><b>Legisla<i>Gov</i></b></a> · <a href="https://legislagov.com.br" target="_blank" rel="noopener">legislagov.com.br</a></span>';
+const MARCA='<span class="lg-marca">Desenvolvido por <a href="https://grsoftware.com.br" target="_blank" rel="noopener"><b>GR Software</b></a> · <a href="https://grsoftware.com.br" target="_blank" rel="noopener">grsoftware.com.br</a><small class="lg-marca-aviso">O LegislaGov é um sistema privado da GR Software e não é um software governamental.</small></span>';
 function marca(){
  const lf=document.getElementById('login-form');const box=lf&&lf.parentElement;if(box&&!box.querySelector('.lg-marca')){box.insertAdjacentHTML('beforeend','<p class="lg-marca-p">'+MARCA+'</p>');}
  const ft=document.querySelector('aside.sidebar .sidebar-foot');if(ft&&!ft.querySelector('.lg-marca')){ft.insertAdjacentHTML('beforeend','<p class="lg-marca-p">'+MARCA+'</p>');}
@@ -3336,31 +3351,31 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-msg{color:#c5
 html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):hover,html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):focus-visible{border-color:#1f4e79!important;background:#fff!important}
 </style>
 
-<script src="../assets/transparencia-catalogo.js?v=202612041404"></script>
-<script src="lgt-publicacoes.js?v=202612041404"></script>
-<script src="lgok-confirmar.js?v=202612041404"></script>
-<script src="lgf-financeiro.js?v=202612041404"></script>
-<script src="lgs-assinatura.js?v=202612041404"></script>
-<script src="lgvr-vereador.js?v=202612041404"></script>
-<script src="lgcm-comissoes.js?v=202612041404"></script>
-<script src="lgcg-cargos.js?v=202612041404"></script>
-<script src="lgcad-cadastro.js?v=202612041404"></script>
-<script src="lgux-facil.js?v=202612041404"></script>
-<script src="../assets/leis-comum.js?v=202612041404"></script>
-<script src="../assets/tv.js?v=202612041404"></script>
-<script src="lgpl-plenario.js?v=202612041404"></script>
-<script src="lgfx-funcoes.js?v=202612041404"></script>
-<script src="lgou-ouvidoria.js?v=202612041404"></script>
-<script src="lglc-licitacoes.js?v=202612041404"></script>
-<script src="lgav-avisos.js?v=202612041404"></script>
-<script src="../assets/qr.js?v=202612041404"></script>
-<script src="lgpr-protocolo.js?v=202612041404"></script>
-<script src="lgrl-relatorios.js?v=202612041404"></script>
-<script src="lglt-linha-tempo.js?v=202612041404"></script>
-<script src="lgct-conta.js?v=202612041404"></script>
-<script src="lgsg-seguranca.js?v=202612041404"></script>
-<script src="lgsc-site.js?v=202612041404"></script>
-<script src="lgtr-treinamento.js?v=202612041404"></script>
+<script src="../assets/transparencia-catalogo.js?v=202612041411"></script>
+<script src="lgt-publicacoes.js?v=202612041411"></script>
+<script src="lgok-confirmar.js?v=202612041411"></script>
+<script src="lgf-financeiro.js?v=202612041411"></script>
+<script src="lgs-assinatura.js?v=202612041411"></script>
+<script src="lgvr-vereador.js?v=202612041411"></script>
+<script src="lgcm-comissoes.js?v=202612041411"></script>
+<script src="lgcg-cargos.js?v=202612041411"></script>
+<script src="lgcad-cadastro.js?v=202612041411"></script>
+<script src="lgux-facil.js?v=202612041411"></script>
+<script src="../assets/leis-comum.js?v=202612041411"></script>
+<script src="../assets/tv.js?v=202612041411"></script>
+<script src="lgpl-plenario.js?v=202612041411"></script>
+<script src="lgfx-funcoes.js?v=202612041411"></script>
+<script src="lgou-ouvidoria.js?v=202612041411"></script>
+<script src="lglc-licitacoes.js?v=202612041411"></script>
+<script src="lgav-avisos.js?v=202612041411"></script>
+<script src="../assets/qr.js?v=202612041411"></script>
+<script src="lgpr-protocolo.js?v=202612041411"></script>
+<script src="lgrl-relatorios.js?v=202612041411"></script>
+<script src="lglt-linha-tempo.js?v=202612041411"></script>
+<script src="lgct-conta.js?v=202612041411"></script>
+<script src="lgsg-seguranca.js?v=202612041411"></script>
+<script src="lgsc-site.js?v=202612041411"></script>
+<script src="lgtr-treinamento.js?v=202612041411"></script>
 <script>/* botão verde "Fale com o desenvolvedor" */
 document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>{const S=window.LG_SYNC||{},e=S.eu||{};return{sistema:'camara',cliente:S.camaraNome||S.camara||'',nome:e.nome||''}},{lado:'esq'}));</script>
 </body></html>

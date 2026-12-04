@@ -529,7 +529,7 @@ function renderLogin(){
       <div class="field"><label for="lg-pass">Senha</label><input id="lg-pass" type="password" autocomplete="current-password" placeholder="••••••••" ${API.real?'':'value="demonstracao"'}></div>
       <p id="lg-err" class="erro" hidden></p>
       <button class="btn-primary" id="lg-btn" type="submit">Entrar</button>
-      <div class="login-foot">Desenvolvido por <b>Legisla<i>Gov</i></b> · legislagov.com.br</div>
+      <div class="login-foot">Desenvolvido por <b>GR Software</b> · grsoftware.com.br<br><small>LegislaGov não é um software governamental.</small></div>
     </form>
   </div>`;
   const err=document.getElementById('lg-err');
@@ -582,7 +582,7 @@ function renderShell(inner,flush){
           <button class="logout-btn" id="tema" title="Aparência">${claro?ICON.moon:ICON.sun}<span>${claro?'Escuro':'Claro'}</span></button>
           <button class="logout-btn" id="logout">${ICON.out}<span>Sair</span></button>
         </div>
-        <div class="sidebar-org">Desenvolvido por <b>Legisla<i>Gov</i></b></div>
+        <div class="sidebar-org">Desenvolvido por <b>GR Software</b></div>
       </div>
     </aside>
     <main class="main ${flush?'flush':''}" id="main">${inner}</main>
