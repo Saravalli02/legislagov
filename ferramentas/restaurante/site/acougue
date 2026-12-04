@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v108">
+<meta name="lg-versao" content="lg-v109">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -154,7 +154,7 @@ body.gmode main{padding:0;max-width:640px}
 .gmesas button.ocupada{background:#fff3e6;border-color:var(--acc)}.gmesas button.ocupada .ic{color:#d32f2f}
 .gmesas button.conta{border-color:#e53935}
 .gmesas em{font-style:normal;font-size:.72rem;font-weight:800;color:#c0392b}
-.gcats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gbusca{position:relative;padding:10px 12px 0}.gbusca input{width:100%;box-sizing:border-box;font-size:17px;padding:13px 44px 13px 14px;border-radius:14px;border:1.5px solid var(--line,#ddd);background:var(--card,#fff);color:inherit}.gbusca input:focus{outline:none;border-color:var(--pri,#c62828)}.gbusca input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}.gbusca button[hidden]{display:none}.gbusca button{position:absolute;right:20px;top:50%;transform:translateY(-30%);border:0;background:none;font-size:18px;color:var(--mut,#888);padding:8px;cursor:pointer}.gcats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gcats button{background:#fff;padding:20px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:1.05rem;box-shadow:0 1px 3px #0001}
 .gcats i{font-style:normal;font-size:2.6rem}.gcats small{color:var(--mut);font-weight:600;font-size:.78rem}
 .gchips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#f4f1ea;position:sticky;top:116px;z-index:4}
@@ -4734,7 +4734,7 @@ function gPin(k){if(k==='←'){g.sel=null;g.pin='';return render(true)}if(k==='�
   g.pin+=k;if(g.pin.length===4){const x=(S.config.garcons||[]).find(y=>y.id===g.sel);
     if(x&&x.pin===g.pin){lsSet('lg-garcom',x.id);g.pin='';g.sel=null;toast('Olá, '+x.nome+'! 👋')}else{g.pin='';toast('❌ PIN errado')}}
   render(true)}
-function gMesas(){
+function gMesas(){g.busca='';
   let h=`<div class="gpad"><h2 style="margin:6px 0 10px">Escolha a mesa</h2><div class="gmesas">`;
   for(let i=1;i<=NM();i++){const t=totMesa(i),m=mesa(i),c=Object.values(g.carts[String(i)]||{}).reduce((a,b)=>a+b,0);
     h+=`<button class="${t>0?'ocupada':''} ${m.conta?'conta':''}" onclick="gGo('mesa',{mesa:'${i}',aba:'pedido',cat:null})"><span class="ic">${t>0?MESA_OC:MESA_LIVRE}</span><b>${i}</b><small>${t>0?brl(t):'Livre'}</small>${m.conta?'<em>🧾 conta</em>':c?`<em>🛒 ${c}</em>`:''}</button>`}
@@ -4745,18 +4745,24 @@ function gMesa(){
   <div class="gtabs"><button class="${g.aba==='pedido'?'act':''}" onclick="g.aba='pedido';render(true)">🍽️ Fazer pedido</button><button class="${g.aba==='conta'?'act':''}" onclick="g.aba='conta';render(true)">🧾 Conta ${tot?brl(tot):''}</button></div>`;
   if(g.aba==='conta')return h+gConta();
   const cats=CATS.filter(c=>prodList().some(p=>p.cat===c));
-  if(!g.cat){h+=`<div class="gpad"><div class="gcats">${cats.map(c=>`<button onclick="g.cat='${c}';render(true)"><i>${CATIC[c]}</i>${c}<small>${prodList().filter(p=>p.cat===c).length} itens</small></button>`).join('')}</div>${!cats.length?'<div class="card vazio">Nenhum produto cadastrado no caixa.</div>':''}</div>`}
-  else{h+=`<div class="gchips"><button onclick="g.cat=null;render(true)">☰ Menus</button>${cats.map(c=>`<button class="${g.cat===c?'act':''}" onclick="g.cat='${c}';render(true);window.scrollTo(0,0)">${CATIC[c]} ${c}</button>`).join('')}</div><div class="gpad">`;
-    prodList().filter(p=>p.cat===g.cat).forEach(p=>{const q=qPid(p.id),d=disponivel(p)-q,obsL=Object.keys(cart()).filter(k=>kP(k)===p.id&&cart()[k]>0&&cobs()[k]).map(k=>cobs()[k]);
-      h+=`<div class="gprod ${disponivel(p)<=0?'esg':''}"><div class="thumb">${p.img?`<img src="${p.img}">`:(CATIC[p.cat]||'🍽️')}</div><div class="nm"><b>${esc(p.nome)}</b><small>${p.codigo?'cód. '+p.codigo+(p.unidade?' · ':''):''}${esc(p.unidade||'')}</small><span class="pr">${brl(p.preco)}</span>${q&&obsL.length?`<span class="obs-it" onclick="gGo('carrinho')">📝 ${esc(obsL.join(' | '))}</span>`:p.pedeObs?`<small class="gpede">✏️ pede escolha${p.obsDica?': '+esc(p.obsDica):''}</small>`:''}${disponivel(p)<=0?'<small class="st-esg">⛔ Esgotado</small>':d!==Infinity&&d<=estMin(p)?`<small class="low">⚠️ restam ${Math.max(0,d)}</small>`:''}</div>
-      <div class="gqty">${q?`<button onclick="gMenos('${p.id}')">−</button><span>${q}</span>`:''}<button class="mais" onclick="gAdd('${p.id}',1)">+</button></div></div>`});
-    h+='</div>'}
+  h+=`<div class="gbusca"><input id="gBusca" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔎 Buscar produto pelo nome ou código" value="${esc(g.busca||'')}" oninput="gBuscar(this.value)"><button type="button" id="gBuscaX" aria-label="Limpar busca" ${g.busca?'':'hidden'} onclick="const e=$('#gBusca');if(e){e.value='';e.focus()}gBuscar('')">✕</button></div><div id="gLista">${gListaHtml(cats)}</div>`;
   const ci=cartItens();
   if(ci.length)h+=`<div class="gcart" onclick="gGo('carrinho')"><span>🛒 <b>${ci.reduce((a,x)=>a+x.q,0)} itens</b> · ${brl(ci.reduce((a,x)=>a+x.q*x.p.preco,0))}</span><b>Ver e enviar ▸</b></div>`;
   return h}
+function gNorm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function gProdHtml(p){const q=qPid(p.id),d=disponivel(p)-q,obsL=Object.keys(cart()).filter(k=>kP(k)===p.id&&cart()[k]>0&&cobs()[k]).map(k=>cobs()[k]);
+  return `<div class="gprod ${disponivel(p)<=0?'esg':''}"><div class="thumb">${p.img?`<img src="${p.img}">`:(CATIC[p.cat]||'🍽️')}</div><div class="nm"><b>${esc(p.nome)}</b><small>${p.codigo?'cód. '+p.codigo+(p.unidade?' · ':''):''}${esc(p.unidade||'')}</small><span class="pr">${brl(p.preco)}</span>${q&&obsL.length?`<span class="obs-it" onclick="gGo('carrinho')">📝 ${esc(obsL.join(' | '))}</span>`:p.pedeObs?`<small class="gpede">✏️ pede escolha${p.obsDica?': '+esc(p.obsDica):''}</small>`:''}${disponivel(p)<=0?'<small class="st-esg">⛔ Esgotado</small>':d!==Infinity&&d<=estMin(p)?`<small class="low">⚠️ restam ${Math.max(0,d)}</small>`:''}</div>
+      <div class="gqty">${q?`<button onclick="gMenos('${p.id}')">−</button><span>${q}</span>`:''}<button class="mais" onclick="gAdd('${p.id}',1)">+</button></div></div>`}
+function gListaHtml(cats){cats=cats||CATS.filter(c=>prodList().some(p=>p.cat===c));
+  const b=gNorm(g.busca).trim();
+  if(b){const ps=b.split(/\s+/),r=prodList().filter(p=>{const t=gNorm(p.nome+' '+(p.codigo||'')+' '+(p.cat||''));return ps.every(x=>t.includes(x))});
+    return `<div class="gpad">${r.length?r.map(gProdHtml).join(''):`<div class="card vazio">Nada encontrado para “${esc(g.busca)}”.</div>`}</div>`}
+  if(!g.cat)return `<div class="gpad"><div class="gcats">${cats.map(c=>`<button onclick="g.cat='${c}';render(true)"><i>${CATIC[c]}</i>${c}<small>${prodList().filter(p=>p.cat===c).length} itens</small></button>`).join('')}</div>${!cats.length?'<div class="card vazio">Nenhum produto cadastrado no caixa.</div>':''}</div>`;
+  return `<div class="gchips"><button onclick="g.cat=null;render(true)">☰ Menus</button>${cats.map(c=>`<button class="${g.cat===c?'act':''}" onclick="g.cat='${c}';render(true);window.scrollTo(0,0)">${CATIC[c]} ${c}</button>`).join('')}</div><div class="gpad">${prodList().filter(p=>p.cat===g.cat).map(gProdHtml).join('')}</div>`}
+function gBuscar(v){g.busca=v;const x=$('#gBuscaX');if(x)x.hidden=!v;const l=$('#gLista');if(l)l.innerHTML=gListaHtml();else render(true)}
 function gAdd(pid,d){const c=cart(),p=S.produtos[kP(pid)];if(!p)return;
   if(d>0&&disponivel(p)-qPid(p.id)<=0)return toast(`${p.nome} sem estoque`);
-  c[pid]=Math.max(0,(c[pid]||0)+d);if(!c[pid]){delete c[pid];delete cobs()[pid]}saveCarts();render(true);
+  c[pid]=Math.max(0,(c[pid]||0)+d);if(!c[pid]){delete c[pid];delete cobs()[pid]}saveCarts();render(true);if(g.busca){const e=$('#gBusca');if(e)e.blur()}
   if(d>0&&p.pedeObs&&!cobs()[pid])gObs(pid)}
 function gCarrinho(){const ci=cartItens(),t=ci.reduce((a,x)=>a+x.q*x.p.preco,0);
   let h=`<div class="gbar"><button class="gbtn" onclick="gGo('mesa')">← Continuar</button><b style="flex:1;font-size:1.15rem">Pedido — Mesa ${g.mesa}</b></div><div class="gpad">`;
