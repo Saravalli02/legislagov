@@ -122,6 +122,7 @@
     if (dest === 'pres') return me.pres && !me.demo;
     if (dest.startsWith('perfil:')) return me.perfil === dest.slice(7);
     if (dest.startsWith('setor:')) { const n = x => String(x || '').trim().toLocaleLowerCase('pt-BR'); const alvo = n(dest.slice(6)); return !!window.lgSetoresDe && lgSetoresDe(me.u).some(x => n(x) === alvo); }
+    if (dest === 'area:ouvidoria') return me.perfil !== 'adm' && !!window.lgouTrata && lgouTrata();
     if (dest === 'area:transparencia') return ['financeiro', 'secretaria'].includes(me.perfil) && window.lgNivelArea && lgNivelArea('transparencia') === 'edicao';
     return false;
   }

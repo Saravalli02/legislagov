@@ -1601,8 +1601,9 @@ def migrar_arquivos(camara):
 # ---------------------------------------------------------------- permissões (conferidas aqui, não só na tela)
 # Mesmo modelo do painel (lgt-publicacoes.js): perfil → painéis; exceções em "Áreas e acessos" (lgt_areas_v1).
 PERFIS_AREAS = {
-    "adm": {"procuradoria": "edicao", "legislativo": "edicao", "vereador": "edicao", "transparencia": "edicao", "financeiro": "edicao", "site": "edicao"},
+    "adm": {"procuradoria": "edicao", "legislativo": "edicao", "vereador": "edicao", "transparencia": "edicao", "financeiro": "edicao", "site": "edicao", "ouvidoria": "edicao"},
     "procurador": {"procuradoria": "edicao"},
+    "ouvidor": {"ouvidoria": "edicao"},
     "secretaria": {"legislativo": "edicao"},
     "financeiro": {"financeiro": "edicao", "transparencia": "edicao"},
     "vereador": {"vereador": "edicao"},
@@ -1611,7 +1612,7 @@ PERFIS_AREAS = {
 
 
 SETORES_DO_CARGO = {"diretora": ["Secretaria", "Secretaria Legislativa", "Protocolo"], "contabil": ["Contabilidade"], "tesoureira": ["Tesouraria"],
-                    "procurador": ["Procuradoria Legislativa"], "vereador": ["Vereadores", "Gabinete"]}
+                    "procurador": ["Procuradoria Legislativa"], "vereador": ["Vereadores", "Gabinete"], "ouvidor": ["Ouvidoria"]}
 
 
 def _norm(x):
@@ -1691,6 +1692,8 @@ class Quem:
         t = f"{u.get('cargo', '')} {u.get('setor', '')}"
         if re.search(r"procurad", t, re.I):
             return "procurador"
+        if re.search(r"ouvid", t, re.I) or u.get("cargoId") == "ouvidor":
+            return "ouvidor"
         if re.search(r"tesour|contab|financ", t, re.I):
             return "financeiro"
         if re.search(r"secret", t, re.I):
@@ -1708,6 +1711,8 @@ class Quem:
             out.update(SETORES_DO_CARGO["diretora"])
         if p == "procurador":
             out.add("Procuradoria Legislativa")
+        if p == "ouvidor":
+            out.add("Ouvidoria")
         if p == "vereador":
             out.update(SETORES_DO_CARGO["vereador"])
         if self.presidente:
@@ -1737,7 +1742,13 @@ class Quem:
 
     @property
     def edita_algo(self):
-        return self.edita("procuradoria", "legislativo", "vereador", "transparencia", "site", "financeiro")
+        return self.edita("procuradoria", "legislativo", "vereador", "transparencia", "site", "financeiro", "ouvidoria")
+
+    @property
+    def ouvidoria(self):
+        """Quem trata as manifestações com identidade: a Ouvidoria. Enquanto a Câmara não tem ninguém com a área
+        Ouvidoria, a Secretaria (Administrativo) continua cuidando, como antes."""
+        return self.edita("ouvidoria") or (self.edita("legislativo") and not tem_ouvidor(self.camara))
 
 
 def _regra(chave, q):
@@ -1769,7 +1780,9 @@ def _regra(chave, q):
     if chave == "lgv_camara_v1":
         return q.gestor or q.edita("site", "legislativo") or q.presidente
     if chave == "lgo_v1":
-        return q.edita("legislativo")
+        return q.ouvidoria
+    if chave == "lgou_pedidos_v1":   # pedidos de informação da Ouvidoria aos setores (sem identidade do manifestante)
+        return q.ouvidoria or q.edita_algo
     if chave in ("lgll_v1", "lgv11_agenda_v1"):
         return q.edita("legislativo") or q.presidente
     if chave == "lgpl_v1":
@@ -1892,7 +1905,9 @@ def pode_ler(camara, chave, u, q=None):
     if chave == "lgf_v1":
         return True if q.edita("financeiro", "transparencia") else None
     if chave == "lgo_v1":
-        return True if q.edita("legislativo") else "publico"
+        return True if q.ouvidoria else "publico"
+    if chave == "lgou_pedidos_v1":
+        return True if (q.ouvidoria or q.edita_algo) else None
     return True
 
 
@@ -1988,7 +2003,24 @@ def _publico(chave, valor_txt, camara=None):
             ses.append(x)
         v = {**v, "sessoes": ses}
     elif chave == "lgo_v1" and isinstance(v, dict):
-        v = {"itens": [{k: x for k, x in i.items() if k not in CAMPOS_PESSOAIS} for i in v.get("itens", []) if isinstance(i, dict)]}
+        # site e quem não é da Ouvidoria: só o que o cidadão vê na consulta pelo protocolo (nada do conteúdo,
+        # da identidade, dos encaminhamentos internos, ofícios ou anotações)
+        def _cons(i):
+            out = {k: i.get(k) for k in ("protocolo", "canal", "categoria", "data", "status") if k in i}
+            if isinstance(i.get("prorrogado"), dict):
+                out["prorrogado"] = {"data": i["prorrogado"].get("data"), "motivo": i["prorrogado"].get("motivo", "")}
+            if isinstance(i.get("resposta"), dict):
+                out["resposta"] = {k: i["resposta"].get(k) for k in ("texto", "tipo", "data")}
+                if i["resposta"].get("publica") is False:   # a Ouvidoria escolheu não mostrar o texto no site
+                    out["resposta"]["texto"] = "A resposta foi enviada pelo contato informado na manifestação."
+            if isinstance(i.get("intermediaria"), dict):
+                out["intermediaria"] = {k: i["intermediaria"].get(k) for k in ("texto", "data")}
+            if isinstance(i.get("complementacao"), dict) and not i["complementacao"].get("respondida"):
+                out["complementacao"] = {k: i["complementacao"].get(k) for k in ("texto", "data", "prazo")}
+            if i.get("recurso"):
+                out["recurso"] = {"data": (i.get("recurso") or {}).get("data")}
+            return out
+        v = {"itens": [_cons(i) for i in v.get("itens", []) if isinstance(i, dict)]}
     elif chave == "lgv_camara_v1" and isinstance(v, dict):
         v = dict(v)
         v["vereadores"] = [{**{k: x for k, x in i.items() if k != "usuario"}, "temUsuario": bool(i.get("usuario"))}
@@ -2072,6 +2104,44 @@ def remover(camara, chave, autor_login):
 
 
 _envios = {}
+
+
+def tem_ouvidor(camara):
+    """A Câmara tem alguém com o Painel da Ouvidoria (cargo Ouvidor ou área liberada em Áreas e acessos)?"""
+    try:
+        for x in usuarios(camara):
+            if x.get("ativo") is False or x.get("pendente") or x.get("orgao") == "ambos" or x.get("perfil") == "admin":
+                continue
+            if x.get("cargoId") == "ouvidor" or x.get("perfil") == "ouvidor" or re.search(r"ouvid", f"{x.get('cargo', '')} {x.get('setor', '')}", re.I):
+                return True
+        r = _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave='lgt_areas_v1'", (camara,)).fetchone()
+        m = json.loads(r["valor"]) if r and r["valor"] else {}
+        return isinstance(m, dict) and any(isinstance(a, dict) and a.get("ouvidoria") == "edicao" for a in m.values())
+    except Exception:
+        return False
+
+
+def ouvidoria_registrar(camara, item, autor="sistema"):
+    """Registra uma manifestação na Ouvidoria pelo servidor (ex.: veio pelo WhatsApp). Devolve o protocolo OUV-AAAA-NNNN."""
+    r = _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave='lgo_v1'", (camara,)).fetchone()
+    try:
+        atual = json.loads(r["valor"]) if r and r["valor"] else None
+    except Exception:
+        atual = None
+    atual = atual if isinstance(atual, dict) else {"itens": []}
+    lista = atual.setdefault("itens", [])
+    ano = time.strftime("%Y")
+    pre = "SIC" if item.get("canal") == "esic" else "OUV"
+    n = 1 + max([int(m.group(1)) for i in lista if isinstance(i, dict) for m in [re.fullmatch(rf"{pre}-{ano}-(\d+)", str(i.get("protocolo", "")))] if m] or [0])
+    prot = f"{pre}-{ano}-{n:04d}"
+    lista.append({"protocolo": prot, "data": datetime_iso(), "status": "aberto", **item, "protocolo": prot})
+    gravar(camara, "lgo_v1", json.dumps(atual, ensure_ascii=False), None, autor)
+    return prot
+
+
+def datetime_iso():
+    import datetime as _dt
+    return _dt.datetime.now(_dt.timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def envio_publico(camara, chave, itens, ip):

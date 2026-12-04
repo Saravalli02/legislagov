@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="../assets/sincronia.js?v=202612041326"></script>
-<script src="../assets/carregando.js?v=202612041326"></script>
+<script src="../assets/sincronia.js?v=202612041352"></script>
+<script src="../assets/carregando.js?v=202612041352"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="app/app-192.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="LegislaGov">
-<script src="app/instalar.js?v=202612041326" defer></script>
+<script src="app/instalar.js?v=202612041352" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LegislaGov — Câmara Municipal</title>
 <link rel="icon" type="image/png" href="logo-legislagov.png">
@@ -435,9 +435,9 @@ input::placeholder,textarea::placeholder {color:#8498b4!important;}
 body.nao-master .so-master,body.nao-master [data-v31="linhaTempo"]{display:none!important}
 </style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
-<script src="../assets/boasvindas.js?v=202612041326" defer></script>
-<link rel="stylesheet" href="/_gr/gr-login.css?v=202612041326">
-<script src="/_gr/gr-login.js?v=202612041326"></script>
+<script src="../assets/boasvindas.js?v=202612041352" defer></script>
+<link rel="stylesheet" href="/_gr/gr-login.css?v=202612041352">
+<script src="/_gr/gr-login.js?v=202612041352"></script>
 <style>
 /* login no estilo GR: formulário à esquerda, banner da GR à direita */
 @media (min-width:901px){html.grl-on .auth-screen{padding-right:calc(var(--grl-w) + 20px);box-sizing:border-box}}
@@ -2712,6 +2712,7 @@ window.lgv31Icon=ic;
 const URLS={
  leis:()=>localStorage.getItem('lgv31_url_leis')||'https://nevespaulista.siscam.com.br/',
  webmail:()=>{try{const c=JSON.parse(localStorage.getItem('lgt_site_cfg_v1')||'{}');if(c.webmail)return c.webmail}catch(e){}return 'http://webmail.camaranevespaulista.sp.gov.br'},
+ atendimento:()=>(/\/painel\//.test(location.pathname)?'../atendimento/':'/atendimento/'),
  transp:()=>{const S=window.LG_SYNC||{};if(S.entrada&&S.site)return S.site+'transparencia.html';return /\/painel\//.test(location.pathname)?'../transparencia.html':'transparencia.html'},
  site:()=>{const S=window.LG_SYNC||{};if(S.site&&(S.entrada||S.siteExterno))return S.site;return localStorage.getItem('lgv31_url_site')||(/\/painel\//.test(location.pathname)?'../index.html':'https://www.camaranevespaulista.sp.gov.br/')}
 };
@@ -2722,6 +2723,7 @@ const AREAS={
   ['Procuradoria',[
    ['pendencias','Minhas pendências','notificacoes',()=>window.lgavTela&&lgavTela()],
    ['procPareceres','Pareceres jurídicos','check',()=>window.lgProcPareceres&&lgProcPareceres()],
+   ['ouvPedidos','Pedidos da Ouvidoria','ouvidoria',()=>window.lgouAbrir&&lgouAbrir('pedidos')],
    ['protocolo','Protocolo','protocolo',()=>lgv9Open()],
    ['materias','Matérias','materias',()=>gotoV('cam','materias')],
    ['prazos','Prazos','prazo',()=>window.lgavPrazosTela&&lgavPrazosTela()],
@@ -2772,7 +2774,8 @@ const AREAS={
   ]],
   ['Comunicação',[
    ['mensagens','Mensagens','mensagens',()=>lgv10Open('inbox')],
-   ['ouvidoria','Ouvidoria e e-SIC','ouvidoria',()=>window.lgfxAbrir&&lgfxAbrir('ouvidoria')],
+   ['ouvidoria','Ouvidoria e e-SIC','ouvidoria',()=>window.lgouAbrir&&lgouAbrir(window.lgouTrata&&lgouTrata()?'manif':'pedidos')],
+   ['ouvPedidos','Pedidos da Ouvidoria','ouvidoria',()=>window.lgouAbrir&&lgouAbrir('pedidos')],
    ['tribuna','Tribuna Livre','ouvidoria',()=>window.lgfxAbrir&&lgfxAbrir('tribuna')],
    ['webmail','Webmail','webmail',null,'ext:webmail']
   ]],
@@ -2849,6 +2852,30 @@ const AREAS={
   ]],
   ['Consultas',[
    ['finMaterias','Acompanhar matérias','protocolo',()=>window.lgvrMateriasConsulta&&lgvrMateriasConsulta('finMaterias')],
+   ['webmail','Webmail','webmail',null,'ext:webmail']
+  ]],
+  ['Ajuda',[
+   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()]
+  ]]
+ ]},
+ ouvidoria:{nome:'Ouvidoria',desc:'Manifestações, e-SIC, ofícios, pedidos aos setores e relatórios',icone:'ouvidoria',inicio:'ouvInicio',menu:[
+  ['Ouvidoria',[
+   ['ouvInicio','Início','home',()=>window.lgouAbrir&&lgouAbrir('inicio')],
+   ['pendencias','Minhas pendências','notificacoes',()=>window.lgavTela&&lgavTela()],
+   ['ouvManif','Manifestações','ouvidoria',()=>window.lgouAbrir&&lgouAbrir('manif')],
+   ['ouvEsic','Pedidos de informação (e-SIC)','lista',()=>window.lgouAbrir&&lgouAbrir('esic')]
+  ]],
+  ['Encaminhamentos',[
+   ['ouvPedEnviados','Pedidos aos setores','expedientes',()=>window.lgouAbrir&&lgouAbrir('pedidosOuv')],
+   ['ouvOficios','Ofícios','editor',()=>window.lgouAbrir&&lgouAbrir('oficios')],
+   ['atendimentoWa','Atendimento WhatsApp','mensagens',null,'ext:atendimento']
+  ]],
+  ['Gestão',[
+   ['ouvRelatorios','Relatórios','relatorio',()=>window.lgouAbrir&&lgouAbrir('relatorios')],
+   ['ouvConfig','Prazos','prazo',()=>window.lgouAbrir&&lgouAbrir('config')]
+  ]],
+  ['Comunicação',[
+   ['mensagens','Mensagens','mensagens',()=>lgv10Open('inbox')],
    ['webmail','Webmail','webmail',null,'ext:webmail']
   ]],
   ['Ajuda',[
@@ -3204,7 +3231,7 @@ html[data-lgv31-layout] :is(body,#v32) aside.sidebar .brand{padding:0 8px 12px!i
 <div id="lgv32-usermenu" role="menu" aria-label="Conta"></div>
 <script id="lgv32-logic">
 (function(){
-const TITLES={tribuna:'Tribuna Livre',procPareceres:'Pareceres jurídicos',procMao:'Assinaturas à mão',relatorios:'Relatórios',linhaTempo:'Linha do tempo',siteVideos:'TV Câmara (YouTube)',livro:'Livro de leis',verLivro:'Livro de leis',oficios:'Ofícios e respostas da Prefeitura',ouvidoria:'Ouvidoria e e-SIC',relatorio:'Relatório mensal',calendario:'Calendário de publicações',pntp:'Nota de transparência (PNTP)',verRespostas:'Respostas da Prefeitura',pendencias:'Minhas pendências',prazos:'Prazos da tramitação',verInicio:'Painel do Vereador',verProposituras:'Minhas proposituras',verAssinar:'Para assinar',treinamento:'Ajuda e treinamento',usuariosProto:'Usuários para protocolos',finMaterias:'Acompanhar matérias',siteNoticias:'Matérias e notícias',siteFotos:'Fotos e destaques da capa',siteVereadores:'Vereadores e Mesa',siteMenus:'Menus do site',siteConfig:'Endereços e responsáveis',verComissoes:'Minhas comissões',verSessoes:'Sessões e pauta',verMaterias:'Acompanhar matérias',presDespacho:'Despachar proposições',presPauta:'Ordem do Dia',presSessao:'Sessão plenária',plenario:'Sessão plenária',presAutografos:'Autógrafos e promulgação',presAtos:'Atos da Presidência',inicio:'Início',materias:'Matérias',sessoes:'Sessões e agenda',comissoes:'Comissões',expedientes:'Expedientes',protocolo:'Protocolo',editor:'Editor de documentos',mensagens:'Mensagens',avisos:'Notificações',ia:'LegislaIA',admin:'Administração',usuarios:'Vereadores, Presidente e usuários',_x:'Usuários e permissões',config:'Configurações',melhorias:'Sugestões e melhorias',transp:'Portal da Transparência',noticiasSite:'Notícias do site',acessos:'Áreas e acessos',finGeral:'Financeiro · Visão geral',finDotacoes:'Dotações orçamentárias',finEmpenhos:'Empenhos',finPagamentos:'Liquidação e pagamento',finContratos:'Contratos',finCredores:'Credores',finParametros:'Parâmetros financeiros'};
+const TITLES={ouvInicio:'Ouvidoria',ouvManif:'Manifestações',ouvEsic:'Pedidos de informação (e-SIC)',ouvPedEnviados:'Pedidos aos setores',ouvOficios:'Ofícios da Ouvidoria',ouvRelatorios:'Relatórios da Ouvidoria',ouvConfig:'Prazos da Ouvidoria',ouvPedidos:'Pedidos da Ouvidoria',tribuna:'Tribuna Livre',procPareceres:'Pareceres jurídicos',procMao:'Assinaturas à mão',relatorios:'Relatórios',linhaTempo:'Linha do tempo',siteVideos:'TV Câmara (YouTube)',livro:'Livro de leis',verLivro:'Livro de leis',oficios:'Ofícios e respostas da Prefeitura',ouvidoria:'Ouvidoria e e-SIC',relatorio:'Relatório mensal',calendario:'Calendário de publicações',pntp:'Nota de transparência (PNTP)',verRespostas:'Respostas da Prefeitura',pendencias:'Minhas pendências',prazos:'Prazos da tramitação',verInicio:'Painel do Vereador',verProposituras:'Minhas proposituras',verAssinar:'Para assinar',treinamento:'Ajuda e treinamento',usuariosProto:'Usuários para protocolos',finMaterias:'Acompanhar matérias',siteNoticias:'Matérias e notícias',siteFotos:'Fotos e destaques da capa',siteVereadores:'Vereadores e Mesa',siteMenus:'Menus do site',siteConfig:'Endereços e responsáveis',verComissoes:'Minhas comissões',verSessoes:'Sessões e pauta',verMaterias:'Acompanhar matérias',presDespacho:'Despachar proposições',presPauta:'Ordem do Dia',presSessao:'Sessão plenária',plenario:'Sessão plenária',presAutografos:'Autógrafos e promulgação',presAtos:'Atos da Presidência',inicio:'Início',materias:'Matérias',sessoes:'Sessões e agenda',comissoes:'Comissões',expedientes:'Expedientes',protocolo:'Protocolo',editor:'Editor de documentos',mensagens:'Mensagens',avisos:'Notificações',ia:'LegislaIA',admin:'Administração',usuarios:'Vereadores, Presidente e usuários',_x:'Usuários e permissões',config:'Configurações',melhorias:'Sugestões e melhorias',transp:'Portal da Transparência',noticiasSite:'Notícias do site',acessos:'Áreas e acessos',finGeral:'Financeiro · Visão geral',finDotacoes:'Dotações orçamentárias',finEmpenhos:'Empenhos',finPagamentos:'Liquidação e pagamento',finContratos:'Contratos',finCredores:'Credores',finParametros:'Parâmetros financeiros'};
 const ic=(n)=>window.lgv31Icon?lgv31Icon(n):'';
 function me(){try{return typeof usuarioAtual!=='undefined'?usuarioAtual:null}catch(e){return null}}
 function ini(n){return String(n||'?').split(' ').filter(Boolean).map(p=>p[0]).slice(0,2).join('').toUpperCase()}
@@ -3282,29 +3309,30 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-msg{color:#c5
 html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):hover,html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):focus-visible{border-color:#1f4e79!important;background:#fff!important}
 </style>
 
-<script src="../assets/transparencia-catalogo.js?v=202612041326"></script>
-<script src="lgt-publicacoes.js?v=202612041326"></script>
-<script src="lgok-confirmar.js?v=202612041326"></script>
-<script src="lgf-financeiro.js?v=202612041326"></script>
-<script src="lgs-assinatura.js?v=202612041326"></script>
-<script src="lgvr-vereador.js?v=202612041326"></script>
-<script src="lgcm-comissoes.js?v=202612041326"></script>
-<script src="lgcg-cargos.js?v=202612041326"></script>
-<script src="lgcad-cadastro.js?v=202612041326"></script>
-<script src="lgux-facil.js?v=202612041326"></script>
-<script src="../assets/leis-comum.js?v=202612041326"></script>
-<script src="../assets/tv.js?v=202612041326"></script>
-<script src="lgpl-plenario.js?v=202612041326"></script>
-<script src="lgfx-funcoes.js?v=202612041326"></script>
-<script src="lgav-avisos.js?v=202612041326"></script>
-<script src="../assets/qr.js?v=202612041326"></script>
-<script src="lgpr-protocolo.js?v=202612041326"></script>
-<script src="lgrl-relatorios.js?v=202612041326"></script>
-<script src="lglt-linha-tempo.js?v=202612041326"></script>
-<script src="lgct-conta.js?v=202612041326"></script>
-<script src="lgsg-seguranca.js?v=202612041326"></script>
-<script src="lgsc-site.js?v=202612041326"></script>
-<script src="lgtr-treinamento.js?v=202612041326"></script>
+<script src="../assets/transparencia-catalogo.js?v=202612041352"></script>
+<script src="lgt-publicacoes.js?v=202612041352"></script>
+<script src="lgok-confirmar.js?v=202612041352"></script>
+<script src="lgf-financeiro.js?v=202612041352"></script>
+<script src="lgs-assinatura.js?v=202612041352"></script>
+<script src="lgvr-vereador.js?v=202612041352"></script>
+<script src="lgcm-comissoes.js?v=202612041352"></script>
+<script src="lgcg-cargos.js?v=202612041352"></script>
+<script src="lgcad-cadastro.js?v=202612041352"></script>
+<script src="lgux-facil.js?v=202612041352"></script>
+<script src="../assets/leis-comum.js?v=202612041352"></script>
+<script src="../assets/tv.js?v=202612041352"></script>
+<script src="lgpl-plenario.js?v=202612041352"></script>
+<script src="lgfx-funcoes.js?v=202612041352"></script>
+<script src="lgou-ouvidoria.js?v=202612041352"></script>
+<script src="lgav-avisos.js?v=202612041352"></script>
+<script src="../assets/qr.js?v=202612041352"></script>
+<script src="lgpr-protocolo.js?v=202612041352"></script>
+<script src="lgrl-relatorios.js?v=202612041352"></script>
+<script src="lglt-linha-tempo.js?v=202612041352"></script>
+<script src="lgct-conta.js?v=202612041352"></script>
+<script src="lgsg-seguranca.js?v=202612041352"></script>
+<script src="lgsc-site.js?v=202612041352"></script>
+<script src="lgtr-treinamento.js?v=202612041352"></script>
 <script>/* botão verde "Fale com o desenvolvedor" */
 document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>{const S=window.LG_SYNC||{},e=S.eu||{};return{sistema:'camara',cliente:S.camaraNome||S.camara||'',nome:e.nome||''}},{lado:'esq'}));</script>
 </body></html>

@@ -85,7 +85,7 @@ PADRAO_CAMARA = {   # Câmaras (menu de setores)
     "msg_setor": "Certo: {setor}. Sua conversa já está com a equipe; aguarde, por favor. Se quiser, já pode escrever sua dúvida ou enviar documentos.",
     "msg_ouvidoria": "Você está na Ouvidoria da {municipio}. Sua manifestação recebeu o protocolo {protocolo}.\nEscreva aqui o que deseja registrar (pode enviar fotos e documentos). Só a equipe da Ouvidoria tem acesso a esta conversa.",
     "msg_fora": "Não entendi. Responda só com o número de uma das opções:\n{menu}",
-    "msg_fora_horario": "Nosso atendimento funciona de {dias}, das {inicio} às {fim}. Sua mensagem ficou registrada e será respondida no próximo horário de atendimento.",
+    "msg_fora_horario": "Nosso atendimento funciona {dias}, das {inicio} às {fim}. Sua mensagem ficou registrada e será respondida no próximo horário de atendimento.",
     "msg_encerrada": "Atendimento encerrado. Obrigado pelo contato! Se precisar de algo mais, é só mandar uma mensagem.",
 }
 
@@ -246,12 +246,25 @@ def _guardar(conv_id, camara, origem, texto, tipo="text", wa_id=None, autor=None
         return None
 
 
-def _novo_protocolo(camara, cfg):
-    ano = datetime.datetime.now(FUSO).year
-    k = f"seq_ouvidoria_{ano}"
-    cfg[k] = int(cfg.get(k, 0)) + 1
-    _gravar_config(camara, cfg)
-    return f"OUV-{ano}-{cfg[k]:05d}"
+def _novo_protocolo(camara, cfg, conv_id):
+    """A manifestação entra no Painel da Ouvidoria (lgo_v1) com o mesmo protocolo que o cidadão recebe."""
+    c = _db()
+    r = c.execute("SELECT * FROM wa_conversas WHERE id=?", (conv_id,)).fetchone()
+    msgs = [m["texto"] for m in c.execute("SELECT texto FROM wa_mensagens WHERE conversa=? AND origem='in' ORDER BY id", (conv_id,)).fetchall()]
+    texto = "\n".join(t for t in msgs if t and not re.fullmatch(r"\s*\d{1,2}\s*", t))[:4000]
+    try:
+        return lgapi.ouvidoria_registrar(camara, {
+            "canal": "whatsapp", "categoria": "Manifestação", "assunto": "Manifestação pelo WhatsApp",
+            "texto": texto or "(a pessoa ainda vai escrever a manifestação pelo WhatsApp)",
+            "nome": (r["nome"] if r else "") or "", "telefone": "+" + (r["tel"] if r else ""), "anonimo": False,
+            "whatsapp": {"conversa": conv_id, "numero": (r["numero"] if r else "") or ""}}, "whatsapp")
+    except Exception as e:   # sem o painel (ex.: banco da Câmara indisponível), numera aqui mesmo
+        print("whatsapp ouvidoria:", repr(e)[:200], flush=True)
+        ano = datetime.datetime.now(FUSO).year
+        k = f"seq_ouvidoria_{ano}"
+        cfg[k] = int(cfg.get(k, 0)) + 1
+        _gravar_config(camara, cfg)
+        return f"OUV-{ano}-W{cfg[k]:04d}"
 
 
 def _por_no_setor(camara, cfg, conv_id, setor):
@@ -263,7 +276,7 @@ def _por_no_setor(camara, cfg, conv_id, setor):
     r = c.execute("SELECT protocolo FROM wa_conversas WHERE id=?", (conv_id,)).fetchone()
     prot = None
     if s.get("sigiloso"):
-        prot = (r["protocolo"] if r else None) or _novo_protocolo(camara, cfg)
+        prot = (r["protocolo"] if r else None) or _novo_protocolo(camara, cfg, conv_id)
         c.execute("UPDATE wa_conversas SET setor=?, assunto=?, sigilosa=1, protocolo=? WHERE id=?", (s["id"], s["nome"], prot, conv_id))
     else:
         c.execute("UPDATE wa_conversas SET setor=?, assunto=? WHERE id=?", (s["id"], s["nome"], conv_id))
@@ -289,12 +302,12 @@ def _texto_horario(camara, cfg):
     if dias == [0, 1, 2, 3, 4, 5, 6]:
         dtxt = "todos os dias"
     elif dias == [0, 1, 2, 3, 4]:
-        dtxt = "segunda a sexta"
+        dtxt = "de segunda a sexta"
     elif dias == [0, 1, 2, 3, 4, 5]:
-        dtxt = "segunda a sábado"
+        dtxt = "de segunda a sábado"
     else:
         nomes = [DIAS_NOME[i] for i in dias if 0 <= i < 7]
-        dtxt = ", ".join(nomes[:-1]) + (" e " + nomes[-1] if len(nomes) > 1 else (nomes[0] if nomes else ""))
+        dtxt = "às " + ", ".join(nomes[:-1]) + (" e " + nomes[-1] if len(nomes) > 1 else (nomes[0] if nomes else ""))
     return _texto(camara, cfg, "msg_fora_horario", dias=dtxt, inicio=h.get("inicio", "08:00"), fim=h.get("fim", "17:00"))
 
 

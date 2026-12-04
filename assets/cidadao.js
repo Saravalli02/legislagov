@@ -42,7 +42,9 @@
   const OUV = 'lgo_v1';
   const ouv = () => { const d = lsj(OUV, {}) || {}; d.itens = Array.isArray(d.itens) ? d.itens : []; return d; };
   function novoProtocolo(canal) { const d = ouv(); const ano = new Date().getFullYear(); const pre = canal === 'esic' ? 'SIC' : 'OUV'; const n = d.itens.filter(i => i.protocolo.startsWith(`${pre}-${ano}-`)).length + 1; return `${pre}-${ano}-${String(n).padStart(4, '0')}`; }
-  function prazoTxt(i) { const dias = (i.canal === 'esic' ? 20 : 30) + (i.prorrogado ? (i.canal === 'esic' ? 10 : 30) : 0); const v = new Date(i.data); v.setDate(v.getDate() + dias); return dBR(v.toISOString()); }
+  function prazoTxt(i) { let dias = (i.canal === 'esic' ? 20 : 30) + (i.prorrogado ? (i.canal === 'esic' ? 10 : 30) : 0);
+    if (i.complementacao && i.complementacao.data) { const fimS = i.complementacao.respondida ? new Date(i.complementacao.respondida) : new Date(); dias += Math.max(0, Math.floor((fimS - new Date(i.complementacao.data)) / 864e5)); }
+    const v = new Date(i.data); v.setDate(v.getDate() + dias); return dBR(v.toISOString()); }
   let abaOuv = 'ouvidoria';
   function montarOuvidoria() {
     const app = document.getElementById('ouv-app'); if (!app) return;
@@ -79,8 +81,11 @@
   function consulta(prot) {
     const el = document.getElementById('ouv-res'); const i = ouv().itens.find(x => x.protocolo === prot);
     if (!i) { el.innerHTML = `<div class="aviso">Protocolo “${E(prot)}” não encontrado. Confira o número.</div>`; return; }
-    const st = i.status === 'respondido' ? 'Respondido' : i.status === 'prorrogado' ? 'Prazo prorrogado' : 'Em análise';
-    el.innerHTML = `<div class="ouv-cons"><div class="ouv-cons-cab"><b>${E(i.protocolo)}</b><span class="ouv-st ${i.status}">${st}</span></div><dl><dt>Tipo</dt><dd>${E(i.categoria)}</dd><dt>Registrado em</dt><dd>${dBR(i.data)}</dd><dt>Assunto</dt><dd>${E(i.assunto)}</dd>${i.status !== 'respondido' ? `<dt>Prazo</dt><dd>até ${prazoTxt(i)}${i.prorrogado ? ` — prorrogado: ${E(i.prorrogado.motivo)}` : ''}</dd>` : ''}</dl>
+    const st = { respondido: 'Respondido', arquivado: 'Arquivado', prorrogado: 'Prazo prorrogado', complementacao: 'Aguardando informações suas', encaminhada: 'Em análise (encaminhado)', analise: 'Em análise' }[i.status] || 'Recebido';
+    const fim = ['respondido', 'arquivado'].includes(i.status);
+    el.innerHTML = `<div class="ouv-cons"><div class="ouv-cons-cab"><b>${E(i.protocolo)}</b><span class="ouv-st ${i.status}">${st}</span></div><dl><dt>Tipo</dt><dd>${E(i.categoria)}</dd><dt>Registrado em</dt><dd>${dBR(i.data)}</dd>${i.assunto ? `<dt>Assunto</dt><dd>${E(i.assunto)}</dd>` : ''}${!fim ? `<dt>Prazo</dt><dd>até ${prazoTxt(i)}${i.prorrogado ? ` — prorrogado: ${E(i.prorrogado.motivo)}` : ''}</dd>` : ''}</dl>
+      ${i.complementacao && i.status === 'complementacao' ? `<h3>A Câmara precisa de mais informações</h3><p>${E(i.complementacao.texto).replace(/\n/g, '<br>')}</p><p class="nota">Responda até ${dBR(i.complementacao.prazo)} pelo mesmo canal em que você fez a manifestação, informando o protocolo. Sem resposta, a manifestação pode ser arquivada.</p>` : ''}
+      ${i.intermediaria && !fim ? `<h3>Andamento</h3><p>${E(i.intermediaria.texto).replace(/\n/g, '<br>')}</p><p class="nota">${dBR(i.intermediaria.data)}</p>` : ''}
       ${i.resposta ? `<h3>Resposta da Câmara</h3><p>${E(i.resposta.texto).replace(/\n/g, '<br>')}</p><p class="nota">${E(i.resposta.tipo || '')} · ${dBR(i.resposta.data)}</p>${i.canal === 'esic' && /Negado|inexistente/i.test(i.resposta.tipo || '') && !i.recurso ? `<button type="button" class="btn btn-claro" onclick="lgcRecurso('${E(i.protocolo)}')">Apresentar recurso</button>` : ''}${i.recurso ? `<p class="nota">Recurso apresentado em ${dBR(i.recurso.data)}.</p>` : ''}` : ''}</div>`;
   }
   window.lgcRecurso = function (prot) {
