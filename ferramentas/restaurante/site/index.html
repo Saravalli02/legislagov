@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v106">
+<meta name="lg-versao" content="lg-v107">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -3890,7 +3890,7 @@ async function impArquivos(files){files=[...files];if(!files.length)return;st.im
       st.imp.fontes.push(`${f.name}: ${n.length} produto(s)${r.motor==='ia'?' · leitura inteligente':r.motor==='ocr'?' · lido da foto':''}`)}
     catch(e){st.imp.fontes.push(`⚠️ ${f.name}: ${e.message}`)}}
   st.impBusy='';render(true)}
-async function impTexto(){const t=($('#impTxt')||{}).value||'';if(!t.trim())return toast('Cole o texto do cardápio.');st.imp=st.imp||{itens:[],fontes:[]};st.impBusy='Lendo o texto…';render(true);
+async function impTextoCardapio(){const t=($('#impTxt')||{}).value||'';if(!t.trim())return toast('Cole o texto do cardápio.');st.imp=st.imp||{itens:[],fontes:[]};st.impBusy='Lendo o texto…';render(true);
   const r=await lerTextoSrv(t,'texto');const n=r.itens.map(impNormal);st.imp.itens=st.imp.itens.concat(n);st.imp.fontes.push(`Texto colado: ${n.length} produto(s)`);st.impBusy='';render(true)}
 function impCampo(i,k,v){const x=st.imp.itens[i];if(!x)return;if(k==='preco')x.preco=Math.round(num(v)*100)/100;else if(k==='ok')x.ok=v;else x[k]=v}
 function impTodos(v){st.imp.itens.forEach(x=>{if(!x.dup||v===false)x.ok=v&&x.preco>0});render(true)}
@@ -3899,7 +3899,7 @@ function cartaoImportar(){const I=st.imp,its=I?I.itens:[],sel=its.filter(x=>x.ok
   <label class="imp-drop" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');impArquivos(event.dataTransfer.files)">
     <input type="file" multiple accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt,.md,.docx,.pdf,image/*" style="display:none" onchange="impArquivos(this.files);this.value=''">
     <span style="font-size:2.2rem">📄📷</span><b>Toque para escolher os arquivos</b><small>ou arraste aqui · pode mandar vários de uma vez (fotos de cada página, por exemplo)</small></label>
-  <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--mut)">ou cole o texto do cardápio</summary><textarea id="impTxt" rows="6" style="width:100%;margin-top:6px" placeholder="X-Tudo ........ 25,00&#10;X-Salada ...... 20,00&#10;Coca lata ...... 6,00"></textarea><button class="btn" style="margin-top:6px" onclick="impTexto()">Ler texto</button></details>
+  <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--mut)">ou cole o texto do cardápio</summary><textarea id="impTxt" rows="6" style="width:100%;margin-top:6px" placeholder="X-Tudo ........ 25,00&#10;X-Salada ...... 20,00&#10;Coca lata ...... 6,00"></textarea><button class="btn" style="margin-top:6px" onclick="impTextoCardapio()">Ler texto</button></details>
   ${st.impBusy?`<div class="imp-busy">⏳ ${esc(st.impBusy)}</div>`:''}
   ${I&&I.fontes.length?`<div class="imp-fontes">${I.fontes.map(f=>`<div>${esc(f)}</div>`).join('')}</div>`:''}</div>
   ${its.length?`<div class="card imp-full"><div class="row" style="align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Confira os produtos (${sel} de ${its.length} marcados)</h3>
