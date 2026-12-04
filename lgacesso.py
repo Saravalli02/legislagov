@@ -321,7 +321,10 @@ def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None,
     if tm:
         return tm
     cl = c.execute("SELECT nome FROM ct_clientes WHERE sistema='restaurante' AND id=?", (u["cliente"],)).fetchone()
-    barra = porta(c, "restaurante", "restaurante:" + u["id"], f"{u['nome']} ({u['usuario']}) · {cl['nome'] if cl else u['cliente']}", dev, ip, ua)
+    # app de celular (dono único, entra com PIN): o aparelho novo entra no lugar do aparelho usado há mais tempo,
+    # para o dono nunca ficar trancado do lado de fora (o PIN continua protegendo)
+    barra = porta(c, "restaurante", "restaurante:" + u["id"], f"{u['nome']} ({u['usuario']}) · {cl['nome'] if cl else u['cliente']}", dev, ip, ua,
+                  trocar_antigo=pin_cli is not None)
     if barra:
         return barra
     t = secrets.token_urlsafe(32)
@@ -520,8 +523,9 @@ def dev_valido(dev):
     return dev if re.fullmatch(r"[A-Za-z0-9_-]{16,64}", dev) else ""
 
 
-def porta(c, sistema, conta, rotulo, dev, ip, ua):
-    """Confere o aparelho no login. Devolve None se pode entrar, ou (código, resposta) se não pode."""
+def porta(c, sistema, conta, rotulo, dev, ip, ua, trocar_antigo=False):
+    """Confere o aparelho no login. Devolve None se pode entrar, ou (código, resposta) se não pode.
+    trocar_antigo: no limite, o aparelho novo entra e o usado há mais tempo sai (apps de dono único com PIN)."""
     _apdb(c)
     agora, dev = time.time(), dev_valido(dev)
     nome = nome_aparelho(ua)
@@ -539,8 +543,20 @@ def porta(c, sistema, conta, rotulo, dev, ip, ua):
         c.execute("UPDATE ct_aparelhos SET ultimo=?, ip=? WHERE sistema=? AND conta=? AND dev=?", (agora, ip, sistema, conta, dev))
     else:
         n = c.execute("SELECT COUNT(*) FROM ct_aparelhos WHERE sistema=? AND conta=? AND status='ok'", (sistema, conta)).fetchone()[0]
-        if n < LIMITE_APARELHOS and not r:
-            c.execute("INSERT INTO ct_aparelhos VALUES(?,?,?,?,?,?,?,?,?,'ok')", (sistema, conta, dev, rotulo, nome, ip, str(ua)[:300], agora, agora))
+        if trocar_antigo and n >= LIMITE_APARELHOS:
+            velho = c.execute("SELECT dev, nome FROM ct_aparelhos WHERE sistema=? AND conta=? AND status='ok' ORDER BY ultimo ASC LIMIT 1",
+                              (sistema, conta)).fetchone()
+            if velho:
+                c.execute("DELETE FROM ct_aparelhos WHERE sistema=? AND conta=? AND dev=?", (sistema, conta, velho["dev"]))
+                c.execute("INSERT INTO ct_acessos(sistema, conta, rotulo, dev, nome, ip, quando, resultado) VALUES(?,?,?,?,?,?,?,?)",
+                          (sistema, conta, rotulo, velho["dev"], velho["nome"], ip, agora, "saiu (trocado por um aparelho novo do dono)"))
+                n -= 1
+        if n < LIMITE_APARELHOS and (not r or trocar_antigo):
+            if r:   # estava esperando liberação (app de dono único): libera
+                c.execute("UPDATE ct_aparelhos SET status='ok', ultimo=?, ip=?, ua=?, nome=?, rotulo=? WHERE sistema=? AND conta=? AND dev=?",
+                          (agora, ip, str(ua)[:300], nome, rotulo, sistema, conta, dev))
+            else:
+                c.execute("INSERT INTO ct_aparelhos VALUES(?,?,?,?,?,?,?,?,?,'ok')", (sistema, conta, dev, rotulo, nome, ip, str(ua)[:300], agora, agora))
             res = f"entrou (aparelho novo liberado, {n + 1} de {LIMITE_APARELHOS})"
         else:
             if r:
