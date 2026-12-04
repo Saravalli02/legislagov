@@ -37,6 +37,7 @@ def _db():
             c.execute("INSERT OR REPLACE INTO ct_config VALUES('gastos_iniciais', '1')")
             c.execute("INSERT OR IGNORE INTO ct_config VALUES('dolar', '5.55')")
         _ajustes(c)
+        _gasto_creative(c)
         _pronto["ok"] = True
     return c
 
@@ -62,6 +63,19 @@ def _ajustes(c):
     mudar("g-dominio-gr", dict(dom, obs="R$ 40 por ano. Sem lembrete: renova no Registro.br."),
           padrao=dict(dom, nome="Domínio grsoftware.com.br", venc=""))
     c.execute("INSERT OR REPLACE INTO ct_config VALUES('ajuste_20261202', '1')")
+
+
+def _gasto_creative(c):
+    """03/12/2026: Ricardo comprou créditos do Creative Claw (narração dos vídeos de divulgação), R$ 58, já pago."""
+    if c.execute("SELECT 1 FROM ct_config WHERE chave='gasto_creative_20261203'").fetchone():
+        return
+    g = {"id": "g-creative-claw", "nome": "Créditos Creative Claw (vídeos de divulgação)", "categoria": "Marketing", "fornecedor": "Creative Claw",
+         "valor": 58.0, "moeda": "BRL", "period": "unico", "venc": "", "pagamento": "Cartão de crédito",
+         "obs": "Pacote de 1.000 créditos (US$ 10) comprado em 03/12/2026 para a narração dos vídeos. Créditos não vencem.", "semAviso": True}
+    c.execute("INSERT OR IGNORE INTO ct_gastos(id, dados, criado) VALUES(?,?,?)", (g["id"], json.dumps(g, ensure_ascii=False), time.time()))
+    p = {"nome": g["nome"], "valor": 58.0, "moeda": "BRL", "data": "2026-12-03", "obs": "Pacote de 1.000 créditos", "por": "Ricardo", "venc": ""}
+    c.execute("INSERT INTO ct_pagamentos(id, gasto, dados, criado) VALUES(?,?,?,?)", ("p-creative-20261203", g["id"], json.dumps(p, ensure_ascii=False), time.time()))
+    c.execute("INSERT OR REPLACE INTO ct_config VALUES('gasto_creative_20261203', '1')")
 
 
 # ------------------------------------------------------------------ gastos
