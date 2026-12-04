@@ -121,5 +121,6 @@ function painel(){const cs=P.cursos,c=cs.find(x=>x.sistema===cur);
     try{const d=await api('ativar',{email:P.email,codigo:$('#mc').value,senha:$('#ms').value});ls.set('gr-aulas-sess',d.token);await abrir()}catch(er){m.className='msg err';m.textContent=er.message}}}
 (ls.get('gr-aulas-sess')?abrir():entrada(new URLSearchParams(location.search).has('primeiro')?'primeiro':'entrar'));
 </script>
+<script src="https://grsoftware.com.br/lgseg.js" defer></script>
 </body>
 </html>

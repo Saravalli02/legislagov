@@ -156,3 +156,30 @@ textarea.lgs-in{min-height:110px;resize:vertical}
   window.LGSEG = { extra: {}, trata, termos, captcha, fale, botao, fechar, limpar() { LGSEG.extra = {} } };
   document.dispatchEvent(new Event('lgseg-pronto'));
 })();
+
+/* "Siga a GR Software" (Instagram, Facebook e site) embaixo das telas de entrada de todos os sistemas — 04/12/2026 */
+(function () {
+  if (window.__grSiga) return; window.__grSiga = 1;
+  if (/^central\./.test(location.hostname)) return;
+  const IG = '<svg width="15" height="15" viewBox="0 0 64 64" style="vertical-align:-3px"><defs><linearGradient id="grsg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".65" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#grsg)"/><rect x="14" y="14" width="36" height="36" rx="11" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="8.5" fill="none" stroke="#fff" stroke-width="5"/><circle cx="43.5" cy="20.5" r="3" fill="#fff"/></svg>';
+  const FB = '<svg width="15" height="15" viewBox="0 0 64 64" style="vertical-align:-3px"><rect width="64" height="64" rx="16" fill="#1877f2"/><path d="M36 54V36h6l1-7h-7v-4c0-2 1-4 4-4h3v-6c-1 0-3-.3-5.5-.3-5.5 0-8.5 3.3-8.5 9v5.3h-6v7h6v18z" fill="#fff"/></svg>';
+  const WEB = '<svg width="15" height="15" viewBox="0 0 64 64" style="vertical-align:-3px"><rect width="64" height="64" rx="16" fill="#7c3aed"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="4"/><ellipse cx="32" cy="32" rx="7.5" ry="17" fill="none" stroke="#fff" stroke-width="4"/><path d="M15 32h34M18 23h28M18 41h28" stroke="#fff" stroke-width="3.5"/></svg>';
+  const A = 'target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:none;white-space:nowrap;margin:0 5px"';
+  const HTML = 'Siga a GR Software:<br><a ' + A + ' href="https://www.instagram.com/grsoftwarebr/">' + IG + ' @grsoftwarebr</a><a ' + A + ' href="https://www.facebook.com/profile.php?id=61597049309067">' + FB + ' Facebook</a><a ' + A + ' href="https://grsoftware.com.br/">' + WEB + ' grsoftware.com.br</a>';
+  function bloco() { const d = document.createElement('div'); d.className = 'gr-siga'; d.style.cssText = 'margin:16px auto 4px;text-align:center;font:500 12.5px/2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:.88;max-width:420px'; d.innerHTML = HTML; return d }
+  function poe() {
+    document.querySelectorAll('input[type=password][autocomplete="current-password"]').forEach(function (i) {
+      const f = i.closest('form'); if (!f || f.dataset.grSiga) return; f.dataset.grSiga = 1;
+      const alvo = f.nextElementSibling && f.nextElementSibling.classList && f.nextElementSibling.classList.contains('gr-siga') ? null : f;
+      if (alvo) alvo.insertAdjacentElement('afterend', bloco());
+    });
+    document.querySelectorAll('#lgLogin .lgl-rod').forEach(function (p) {
+      if (p.dataset.grSiga || /Carregando/.test(p.textContent)) return; p.dataset.grSiga = 1;
+      const sib = p.parentNode && p.parentNode.querySelector('.gr-siga'); if (sib) return;
+      p.insertAdjacentElement('beforebegin', bloco());
+    });
+  }
+  let t = 0; const agenda = () => { if (t) return; t = setTimeout(() => { t = 0; poe() }, 120) };
+  const ini = () => { poe(); new MutationObserver(agenda).observe(document.body, { childList: true, subtree: true }) };
+  if (document.body) ini(); else document.addEventListener('DOMContentLoaded', ini);
+})();
