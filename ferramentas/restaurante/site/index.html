@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v110">
+<meta name="lg-versao" content="lg-v111">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
@@ -1153,6 +1153,7 @@ body.gmode.gcoz .gtop{position:sticky;top:0;z-index:5}
   <div class="hdr-r">
     <button class="sino" id="sino" onclick="abrirAvisos()" title="Avisos de estoque" aria-label="Avisos de estoque"><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="badge" class="badge hidden">0</span></button>
     <button class="sino atu-bt" id="atuBt" onclick="atualizarApp()" title="Atualizar o sistema para a versão mais nova" aria-label="Atualizar o sistema"><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20.5V16h-4.5"/></svg><span class="atu-tx">Atualizar</span><i class="atu-dot" hidden></i></button>
+    <button class="sino gr-olho" id="olhoBt" onclick="window.LGOLHO&&LGOLHO.alternar()" title="Esconder os valores (R$ •••••)" aria-label="Esconder os valores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="sino tema-bt" id="temaBt" onclick="trocarTema()" title="Claro ou escuro" aria-label="Trocar entre claro e escuro"><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <div class="pill" id="status"></div>
     <button class="sair-bt" id="sairBt" onclick="pedirSair()" title="Sair do sistema" aria-label="Sair do sistema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Sair</span></button>
@@ -1628,6 +1629,7 @@ function render(force){try{marcaTopo()}catch(e){}document.body.classList.toggle(
   if(view==='whats'&&$('#waApp')&&!WA.redesenhar){waAtualizar();ajustarTela();return}
   if(!force&&digitando()){pendente=true;return}
   pendente=false;
+  {const fin=['relatorios','movimento','historico','clientes'].includes(view);['#view','#modal'].forEach(q=>{const e=$(q);if(e)e.toggleAttribute('data-ocultavel',fin)})}
   syncPags();if(view==='clientes'&&!usaCli())view=ACG?'pdv':'mesas';
   const V={whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,agenda:vAgenda,cozinha:()=>vCozinha(false)}[view];
   $('#view').innerHTML=V();lgEnfeitar($('#view'));if(view==='whats'){WA.redesenhar=0;waDepois()}

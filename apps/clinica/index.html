@@ -84,6 +84,7 @@ table.t td{padding:10px 8px;border-bottom:1px solid var(--line)}table.t tr.cl{cu
 @media print{body *{visibility:hidden}#printA,#printA *{visibility:visible}#printA{position:absolute;left:0;top:0;width:100%}}
 #printA{display:none}@media print{#printA{display:block}}
 .doc{font:14px/1.6 Georgia,serif;padding:30px 40px;color:#000}.doc h2{text-align:center;letter-spacing:.1em}.doc .ass{margin-top:80px;text-align:center}.doc .ass hr{width:260px;margin:0 auto 4px}
+.olho-bt{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line,#e5e7eb);background:transparent;color:inherit;margin-right:10px;flex:none}
 </style>
 <style>@media (min-width:901px){html.grl-on #login{grid-template-columns:1fr;padding-right:var(--grl-w)}html.grl-on #login .l{display:none}}</style>
 <script src="/_gr/gr-login.js?v=2"></script>
@@ -95,6 +96,7 @@ table.t td{padding:10px 8px;border-bottom:1px solid var(--line)}table.t tr.cl{cu
   <aside class="side" id="side"></aside>
   <div><div id="faixa"></div><header class="top"><button class="menu-bt" onclick="$('#side').classList.toggle('on')">☰</button>
     <div class="busca"><input id="bq" placeholder="Buscar paciente…" autocomplete="off" oninput="buscaTopo()"><div class="res" id="bres"></div></div>
+    <button class="gr-olho olho-bt" onclick="window.LGOLHO&&LGOLHO.alternar()" title="Esconder os valores (R$ •••••)" aria-label="Esconder os valores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <div class="eu"><span id="euNome"></span><div class="av" id="euAv"></div></div></header>
   <main id="view"></main></div>
 </div>
@@ -164,6 +166,7 @@ function menu(){$('#side').innerHTML=`<div class="marca">${LOGO}<div><b>${esc(cf
   MENU.filter(m=>!m[3]||pode(m[3])).map(([k,i,n])=>`<button class="m ${view===k||(k==='pacientes'&&view==='paciente')?'on':''}" onclick="ir('${k}')"><i>${i}</i>${n}</button>`).join('')+
   `<div class="rodape">${esc(SESS.nome)} · ${PERFIS[SESS.perfil]||''}<br><a href="#" onclick="sair();return false">Sair</a></div>`}
 function render(){if(!SESS)return;menu();const V={inicio:vInicio,agenda:vAgenda,pacientes:vPacientes,paciente:vPaciente,financeiro:vFin,cadastros:vCad,relatorios:vRel,ajustes:vAjustes};
+  $('#view').toggleAttribute('data-ocultavel',['inicio','financeiro','relatorios','paciente'].includes(view)||!V[view]);
   try{$('#view').innerHTML=(V[view]||vInicio)()}catch(e){console.error(e);$('#view').innerHTML='<div class="card">Erro ao mostrar esta tela: '+esc(e.message)+'</div>'}if(view==='agenda')setTimeout(rolarAgora,20)}
 function buscaTopo(){const q=N($('#bq').value);const r=$('#bres');if(!q){r.innerHTML='';return}
   r.innerHTML=L('pacientes').filter(p=>N(p.nome).includes(q)||soDig(p.telefone).includes(soDig(q))&&soDig(q).length>3||(p.cpf&&soDig(p.cpf).startsWith(soDig(q))&&soDig(q).length>3)).slice(0,7)

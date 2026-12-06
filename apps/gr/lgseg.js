@@ -183,3 +183,71 @@ textarea.lgs-in{min-height:110px;resize:vertical}
   const ini = () => { poe(); new MutationObserver(agenda).observe(document.body, { childList: true, subtree: true }) };
   if (document.body) ini(); else document.addEventListener('DOMContentLoaded', ini);
 })();
+
+/* 👁 Esconder valores (R$ •••••) nas telas de dinheiro de todos os sistemas — 06/12/2026
+   Uso no sistema: marcar a área com data-ocultavel (ex.: <main id="view" data-ocultavel>) e pôr o botão
+   <button class="gr-olho" onclick="LGOLHO.alternar()"></button>. Dentro de [data-mostrar] nada é escondido.
+   A escolha fica guardada no aparelho (localStorage "gr-ocultar-valores"). Impressões e campos de digitar não mudam. */
+window.LGOLHO = window.LGOLHO || (function () {
+  const K = 'gr-ocultar-valores', MASC = 'R$ •••••';
+  let on = false; try { on = localStorage.getItem(K) === '1' } catch (e) {}
+  const RE = /(?:[−-]\s?)?R\$[\s ]?[−-]?[\s ]?\d[\d.]*(?:,\d+)?(?:[\s ]?(?:mil|mi)\b)?/g;
+  const PULA = /^(INPUT|TEXTAREA|SELECT|OPTION|SCRIPT|STYLE|NOSCRIPT)$/;
+  const OLHO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const FECH = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.5 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  let mexendo = false, tmr = 0;
+  function estilo() {
+    if (document.getElementById('gr-olho-css')) return;
+    const s = document.createElement('style'); s.id = 'gr-olho-css';
+    s.textContent = '.gr-v{white-space:nowrap}html.gr-ocultando .gr-v{letter-spacing:.06em;opacity:.85}.gr-olho{cursor:pointer}.gr-olho[aria-pressed="true"]{color:#f59e0b!important}';
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function embrulha(raiz) {
+    const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const p = n.parentNode; if (!p || !n.nodeValue || n.nodeValue.indexOf('R$') < 0) return NodeFilter.FILTER_REJECT;
+        if (PULA.test(p.nodeName) || p.closest('.gr-v,[data-mostrar],[contenteditable="true"]')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const lista = []; let n; while ((n = w.nextNode())) lista.push(n);
+    lista.forEach(t => {
+      const p = t.parentNode;
+      if (p.namespaceURI === 'http://www.w3.org/2000/svg') {        // texto de gráfico (svg): troca o texto todo
+        if (!p.hasAttribute('data-gr-orig')) p.setAttribute('data-gr-orig', p.textContent);
+        p.classList.add('gr-vs'); return;
+      }
+      const txt = t.nodeValue; RE.lastIndex = 0; if (!RE.test(txt)) return; RE.lastIndex = 0;
+      const fr = document.createDocumentFragment(); let i = 0, m;
+      while ((m = RE.exec(txt))) {
+        if (m.index > i) fr.appendChild(document.createTextNode(txt.slice(i, m.index)));
+        const sp = document.createElement('span'); sp.className = 'gr-v'; sp.dataset.v = m[0]; sp.textContent = m[0]; fr.appendChild(sp); i = m.index + m[0].length;
+      }
+      if (i < txt.length) fr.appendChild(document.createTextNode(txt.slice(i)));
+      p.replaceChild(fr, t);
+    });
+  }
+  function aplicar() {
+    mexendo = true;
+    try {
+      estilo();
+      document.documentElement.classList.toggle('gr-ocultando', on);
+      if (on) document.querySelectorAll('[data-ocultavel]').forEach(embrulha);
+      document.querySelectorAll('.gr-v').forEach(s => { const v = on && s.closest('[data-ocultavel]') ? MASC : s.dataset.v; if (s.textContent !== v) s.textContent = v });
+      document.querySelectorAll('.gr-vs').forEach(s => { const o = s.getAttribute('data-gr-orig'), v = on && s.closest('[data-ocultavel]') ? MASC : o; if (s.textContent !== v) s.textContent = v });
+      document.querySelectorAll('.gr-olho').forEach(b => {
+        const h = on ? FECH : OLHO; if (b.dataset.olho !== (on ? '1' : '0')) { b.innerHTML = h; b.dataset.olho = on ? '1' : '0' }
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.title = on ? 'Mostrar os valores' : 'Esconder os valores (R$ •••••)'; b.setAttribute('aria-label', b.title);
+      });
+    } finally { setTimeout(() => { mexendo = false }, 0) }
+  }
+  function alternar() { on = !on; try { localStorage.setItem(K, on ? '1' : '0') } catch (e) {} aplicar() }
+  const ini = () => {
+    aplicar();
+    new MutationObserver(() => { if (mexendo || tmr) return; tmr = setTimeout(() => { tmr = 0; aplicar() }, 40) })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  if (document.body) ini(); else document.addEventListener('DOMContentLoaded', ini);
+  return { alternar, aplicar, ligado: () => on };
+})();
