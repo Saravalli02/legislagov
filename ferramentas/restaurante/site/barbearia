@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v109">
+<meta name="lg-versao" content="lg-v110">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/barbearia-180.png">
@@ -105,6 +105,7 @@ td.n,th.n{text-align:right}
 .pags button{background:#f0ece4;padding:18px 6px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:6px;border:3px solid transparent}
 .pags button i{font-style:normal;font-size:2rem}
 .pags button.act{border-color:var(--pri);background:#e3eef7}
+.divp{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}.divr{display:flex;gap:8px;margin-top:8px;align-items:center}.divr select{flex:1 1 40%;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:1rem;background:var(--card,#fff);color:inherit}.divr select[title]{flex:0 0 74px}.divr input{flex:1 1 40%;min-width:0;font-size:1.15rem;font-weight:700;text-align:right;padding:10px;border-radius:10px}.divr .btn{flex:0 0 auto;padding:8px 12px}.divz{margin:10px 0 4px;font-size:1.05rem}
 .totalBig{font-size:2.3rem;font-weight:900;text-align:center;color:var(--pri);margin:6px 0}
 .cupom{font-family:"Courier New",monospace;background:#fffef8;border:1px dashed #bbb;padding:14px;font-size:.85rem;white-space:normal}
 .cupom h4{text-align:center;margin:0 0 4px}.cupom .c{text-align:center}
@@ -1254,6 +1255,36 @@ function trocarCat(c,on){const l=catsEscolhidas().filter(x=>x!==c);if(on)l.push(
   mutate('config','geral',x=>({...(x||{}),categorias:TODAS_CATS.filter(y=>l.includes(y))}))}
 const PAGS=ACG?[['Dinheiro','💵'],['Pix','💠'],['Débito','💳'],['Crédito','💳'],...(window.LG_BARB?[]:[['Ticket','🎫']]),['Conta do cliente','📒']]:[['Dinheiro','💵'],['Pix','💠'],['Débito','💳'],['Crédito','💳']];
 const PAGK=ACG?{Dinheiro:'1',Pix:'2','Débito':'3','Crédito':'4',Ticket:'5','Conta do cliente':'6'}:{Dinheiro:'M',Pix:'P','Débito':'D','Crédito':'C'};
+/* ---------- pagar com mais de uma forma (ex.: R$ 100 em dinheiro + R$ 100 no débito) — 06/12/2026 ---------- */
+const DIV='Mais de uma forma',DIVK=ACG?'7':'V';
+const pagsV=v=>Array.isArray(v&&v.pags)&&v.pags.length?v.pags:[{forma:(v&&v.pagamento)||'Sem forma',valor:+(v&&v.total)||0,...(v&&v.parcelas>1?{parcelas:v.parcelas}:{}),...(v&&v.taxa!=null?{taxa:v.taxa,taxaPct:v.taxaPct}:{})}];
+const formasDiv=()=>PAGS.map(x=>x[0]).filter(f=>f!==CONTA_F);
+const CONTA_F='Conta do cliente';
+function divIni(){if(!Array.isArray(st.div)||!st.div.length)st.div=[{f:'Dinheiro',v:''},{f:'Débito',v:''}]}
+function divCalc(tot){divIni();const L=st.div.map(r=>({...r,n:num(r.v)||0}));let soma=L.reduce((a,r)=>a+r.n,0);
+  const vazios=L.filter(r=>!(r.n>0));if(vazios.length===1&&soma<tot)vazios[0].auto=r2(tot-soma);
+  soma=L.reduce((a,r)=>a+(r.n>0?r.n:(r.auto||0)),0);const din=L.filter(r=>r.f==='Dinheiro').reduce((a,r)=>a+(r.n>0?r.n:(r.auto||0)),0);
+  const exc=r2(soma-tot),troco=exc>0.004&&din>=exc?exc:0,falta=r2(tot-soma);return {L,soma:r2(soma),falta:falta>0.004?falta:0,troco,erroExc:exc>0.004&&!troco}}
+function divResumo(tot){const c=divCalc(tot);return c.falta?`Falta lançar: <b class="prej">${brl(c.falta)}</b>`:c.erroExc?`<span class="prej">A soma passou ${brl(c.soma-tot)} do total.</span> Só dá troco do dinheiro.`:c.troco?`✅ Fechou · Troco: <b>${brl(c.troco)}</b>`:`✅ Fechou certinho: <b>${brl(c.soma)}</b>`}
+function divTela(tot,re){divIni();const c=divCalc(tot),fs=formasDiv(),M=maxParc();
+  return `<div class="divp"><b>Pagar com mais de uma forma</b>
+  ${c.L.map((r,k)=>`<div class="divr"><select onchange="st.div[${k}].f=this.value;${re}">${fs.map(f=>`<option ${f===r.f?'selected':''}>${esc(f)}</option>`).join('')}</select>
+    <input inputmode="decimal" placeholder="${r.auto?'resto: '+String(r.auto.toFixed(2)).replace('.',','):'0,00'}" value="${esc(r.v||'')}" oninput="st.div[${k}].v=this.value;const z=$('#divz');if(z)z.innerHTML=divResumo(${tot})" onchange="${re}">
+    ${r.f==='Crédito'&&M>1?`<select title="Parcelas" onchange="st.div[${k}].p=+this.value;${re}">${Array.from({length:M},(_,i)=>i+1).map(x=>`<option value="${x}" ${x===(+r.p||1)?'selected':''}>${x}x</option>`).join('')}</select>`:''}
+    ${st.div.length>2?`<button type="button" class="btn" title="Tirar" onclick="st.div.splice(${k},1);${re}">✕</button>`:''}</div>`).join('')}
+  ${st.div.length<4?`<button type="button" class="btn" style="margin-top:6px" onclick="st.div.push({f:'Pix',v:''});${re}">＋ Outra forma</button>`:''}
+  <div class="divz" id="divz">${divResumo(tot)}</div><small style="color:var(--mut)">Deixe o último valor em branco que ele completa sozinho.</small></div>`}
+/* monta os pagamentos da venda dividida (valida); devolve null e avisa se não fechou */
+function divMonta(tot){const c=divCalc(tot);
+  if(c.falta){toast('Falta lançar '+brl(c.falta)+' nas formas de pagamento.');return null}
+  if(c.erroExc){toast('A soma das formas passou do total. Só o dinheiro pode ter troco.');return null}
+  const ps=c.L.map(r=>({forma:r.f,valor:r.n>0?r.n:(r.auto||0),p:r.f==='Crédito'?Math.max(1,+r.p||1):1})).filter(x=>x.valor>0);
+  if(ps.length<2){toast('Coloque o valor de pelo menos duas formas (ou escolha uma forma só).');return null}
+  let troco=c.troco,recebido=0;const pags=ps.map(x=>{let valor=x.valor;if(x.forma==='Dinheiro'&&troco>0){recebido+=valor;const t=Math.min(troco,valor);valor=r2(valor-t);troco=r2(troco-t)}else if(x.forma==='Dinheiro')recebido+=valor;
+    const pct=taxaPct(x.forma,x.p);return {forma:x.forma,valor:r2(valor),...(x.p>1?{parcelas:x.p}:{}),...(pct>0&&valor>0?{taxaPct:pct,taxa:r2(valor*pct/100)}:{})}}).filter(x=>x.valor>0);
+  const junta={};pags.forEach(x=>{const k=x.forma+(x.parcelas>1?'|'+x.parcelas:'');if(junta[k]){junta[k].valor=r2(junta[k].valor+x.valor);if(x.taxa)junta[k].taxa=r2((junta[k].taxa||0)+x.taxa)}else junta[k]={...x}});
+  const lista=Object.values(junta),taxa=r2(lista.reduce((a,x)=>a+(x.taxa||0),0));
+  return {pagamento:lista.map(x=>x.forma).filter((f,i,a)=>a.indexOf(f)===i).join(' + '),pags:lista,...(taxa>0?{taxa,taxaPct:tot>0?Math.round(taxa/tot*10000)/100:0}:{}),...(c.troco?{recebido:r2(recebido),troco:c.troco}:{})}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
 function erro(e){console.error(e);const c=e&&e.code;
   if(c==='quota_exceeded')toast('⚠️ Espaço de armazenamento cheio. Apague registros antigos.');
@@ -1851,7 +1882,7 @@ function fmtDoc(x){const d=soDig(x);
   return d.slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')}
 const docValido=x=>{const d=soDig(x);return d.length===11?validaCPF(d):d.length===14?validaCNPJ(d):false};
 const tipoDoc=x=>soDig(x).length===14?'CNPJ':'CPF';
-function fecharVenda(){st.parc=1;st.pag=null;st.receb=0;st.cpf='';st.nota=false;st.semServ=false;modalVenda()}
+function fecharVenda(){st.div=null;st.parc=1;st.pag=null;st.receb=0;st.cpf='';st.nota=false;st.semServ=false;modalVenda()}
 function msgDoc(d){return d.length===11||d.length===14?(docValido(d)?`✅ ${tipoDoc(d)} válido`:`❌ ${tipoDoc(d)} inválido`):''}
 function cpfInput(el){el.value=fmtDoc(el.value);st.cpf=el.value;
   const d=soDig(st.cpf);if(d.length&&!st.nota){st.nota=true;$('#fnota').checked=true}
@@ -1870,8 +1901,8 @@ function modalVenda(){
   <button class="btn" style="width:100%;margin-bottom:12px" onclick="imprimirConta('modalVenda()')">🖨️ Imprimir resumo p/ o cliente conferir <kbd class="k">F10</kbd></button>
   ${ACG&&curMesa===BAL?blocoDescVenda():''}
   <b>Forma de pagamento</b>
-  <div class="pags">${PAGS.map(([p,i])=>`<button class="${st.pag===p?'act':''}" onclick="st.pag='${p}';modalVenda()"><i>${i}</i>${p}<kbd class="k">${PAGK[p]}</kbd></button>`).join('')}</div>
-  ${st.pag==='Dinheiro'?blocoTroco(tot):''}${blocoParc(tot,'modalVenda()')}${usaCli()?blocoContaModal(tot):''}
+  <div class="pags">${PAGS.map(([p,i])=>`<button class="${st.pag===p?'act':''}" onclick="st.pag='${p}';modalVenda()"><i>${i}</i>${p}<kbd class="k">${PAGK[p]}</kbd></button>`).join('')}<button class="${st.pag===DIV?'act':''}" onclick="st.pag=DIV;modalVenda();setTimeout(()=>{const i=document.querySelector('.divr input');if(i&&!i.value)i.focus()},60)"><i>🔀</i>${DIV}<kbd class="k">${DIVK}</kbd></button></div>
+  ${st.pag===DIV?divTela(tot,'modalVenda()'):''}${st.pag==='Dinheiro'?blocoTroco(tot):''}${blocoParc(tot,'modalVenda()')}${usaCli()&&st.pag!==DIV?blocoContaModal(tot):''}
   ${blocoCPF()}
   <button class="btn ok big" ${st.pag&&!(usaCli()&&contaBloqueada(tot))?'':'disabled'} onclick="finalizar()">✅ Pagamento aprovado — Finalizar <kbd class="k">F8</kbd></button>
   <div class="row" style="margin-top:10px"><button class="btn" style="flex:1" onclick="fecharModal()">Voltar <kbd class="k">Esc</kbd></button></div>`,'venda');
@@ -1921,7 +1952,7 @@ async function receberParte(){const n=curMesa,pag=st.ppPag,sel=ppItens();if(!sel
   ${fim?'':`<button class="btn acc" style="flex:1" onclick="fecharModal();pagarParte()">✂️ Próxima pessoa</button>`}<button class="btn pri" style="flex:1" onclick="fecharModal()">OK</button></div>`);
   alertaEstoque(Object.keys(baixa),'Estoque baixo após a venda!')}
 /* fecha a comanda: usado pelo caixa e pelo app do garçom */
-async function fecharComanda(n,{pag,cpf,nota,por}){
+async function fecharComanda(n,{pag,cpf,nota,por,div}){
   if(!movAberto()){toast('O movimento do dia está fechado no caixa.');return null}
   const m=clone(mesa(n)),its=m.itens||[];if(!its.length||!pag)return null;
   cpf=soDig(cpf);if(cpf.length&&!docValido(cpf)){toast('❌ CPF/CNPJ inválido. Corrija ou apague o campo.');return null}
@@ -1933,7 +1964,8 @@ async function fecharComanda(n,{pag,cpf,nota,por}){
     cpf:cpf?fmtDoc(cpf):'',nota:nota?{status:'pendente'}:null,garcom:m.garcom||'',fechadoPor:por||'Caixa',
     cliente:isDel(n)?{nome:m.cliente,fone:m.fone,endereco:m.endereco,tipo:m.tipo}:null,
     ...(m.cliId&&S.clientes[m.cliId]?{cliId:m.cliId,cliNome:S.clientes[m.cliId].nome}:{}),
-    ...(pag==='Dinheiro'&&n===curMesa&&st.receb>0?{recebido:st.receb,troco:Math.max(0,Math.round((st.receb-total)*100)/100)}:{}),...vendaParc(pag,total,n===curMesa)};
+    ...(pag==='Dinheiro'&&n===curMesa&&st.receb>0?{recebido:st.receb,troco:Math.max(0,Math.round((st.receb-total)*100)/100)}:{}),...(div?{}:vendaParc(pag,total,n===curMesa))};
+  if(div){const d=pag===DIV&&n===curMesa?divMonta(total):div;if(!d)return null;Object.assign(v,d)}
   put('vendas',v.id,v);
   const baixa={};its.forEach(i=>baixa[i.pid]=(baixa[i.pid]||0)+i.qtd);
   for(const pid in baixa)if(S.produtos[pid]&&controla(S.produtos[pid]))
@@ -1944,7 +1976,8 @@ async function finalizar(){
   const n=curMesa;if(!st.pag)return;
   if(usaCli()&&contaBloqueada(totComServ(n)))return toast(cliDoCaixa()?'Crédito insuficiente do cliente. Aumente o limite ou escolha outra forma.':'Escolha o cliente para vender na conta.');
   if(st.pag==='Dinheiro'&&st.receb>0&&st.receb+0.001<totComServ(n))return toast('O valor recebido é menor que o total. Confira o dinheiro ou apague o campo.');
-  const v=await fecharComanda(n,{pag:st.pag,cpf:st.cpf,nota:st.nota});if(!v)return;
+  let div=null;if(st.pag===DIV){div=divMonta(totComServ(n));if(!div)return}
+  const v=await fecharComanda(n,{pag:st.pag,cpf:st.cpf,nota:st.nota,div});if(!v)return;st.div=null;
   if(!ACG&&n===BAL&&cozinhaOn()&&(v.itens||[]).some(vaiCozinha)){await mutate('estado','atual',e=>({...(e||{}),seq:((e&&e.seq)||0)+1}));ticketCozinha('v-'+v.id,{num:(S.estado&&S.estado.seq)||'',rotulo:'Balcão',mesa:BAL,origem:'balcao',por:'Caixa',itens:v.itens})}
   const baixados=Object.keys(v._baixa).map(pid=>{const p=S.produtos[pid];return p&&controla(p)?`${ehKg(p)?kg3(v._baixa[pid])+' kg':v._baixa[pid]+'x'} ${esc(nomeP(p))} → ficou ${ehKg(p)?kg3(p.estoque)+' kg':p.estoque}`:null}).filter(Boolean);
   if(isDel(n))st.aba='delivery';
@@ -1982,7 +2015,7 @@ function marcarNota(id){const numero=$('#nnum').value.trim();mutate('vendas',id,
 function tabelaItens(its){return `<table><tr><th>Qtd</th><th>Item</th><th class="n">Valor</th></tr>${(its||[]).map(i=>`<tr><td>${fq(i)}</td><td>${esc(i.nome)}<br><small>${brl(i.preco)} ${i.un==='kg'?'o kg':'un.'}</small></td><td class="n">${brl(vIt(i))}</td></tr>`).join('')}</table>`}
 function cupomCab(){const c=S.config||{};return `<h4>${esc(c.razao||('GR '+SEG().n)).toUpperCase()}</h4>${c.cnpj||c.endereco||c.fone?`<div class="c" style="font-size:.75rem">${c.cnpj?'CNPJ '+esc(c.cnpj)+'<br>':''}${esc(c.endereco||'')}${c.fone?'<br>Tel. '+esc(c.fone):''}</div>`:''}`}
 function cupomVenda(v){return `<div class="cupom">${cupomCab()}<hr><div class="c tk-n">RECIBO DE VENDA</div>${v.parcial?'<div class="c"><b>PAGAMENTO PARCIAL DA MESA</b></div>':''}<div class="c">${esc(rotV(v))} · ${dt(v.data)}${v.garcom?'<br>Garçom: '+esc(v.garcom):''}</div><hr>${tabelaItens(v.itens)}<hr>
-<table>${v.servico?`<tr><td>Consumo</td><td class="n">${brl(v.total-v.servico)}</td></tr><tr><td>Taxa de serviço</td><td class="n">${brl(v.servico)}</td></tr>`:''}<tr><td><b>TOTAL</b></td><td class="n"><b>${brl(v.total)}</b></td></tr><tr><td>Pagamento</td><td class="n">${esc(v.pagamento)}${v.parcelas>1?` ${v.parcelas}x de ${brl(v.total/v.parcelas)}`:''}</td></tr>${v.recebido?`<tr><td>Recebido</td><td class="n">${brl(v.recebido)}</td></tr><tr><td>Troco</td><td class="n">${brl(v.troco)}</td></tr>`:''}
+<table>${v.servico?`<tr><td>Consumo</td><td class="n">${brl(v.total-v.servico)}</td></tr><tr><td>Taxa de serviço</td><td class="n">${brl(v.servico)}</td></tr>`:''}<tr><td><b>TOTAL</b></td><td class="n"><b>${brl(v.total)}</b></td></tr>${v.pags&&v.pags.length>1?v.pags.map(x=>`<tr><td>${esc(x.forma)}${x.parcelas>1?` ${x.parcelas}x`:''}</td><td class="n">${brl(x.valor+(x.forma==='Dinheiro'&&v.troco?+v.troco:0))}</td></tr>`).join(''):`<tr><td>Pagamento</td><td class="n">${esc(v.pagamento)}${v.parcelas>1?` ${v.parcelas}x de ${brl(v.total/v.parcelas)}`:''}</td></tr>`}${v.recebido?`<tr><td>Recebido</td><td class="n">${brl(v.recebido)}</td></tr><tr><td>Troco</td><td class="n">${brl(v.troco)}</td></tr>`:''}
 ${v.cpf?`<tr><td>${tipoDoc(v.cpf)} consumidor</td><td class="n">${v.cpf}</td></tr>`:''}
 ${v.nota?`<tr><td>Nota fiscal</td><td class="n">${v.nota.status==='emitida'?'NFC-e '+(v.nota.numero?'nº '+esc(v.nota.numero):'emitida'):'a emitir'}</td></tr>`:''}</table><hr>
 <div class="c">NÃO É DOCUMENTO FISCAL<br>Obrigado pela preferência!</div></div>`}
@@ -2898,8 +2931,8 @@ function modalVendaAcg(){const its=mesa(BAL).itens||[],tot=totItens(its),c=cliDo
     <div class="row" style="gap:8px;margin-top:12px"><button class="btn" style="flex:1" onclick="pdvGuardar()">📥 Guardar compra <kbd class="k">F10</kbd></button><button class="btn" style="flex:1" onclick="fecharModal()">Voltar <kbd class="k">Esc</kbd></button></div>
   </div><div class="rcb-d">
     <b>Forma de pagamento</b>
-    <div class="pags">${PAGS.map(([p,i])=>`<button class="${st.pag===p?'act':''}" onclick="st.pag='${p}';modalVenda()"><i>${i}</i>${p}<kbd class="k">${PAGK[p]}</kbd></button>`).join('')}</div>
-    ${st.pag==='Dinheiro'?blocoTroco(tot):''}${blocoParc(tot,'modalVenda()')}${blocoContaModal(tot)}
+    <div class="pags">${PAGS.map(([p,i])=>`<button class="${st.pag===p?'act':''}" onclick="st.pag='${p}';modalVenda()"><i>${i}</i>${p}<kbd class="k">${PAGK[p]}</kbd></button>`).join('')}<button class="${st.pag===DIV?'act':''}" onclick="st.pag=DIV;modalVenda();setTimeout(()=>{const i=document.querySelector('.divr input');if(i&&!i.value)i.focus()},60)"><i>🔀</i>${DIV}<kbd class="k">${DIVK}</kbd></button></div>
+    ${st.pag===DIV?divTela(tot,'modalVenda()'):''}${st.pag==='Dinheiro'?blocoTroco(tot):''}${blocoParc(tot,'modalVenda()')}${st.pag===DIV?'':blocoContaModal(tot)}
     <details class="rcb-cpf"><summary>🧾 CPF na nota (opcional)</summary>${blocoCPF()}</details>
     <button class="btn ok big" style="width:100%" ${st.pag&&!contaBloqueada(tot)?'':'disabled'} onclick="finalizar()">✅ Finalizar <kbd class="k">Enter</kbd></button>
     <p class="rcb-dica">${st.pag?'Confira e aperte <b>Enter</b>.':'Aperte o número da forma de pagamento (1 a 6).'}</p>
@@ -3005,7 +3038,7 @@ document.addEventListener('keydown',e=>{
     F10:()=>{if(emPdv()){if(modalTipo==='venda'||!aberto)pdvGuardar();return}if(view==='mesa'&&(mesa(curMesa).itens||[]).length)imprimirConta(modalTipo==='venda'?'modalVenda()':null)}};
   if(F[k]){e.preventDefault();F[k]();return}
   if(k==='Escape'){if(!$('#alerta').classList.contains('hidden'))$('#alerta').classList.add('hidden');if(aberto)fecharModal();else if(view==='mesa')go('mesas');return}
-  if(aberto&&modalTipo==='venda'){if(document.activeElement&&document.activeElement.tagName==='INPUT'&&document.activeElement.type!=='checkbox'){if(k==='Enter'&&st.pag){e.preventDefault();finalizar()}return}const p=Object.keys(PAGK).find(x=>PAGK[x].toLowerCase()===k.toLowerCase());
+  if(aberto&&modalTipo==='venda'){if(document.activeElement&&document.activeElement.tagName==='INPUT'&&document.activeElement.type!=='checkbox'){if(k==='Enter'&&st.pag){e.preventDefault();finalizar()}return}const p=k.toLowerCase()===DIVK.toLowerCase()?DIV:Object.keys(PAGK).find(x=>PAGK[x].toLowerCase()===k.toLowerCase());
     if(p){e.preventDefault();st.pag=p;modalVenda()}else if(k==='Enter'&&st.pag){e.preventDefault();finalizar()}return}
   // leitor de código de barras: números chegando muito rápido + Enter (fora de qualquer campo)
   if(!aberto&&!digitando()&&((view==='mesas'&&!emPdv())||view==='mesa')){const agora=Date.now();
@@ -3083,7 +3116,7 @@ function fecharMov(){
 function estoqueAposFechar(id){const m=S.movimentos[id];if(!m)return;imprimir(relEstoqueHtml(id),'estoque-'+dt(m.abertura).slice(0,10).replace(/\//g,'-'))}
 function relResumoHtml(id){const m=S.movimentos[id];if(!m)return '';
   const vs=Object.values(S.vendas).filter(v=>v.movId===id),tot=vs.reduce((x,v)=>x+v.total,0),nv=vs.filter(v=>!v.devolucao).length;
-  const pag={};vs.forEach(v=>{const k=v.pagamento||'Sem forma';pag[k]=(pag[k]||0)+v.total});
+  const pag={};vs.forEach(v=>pagsV(v).forEach(x=>{const k=x.forma||'Sem forma';pag[k]=(pag[k]||0)+(+x.valor||0)}));
   const linha=(n,v,b)=>`<tr><td>${b?'<b>':''}${esc(n)}${b?'</b>':''}</td><td class="n">${b?'<b>':''}${brl(v)}${b?'</b>':''}</td></tr>`;
   const ord=PAGS.map(x=>x[0]),cart=(pag['Débito']||0)+(pag['Crédito']||0);
   const outros=Object.keys(pag).filter(k=>!ord.includes(k));
@@ -3117,9 +3150,9 @@ function relA4Html(id){const m=S.movimentos[id];if(!m)return '';const c=S.config
   const fq=q=>Number.isInteger(q)?String(q):q.toLocaleString('pt-BR',{maximumFractionDigits:3});
   const ordemP=PAGS.map(x=>x[0]),ordP=(a,b)=>{const ia=ordemP.indexOf(a),ib=ordemP.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)};
   const est=estoqueDoMov(m);const pr={};vs.forEach(v=>(v.itens||[]).forEach(i=>{const o=pr[i.nome]||(pr[i.nome]={q:0,v:0,pg:{},pid:i.pid});const val=vIt(i);o.q+=i.qtd;o.v+=val;
-    const g=o.pg[v.pagamento||'Sem forma']||(o.pg[v.pagamento||'Sem forma']={q:0,v:0});g.q+=i.qtd;g.v+=val}));
+    const ps=pagsV(v),tv=+v.total||0;ps.forEach(x=>{const f=ps.length>1&&tv?(+x.valor||0)/tv:1,g=o.pg[x.forma||'Sem forma']||(o.pg[x.forma||'Sem forma']={q:0,v:0});g.q+=i.qtd*f;g.v+=val*f})}));
   const prs=Object.entries(pr).sort((a,b)=>b[1].q-a[1].q||a[0].localeCompare(b[0],'pt-BR'));
-  const pag={};vs.forEach(v=>{const k=v.pagamento||'Sem forma';const o=pag[k]||(pag[k]={n:0,v:0});o.n++;o.v+=v.total});
+  const pag={};vs.forEach(v=>pagsV(v).forEach(x=>{const k=x.forma||'Sem forma';const o=pag[k]||(pag[k]={n:0,v:0});o.n++;o.v+=(+x.valor||0)}));
   PAGS.forEach(([k])=>{if(!pag[k])pag[k]={n:0,v:0}});
   const pgs=Object.entries(pag).sort((a,b)=>ordP(a[0],b[0]));
   const cartao=(pag['Débito']||{v:0}).v+(pag['Crédito']||{v:0}).v;
@@ -3211,7 +3244,7 @@ function vRelatorios(){const ab=st.relAba||'gerencial';if(ab==='gerencial')retur
 function relHtml(id,tela){
   const m=S.movimentos[id],vs=Object.values(S.vendas).filter(v=>v.movId===id);
   const tot=vs.reduce((s,v)=>s+v.total,0),cus=vs.reduce((s,v)=>s+(v.custo||0),0),luc=tot-cus;
-  const pag={};PAGS.forEach(([p])=>pag[p]={n:0,v:0});vs.forEach(v=>{(pag[v.pagamento]||(pag[v.pagamento]={n:0,v:0})).n++;pag[v.pagamento].v+=v.total});
+  const pag={};PAGS.forEach(([p])=>pag[p]={n:0,v:0});vs.forEach(v=>pagsV(v).forEach(x=>{const k=x.forma;(pag[k]||(pag[k]={n:0,v:0})).n++;pag[k].v+=(+x.valor||0)}));
   const pr={};vs.forEach(v=>v.itens.forEach(i=>{const k=i.nome;const o=pr[k]||(pr[k]={q:0,v:0,c:0});o.q+=i.qtd;o.v+=vIt(i);o.c+=(i.custo||0)*i.qtd}));
   const prs=Object.entries(pr).sort((a,b)=>b[1].v-a[1].v);
   const cab=`<div><b>Abertura:</b> ${dt(m.abertura)}<br><b>Fechamento:</b> ${m.fechamento?dt(m.fechamento):'em aberto'}</div>`;
@@ -3241,8 +3274,9 @@ const maxParc=()=>Math.min(12,Math.max(1,+taxasCfg().maxParc||(PAP()?12:6)));
 /* venda: parcelas (só no crédito) e a taxa congelada no dia da venda */
 function vendaParc(pag,total,daTela){const n=pag==='Crédito'&&daTela?Math.max(1,+st.parc||1):1,p=taxaPct(pag,n);st.parc=1;return {...(n>1?{parcelas:n}:{}),...(p>0&&total>0?{taxaPct:p,taxa:r2(total*p/100)}:{})}}
 /* taxas de uma lista de vendas, agrupadas por forma (e nº de parcelas) */
-function taxasVs(vs){const g={};(vs||[]).forEach(v=>{if(!v||!(v.total>0))return;const k=(v.pagamento||'')+(v.parcelas>1?' '+v.parcelas+'x':''),t=v.taxa!=null?+v.taxa:r2(v.total*taxaPct(v.pagamento,v.parcelas)/100);if(!(t>0))return;
-  const o=g[k]||(g[k]={k,v:0,t:0,ps:new Set()});o.v+=v.total;o.t+=t;o.ps.add(v.taxaPct!=null?+v.taxaPct:taxaPct(v.pagamento,v.parcelas))});const l=Object.values(g).map(o=>({k:o.k,v:o.v,t:r2(o.t),p:o.ps.size===1?[...o.ps][0]:(o.v?Math.round(o.t/o.v*10000)/100:0)}));return {l,tot:r2(l.reduce((a,x)=>a+x.t,0))}}
+function taxasVs(vs){const g={};(vs||[]).forEach(v0=>{if(!v0||!(v0.total>0))return;pagsV(v0).forEach(x=>{const v={pagamento:x.forma,total:+x.valor||0,parcelas:x.parcelas,taxa:x.taxa,taxaPct:x.taxaPct};if(!(v.total>0))return;
+  const k=(v.pagamento||'')+(v.parcelas>1?' '+v.parcelas+'x':''),t=v.taxa!=null?+v.taxa:r2(v.total*taxaPct(v.pagamento,v.parcelas)/100);if(!(t>0))return;
+  const o=g[k]||(g[k]={k,v:0,t:0,ps:new Set()});o.v+=v.total;o.t+=t;o.ps.add(v.taxaPct!=null?+v.taxaPct:taxaPct(v.pagamento,v.parcelas))})});const l=Object.values(g).map(o=>({k:o.k,v:o.v,t:r2(o.t),p:o.ps.size===1?[...o.ps][0]:(o.v?Math.round(o.t/o.v*10000)/100:0)}));return {l,tot:r2(l.reduce((a,x)=>a+x.t,0))}}
 function blocoParc(tot,re){if(st.pag!=='Crédito')return '';const n=Math.min(+st.parc||1,maxParc()),M=maxParc(),p=taxaPct('Crédito',n),tx=r2(tot*p/100);
   return `<div class="parc"><b>Parcelas</b><div class="parc-g">${Array.from({length:M},(_,i)=>i+1).map(k=>`<button type="button" class="${k===n?'act':''}" onclick="st.parc=${k};${re}"><b>${k}x</b><small>${brl(tot/k)}</small></button>`).join('')}</div>
   <div class="parc-r">Cliente paga <b>${brl(tot)}</b>${n>1?` em <b>${n}x de ${brl(tot/n)}</b>`:' à vista'}${p>0?`<br>Maquininha cobra <b>${pctBR(p)}%</b> = <span class="prej">−${brl(tx)}</span> · <b>você recebe ${brl(tot-tx)}</b>`:taxasCfg().on?'':'<br><small style="color:var(--mut)">Para ver quanto a maquininha desconta, coloque as taxas em Ajustes › Meu comércio.</small>'}</div></div>`}
@@ -4113,7 +4147,7 @@ function cartaoServCfg(){const c=servCfg();
 function servicoPorGarcom(vs){const g={};vs.forEach(v=>{if(!v.servico)return;const k=v.garcom||'Sem garçom';const o=g[k]||(g[k]={n:0,cons:0,sv:0});o.n++;o.cons+=(v.total-v.servico);o.sv+=v.servico});return Object.entries(g).sort((a,b)=>b[1].sv-a[1].sv)}
 /* ---------- 💵 SANGRIA E REFORÇO ---------- */
 function movCaixa(m){return (m&&m.caixaMov)||[]}
-function dinheiroGaveta(m){const vs=Object.values(S.vendas).filter(v=>v.movId===m.id&&v.pagamento==='Dinheiro'),din=vs.reduce((s,v)=>s+v.total,0),cm=movCaixa(m);
+function dinheiroGaveta(m){const vs=Object.values(S.vendas).filter(v=>v.movId===m.id),din=vs.reduce((s,v)=>s+pagsV(v).filter(x=>x.forma==='Dinheiro').reduce((a,x)=>a+(+x.valor||0),0),0),cm=movCaixa(m);
   const rf=cm.filter(x=>x.tipo==='reforco').reduce((s,x)=>s+x.valor,0),sg=cm.filter(x=>x.tipo==='sangria').reduce((s,x)=>s+x.valor,0);return {din,rf,sg,saldo:din+rf-sg}}
 function modalCaixaMov(tipo){const s=tipo==='sangria';
   abrirModal(`<h2>${s?'➖ Sangria (tirar dinheiro do caixa)':'➕ Reforço (colocar dinheiro no caixa)'}</h2><p class="mut">${s?'Ex.: levar o dinheiro para o cofre, pagar um fornecedor com dinheiro da gaveta.':'Ex.: fundo de troco no começo do dia.'}</p>
@@ -4405,7 +4439,7 @@ function notaDaVenda(v){const c=nfCfg(),its=(v.itens||[]).filter(i=>i.pid!=='des
       ...(dk>0?{valor_desconto:dk.toFixed(2)}:{}),icms_origem:0,icms_situacao_tributaria:c.csosn||'102',pis_situacao_tributaria:c.pis||'49',cofins_situacao_tributaria:c.cofins||'49'}});
   const total=Math.round((sub-desc)*100)/100,doc=soDig(v.cpf);
   const nota={natureza_operacao:'VENDA AO CONSUMIDOR',data_emissao:new Date().toISOString(),presenca_comprador:1,modalidade_frete:9,local_destino:1,items,
-    formas_pagamento:[{forma_pagamento:FORMA_NF[v.pagamento]||'99',valor_pagamento:total.toFixed(2),...(FORMA_NF[v.pagamento]?{}:{descricao_pagamento:String(v.pagamento||'Outros').slice(0,60)})}],
+    formas_pagamento:(v.pags&&v.pags.length>1?v.pags.map((x,i,a)=>({forma:x.forma,valor:i===a.length-1?r2(total-a.slice(0,-1).reduce((s,y)=>s+(+y.valor||0),0)):+x.valor||0})):[{forma:v.pagamento,valor:total}]).map(x=>({forma_pagamento:FORMA_NF[x.forma]||'99',valor_pagamento:(x.forma==='Dinheiro'&&v.troco&&v.pags?r2(x.valor+(+v.troco)):x.valor).toFixed(2),...(FORMA_NF[x.forma]?{}:{descricao_pagamento:String(x.forma||'Outros').slice(0,60)})})),
     ...(doc.length===11?{cpf_destinatario:doc}:doc.length===14?{cnpj_destinatario:doc}:{}),...(v.troco?{valor_troco:(+v.troco).toFixed(2)}:{})};
   return {nota,falta}}
 async function emitirNfce(id,silencioso){const v=S.vendas[id];if(!v)return;if(v.nota&&v.nota.status==='emitida')return notaModal(id);
