@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v112">
+<meta name="lg-versao" content="lg-v113">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -1326,6 +1326,18 @@ html.l2 body::after,html.l2 body::before{display:none!important}
 html.l2:root:not([data-tema=escuro]) body>header .pill,html.l2:root:not([data-tema=escuro]) body>header .pill *{color:var(--l2txt)!important}
 html.l2:root:not([data-tema=escuro]) body>header .pill{background:var(--l2card)!important;border:1px solid var(--l2line)!important}
 @media(max-width:1000px){html.l2 .lgs-fab{left:auto!important;right:14px!important;bottom:14px!important;width:auto!important;padding:11px!important;font-size:0!important}html.l2 body>header .atu-bt{padding:0!important;width:2.6rem!important;font-size:0!important}}
+/* estoque no tema escuro: cartões "acabando"/"esgotado" escuros (o texto claro sumia no fundo rosa) */
+:root[data-tema=escuro] .erow.esg{background:color-mix(in srgb,#ef4444 13%,var(--card))!important}
+:root[data-tema=escuro] .erow.baixo{background:color-mix(in srgb,#f59e0b 12%,var(--card))!important}
+/* cardápio › produtos: linhas largas, nome inteiro e descrição em 2 linhas */
+html.l2 .cdp-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,34rem),1fr))!important;row-gap:.6rem}
+html.l2 .cdp-it{align-items:center;gap:.7rem}
+html.l2 .cdp-it .thumb{flex:none}
+html.l2 .cdp-it .nm{flex:1 1 auto;min-width:0}
+html.l2 .cdp-it .nm b{display:block;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}
+html.l2 .cdp-it .nm small{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere}
+html.l2 .cdp-it .nm small+small{-webkit-line-clamp:1}
+html.l2 .cdp-it>.btn{flex:none;padding:.45rem .65rem!important;white-space:nowrap}
 html.l2 .l2veu{display:none}
 html.l2.l2aberto .l2veu{display:block;position:fixed;inset:0;background:#0009;z-index:25}
 @media print{html.l2 #l2side,html.l2 body>header,html.l2 #atalhos{display:none!important}html.l2 body{display:block!important}}
