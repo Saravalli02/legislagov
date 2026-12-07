@@ -754,6 +754,8 @@ def rota(h, metodo):
                     app = str(corpo.get("app") or "")
                     nm = (k["nome"] or "").lower()
                     base = ("https://papelaria.grsoftware.com.br/" if "papelaria" in nm else "https://barbearia.grsoftware.com.br/" if "barbearia" in nm else "https://acougue.grsoftware.com.br/") if (k["tipo"] or "") == "acougue" else "https://restaurante.grsoftware.com.br/"
+                    if "layout novo" in nm:   # cópia da Casa para o layout novo (07/12/2026)
+                        base = "https://restaurante.grsoftware.com.br/novo"
                     return _resp(h, 200, {"ok": True, "url": base + "?entrar=" + cod, "nome": k["nome"]})
                 if acao == "admin/rest/teste" and metodo == "POST":
                     pap = corpo.get("tipo") == "papelaria"   # papelaria = comércio aberto no endereço papelaria.

@@ -168,7 +168,7 @@ def main():
 
     # cópias do caixa do comércio
     idx = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
-    for copia in ("acougue", "garcom"):
+    for copia in ("acougue", "garcom", "novo"):
         p = os.path.join(SITE, copia)
         if os.path.isfile(p) and open(p, encoding="utf-8").read() != idx:
             erros.append(f"ferramentas/restaurante/site/{copia} está diferente do index.html (copie: cp index.html {copia}).")

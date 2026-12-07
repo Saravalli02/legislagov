@@ -52,6 +52,10 @@ def _db():
             c.execute("ALTER TABLE ct_rest_usuarios ADD COLUMN pin TEXT")
         except Exception:
             pass
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='casa-layout-novo'").fetchone():   # 07/12/2026: cópia da Casa Saravalli para o layout novo
+            c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'casa-saravalli-layout-novo', "
+                      "'Casa Saravalli — layout novo (teste)', 'GR (teste)', 'Cópia dos dados da Casa Saravalli (07/12/2026) para testar o layout novo em /novo', ?, 'restaurante')", (time.time(),))
+            c.execute("INSERT INTO ct_migr VALUES('casa-layout-novo', ?)", (time.time(),))
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='barbearia-pedro'").fetchone():   # venda de 03/12/2026: sistema personalizado
             c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'barbearia-pedro', 'Barbearia do Pedro Negueba', 'Pedro Negueba', 'Personalizado · barbearia.grsoftware.com.br · só celular, entra com PIN', ?, 'acougue')", (time.time(),))
             c.execute("INSERT INTO ct_migr VALUES('barbearia-pedro', ?)", (time.time(),))
