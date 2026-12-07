@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v114">
+<meta name="lg-versao" content="lg-v115">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
@@ -1343,6 +1343,41 @@ html.l2 .cdp-it>.btn{flex:none;padding:.45rem .65rem!important;white-space:nowra
 html.l2 .l2veu{display:none}
 html.l2.l2aberto .l2veu{display:block;position:fixed;inset:0;background:#0009;z-index:25}
 @media print{html.l2 #l2side,html.l2 body>header,html.l2 #atalhos{display:none!important}html.l2 body{display:block!important}}
+
+/* ---------- 07/12: botão do layout, mesas com ✕ e ⇄, fechar venda compacto, Início 3×4 ---------- */
+body.gmode #l2Bt{display:none!important}
+#l2Bt{display:inline-flex;align-items:center;gap:6px;width:auto!important;padding:0 12px!important;font-weight:700;white-space:nowrap}
+#l2Bt span{font-size:.85rem}
+@media(max-width:760px){#l2Bt span{display:none}#l2Bt{padding:0!important;width:40px!important;justify-content:center}}
+.mesa .mesa-ac{position:absolute;top:5px;right:5px;display:flex;gap:4px;z-index:2}
+.mesa .mesa-ac span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:.85rem;font-weight:800;line-height:1;cursor:pointer;background:#ffffffd9;color:#334155;border:1px solid #0000001f;box-shadow:0 1px 3px #0002}
+.mesa .mesa-ac .ma-x{color:#dc2626}.mesa .mesa-ac .ma-x:hover{background:#dc2626;color:#fff}.mesa .mesa-ac .ma-tr:hover{background:#2563eb;color:#fff}
+:root[data-tema=escuro] .mesa .mesa-ac span{background:#0f172ad9;color:#e2e8f0;border-color:#ffffff22}:root[data-tema=escuro] .mesa .mesa-ac .ma-x{color:#f87171}
+.mesa .flag{left:5px;right:auto}
+.totalBig .mv-res{display:none}
+html.l2 #modal .mv-cupom{display:none}
+html.l2 #modal .totalBig{display:flex;align-items:baseline;justify-content:center;gap:.8rem;margin:.2rem 0 .5rem!important;font-size:clamp(2.2rem,3.2vw,3rem)!important;line-height:1.1}
+html.l2 #modal .totalBig .mv-res{display:inline;font-size:1rem;font-weight:600;color:var(--l2mut)}
+html.l2 #modal h2{margin:0 0 .4rem!important;font-size:1.35rem!important}
+html.l2 #modal .pags{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:.45rem!important;margin:.35rem 0 .6rem!important}
+html.l2 #modal .pags button{padding:.5rem .3rem!important;min-height:0!important;font-size:.88rem!important;gap:.15rem!important;border-radius:12px!important}
+html.l2 #modal .pags button i{font-size:1.45rem!important;width:2.1rem!important;height:2.1rem!important}
+html.l2 #modal .btn{padding-top:.55rem!important;padding-bottom:.55rem!important}
+html.l2 #modal .btn.big{min-height:3.2rem!important;font-size:1.1rem!important}
+html.l2 #modal{max-height:94vh!important;overflow:auto!important;padding:1.1rem 1.3rem!important}
+html.l2 #modal label{margin-top:.4rem!important}
+html.l2 .l2cards{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(clamp(5.6rem,12.5vh,8.2rem),auto)!important;gap:clamp(10px,1.1vw,18px)!important}
+html.l2 .l2card{min-height:0!important;padding:clamp(12px,1.1vw,20px)!important;gap:1rem!important}
+html.l2 .l2card .ic{width:clamp(3.1rem,3.9vw,4rem)!important;height:clamp(3.1rem,3.9vw,4rem)!important;border-radius:16px!important}
+html.l2 .l2card b{font-size:clamp(1.1rem,1.35vw,1.4rem)!important}
+html.l2 .l2card small{font-size:.9rem!important;margin-top:.15rem!important}
+html.l2 .l2home{gap:clamp(12px,1.2vw,20px)!important;min-height:0!important}
+.l2mov{display:flex;gap:.4rem;margin-top:.45rem;position:relative;z-index:2}
+.l2mov span{display:inline-flex;align-items:center;gap:.3rem;padding:.28rem .65rem;border-radius:999px;font-size:.82rem;font-weight:800;cursor:pointer;border:1px solid transparent}
+.l2mov .ab{background:#16a34a;color:#fff}.l2mov .ab:hover{background:#15803d}
+.l2mov .fe{background:#dc262622;color:#ef4444;border-color:#ef444455}.l2mov .fe:hover{background:#dc2626;color:#fff}
+.l2mov .st{background:var(--l2card2);color:var(--l2mut)}
+@media(max-width:1000px){html.l2 .l2cards{grid-template-columns:minmax(0,1fr)!important}html.l2 #modal .pags{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -1354,6 +1389,7 @@ html.l2.l2aberto .l2veu{display:block;position:fixed;inset:0;background:#0009;z-
   </div>
   <div class="hdr-r">
     <button class="sino" id="sino" onclick="abrirAvisos()" title="Avisos de estoque" aria-label="Avisos de estoque"><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="badge" class="badge hidden">0</span></button>
+    <button class="sino l2tg" id="l2Bt" onclick="trocarLayout()" title="Experimentar o layout novo (dá para voltar quando quiser)" aria-label="Trocar o layout"><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M13 9h5M13 13h5"/></svg><span>Layout novo</span></button>
     <button class="sino atu-bt" id="atuBt" onclick="atualizarApp()" title="Atualizar o sistema para a versão mais nova" aria-label="Atualizar o sistema"><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20.5V16h-4.5"/></svg><span class="atu-tx">Atualizar</span><i class="atu-dot" hidden></i></button>
     <button class="sino gr-olho" id="olhoBt" onclick="window.LGOLHO&&LGOLHO.alternar()" title="Esconder os valores (R$ •••••)" aria-label="Esconder os valores"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="sino tema-bt" id="temaBt" onclick="trocarTema()" title="Claro ou escuro" aria-label="Trocar entre claro e escuro"><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
@@ -1778,15 +1814,16 @@ const estMin=p=>p.estoqueMin===''||p.estoqueMin==null?3:+p.estoqueMin;
 function nivel(p){if(!controla(p))return 'ok';const d=disponivel(p);return d<=0?'esg':d<=estMin(p)?'baixo':'ok'}
 const nomeP=p=>p.nome+(p.unidade?' '+p.unidade:'');
 const avisos=()=>prodList().filter(p=>nivel(p)!=='ok').sort((a,b)=>disponivel(a)-disponivel(b));
-function txtAviso(p){const d=disponivel(p);return d<=0?`⛔ <b>${esc(nomeP(p))}</b> — ACABOU`:`⚠️ <b>${esc(nomeP(p))}</b> — ${d===1?'resta só 1':'restam só '+d}`}
+function txtAviso(p){const d=disponivel(p);return d<=0?`⛔ <b>${esc(nomeP(p))}</b> — ACABOU${d<0?` (está ${fmtQ(d)}: confira o estoque)`:''}`:`⚠️ <b>${esc(nomeP(p))}</b> — ${d===1?'resta só 1':'restam só '+d}`}
 function alertaEstoque(pids,titulo){
-  const ps=[...new Set(pids)].map(id=>S.produtos[id]).filter(p=>p&&nivel(p)!=='ok');if(!ps.length)return;
+  /* avisa só quando o produto muda de situação (ok → acabando → acabou); continua vendendo e o estoque pode ficar negativo */
+  const AV=st.avEst||(st.avEst={});const ps=[...new Set(pids)].map(id=>S.produtos[id]).filter(p=>{if(!p)return false;const n=nivel(p),ja=AV[p.id];AV[p.id]=n;return n!=='ok'&&ja!==n});if(!ps.length)return;
   const a=$('#alerta');a.innerHTML=`<h4>🔔 ${titulo||'Atenção ao estoque!'}</h4>${ps.map(p=>`<div>${txtAviso(p)}</div>`).join('')}<small style="color:var(--mut)">toque para fechar</small>`;
   a.classList.remove('hidden');a.style.animation='none';a.offsetHeight;a.style.animation='';
   clearTimeout(a._h);a._h=setTimeout(()=>a.classList.add('hidden'),7000);
 }
 function abrirAvisos(){
-  const ps=avisos(),np=notasPend();
+  const ps=avisos(),np=notasPend();lsSet('lg-avvistos','|'+ps.map(p=>p.id+':'+nivel(p)).join('|')+'|');setTimeout(()=>{try{cabecalho()}catch(e){}},0);
   abrirModal(`<h2>🔔 Avisos</h2>${np.length?`<h3>🧾 Notas fiscais a emitir (${np.length})</h3>${np.map(v=>`<div class="it"><div class="nm"><b>${esc(rotV(v))} · ${brl(v.total)}</b><small>${dt(v.data)}${v.cpf?' · '+tipoDoc(v.cpf)+' '+v.cpf:''}</small></div><button class="btn acc" onclick="notaModal('${v.id}')">Emitir</button></div>`).join('')}<h3 style="margin-top:14px">📦 Estoque</h3>`:''}${ps.length?ps.map(p=>`<div class="it"><div class="thumb">${p.img?`<img src="${p.img}">`:(CATIC[p.cat]||'🍽️')}</div><div class="nm">${txtAviso(p)}<small style="display:block">aviso quando restar ${estMin(p)}${reservado(p.id)?` · ${reservado(p.id)} já lançado(s) em mesas`:''}</small></div><button class="btn ok" onclick="entrada('${p.id}')">➕ Repor</button></div>`).join(''):'<div class="vazio">✅ Tudo em ordem. Nenhum produto acabando.</div>'}
   <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" onclick="fecharModal()">Fechar</button><button class="btn pri" style="flex:1" onclick="fecharModal();go('estoque')">📦 Ir ao estoque</button></div>`);
 }
@@ -1820,6 +1857,8 @@ async function conferirVersao(){if(mode!=='api'||!VERSAO)return;try{const r=awai
   if(m&&m[1]!==VERSAO&&!novaVersao){novaVersao=true;const d=document.querySelector('.atu-dot');if(d)d.hidden=false;const b=$('#atuBt');if(b)b.classList.add('nova');toast('🆕 Tem versão nova do sistema. Toque em “Atualizar” no topo.');if(GARCOM)render(true)}}catch(e){}}
 setTimeout(conferirVersao,20000);setInterval(conferirVersao,5*60000);
 addEventListener('load',()=>{try{const t=+lsGet('lg-atualizado','0');if(t&&Date.now()-t<15000){lsSet('lg-atualizado','');setTimeout(()=>toast('✅ Sistema atualizado'),1200)}}catch(e){}});
+function trocarLayout(){const novo=!window.L2;try{localStorage.setItem('lg-l2',novo?'1':'0')}catch(e){}
+  if(!novo&&/^\/novo(\/|$)/.test(location.pathname)){location.href='/'+location.search.replace(/[?&]entrar=[^&]*/,'').replace(/^&/,'?');return}location.reload()}
 function trocarTema(){const t=document.documentElement.dataset.tema==='escuro'?'claro':'escuro';document.documentElement.dataset.tema=t;try{localStorage.setItem('lg-tema',t)}catch(e){}}
 function marcaTopo(){if(ACG&&(S.config||{}).segmento&&lsGet('lg-seg','')!==segK()){lsSet('lg-seg',segK());if((segK()==='papelaria')!==!!window.LG_PAP||(segK()==='barbearia')!==!!window.LG_BARB)setTimeout(()=>location.reload(),300)}const c=S.config||{},b=document.querySelector('.brand b'),sp=document.querySelector('.brand span');if(!b||!sp)return;const tipo=SEG().n;
   if(c.razao){b.textContent=c.razao;sp.textContent='GR '+tipo;document.title=c.razao+' — GR '+tipo}else{b.textContent='GR Software';sp.textContent=tipo}}
@@ -1881,7 +1920,7 @@ function cabecalho(){
       <p>Parece que o movimento de um dia anterior ficou aberto. Se as vendas de hoje entrarem nele, o relatório sai com a data errada.</p><p style="color:var(--mut);font-size:.92rem">O certo é: <b>fechar este movimento</b> (sai o resumo daquele dia) e <b>abrir o de hoje</b> antes de vender.</p>
       <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Continuar assim</button><button class="btn pri" style="flex:1.3" onclick="fecharModal();go('movimento')">🔒 Ir para o Movimento</button></div>`)},1500)}}
   else{s.className='pill off';s.innerHTML=`🔴 Movimento fechado <span class="save">· ${sv}</span>`}
-  const na=avisos().length+notasPend().length,bd=$('#badge');bd.textContent=na;bd.classList.toggle('hidden',!na);$('#sino').classList.toggle('tem',na>0);
+  const vis=lsGet('lg-avvistos',''),na=avisos().filter(p=>!vis.includes('|'+p.id+':'+nivel(p)+'|')).length+notasPend().length,bd=$('#badge');bd.textContent=na;bd.classList.toggle('hidden',!na);$('#sino').classList.toggle('tem',na>0);
   $('#sino').title=na?`${na} aviso(s)`:'Sem avisos';
   const logo=S.config&&S.config.logo;$('#logo').innerHTML=logo?`<img src="${logo}" alt="Logo">`:LOGO_X();
 }
@@ -1919,9 +1958,22 @@ function vMesas(){
   if(st.aba==='caixa')return h+vPdv();
   h+=`<div class="mesas-wrap so-mesas"><div class="mesas-col"><div class="mesas-top"><b>${ocup?`${ocup} ocupada${ocup>1?'s':''} de ${NM()}`:`${NM()} mesas livres`}</b><span id="dica">Digite o número da mesa e aperte Enter para abrir</span></div><div class="mesas ${NM()<=12?'m-gr':NM()<=24?'m-md':'m-pq'}" style="--mc:${Math.min(12,Math.max(5,Math.ceil(NM()/2)))}">`;
   for(let i=1;i<=NM();i++){const t=totMesa(i),mm=mesa(i);
-    h+=`<button class="mesa ${t>0?'ocupada':''} ${mm.conta?'conta':''}" onclick="abrirMesa(${i})">${mm.conta?'<span class="flag">🧾 CONTA</span>':''}<span class="ic">${t>0?MESA_OC:MESA_LIVRE}</span><b>${i}</b><span class="mv">${t>0?brl(t):'Livre'}</span></button>`}
+    const usa=t>0||(mm.itens||[]).length>0;
+    h+=`<button class="mesa ${t>0?'ocupada':''} ${mm.conta?'conta':''}" onclick="abrirMesa(${i})">${usa&&!GARCOM?`<span class="mesa-ac"><span role="button" tabindex="0" class="ma-tr" title="Transferir a mesa ${i} para outra" onclick="event.stopPropagation();transferirMesa('${i}')">⇄</span><span role="button" tabindex="0" class="ma-x" title="Liberar a mesa ${i} (apaga o que foi lançado)" onclick="event.stopPropagation();cancelarMesa('${i}')">✕</span></span>`:''}${mm.conta?'<span class="flag">🧾 CONTA</span>':''}<span class="ic">${t>0?MESA_OC:MESA_LIVRE}</span><b>${i}</b><span class="mv">${t>0?brl(t):'Livre'}</span></button>`}
   return h+'</div></div></div>';
 }
+function transferirMesa(n){const its=mesa(n).itens||[];if(!its.length)return toast('A mesa está vazia.');
+  abrirModal(`<h2>⇄ Transferir a Mesa ${esc(n)}</h2><p>Passa tudo o que foi lançado (${its.length} item(ns), ${brl(totItens(its))}) para outra mesa.</p>
+  <label>Para a mesa nº</label><input id="tmDest" inputmode="numeric" maxlength="3" placeholder="Ex.: 8" oninput="tmInfo('${n}')" onkeydown="if(event.key==='Enter')confirmarTransferir('${n}')"><div id="tmInfo" class="mut" style="min-height:1.4em;margin-top:6px"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Voltar</button><button class="btn pri" style="flex:1.4" onclick="confirmarTransferir('${n}')">⇄ Transferir</button></div>`);setTimeout(()=>$('#tmDest')&&$('#tmDest').focus(),50)}
+function tmInfo(n){const d=parseInt(($('#tmDest')||{}).value,10),el=$('#tmInfo');if(!el)return;if(!d){el.textContent='';return}
+  el.innerHTML=d<1||d>NM()?`⚠️ Escolha uma mesa de 1 a ${NM()}.`:String(d)===String(n)?'⚠️ É a mesma mesa.':(mesa(d).itens||[]).length?`ℹ️ A Mesa ${d} já tem consumo: os itens vão ser <b>somados</b> aos dela.`:`✅ A Mesa ${d} está livre.`}
+async function confirmarTransferir(n){const d=String(parseInt(($('#tmDest')||{}).value,10)||'');if(!d||+d<1||+d>NM()||d===String(n))return toast(`Escolha outra mesa, de 1 a ${NM()}.`);
+  const orig=clone(mesa(n));if(!(orig.itens||[]).length){fecharModal();return toast('A mesa está vazia.')}
+  const ok=await mutate('mesas',d,m=>{const tem=m&&(m.itens||[]).length;return tem?{...m,itens:[...m.itens,...orig.itens]}:{...orig}});
+  if(!ok)return toast('Não foi possível transferir. Tente de novo.');await mutate('mesas',n,()=>null);
+  const mv=movAtual();if(mv)mutate('movimentos',mv.id,x=>x?{...x,transferencias:[...(x.transferencias||[]),{de:String(n),para:d,itens:orig.itens.length,total:totItens(orig.itens),hora:new Date().toISOString()}].slice(-200)}:ABORT);
+  fecharModal();toast(`✅ Mesa ${n} transferida para a Mesa ${d}`);if(view==='mesa'&&String(curMesa)===String(n)){curMesa=d}render(true)}
 function abrirMesa(n){curMesa=String(n);view='mesa';st.busca='';render(true);window.scrollTo(0,0)}
 
 /* ---------- RETIRADA / DELIVERY ---------- */
@@ -2022,13 +2074,11 @@ function filtrarProds(){const g=$('#prods');if(g)g.innerHTML=gridProds()}
 function lancarEm(n,pid){
   if(!movAberto()){toast('Abra o movimento do dia primeiro (menu 🔐 Movimento).');return false}
   const p=S.produtos[pid];if(!p)return false;
-  if(disponivel(p)<=0){toast(`${p.nome} está sem estoque.`);return false}
   mutate('mesas',n,m=>addNaComanda(m,pid,1));
   toast(`✅ ${p.nome} lançado — ${rotulo(n)}`);alertaEstoque([pid]);bip();return true
 }
 function addItem(pid){lancarEm(curMesa,pid)}
 function qtdEm(n,pid,d,obs){
-  if(d>0){const p=S.produtos[pid];if(p&&disponivel(p)<=0)return toast('Sem estoque suficiente.')}
   mutate('mesas',n,m=>{if(!m)return ABORT;return vazioMesa(n,addNaComanda(m,pid,d,null,obs))});
   if(d>0)alertaEstoque([pid]);
 }
@@ -2095,8 +2145,8 @@ function modalVenda(){
   if(ACG&&curMesa===BAL)return modalVendaAcg();
   const n=curMesa,its=mesa(n).itens||[],base=totItens(its),tot=base+calcServ(n,base);
   abrirModal(`<h2>💰 Fechar venda — ${esc(rotulo(n))}</h2>
-  <div class="cupom" style="max-height:180px;overflow:auto">${tabelaItens(its)}</div>
-  <div class="totalBig">${brl(tot)}</div>${blocoServ(n,base)}
+  <div class="cupom mv-cupom" style="max-height:180px;overflow:auto">${tabelaItens(its)}</div>
+  <div class="totalBig">${brl(tot)}<small class="mv-res">${its.reduce((a,i)=>a+(i.un==='kg'?1:+i.qtd||0),0)} item(ns)</small></div>${blocoServ(n,base)}
   <button class="btn" style="width:100%;margin-bottom:12px" onclick="imprimirConta('modalVenda()')">🖨️ Imprimir resumo p/ o cliente conferir <kbd class="k">F10</kbd></button>
   ${ACG&&curMesa===BAL?blocoDescVenda():''}
   <b>Forma de pagamento</b>
@@ -2144,7 +2194,7 @@ async function receberParte(){const n=curMesa,pag=st.ppPag,sel=ppItens();if(!sel
   put('vendas',v.id,v);
   const baixa={};sel.forEach(i=>baixa[i.pid]=(baixa[i.pid]||0)+i.qtd);
   for(const pid in baixa)if(S.produtos[pid]&&controla(S.produtos[pid]))
-    mutate('produtos',pid,p=>{if(!p||!controla(p))return ABORT;const q=baixa[pid];p.hist=histEst(p,'venda',-q,v.rotulo);p.estoque=rq(p,Math.max(0,(+p.estoque||0)-q));return p});
+    mutate('produtos',pid,p=>{if(!p||!controla(p))return ABORT;const q=baixa[pid];p.hist=histEst(p,'venda',-q,v.rotulo);p.estoque=rq(p,(+p.estoque||0)-q);return p});
   const fim=!S.mesas[n];if(fim)go('mesas');else render(true);
   abrirModal(`<div style="text-align:center"><div style="font-size:3rem">✅</div><h2>Parte paga!</h2><p>${v.troco?`<span style="font-size:1.5rem">Troco: <b>${brl(v.troco)}</b></span><br>`:''}${esc(pag)} · <b>${brl(total)}</b><br>${fim?'Tudo pago. Mesa liberada.':'Falta pagar na mesa: <b>'+brl(totItens((S.mesas[n]||{}).itens||[]))+'</b>'}</p></div>
   ${sorteioBloco(v)}<div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="imprimir(cupomVenda(S.vendas['${v.id}']),'parcial-${v.id}')">🖨️ Imprimir comprovante</button>
@@ -2168,7 +2218,7 @@ async function fecharComanda(n,{pag,cpf,nota,por,div}){
   put('vendas',v.id,v);
   const baixa={};its.forEach(i=>baixa[i.pid]=(baixa[i.pid]||0)+i.qtd);
   for(const pid in baixa)if(S.produtos[pid]&&controla(S.produtos[pid]))
-    mutate('produtos',pid,p=>{if(!p||!controla(p))return ABORT;const q=baixa[pid];p.hist=histEst(p,'venda',-q,v.rotulo);p.estoque=rq(p,Math.max(0,(+p.estoque||0)-q));return p});
+    mutate('produtos',pid,p=>{if(!p||!controla(p))return ABORT;const q=baixa[pid];p.hist=histEst(p,'venda',-q,v.rotulo);p.estoque=rq(p,(+p.estoque||0)-q);return p});
   v._baixa=baixa;return v;
 }
 async function finalizar(){
@@ -4999,7 +5049,7 @@ function gListaHtml(cats){cats=cats||CATS.filter(c=>prodList().some(p=>p.cat===c
   return `<div class="gchips"><button onclick="g.cat=null;render(true)">☰ Menus</button>${cats.map(c=>`<button class="${g.cat===c?'act':''}" onclick="g.cat='${c}';render(true);window.scrollTo(0,0)">${CATIC[c]} ${c}</button>`).join('')}</div><div class="gpad">${prodList().filter(p=>p.cat===g.cat).map(gProdHtml).join('')}</div>`}
 function gBuscar(v){g.busca=v;const x=$('#gBuscaX');if(x)x.hidden=!v;const l=$('#gLista');if(l)l.innerHTML=gListaHtml();else render(true)}
 function gAdd(pid,d){const c=cart(),p=S.produtos[kP(pid)];if(!p)return;
-  if(d>0&&disponivel(p)-qPid(p.id)<=0)return toast(`${p.nome} sem estoque`);
+
   c[pid]=Math.max(0,(c[pid]||0)+d);if(!c[pid]){delete c[pid];delete cobs()[pid]}saveCarts();render(true);if(g.busca){const e=$('#gBusca');if(e)e.blur()}
   if(d>0&&p.pedeObs&&!cobs()[pid])gObs(pid)}
 function gCarrinho(){const ci=cartItens(),t=ci.reduce((a,x)=>a+x.q*x.p.preco,0);
@@ -5015,7 +5065,7 @@ function gCarrinho(){const ci=cartItens(),t=ci.reduce((a,x)=>a+x.q*x.p.preco,0);
 async function gEnviar(){
   if(!movAberto())return toast('O caixa ainda não abriu o movimento.');
   const u=gUser(),n=g.mesa,ci=cartItens();if(!ci.length)return;
-  for(const {p} of ci){const q=qPid(p.id);if(disponivel(p)<q)return toast(`⛔ ${p.nome}: só tem ${Math.max(0,disponivel(p))} no estoque`)}
+
   const ob=cobs(),falta=ci.find(({k,p})=>p.pedeObs&&!ob[k]);if(falta){toast(`✏️ Escreva a escolha do ${falta.p.nome}`);return gObs(falta.k)}
   await mutate('estado','atual',e=>({...(e||{}),seq:((e&&e.seq)||0)+1}));const num=(S.estado&&S.estado.seq)||'';
   const ped={id:uid(),num,por:u.nome,dev:DEV,hora:new Date().toISOString(),itens:ci.map(({k,p,q})=>({pid:p.id,nome:nomeP(p),qtd:q,...(ob[k]?{obs:ob[k]}:{})})),obs:g.obs.trim()};
@@ -5168,6 +5218,7 @@ function l2Montar(){if(!L2||l2Ok||GARCOM)return;const nav=$('#nav'),hd=document.
   document.body.insertAdjacentHTML('beforeend','<div class="l2veu" onclick="document.documentElement.classList.remove(\'l2aberto\')"></div>');
   nav.addEventListener('click',e=>{if(e.target.closest('button'))document.documentElement.classList.remove('l2aberto')});
   if(view==='mesas')view='inicio';
+  const lb=$('#l2Bt');if(lb){lb.querySelector('span').textContent='Layout antigo';lb.title='Voltar para o layout antigo'}
   document.addEventListener('keydown',e=>{if(e.key==='F3'&&!ACG){e.preventDefault();if(view!=='mesas'||st.aba!=='caixa'){st.aba='caixa';go('mesas')}setTimeout(()=>{const q=$('#pdq');if(q)q.focus()},60)}});
 }
 function l2Titulo(){const v=view==='mesas'&&st.aba==='mesas'?'mesas':view,t=L2TIT[v]||[v,''],tt=$('.l2tit');if(!tt)return;
@@ -5176,13 +5227,21 @@ function l2Titulo(){const v=view==='mesas'&&st.aba==='mesas'?'mesas':view,t=L2TI
   tt.querySelector('h1').textContent=nome;tt.querySelector('small').textContent=sub;
   const ic=tt.querySelector('.l2ic');ic.innerHTML=view==='inicio'?L2I.inicio:l2NavIc(view==='mesa'?'mesas':view);ic.style.setProperty('--c',L2COR[view==='mesa'?'mesas':view]||'#2f7cf6')}
 /* Início: atalhos grandes para cada parte do sistema (sem valores em dinheiro) */
-function l2Inicio(){const hoje=new Date();
-  const its=[...document.querySelectorAll('#nav button[data-v]')].filter(b=>b.dataset.v!=='inicio'&&b.style.display!=='none');
-  const n=v=>v==='mesas'?(typeof pedidosAbertos==='function'?pedidosAbertos().length:0):v==='whats'?(+(($('#nav [data-v=whats] .wa-n')||{}).textContent)||0):0;
+function l2Inicio(){const hoje=new Date(),mov=movAberto();
+  const ic=v=>{const b=document.querySelector(`#nav button[data-v="${v}"] i`);return b?b.innerHTML:L2I.inicio};
+  const nav=[...document.querySelectorAll('#nav button[data-v]')].filter(b=>b.dataset.v!=='inicio'&&b.style.display!=='none').map(b=>({v:b.dataset.v,nm:(b.textContent||'').replace(/F\d+|Ins|Del/g,'').trim()}));
+  const its=[];nav.forEach(x=>{
+    if(x.v==='mesas'){its.push({v:'mesas',nm:'Caixa',ds:'Venda rápida no balcão',go:"st.aba='caixa';go('mesas')",c:'#3b82f6',ic:ic('mesas')});
+      if(!ACG){its.push({v:'mesas',nm:'Mesas',ds:'Mesas abertas, transferir e liberar',go:"st.aba='mesas';go('mesas')",c:'#0ea5e9',ic:L2SV('<rect x="2" y="8" width="20" height="4" rx="1.2"/><path d="M5 12v8M19 12v8M8 8V5M16 8V5"/>')});
+        its.push({v:'mesas',nm:'Delivery',ds:'Pedidos para entregar e retirar',go:"st.aba='delivery';go('mesas')",c:'#e11d48',ic:L2SV('<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-8h4l2 5M12 9H8"/>')})}
+      return}
+    if(x.v==='config'){its.push({v:'config',nm:'Impressora',ds:'Configurar e testar a impressora',go:"go('config');cfgAba('impressora')",c:'#64748b',ic:L2SV('<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>')});
+      if(!ACG)its.push({v:'config',nm:'Garçons',ds:'Cadastro, PIN e app do garçom',go:"go('config');cfgAba('equipe')",c:'#0d9488',ic:L2SV('<circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')})}
+    its.push({v:x.v,nm:x.nm,ds:L2DESC[x.v]||'',go:`go('${x.v}')`,c:L2COR[x.v]||'#3b82f6',ic:ic(x.v)})});
+  const movBt=`<span class="l2mov">${mov?`<span class="st">🟢 Aberto</span><span class="fe" role="button" tabindex="0" onclick="event.stopPropagation();fecharMov()">✕ Fechar</span>`:`<span class="ab" role="button" tabindex="0" onclick="event.stopPropagation();abrirMov();render(true)">▶ Abrir movimento</span>`}</span>`;
   return `<div class="l2home"><div class="l2bv"><div><h2>Bem-vindo ao <em>${esc(document.title||'GR Software')}</em></h2><p>${esc((S.config&&S.config.geral&&S.config.geral.razao)||'Sistema de gestão')} · escolha por onde começar.</p></div>
     <div class="l2data">${L2I.cal}<span>${hoje.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).replace(/\./g,'')}</span><span style="opacity:.4">|</span>${L2I.rel}<span id="l2hora">${hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span></div></div>
-    <div class="l2cards">${its.map(b=>{const v=b.dataset.v,nm=(b.textContent||'').replace(/F\d+|Ins|Del/g,'').trim(),k=n(v);
-      return `<button type="button" class="l2card" style="--c:${L2COR[v]||'#3b82f6'}" onclick="go('${v}')"><span class="ic">${b.querySelector('i')?b.querySelector('i').innerHTML:''}</span><span class="tx"><b>${esc(v==='mesas'?'Caixa':nm)}</b><small>${esc(L2DESC[v]||'')}</small></span><span class="seta">${L2I.seta}</span>${k?`<span class="n">${k}</span>`:''}</button>`}).join('')}</div></div>`}
+    <div class="l2cards">${its.map(x=>`<button type="button" class="l2card" style="--c:${x.c}" onclick="${x.go}"><span class="ic">${x.ic}</span><span class="tx"><b>${esc(x.nm)}</b><small>${esc(x.ds)}</small>${x.v==='movimento'?movBt:''}</span><span class="seta">${L2I.seta}</span></button>`).join('')}</div></div>`}
 /* depois de desenhar a tela: título, grade de produtos do caixa e submenus */
 function l2Depois(){if(!L2||GARCOM)return;l2Titulo();
   if(view==='mesas'&&st.aba==='caixa'&&!ACG)l2Grade();
