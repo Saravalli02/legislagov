@@ -23,7 +23,7 @@ SITE = os.path.join(RAIZ, "ferramentas", "restaurante", "site")
 PAGINAS = [
     "ferramentas/restaurante/site/index.html", "ferramentas/restaurante/site/cardapio",
     "ferramentas/restaurante/site/reserva",
-    "painel/index.html", "apps/central/index.html", "apps/rural/index.html", "apps/clinica/index.html",
+    "painel/index.html", "apps/central/index.html", "apps/rural/index.html", "apps/clinica/index.html", "apps/clinica/modelo/index.html",
     "apps/email/index.html", "apps/gr/index.html", "apps/gr/aulas/index.html",
     "portfolio/cliente/index.html", "portfolio/atendimento/index.html",
 ]
