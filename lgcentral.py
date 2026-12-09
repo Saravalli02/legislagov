@@ -68,8 +68,8 @@ SISTEMAS = [
      "abrir": ["Abrir o caixa da papelaria", "https://papelaria.grsoftware.com.br/"],
      "acessos": [{"nome": "Instalar o app", "tipo": "celular", "url": "https://papelaria.grsoftware.com.br/", "qr": True}],
      "acoes": ["clientes-comercio", "aulas"], "demo": False},
-    {"id": "clinica", "grupo": "personalizados", "nome": "GR Clínicas", "icone": "em-clinica.svg", "cor": "#6d4fd8",
-     "desc": "Em construção: gestão hospitalar em 6 módulos (atendimento, assistência, suprimentos, financeiro, apoio e gestão). O botão abre o modelo navegável, com dados fictícios, para acompanhar o andamento.",
+    {"id": "clinica", "grupo": "clinicas", "nome": "GR Clínicas", "icone": "gr-clinicas.svg", "cor": "#6d4fd8",
+     "desc": "Em construção: gestão de hospital, Santa Casa e clínica, separada por módulos (recepção, triagem, médicos, painel da TV, assistência, farmácia, financeiro, recursos públicos, pessoas e gestão). O botão abre o modelo navegável, com dados fictícios.",
      "abrir": ["Abrir o modelo do GR Clínicas", "https://clinica.grsoftware.com.br/modelo/"],
      "acessos": [{"nome": "GR Clínica atual (consultório)", "tipo": "site", "url": "https://clinica.grsoftware.com.br/", "dica": "O sistema que já funciona: agenda, pacientes, prontuário e financeiro"},
                  {"nome": "Instalar o app da clínica atual", "tipo": "celular", "url": "https://clinica.grsoftware.com.br/", "qr": True}], "demo": False},
@@ -87,6 +87,115 @@ SISTEMAS = [
      "desc": "Portal da empresa: seu sistema, do seu jeito.",
      "abrir": ["Abrir o site", "https://grsoftware.com.br/"], "acessos": [], "demo": False},
 ]
+
+
+# ---------------- GR Clínicas: hospitais e quem acessa cada módulo ----------------
+# Por enquanto é o cadastro mestre (a GR decide quem entra em qual módulo de cada hospital).
+# O sistema do hospital vai ler daqui quando sair do modelo; nenhuma senha fica nesta tabela.
+CL_MODULOS = ["recepcao", "triagem", "medicos", "tv", "assistencia", "suprimentos", "financeiro",
+              "recursos", "pessoas", "apoio", "gestao", "portal-func", "portal-pref"]
+CL_FUNCOES = ["medico", "recepcao", "triagem", "medicacao", "enfermagem", "farmacia", "financeiro",
+              "contabilidade", "dp", "compras", "diretoria", "administrador", "prefeitura"]
+
+
+def _cl_db(c):
+    c.executescript("""
+    CREATE TABLE IF NOT EXISTS ct_cl_hosp(id TEXT PRIMARY KEY, nome TEXT NOT NULL, cidade TEXT, cnpj TEXT, modulos TEXT NOT NULL DEFAULT '[]',
+        ativo INTEGER NOT NULL DEFAULT 1, criado REAL, por TEXT);
+    CREATE TABLE IF NOT EXISTS ct_cl_user(id TEXT PRIMARY KEY, hosp TEXT NOT NULL, nome TEXT NOT NULL, email TEXT, cpf TEXT,
+        funcoes TEXT NOT NULL DEFAULT '[]', modulos TEXT NOT NULL DEFAULT '[]', registro TEXT, ativo INTEGER NOT NULL DEFAULT 1,
+        criado REAL, alterado REAL, por TEXT);
+    """)
+
+
+def _cpf_ok(v):
+    d = re.sub(r"\D", "", v or "")
+    if len(d) != 11 or d == d[0] * 11:
+        return False
+    for n in (9, 10):
+        s = sum(int(d[i]) * (n + 1 - i) for i in range(n))
+        if (s * 10 % 11) % 10 != int(d[n]):
+            return False
+    return True
+
+
+def _txt(v, n=120):
+    return re.sub(r"\s+", " ", str(v or "")).strip()[:n]
+
+
+def cl_lista(c):
+    _cl_db(c)
+    hs = [dict(r) for r in c.execute("SELECT * FROM ct_cl_hosp ORDER BY nome")]
+    us = [dict(r) for r in c.execute("SELECT * FROM ct_cl_user ORDER BY nome")]
+    for x in hs + us:
+        for k in ("modulos", "funcoes"):
+            if k in x:
+                x[k] = json.loads(x[k] or "[]")
+    for u in us:
+        d = re.sub(r"\D", "", u.get("cpf") or "")
+        u["cpf"] = ("•••." + d[3:6] + ".•••-••") if len(d) == 11 else ""
+    return 200, {"ok": True, "hospitais": hs, "usuarios": us, "modulos": CL_MODULOS, "funcoes": CL_FUNCOES}
+
+
+def cl_hosp(c, d, por):
+    _cl_db(c)
+    nome = _txt(d.get("nome"))
+    if len(nome) < 3:
+        return 400, {"ok": False, "erro": "Informe o nome do hospital ou da clínica."}
+    mods = [m for m in (d.get("modulos") or []) if m in CL_MODULOS]
+    hid = str(d.get("id") or "")
+    if hid:
+        if not c.execute("SELECT 1 FROM ct_cl_hosp WHERE id=?", (hid,)).fetchone():
+            return 404, {"ok": False, "erro": "Hospital não encontrado."}
+        c.execute("UPDATE ct_cl_hosp SET nome=?, cidade=?, cnpj=?, modulos=?, ativo=? WHERE id=?",
+                  (nome, _txt(d.get("cidade"), 80), _txt(d.get("cnpj"), 20), json.dumps(mods), 0 if d.get("ativo") is False else 1, hid))
+    else:
+        hid = secrets.token_hex(6)
+        c.execute("INSERT INTO ct_cl_hosp(id, nome, cidade, cnpj, modulos, ativo, criado, por) VALUES(?,?,?,?,?,1,?,?)",
+                  (hid, nome, _txt(d.get("cidade"), 80), _txt(d.get("cnpj"), 20), json.dumps(mods), time.time(), por))
+    return 200, {"ok": True, "id": hid}
+
+
+def cl_usuario(c, d, por):
+    _cl_db(c)
+    hid = str(d.get("hosp") or "")
+    h = c.execute("SELECT modulos FROM ct_cl_hosp WHERE id=?", (hid,)).fetchone()
+    if not h:
+        return 404, {"ok": False, "erro": "Hospital não encontrado."}
+    nome = _txt(d.get("nome"))
+    if len(nome) < 3:
+        return 400, {"ok": False, "erro": "Informe o nome completo."}
+    email = _txt(d.get("email"), 160).lower()
+    if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        return 400, {"ok": False, "erro": "E-mail inválido."}
+    cpf = re.sub(r"\D", "", d.get("cpf") or "")
+    uid = str(d.get("id") or "")
+    if cpf and not _cpf_ok(cpf):
+        return 400, {"ok": False, "erro": "CPF inválido. Confira os números."}
+    if not email and not cpf and not uid:
+        return 400, {"ok": False, "erro": "Informe o e-mail ou o CPF: é com eles que a pessoa entra."}
+    contratados = json.loads(h["modulos"] or "[]")
+    mods = [m for m in (d.get("modulos") or []) if m in CL_MODULOS]
+    fora = [m for m in mods if m not in contratados]
+    if fora:
+        return 400, {"ok": False, "erro": "Este hospital não contratou: " + ", ".join(fora) + "."}
+    funs = [f for f in (d.get("funcoes") or []) if f in CL_FUNCOES]
+    reg = _txt(d.get("registro"), 40)
+    agora = time.time()
+    if uid:
+        u = c.execute("SELECT cpf FROM ct_cl_user WHERE id=? AND hosp=?", (uid, hid)).fetchone()
+        if not u:
+            return 404, {"ok": False, "erro": "Usuário não encontrado."}
+        c.execute("UPDATE ct_cl_user SET nome=?, email=?, cpf=?, funcoes=?, modulos=?, registro=?, ativo=?, alterado=?, por=? WHERE id=?",
+                  (nome, email, cpf or u["cpf"], json.dumps(funs), json.dumps(mods), reg, 0 if d.get("ativo") is False else 1, agora, por, uid))
+    else:
+        dup = c.execute("SELECT 1 FROM ct_cl_user WHERE hosp=? AND ((?<>'' AND email=?) OR (?<>'' AND cpf=?))", (hid, email, email, cpf, cpf)).fetchone()
+        if dup:
+            return 400, {"ok": False, "erro": "Já existe uma pessoa com este e-mail ou CPF neste hospital."}
+        uid = secrets.token_hex(6)
+        c.execute("INSERT INTO ct_cl_user(id, hosp, nome, email, cpf, funcoes, modulos, registro, ativo, criado, alterado, por) VALUES(?,?,?,?,?,?,?,?,1,?,?,?)",
+                  (uid, hid, nome, email, cpf, json.dumps(funs), json.dumps(mods), reg, agora, agora, por))
+    return 200, {"ok": True, "id": uid}
 
 
 _pronto = {"ok": False, "limpo": 0.0}
@@ -840,6 +949,15 @@ def rota(h, metodo):
                 _log(c, s["usuario"], "Restaurante: usuário excluído", str(corpo.get("id")), ip)
                 return _resp(h, *lgacesso.rest_excluir(ac, corpo.get("id")))
             # ---- administração geral: monitoramento, gastos e vencimentos, mensagens da equipe técnica
+            if acao in ("admin/clinicas", "admin/clinicas/hospital", "admin/clinicas/usuario"):
+                if acao == "admin/clinicas" and metodo == "GET":
+                    return _resp(h, *cl_lista(c))
+                if metodo == "POST":
+                    f = cl_hosp if acao == "admin/clinicas/hospital" else cl_usuario
+                    cod, r = f(c, corpo, s["usuario"])
+                    if cod == 200:
+                        _log(c, s["usuario"], "GR Clínicas: " + ("hospital salvo" if f is cl_hosp else "acesso salvo"), _txt(corpo.get("nome"), 80), ip)
+                    return _resp(h, cod, r)
             if acao.startswith("admin/"):
                 import lgmonitor
                 mc = lgmonitor._db()

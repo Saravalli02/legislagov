@@ -341,6 +341,11 @@ a.gl{text-decoration:none}.gl.eh span:last-child{white-space:normal;max-width:48
 @media(max-width:640px){.gx{grid-template-columns:70px minmax(0,1fr);grid-template-areas:"d t" "d v" "a a"}.gx-v{text-align:left}.pg{grid-template-columns:70px minmax(0,1fr)}}
 .mi[hidden]{display:none}.tile.info{display:block;cursor:default}.tile.info:hover{transform:none}
 .usr.novo-u{border-style:dashed;cursor:pointer;color:inherit;font:inherit;text-align:left;justify-content:center}
+.clhero{display:flex;gap:16px;align-items:center;margin-bottom:4px}.clhero img{width:58px;height:58px;border-radius:16px;box-shadow:0 6px 20px rgba(79,70,200,.3)}.clhero h2{margin:0;font-size:22px;color:var(--forte)}
+.clmods{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.clmods span{font-size:12px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,#6d4fd8 12%,var(--papel));color:color-mix(in srgb,#6d4fd8 80%,var(--tinta));font-weight:600}.clmods .no{background:var(--papel2);color:var(--sub)}
+.cltab{display:grid;gap:8px;padding:0 16px 16px}.clu{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto;gap:12px;align-items:center;border:1px solid var(--linha);border-radius:14px;padding:12px 14px;background:var(--papel)}.clu b{display:block}.clu small{display:block;color:var(--sub);font-size:12.5px}.clu.off{opacity:.6}
+.chip:disabled{opacity:.4;cursor:not-allowed}a.tile{text-decoration:none}
+@media(max-width:760px){.clu{grid-template-columns:1fr}}
 </style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 <script src="/_gr/gr-login.js?v=2"></script>
@@ -387,7 +392,7 @@ function cartaoSist(x){
     ${ac?`<ul class="acessos">${ac}</ul>`:''}
     ${acoes?`<div class="c-acoes">${acoes}</div>`:''}</section>`}
 function gruposSist(){
-  const G=[['camaras','LegislaGov · Câmaras'],['comercio','GR Software · Comércio'],['personalizados','GR personalizados'],['sites','Sites']];
+  const G=[['camaras','LegislaGov · Câmaras'],['comercio','GR Software · Comércio'],['clinicas','GR Clínicas'],['personalizados','GR personalizados'],['sites','Sites']];
   return G.map(([g,t])=>{const l=P.sistemas.filter(x=>(x.grupo||'comercio')===g);if(!l.length)return'';
     if(g==='sites')return `<h2 class="g-tit">${t}</h2><div class="sites">${l.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`;
     return `<h2 class="g-tit">${t}</h2><div class="sist">${l.map(cartaoSist).join('')}</div>`}).join('')}
@@ -650,7 +655,8 @@ const svg=(k,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="n
 const MENU=[['inicio','Início',svg('inicio'),'Resumo do dia: avisos, conectados, mensagens e o que fazer'],
   ['legislagov','LegislaGov','<img src="em-camara.png" alt="">','Sistema das Câmaras Municipais'],
   ['gr','GR Comércio','<img src="gr-emblema.webp" alt="">','Restaurantes, açougues, mercearias e papelarias'],
-  ['personalizados','Personalizados',svg('personalizados'),'Sistemas sob medida: Rural, Clínica e Barbearia'],
+  ['clinicas','GR Clínicas','<img src="gr-clinicas.svg" alt="">','Hospitais, Santa Casas e clínicas: módulos e quem acessa'],
+  ['personalizados','Personalizados',svg('personalizados'),'Sistemas sob medida: Rural e Barbearia'],
   ['ferramentas','Ferramentas',svg('ferramentas'),'Venda rápida, chaves, demonstrações, robô do WhatsApp e mais'],
   ['usuarios','Clientes e usuários',svg('usuarios'),'Todas as contas de todos os sistemas, separadas por sistema'],
   ['conectados','Conectados',svg('conectados'),'Quem está usando agora e o histórico de entradas e saídas'],
@@ -713,6 +719,7 @@ function painelDoMenu(k){
   if(k==='inicio')return painelInicio();
   if(k==='legislagov'||k==='personalizados')return painelSist(k);
   if(k==='gr')return painelGR();
+  if(k==='clinicas')return painelClinicas();
   if(k==='ferramentas')return painelFerramentas();
   if(k==='usuarios')return `<section class="bloco"><div class="bloco-c"><div><h3>🔐 Contas da GR Central</h3><small>Quem entra nesta área restrita (os sócios). Só o usuário master cria contas e troca senhas. A sua própria senha você troca no botão <b>Senha</b>, lá em cima.</small></div></div><div id="socBox"><div class="vazio">Carregando…</div></div></section>
     <p class="dica" style="margin:18px 0 0">As senhas ficam guardadas de forma criptografada: ninguém (nem a GR) consegue ver a senha atual de alguém. Para passar o acesso, use <b>Senha nova</b>: o sistema cria uma senha e mostra uma única vez.</p>
@@ -746,7 +753,8 @@ function painelInicio(){const s=P.sessao,h=new Date().getHours(),sd=h<12?'Bom di
   <h2 class="g-tit">Sistemas</h2><div class="sisatal">
     <button class="sa" data-ir="legislagov" style="--cor:#22b8e6"><img src="em-camara.png" alt=""><b>LegislaGov</b><small>Câmaras Municipais</small></button>
     <button class="sa" data-ir="gr" style="--cor:#d32f2f"><img src="em-restaurante.png" alt=""><b>GR Comércio</b><small>Restaurante, açougue, papelaria</small></button>
-    <button class="sa" data-ir="personalizados" style="--cor:#3fae4f"><img src="em-rural.png" alt=""><b>Personalizados</b><small>Rural e Clínica</small></button></div>`}
+    <button class="sa" data-ir="clinicas" style="--cor:#6d4fd8"><img src="gr-clinicas.svg" alt=""><b>GR Clínicas</b><small>Hospital, Santa Casa e clínica</small></button>
+    <button class="sa" data-ir="personalizados" style="--cor:#3fae4f"><img src="em-rural.png" alt=""><b>Personalizados</b><small>Rural e Barbearia</small></button></div>`}
 async function carregarInicio(){
   api('conectados').then(r=>{const e=$('#kCon');if(e)e.textContent=r.total.pessoas}).catch(()=>{const e=$('#kCon');if(e)e.textContent='—'});
   let d=null;try{d=await api('admin/resumo')}catch(e){}const box=$('#iFazer');if(!box)return;const it=[];
@@ -756,6 +764,64 @@ async function carregarInicio(){
   if(FALE&&FALE.novas)it.push({ic:'💬',t:FALE.novas+' mensagem(ns) nova(s)',s:'Fale com o desenvolvedor',ir:'mensagens'});
   box.innerHTML=it.length?`<div class="fazer">${it.slice(0,8).map(x=>`<button class="fz" ${x.ir?`data-ir="${x.ir}"`:'data-fz="ap"'}><span>${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="ac-seta">›</span></button>`).join('')}</div>`:'<div class="vazio">Nada pendente. 🎉</div>';
   box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir));box.querySelectorAll('[data-fz]').forEach(b=>b.onclick=()=>telaAparelhos())}
+/* ---------- GR Clínicas: hospitais, módulos contratados e quem acessa cada módulo ---------- */
+const CLM={recepcao:'Recepção',triagem:'Triagem e enfermagem',medicos:'Médicos',tv:'Painel da TV',assistencia:'Assistência',suprimentos:'Farmácia e suprimentos',financeiro:'Financeiro',recursos:'Recursos públicos',pessoas:'Pessoas e folha',apoio:'Apoio',gestao:'Gestão','portal-func':'Portal do funcionário','portal-pref':'Portal da Prefeitura'};
+const CLF={medico:'Médico',recepcao:'Recepção / secretária',triagem:'Faz triagem',medicacao:'Aplica medicação',enfermagem:'Enfermagem',farmacia:'Farmácia',financeiro:'Financeiro',contabilidade:'Contabilidade',dp:'Departamento pessoal',compras:'Compras',diretoria:'Diretoria',administrador:'Administrador do hospital',prefeitura:'Prefeitura (só o portal)'};
+const CLF_MOD={medico:['medicos'],recepcao:['recepcao','tv'],triagem:['triagem'],medicacao:['triagem'],enfermagem:['triagem','assistencia'],farmacia:['suprimentos'],financeiro:['financeiro','recursos'],contabilidade:['financeiro'],dp:['pessoas'],compras:['suprimentos'],diretoria:['gestao','recursos'],prefeitura:['portal-pref']};
+const URL_CL='https://clinica.grsoftware.com.br/modelo/';
+let CL=null,CLH='';
+function painelClinicas(){setTimeout(carregarClinicas,0);
+  return `<div class="clhero"><img src="gr-clinicas.svg" alt=""><div><h2>GR Clínicas</h2><p class="sub">Hospital, Santa Casa e clínica. Cada módulo tem o seu endereço e cada pessoa entra só nos módulos marcados aqui.</p></div></div>
+  <div class="tiles" style="--cor:#6d4fd8">
+    <a class="tile" href="${URL_CL}" target="_blank" rel="noopener"><span class="ti">🏥</span><span class="tt"><b>Abrir o modelo</b><small>Sistema navegável com dados fictícios</small></span></a>
+    <a class="tile" href="${URL_CL}#tv" target="_blank" rel="noopener"><span class="ti">📺</span><span class="tt"><b>Painel da TV</b><small>A tela de chamada de senhas</small></span></a>
+    <a class="tile" href="https://clinica.grsoftware.com.br/" target="_blank" rel="noopener"><span class="ti">🩺</span><span class="tt"><b>GR Clínica atual</b><small>O consultório que já funciona</small></span></a>
+    <button class="tile" id="clNovoH"><span class="ti">➕</span><span class="tt"><b>Novo hospital</b><small>Cadastra e marca os módulos contratados</small></span></button>
+  </div>
+  <div class="g-hd"><h2 class="g-tit">Hospitais e clínicas</h2></div><div id="clLista" class="cams"><div class="vazio">Carregando…</div></div>
+  <div id="clUsu"></div>
+  <p class="dica" style="margin-top:14px">Aqui fica o cadastro mestre de quem acessa. O sistema do hospital passa a ler daqui quando sair do modelo; a senha de cada pessoa é criada por ela no primeiro acesso, nunca aqui.</p>`}
+async function carregarClinicas(){const el=$('#clLista');if(!el)return;const nb=$('#clNovoH');if(nb)nb.onclick=()=>editarHosp(null);
+  try{CL=await api('admin/clinicas')}catch(e){if(e.message!=='sessao')el.innerHTML=`<div class="vazio">${esc(e.message)}</div>`;return}
+  el.innerHTML=CL.hospitais.length?CL.hospitais.map(x=>{const n=CL.usuarios.filter(u=>u.hosp===x.id&&u.ativo).length;
+    return `<div class="comc ${x.ativo?'':'off'}" style="--cor:#6d4fd8"><div class="comc-top"><span class="selo"><img src="gr-clinicas.svg" alt=""></span><span class="tags">${x.ativo?'<span class="tg ok">ativo</span>':'<span class="tg bl">desligado</span>'}</span></div>
+      <b class="nm">${esc(x.nome)}</b><small>${esc(x.cidade||'')}${x.cnpj?' · CNPJ '+esc(x.cnpj):''}</small><small>👥 ${n} pessoa(s) com acesso · ${x.modulos.length} módulo(s)</small>
+      <div class="clmods">${x.modulos.map(m=>`<span>${esc(CLM[m]||m)}</span>`).join('')||'<span class="no">nenhum módulo marcado</span>'}</div>
+      <div class="comc-bt"><button class="btn pri" data-clu="${esc(x.id)}">Quem acessa</button><button class="btn" data-clh="${esc(x.id)}">Editar</button></div></div>`}).join('')
+    :'<div class="vazio">Nenhum hospital cadastrado ainda. Use “Novo hospital”.</div>';
+  el.querySelectorAll('[data-clh]').forEach(b=>b.onclick=()=>editarHosp(CL.hospitais.find(x=>x.id===b.dataset.clh)));
+  el.querySelectorAll('[data-clu]').forEach(b=>b.onclick=()=>{CLH=b.dataset.clu;desenharClU()});
+  if(CLH)desenharClU()}
+const chipsCl=(lista,nomes,marc,grupo,perm)=>`<div class="chips" data-grupo="${grupo}">${lista.map(k=>`<button type="button" class="chip" data-v="${k}" aria-pressed="${marc.includes(k)}" ${perm&&!perm.includes(k)?'disabled title="O hospital não contratou este módulo"':''}>${esc(nomes[k]||k)}</button>`).join('')}</div>`;
+const marcados=(f,g)=>[...f.querySelectorAll(`.chips[data-grupo="${g}"] .chip[aria-pressed=true]`)].map(b=>b.dataset.v);
+function ligaChips(f){f.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'))}
+function editarHosp(x){x=x||{nome:'',cidade:'',cnpj:'',modulos:['recepcao','triagem','medicos','tv'],ativo:1};
+  modal(`<h2>${x.id?'Editar '+esc(x.nome):'Novo hospital ou clínica'}</h2>
+    <div class="lbl">Nome</div><input id="hn" value="${esc(x.nome)}" placeholder="Ex.: Santa Casa de Misericórdia de …">
+    <div class="lbl">Cidade</div><input id="hc" value="${esc(x.cidade||'')}">
+    <div class="lbl">CNPJ</div><input id="hj" value="${esc(x.cnpj||'')}" inputmode="numeric">
+    <div class="lbl">Módulos contratados</div>${chipsCl(CL.modulos,CLM,x.modulos,'mod')}
+    ${x.id?`<label class="dica"><input type="checkbox" id="ha" ${x.ativo?'checked':''} style="height:auto"> Hospital ativo</label>`:''}
+    <p class="msg" id="hm"></p><div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Salvar</button></div>`,f=>{ligaChips(f);$('#cn',f).onclick=fechar;
+    $('#ok',f).onclick=async()=>{$('#ok',f).disabled=true;try{await api('admin/clinicas/hospital',{metodo:'POST',corpo:{id:x.id,nome:$('#hn',f).value,cidade:$('#hc',f).value,cnpj:$('#hj',f).value,modulos:marcados(f,'mod'),ativo:x.id?$('#ha',f).checked:true}});fechar();carregarClinicas()}catch(e){$('#ok',f).disabled=false;if(e.message!=='sessao')$('#hm',f).textContent=e.message}}})}
+function desenharClU(){const box=$('#clUsu'),h=CL&&CL.hospitais.find(x=>x.id===CLH);if(!box||!h)return;const l=CL.usuarios.filter(u=>u.hosp===h.id);
+  box.innerHTML=`<section class="bloco" style="margin-top:18px"><div class="bloco-c"><div><h3>👥 Quem acessa · ${esc(h.nome)}</h3><small>Marque a função de cada pessoa e os módulos em que ela entra. A mesma enfermeira pode fazer triagem e aplicar medicação.</small></div><button class="btn pri" id="clNovoU">+ Pessoa</button></div>
+  ${l.length?`<div class="cltab">${l.map(u=>`<div class="clu ${u.ativo?'':'off'}"><div><b>${esc(u.nome)}</b><small>${esc(u.funcoes.map(f=>CLF[f]||f).join(', ')||'sem função')}${u.registro?' · '+esc(u.registro):''}</small><small>${u.email?'✉ '+esc(u.email):''}${u.cpf?' · CPF '+esc(u.cpf):''}${u.ativo?'':' · acesso desligado'}</small></div>
+    <div class="clmods">${u.modulos.map(m=>`<span>${esc(CLM[m]||m)}</span>`).join('')||'<span class="no">nenhum módulo</span>'}</div><button class="btn" data-clue="${esc(u.id)}">Editar</button></div>`).join('')}</div>`:'<div class="vazio">Ninguém cadastrado neste hospital ainda.</div>'}</section>`;
+  $('#clNovoU').onclick=()=>editarClU(h,null);box.querySelectorAll('[data-clue]').forEach(b=>b.onclick=()=>editarClU(h,l.find(u=>u.id===b.dataset.clue)));box.scrollIntoView({behavior:'smooth',block:'start'})}
+function editarClU(h,u){u=u||{nome:'',email:'',cpf:'',funcoes:[],modulos:[],registro:'',ativo:1};
+  modal(`<h2>${u.id?esc(u.nome):'Nova pessoa · '+esc(h.nome)}</h2>
+    <div class="lbl">Nome completo</div><input id="un" value="${esc(u.nome)}">
+    <div class="lbl">E-mail</div><input id="ue" value="${esc(u.email||'')}" type="email" placeholder="para entrar e recuperar a senha">
+    <div class="lbl">CPF${u.id&&u.cpf?' (cadastrado: '+esc(u.cpf)+'; deixe em branco para manter)':''}</div><input id="uc" inputmode="numeric" placeholder="somente números">
+    <div class="lbl">Função</div>${chipsCl(CL.funcoes,CLF,u.funcoes,'fun')}
+    <div class="lbl" id="urgl">Registro profissional (CRM, COREN…)</div><input id="ur" value="${esc(u.registro||'')}" placeholder="Ex.: CRM-SP 123456">
+    <div class="lbl">Módulos que acessa</div>${chipsCl(CL.modulos,CLM,u.modulos,'mod',h.modulos)}
+    <p class="dica">Ao marcar a função, os módulos dela são marcados juntos. Dá para ajustar depois.</p>
+    ${u.id?`<label class="dica"><input type="checkbox" id="ua" ${u.ativo?'checked':''} style="height:auto"> Acesso ligado</label>`:''}
+    <p class="msg" id="um"></p><div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Salvar</button></div>`,f=>{ligaChips(f);$('#cn',f).onclick=fechar;
+    f.querySelectorAll('.chips[data-grupo="fun"] .chip').forEach(b=>{const o=b.onclick;b.onclick=()=>{o();if(b.getAttribute('aria-pressed')==='true')(CLF_MOD[b.dataset.v]||[]).forEach(m=>{const c=f.querySelector(`.chips[data-grupo="mod"] .chip[data-v="${m}"]:not([disabled])`);if(c)c.setAttribute('aria-pressed','true')})}});
+    $('#ok',f).onclick=async()=>{$('#ok',f).disabled=true;try{await api('admin/clinicas/usuario',{metodo:'POST',corpo:{id:u.id,hosp:h.id,nome:$('#un',f).value,email:$('#ue',f).value,cpf:$('#uc',f).value,registro:$('#ur',f).value,funcoes:marcados(f,'fun'),modulos:marcados(f,'mod'),ativo:u.id?$('#ua',f).checked:true}});fechar();CLH=h.id;carregarClinicas()}catch(e){$('#ok',f).disabled=false;if(e.message!=='sessao')$('#um',f).textContent=e.message}}},{largo:1})}
 /* ---------- GR Comércio: comércios em quadros ---------- */
 function painelGR(){setTimeout(carregarComercios,0);
   return `<p class="sub">A base GR serve para restaurante, pizzaria, lanchonete, açougue, mercearia, padaria, papelaria, loja e pet shop. O tipo é definido <b>dentro do sistema</b> de cada comércio.</p>
@@ -795,7 +861,7 @@ async function carregarSocios(){const box=$('#socBox');if(!box)return;let r;try{
     $('#ok',f).onclick=async()=>{try{await api('admin/socio',{metodo:'POST',corpo:{acao:'excluir',usuario:b.dataset.sex}});fechar();carregarSocios()}catch(e){if(e.message!=='sessao')alertar(e.message)}}}))}
 /* ---------- Conectados: agora + histórico ---------- */
 let CX_ABA='agora',HX={dia:'',sis:''};
-const LOGO_SIS={camara:'em-camara.png',central:'gr-emblema.webp',rural:'em-rural.png',clinica:'em-clinica.svg',email:'em-email.png',comercio:'em-restaurante.png'};
+const LOGO_SIS={camara:'em-camara.png',central:'gr-emblema.webp',rural:'em-rural.png',clinica:'gr-clinicas.svg',email:'em-email.png',comercio:'em-restaurante.png'};
 const COR_SIS={camara:'#22b8e6',central:'#2563eb',rural:'#3fae4f',clinica:'#6d4fd8',email:'#7a4fd6',comercio:'#d32f2f'};
 function abasConectados(){return `<div class="seg" role="tablist"><button role="tab" data-cxa="agora" aria-selected="${CX_ABA==='agora'}">🟢 Agora</button><button role="tab" data-cxa="hist" aria-selected="${CX_ABA==='hist'}">🕒 Histórico de entradas e saídas</button></div>`}
 function ligarAbasCx(){document.querySelectorAll('[data-cxa]').forEach(b=>b.onclick=()=>{CX_ABA=b.dataset.cxa;clearTimeout(CX_T);$('#painel').innerHTML=painelConectados();ligarAbasCx();CX_ABA==='hist'?carregarHistorico():carregarConectados()})}
