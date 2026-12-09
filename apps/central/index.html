@@ -767,13 +767,13 @@ async function carregarInicio(){
   box.innerHTML=it.length?`<div class="fazer">${it.slice(0,8).map(x=>`<button class="fz" ${x.ir?`data-ir="${x.ir}"`:'data-fz="ap"'}><span>${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="ac-seta">›</span></button>`).join('')}</div>`:'<div class="vazio">Nada pendente. 🎉</div>';
   box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir));box.querySelectorAll('[data-fz]').forEach(b=>b.onclick=()=>telaAparelhos())}
 /* ---------- GR Clínicas: hospitais, módulos contratados e quem acessa cada módulo ---------- */
-const CLM={recepcao:'Recepção',triagem:'Triagem e enfermagem',medicos:'Médicos',tv:'Painel da TV',assistencia:'Assistência',suprimentos:'Farmácia e compras',patrimonio:'Patrimônio e almoxarifado',financeiro:'Financeiro',recursos:'Recursos públicos',pessoas:'Pessoas e folha',apoio:'Apoio',gestao:'Gestão','portal-func':'Portal do funcionário','portal-pref':'Portal da Prefeitura'};
-const CLF={medico:'Médico',recepcao:'Recepção / secretária',triagem:'Faz triagem',medicacao:'Aplica medicação',enfermagem:'Enfermagem',farmacia:'Farmácia',financeiro:'Financeiro',contabilidade:'Contabilidade',dp:'Departamento pessoal',compras:'Compras',patrimonio:'Patrimônio e almoxarifado',diretoria:'Diretoria',administrador:'Administrador do hospital',prefeitura:'Prefeitura (só o portal)'};
-const CLF_MOD={medico:['medicos'],recepcao:['recepcao','tv'],triagem:['triagem'],medicacao:['triagem'],enfermagem:['triagem','assistencia'],farmacia:['suprimentos'],financeiro:['financeiro','recursos'],contabilidade:['financeiro'],dp:['pessoas'],compras:['suprimentos'],patrimonio:['patrimonio'],diretoria:['gestao','recursos'],prefeitura:['portal-pref']};
+const CLM={recepcao:'Recepção',enfermagem:'Enfermagem',medicos:'Médicos',farmacia:'Farmácia',patrimonio:'Patrimônio e almoxarifado',financeiro:'Financeiro',dp:'Departamento pessoal',diretoria:'Diretoria'};
+const CLF={medico:'Médico',recepcao:'Recepção / secretária',triagem:'Faz triagem',medicacao:'Aplica medicação',enfermagem:'Enfermagem',farmacia:'Farmácia',financeiro:'Tesouraria / financeiro',contabilidade:'Contabilidade',dp:'Departamento pessoal',compras:'Compras',patrimonio:'Patrimônio e almoxarifado',diretoria:'Diretoria / provedoria',administrador:'Administrador do hospital',prefeitura:'Prefeitura (só o que ela vê)'};
+const CLF_MOD={medico:['medicos'],recepcao:['recepcao'],triagem:['enfermagem'],medicacao:['enfermagem'],enfermagem:['enfermagem'],farmacia:['farmacia'],financeiro:['financeiro'],contabilidade:['financeiro'],dp:['dp'],compras:['farmacia'],patrimonio:['patrimonio'],diretoria:['diretoria','financeiro'],prefeitura:['financeiro']};
 const URL_CL='https://clinica.grsoftware.com.br/modelo/';
 let CL=null,CLH='';
 function painelClinicas(){setTimeout(carregarClinicas,0);
-  return `<div class="clhero"><img src="gr-clinicas.svg" alt=""><div><h2>GR Clínicas</h2><p class="sub">Hospital, Santa Casa e clínica. Cada módulo tem o seu endereço e cada pessoa entra só nos módulos marcados aqui.</p></div></div>
+  return `<div class="clhero"><img src="gr-clinicas.svg" alt=""><div><h2>GR Clínicas</h2><p class="sub">Hospital, Santa Casa e clínica em 8 módulos. Cada módulo tem o seu endereço e cada pessoa entra só nos módulos marcados aqui.</p></div></div>
   <div class="tiles" style="--cor:#6d4fd8">
     <a class="tile" href="${URL_CL}" target="_blank" rel="noopener"><span class="ti">🏥</span><span class="tt"><b>Abrir o modelo</b><small>Sistema navegável com dados fictícios</small></span></a>
     <a class="tile" href="${URL_CL}#tv" target="_blank" rel="noopener"><span class="ti">📺</span><span class="tt"><b>Painel da TV</b><small>A tela de chamada de senhas</small></span></a>
@@ -798,7 +798,7 @@ async function carregarClinicas(){const el=$('#clLista');if(!el)return;const nb=
 const chipsCl=(lista,nomes,marc,grupo,perm)=>`<div class="chips" data-grupo="${grupo}">${lista.map(k=>`<button type="button" class="chip" data-v="${k}" aria-pressed="${marc.includes(k)}" ${perm&&!perm.includes(k)?'disabled title="O hospital não contratou este módulo"':''}>${esc(nomes[k]||k)}</button>`).join('')}</div>`;
 const marcados=(f,g)=>[...f.querySelectorAll(`.chips[data-grupo="${g}"] .chip[aria-pressed=true]`)].map(b=>b.dataset.v);
 function ligaChips(f){f.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'))}
-function editarHosp(x){x=x||{nome:'',cidade:'',cnpj:'',modulos:['recepcao','triagem','medicos','tv'],ativo:1};
+function editarHosp(x){x=x||{nome:'',cidade:'',cnpj:'',modulos:['recepcao','enfermagem','medicos','farmacia'],ativo:1};
   modal(`<h2>${x.id?'Editar '+esc(x.nome):'Novo hospital ou clínica'}</h2>
     <div class="lbl">Nome</div><input id="hn" value="${esc(x.nome)}" placeholder="Ex.: Santa Casa de Misericórdia de …">
     <div class="lbl">Cidade</div><input id="hc" value="${esc(x.cidade||'')}">

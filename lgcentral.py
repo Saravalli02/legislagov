@@ -92,8 +92,20 @@ SISTEMAS = [
 # ---------------- GR Clínicas: hospitais e quem acessa cada módulo ----------------
 # Por enquanto é o cadastro mestre (a GR decide quem entra em qual módulo de cada hospital).
 # O sistema do hospital vai ler daqui quando sair do modelo; nenhuma senha fica nesta tabela.
-CL_MODULOS = ["recepcao", "triagem", "medicos", "tv", "assistencia", "suprimentos", "patrimonio", "financeiro",
-              "recursos", "pessoas", "apoio", "gestao", "portal-func", "portal-pref"]
+CL_MODULOS = ["recepcao", "enfermagem", "medicos", "farmacia", "patrimonio", "financeiro", "dp", "diretoria"]
+# nomes antigos (antes de juntar os módulos em 09/12/2026) -> nome novo
+CL_ANTIGOS = {"triagem": "enfermagem", "assistencia": "enfermagem", "tv": "recepcao", "suprimentos": "farmacia",
+              "recursos": "financeiro", "pessoas": "dp", "portal-func": "dp", "apoio": "patrimonio", "gestao": "diretoria",
+              "portal-pref": "financeiro"}
+
+
+def _cl_mods(lista):
+    r = []
+    for m in lista or []:
+        m = CL_ANTIGOS.get(m, m)
+        if m in CL_MODULOS and m not in r:
+            r.append(m)
+    return r
 CL_FUNCOES = ["medico", "recepcao", "triagem", "medicacao", "enfermagem", "farmacia", "financeiro",
               "contabilidade", "dp", "compras", "patrimonio", "diretoria", "administrador", "prefeitura"]
 
@@ -135,6 +147,8 @@ def cl_lista(c):
         for k in ("modulos", "funcoes"):
             if k in x:
                 x[k] = json.loads(x[k] or "[]")
+        if "modulos" in x:
+            x["modulos"] = _cl_mods(x["modulos"])
         if "impressao" in x:
             x["impressao"] = json.loads(x["impressao"] or "{}")
     for u in us:
@@ -148,7 +162,7 @@ def cl_hosp(c, d, por):
     nome = _txt(d.get("nome"))
     if len(nome) < 3:
         return 400, {"ok": False, "erro": "Informe o nome do hospital ou da clínica."}
-    mods = [m for m in (d.get("modulos") or []) if m in CL_MODULOS]
+    mods = _cl_mods(d.get("modulos"))
     hid = str(d.get("id") or "")
     if hid:
         if not c.execute("SELECT 1 FROM ct_cl_hosp WHERE id=?", (hid,)).fetchone():
@@ -180,8 +194,8 @@ def cl_usuario(c, d, por):
         return 400, {"ok": False, "erro": "CPF inválido. Confira os números."}
     if not email and not cpf and not uid:
         return 400, {"ok": False, "erro": "Informe o e-mail ou o CPF: é com eles que a pessoa entra."}
-    contratados = json.loads(h["modulos"] or "[]")
-    mods = [m for m in (d.get("modulos") or []) if m in CL_MODULOS]
+    contratados = _cl_mods(json.loads(h["modulos"] or "[]"))
+    mods = _cl_mods(d.get("modulos"))
     fora = [m for m in mods if m not in contratados]
     if fora:
         return 400, {"ok": False, "erro": "Este hospital não contratou: " + ", ".join(fora) + "."}
