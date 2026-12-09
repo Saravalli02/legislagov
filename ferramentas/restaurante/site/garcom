@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v116">
+<meta name="lg-versao" content="lg-v117">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
@@ -217,7 +217,7 @@ html.barb .pdv-p{display:none}html.barb .pdv-busca{grid-template-columns:1fr!imp
 .pindots span{width:18px;height:18px;border-radius:50%;border:2px solid var(--pri)}.pindots span.on{background:var(--pri)}
 .pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 body.pin-on #modalBg{z-index:99995!important}#pinTr{position:fixed;inset:0;z-index:99990;background:var(--bg,#f6f6f7);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#pinTr .pin-in{width:100%;max-width:330px;text-align:center}#pinTr .lgent-logo{margin:0 auto 8px}#pinTr h2{margin:6px 0 2px}#lgLogin .pindots span,#pinTr .pindots span{border-color:#d32f2f}#lgLogin .pindots span.on,#pinTr .pindots span.on{background:#d32f2f}#lgLogin .pin-er{text-align:center}.pin-app{margin:16px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}.pin-er{color:#c62828;min-height:1.3em;margin:0 0 8px;font-weight:600}.pin-lk{background:none;border:0;box-shadow:none;color:var(--mut);text-decoration:underline;margin-top:16px;cursor:pointer;font-size:.92rem}
-.pinpad button{background:#fff;padding:18px 0;font-size:1.5rem;font-weight:800;box-shadow:0 1px 3px #0001}
+.pinpad button{background:#fff;padding:18px 0;font-size:1.5rem;font-weight:800;box-shadow:0 1px 3px #0001;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}.pinpad button:active{transform:scale(.95);filter:brightness(.92)}.pin-bio{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0 0;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:1.05rem;cursor:pointer;touch-action:manipulation}
 .hdr-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sino{position:relative;background:#ffffff22;color:#fff;font-size:1.5rem;width:46px;height:46px;border-radius:50%}
 .sino.tem{animation:bal 1.6s ease-in-out infinite}
@@ -1670,7 +1670,7 @@ async function avisoPlano(){try{if(GARCOM||!apiKey)return;const cli=lsGet('lg-cl
   const q=d.dias<0?`venceu em ${d.vence}. O sistema será travado em breve`:d.dias===0?'vence hoje':`vence em ${d.dias} dia${d.dias>1?'s':''} (${d.vence})`;
   b.innerHTML=`<span>⏰ ${d.teste?'Seu período de teste':'Sua assinatura'} ${q}. Para renovar, fale com a GR Software: <a style="color:#7fe3f5" target="_blank" rel="noopener" href="https://wa.me/5517981874267?text=${encodeURIComponent('Olá! Quero renovar meu sistema GR.')}">WhatsApp</a></span><button style="background:none;border:0;color:#aaa;font-size:1.2rem;cursor:pointer" onclick="this.parentNode.remove()" aria-label="Fechar">×</button>`}catch(e){}}
 setTimeout(avisoPlano,8000);setInterval(avisoPlano,4*3600e3);
-function sairRest(){fetch('/api/sair',{method:'POST',headers:{'x-lg-token':apiKey}}).catch(()=>{});apiKey='';lsSet('lg-apppin','');sessionStorage.removeItem('lg-pinok');lsSet('lg-tok','');lsSet('lg-tipo','');lsSet('lg-cli','');lsSet('lg-perfil','');lsSet('lg-garcom','');lsSet('lg-gusr','');location.reload()}
+function sairRest(){fetch('/api/sair',{method:'POST',headers:{'x-lg-token':apiKey}}).catch(()=>{});apiKey='';lsSet('lg-apppin','');sessionStorage.removeItem('lg-pinok');lsSet('lg-bioid','');lsSet('lg-confiavel','');lsSet('lg-ofertou','');lsSet('lg-tok','');lsSet('lg-tipo','');lsSet('lg-cli','');lsSet('lg-perfil','');lsSet('lg-garcom','');lsSet('lg-gusr','');location.reload()}
 /* --- gravação única para os 3 modos --- */
 function mutate(col,id,fn){
   if(SINGLE[col])id=SINGLE[col];
@@ -1701,13 +1701,14 @@ function plDesenha(){const el=$('#lgLogin');if(!el)return;
   ${appInstalado()?'':`<div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app no celular</b><small>Fica na tela inicial: toca no ícone e digita o PIN.</small></div><button class="lgl-bx" type="button" onclick="baixarApp()">Baixar</button></div>`}
   <p style="text-align:center;margin:6px 0"><button class="pin-lk" onclick="window.__semPin=1;const x=document.getElementById('lgLogin');if(x)x.remove();pedirChave()">Entrar com usuário e senha</button></p>
   <p class="lgl-rod">GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'} · App</p></div>`}
-async function plTecla(k){if(PL.ocup)return;if(k==='⌫'){PL.p=PL.p.slice(0,-1);return plDesenha()}if(PL.p.length>=4)return;PL.p+=k;PL.erro='';plDesenha();if(PL.p.length===4)entrarPinApp()}
+async function plTecla(k){if(PL.ocup)return;if(k==='⌫'){PL.p=PL.p.slice(0,-1);return pinDots('#lgLogin',PL.p.length)||plDesenha()}if(PL.p.length>=4)return;PL.p+=k;PL.erro='';pinDots('#lgLogin',PL.p.length,'')||plDesenha();if(PL.p.length===4)entrarPinApp()}
+function pinDots(sel,n,er){const o=document.querySelector(sel);if(!o||!o.querySelector('.pindots'))return false;o.querySelectorAll('.pindots span').forEach((x,i)=>x.classList.toggle('on',i<n));const e=o.querySelector('.pin-er');if(e&&er!==undefined)e.textContent=er;return true}
 async function entrarPinApp(){PL.ocup=1;plDesenha();
   try{const r=await fetch('/api/entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usuario:'pin:'+PL.c,senha:PL.p,tipo:TIPO,dev:lgDev(),ua:navigator.userAgent,...(window.LGSEG?LGSEG.extra:{})})});
     const d=await r.json().catch(()=>({}));
     if(r.ok&&d.token){if(window.LGSEG)LGSEG.limpar();apiKey=d.token;lsSet('lg-tok',apiKey);lsSet('lg-nome',d.nome||'');lsSet('lg-perfil',d.perfil||'');if(d.cliente)lsSet('lg-cli',d.cliente);lsSet('lg-apppin','1');lsSet('lg-pinperg','1');
       lsSet(PINK,await pinHash(PL.p));lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);
-      if(t!==TIPO){location.reload();return}const x=$('#lgLogin');if(x)x.remove();apiSync();return}
+      if(t!==TIPO){location.reload();return}const x=$('#lgLogin');if(x)x.remove();apiSync();setTimeout(ofertaAparelho,900);return}
     if(window.LGSEG&&(d.precisaTermos||d.precisaCaptcha)){PL.ocup=0;if(await LGSEG.trata(d))return entrarPinApp();PL.erro=d.precisaTermos?'Para usar o app é preciso aceitar os Termos de uso.':'Confirme que você não é um robô.';PL.p='';return plDesenha()}
     PL.erro=d.erro||'Não foi possível entrar.'}catch(e){PL.erro='Sem internet. Tente de novo quando conectar.'}
   PL.p='';PL.ocup=0;plDesenha()}
@@ -1718,17 +1719,18 @@ async function trocarPinEntrada(){const a=$('#pa').value,n=$('#pn').value,n2=$('
 const PINK='lg-pinh';
 async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lgpin|'+(lsGet('lg-cli','')||'')+'|'+(lsGet('lg-nome','')||'')+'|'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 let pinE={p:'',erro:'',modo:'abrir',novo:''};
-function pinTravar(){if(GARCOM||!apiKey||!lsGet(PINK,'')||sessionStorage.getItem('lg-pinok'))return;pinE={p:'',erro:'',modo:'abrir',novo:''};pinDesenha()}
+function pinTravar(){if(GARCOM||!apiKey||!lsGet(PINK,'')||sessionStorage.getItem('lg-pinok'))return;if(lsGet(CONFK,'')){sessionStorage.setItem('lg-pinok','1');return}pinE={p:'',erro:'',modo:'abrir',novo:'',bio:0};pinDesenha();if(lsGet(BIOK,'')&&!pinE.bio){pinE.bio=1;setTimeout(()=>bioEntrar(),350)}}
 function pinDesenha(){let o=document.getElementById('pinTr');if(!o){o=document.createElement('div');o.id='pinTr';document.body.appendChild(o)}document.body.classList.add('pin-on');
   const t={abrir:'Digite o seu PIN',novo:'Crie um PIN de 4 números',rep:'Digite o PIN de novo'}[pinE.modo];
   o.innerHTML=`<div class="pin-in"><div class="lgent-logo">${LOGO_X()}</div><h2>${t}</h2><p class="mut">${esc(lsGet('lg-nome','')||'')}</p>
   <div class="pindots">${[0,1,2,3].map(i=>`<span class="${pinE.p.length>i?'on':''}"></span>`).join('')}</div><p class="pin-er">${esc(pinE.erro||'')}</p>
   <div class="pinpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="pinTecla('${k}')">${k}</button>`).join('')}</div>
   ${appInstalado()?'':`<div class="lgl-card lgl-app pin-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1;text-align:left"><b>Baixe o app no celular</b><small>Fica na tela inicial: toca no ícone e digita o PIN.</small></div><button class="lgl-bx" type="button" onclick="baixarApp()">Baixar</button></div>`}
+  ${pinE.modo==='abrir'&&lsGet(BIOK,'')?'<button class="pin-bio" onclick="bioEntrar()">👆 Entrar com a digital</button>':''}
   ${pinE.modo==='abrir'?'<button class="pin-lk" onclick="pinEsqueci()">Esqueci o PIN (entrar com a senha)</button>':'<button class="pin-lk" onclick="pinFechar()">Agora não</button>'}</div>`}
 const appInstalado=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
-async function pinTecla(k){if(k==='⌫'){pinE.p=pinE.p.slice(0,-1);return pinDesenha()}if(pinE.p.length>=4)return;pinE.p+=k;pinE.erro='';pinDesenha();if(pinE.p.length<4)return;
-  if(pinE.modo==='abrir'){if(await pinHash(pinE.p)===lsGet(PINK,'')){lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');return pinFechar()}
+async function pinTecla(k){if(k==='⌫'){pinE.p=pinE.p.slice(0,-1);return pinDots('#pinTr',pinE.p.length)||pinDesenha()}if(pinE.p.length>=4)return;pinE.p+=k;pinE.erro='';pinDots('#pinTr',pinE.p.length,'')||pinDesenha();if(pinE.p.length<4)return;
+  if(pinE.modo==='abrir'){if(await pinHash(pinE.p)===lsGet(PINK,'')){lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');pinFechar();setTimeout(ofertaAparelho,400);return}
     const f=(+lsGet('lg-pinf','0')||0)+1;lsSet('lg-pinf',String(f));if(f>=5){lsSet(PINK,'');lsSet('lg-pinf','0');return sairRest()}
     pinE.erro=`PIN errado. Mais ${5-f} tentativa(s) e o app pede a senha.`;pinE.p='';return pinDesenha()}
   if(pinE.modo==='novo'){pinE.novo=pinE.p;pinE.p='';pinE.modo='rep';return pinDesenha()}
@@ -1737,7 +1739,31 @@ async function pinTecla(k){if(k==='⌫'){pinE.p=pinE.p.slice(0,-1);return pinDes
 function pinFechar(){const o=document.getElementById('pinTr');if(o)o.remove();document.body.classList.remove('pin-on')}
 function pinEsqueci(){if(lsGet('lg-apppin','')){abrirModal(`<h2>Esqueceu o PIN?</h2><p>Fale com a GR Software pelo botão verde “Fale com o desenvolvedor”: ela volta o seu PIN para o padrão <b>1530</b>.</p><button class="btn pri big" style="width:100%" onclick="fecharModal()">Entendi</button>`);return}if(!confirm('Sair deste aparelho? Para entrar de novo use o usuário e a senha; depois você cria um PIN novo.'))return;lsSet(PINK,'');sairRest()}
 function pinCriar(){pinE={p:'',erro:'',modo:'novo',novo:''};pinDesenha()}
-function pinTirar(){lsSet(PINK,'');toast('PIN desligado neste aparelho');render(true)}
+function pinTirar(){lsSet(PINK,'');lsSet(BIOK,'');lsSet(CONFK,'');toast('PIN desligado neste aparelho');render(true)}
+/* ===== aparelho confiável e digital/rosto do celular (09/12/2026, pedido do Pedro da barbearia) =====
+   A digital usa o próprio leitor do celular (WebAuthn, funciona no app instalado pelo navegador, sem loja).
+   Só destrava este aparelho: a sessão já está guardada nele, igual ao PIN. */
+const BIOK='lg-bioid',CONFK='lg-confiavel';
+async function bioTem(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((t.length+3)%4)),c=>c.charCodeAt(0));
+async function bioCriar(){try{const nome=lsGet('lg-nome','')||'Usuário';
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'GR Software'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:nome,displayName:nome},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+    if(!c)return false;lsSet(BIOK,b64u(c.rawId));lsSet(CONFK,'');toast('👆 Pronto! Agora o app abre com a sua digital.');return true}
+  catch(e){toast('Não foi possível ligar a digital neste aparelho.');return false}}
+async function bioEntrar(){const id=lsGet(BIOK,'');if(!id)return false;
+  try{const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64(id),transports:['internal']}],userVerification:'required',timeout:60000}});
+    if(a){lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');pinFechar();return true}}catch(e){}return false}
+async function ofertaAparelho(){if(GARCOM||lsGet('lg-ofertou','')||lsGet(BIOK,'')||lsGet(CONFK,''))return;lsSet('lg-ofertou','1');const tem=await bioTem();
+  abrirModal(`<h2>📱 Entrar mais rápido neste celular</h2><p style="color:var(--mut)">Escolha como o app abre daqui para frente neste aparelho. Dá para mudar depois em Ajustes.</p>
+  ${tem?'<button class="btn pri big" style="width:100%;margin-top:8px" onclick="fecharModal();bioCriar()">👆 Usar a digital (ou o rosto) do celular</button>':''}
+  <button class="btn ${tem?'':'pri '}big" style="width:100%;margin-top:8px" onclick="lsSet(CONFK,\'1\');fecharModal();toast(\'✅ Este aparelho não vai pedir mais o PIN.\')">✅ Não pedir mais neste aparelho</button>
+  <button class="btn" style="width:100%;margin-top:8px" onclick="fecharModal()">Continuar com o PIN</button>`)}
+function aparelhoModo(m){if(m==='bio'){bioCriar().then(()=>render(true));return}if(m==='conf'){lsSet(CONFK,'1');lsSet(BIOK,'');toast('✅ Este aparelho não pede mais o PIN')}else{lsSet(CONFK,'');lsSet(BIOK,'');toast('🔒 O app volta a pedir o PIN neste aparelho')}render(true)}
+function cartaoAparelho(){if(GARCOM||!lsGet(PINK,''))return '';const m=lsGet(BIOK,'')?'bio':lsGet(CONFK,'')?'conf':'pin';
+  const op=(k,t,d)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;cursor:pointer${m===k?';border-color:#16a34a;background:rgba(22,163,74,.08)':''}"><input type="radio" name="apm" ${m===k?'checked':''} onchange="aparelhoModo('${k}')" style="width:auto;margin-top:3px"><span><b>${t}</b><br><small style="color:var(--mut)">${d}</small></span></label>`;
+  return `<div class="card"><h3>📱 Como o app abre neste aparelho</h3>${op('pin','Pedir o PIN','Ao abrir o app e depois de 5 minutos fora dele.')}${window.PublicKeyCredential?op('bio','Digital ou rosto do celular','Usa o leitor do próprio celular. O PIN continua valendo se a digital falhar.'):''}${op('conf','Não pedir mais (aparelho confiável)','Abre direto. Use só se o celular tiver bloqueio de tela.')}</div>`}
 function cartaoPin(){if(GARCOM)return '';if(lsGet('lg-apppin',''))return `<div class="card"><h3>🔒 PIN de entrada</h3><p style="color:var(--mut);margin:0 0 10px;font-size:.9rem">É com ele que você abre o app. O PIN que veio de fábrica é <b>1530</b>: troque por um só seu.</p>
   <div class="grid2"><div><label>PIN atual</label><input id="pa" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></div><div><label>PIN novo</label><input id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 números"></div></div>
   <label>Repita o PIN novo</label><input id="pn2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 números"><p id="pm" class="pin-er" style="text-align:left"></p>
@@ -4898,7 +4924,7 @@ function navSorteio(){{const ba=document.querySelector('nav [data-v="agenda"]');
 function vConfig(){const c=S.config||{},l=c.logo,gs=c.garcons||[];
   let ab=st.cfgAba||lsGet('lg-cfgaba','loja');if(!CFG_ABAS.some(a=>a[0]===ab))ab='loja';
   const sec={
-    loja:()=>cartaoSegmento()+cartaoPin()+cartaoAgenda()+cartaoTaxas()+cartaoExemploPap()+`<div class="card"><h3>Logo do comércio</h3>
+    loja:()=>cartaoSegmento()+cartaoPin()+cartaoAparelho()+cartaoAgenda()+cartaoTaxas()+cartaoExemploPap()+`<div class="card"><h3>Logo do comércio</h3>
   <div class="row"><div class="imgprev" onclick="$('#limg').click()">${l?`<img src="${l}" style="object-fit:contain">`:`<div class="logo">${LOGO_X()}</div>`}</div>
   <div style="flex:1"><button class="btn pri" onclick="$('#limg').click()">📷 Escolher logo</button>${l?` <button class="btn" onclick="mutate('config','geral',c=>({...(c||{}),logo:''}))">Remover</button>`:''}
   <p style="color:var(--mut);font-size:.85rem">Aparece no topo do sistema${ACG?' e no recibo':' e no app do garçom'}.</p></div></div>
