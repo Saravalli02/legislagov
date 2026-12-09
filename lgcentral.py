@@ -106,7 +106,7 @@ def _cl_mods(lista):
         if m in CL_MODULOS and m not in r:
             r.append(m)
     return r
-CL_FUNCOES = ["medico", "recepcao", "triagem", "medicacao", "enfermagem", "farmacia", "financeiro",
+CL_FUNCOES = ["medico", "pediatra", "recepcao", "triagem", "medicacao", "enfermagem", "farmacia", "financeiro",
               "contabilidade", "dp", "compras", "patrimonio", "diretoria", "administrador", "prefeitura"]
 
 
