@@ -92,10 +92,10 @@ SISTEMAS = [
 # ---------------- GR Clínicas: hospitais e quem acessa cada módulo ----------------
 # Por enquanto é o cadastro mestre (a GR decide quem entra em qual módulo de cada hospital).
 # O sistema do hospital vai ler daqui quando sair do modelo; nenhuma senha fica nesta tabela.
-CL_MODULOS = ["recepcao", "triagem", "medicos", "tv", "assistencia", "suprimentos", "financeiro",
+CL_MODULOS = ["recepcao", "triagem", "medicos", "tv", "assistencia", "suprimentos", "patrimonio", "financeiro",
               "recursos", "pessoas", "apoio", "gestao", "portal-func", "portal-pref"]
 CL_FUNCOES = ["medico", "recepcao", "triagem", "medicacao", "enfermagem", "farmacia", "financeiro",
-              "contabilidade", "dp", "compras", "diretoria", "administrador", "prefeitura"]
+              "contabilidade", "dp", "compras", "patrimonio", "diretoria", "administrador", "prefeitura"]
 
 
 def _cl_db(c):
