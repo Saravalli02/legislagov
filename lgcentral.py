@@ -106,6 +106,10 @@ def _cl_db(c):
         funcoes TEXT NOT NULL DEFAULT '[]', modulos TEXT NOT NULL DEFAULT '[]', registro TEXT, ativo INTEGER NOT NULL DEFAULT 1,
         criado REAL, alterado REAL, por TEXT);
     """)
+    for t, col, tipo in (("ct_cl_user", "pendente", "INTEGER NOT NULL DEFAULT 0"), ("ct_cl_user", "pedido", "TEXT"),
+                         ("ct_cl_hosp", "impressao", "TEXT NOT NULL DEFAULT '{}'")):
+        if col not in [r[1] for r in c.execute("PRAGMA table_info(" + t + ")")]:
+            c.execute("ALTER TABLE " + t + " ADD COLUMN " + col + " " + tipo)
 
 
 def _cpf_ok(v):
@@ -131,10 +135,12 @@ def cl_lista(c):
         for k in ("modulos", "funcoes"):
             if k in x:
                 x[k] = json.loads(x[k] or "[]")
+        if "impressao" in x:
+            x["impressao"] = json.loads(x["impressao"] or "{}")
     for u in us:
         d = re.sub(r"\D", "", u.get("cpf") or "")
         u["cpf"] = ("•••." + d[3:6] + ".•••-••") if len(d) == 11 else ""
-    return 200, {"ok": True, "hospitais": hs, "usuarios": us, "modulos": CL_MODULOS, "funcoes": CL_FUNCOES}
+    return 200, {"ok": True, "hospitais": hs, "usuarios": us, "modulos": CL_MODULOS, "funcoes": CL_FUNCOES, "impressao": CL_IMP}
 
 
 def cl_hosp(c, d, por):
@@ -186,7 +192,7 @@ def cl_usuario(c, d, por):
         u = c.execute("SELECT cpf FROM ct_cl_user WHERE id=? AND hosp=?", (uid, hid)).fetchone()
         if not u:
             return 404, {"ok": False, "erro": "Usuário não encontrado."}
-        c.execute("UPDATE ct_cl_user SET nome=?, email=?, cpf=?, funcoes=?, modulos=?, registro=?, ativo=?, alterado=?, por=? WHERE id=?",
+        c.execute("UPDATE ct_cl_user SET nome=?, email=?, cpf=?, funcoes=?, modulos=?, registro=?, ativo=?, pendente=0, alterado=?, por=? WHERE id=?",
                   (nome, email, cpf or u["cpf"], json.dumps(funs), json.dumps(mods), reg, 0 if d.get("ativo") is False else 1, agora, por, uid))
     else:
         dup = c.execute("SELECT 1 FROM ct_cl_user WHERE hosp=? AND ((?<>'' AND email=?) OR (?<>'' AND cpf=?))", (hid, email, email, cpf, cpf)).fetchone()
@@ -196,6 +202,35 @@ def cl_usuario(c, d, por):
         c.execute("INSERT INTO ct_cl_user(id, hosp, nome, email, cpf, funcoes, modulos, registro, ativo, criado, alterado, por) VALUES(?,?,?,?,?,?,?,?,1,?,?,?)",
                   (uid, hid, nome, email, cpf, json.dumps(funs), json.dumps(mods), reg, agora, agora, por))
     return 200, {"ok": True, "id": uid}
+
+
+CL_IMP = {
+    "senha": ["Térmica 80 mm", "Térmica 58 mm", "Não usa"],
+    "pulseira": ["Térmica de pulseira", "Não usa"],
+    "etiqueta": ["Adesiva 100 × 50 mm", "Adesiva 100 × 75 mm", "Adesiva 90 × 60 mm", "Crachá 86 × 54 mm", "Não usa"],
+    "campos": ["nome", "senha", "data", "nascimento", "prontuario", "setor", "leito", "acompanhante", "qrcode"],
+}
+
+
+def cl_impressao(c, d, por):
+    """Configuração interna de impressoras e etiquetas do hospital (só a GR mexe)."""
+    _cl_db(c)
+    hid = str(d.get("hosp") or "")
+    if not c.execute("SELECT 1 FROM ct_cl_hosp WHERE id=?", (hid,)).fetchone():
+        return 404, {"ok": False, "erro": "Hospital não encontrado."}
+    cfg = {}
+    for k in ("senha", "pulseira", "etiqueta"):
+        v = str(d.get(k) or "")
+        cfg[k] = v if v in CL_IMP[k] else CL_IMP[k][-1]
+    cfg["campos"] = [x for x in (d.get("campos") or []) if x in CL_IMP["campos"]]
+    try:
+        cfg["copias"] = max(1, min(5, int(d.get("copias") or 1)))
+    except (TypeError, ValueError):
+        cfg["copias"] = 1
+    cfg["modelo"] = _txt(d.get("modelo"), 80)
+    cfg["obs"] = _txt(d.get("obs"), 300)
+    c.execute("UPDATE ct_cl_hosp SET impressao=? WHERE id=?", (json.dumps(cfg, ensure_ascii=False), hid))
+    return 200, {"ok": True, "impressao": cfg}
 
 
 _pronto = {"ok": False, "limpo": 0.0}
@@ -949,6 +984,11 @@ def rota(h, metodo):
                 _log(c, s["usuario"], "Restaurante: usuário excluído", str(corpo.get("id")), ip)
                 return _resp(h, *lgacesso.rest_excluir(ac, corpo.get("id")))
             # ---- administração geral: monitoramento, gastos e vencimentos, mensagens da equipe técnica
+            if acao == "admin/clinicas/impressao" and metodo == "POST":
+                cod, r = cl_impressao(c, corpo, s["usuario"])
+                if cod == 200:
+                    _log(c, s["usuario"], "GR Clínicas: impressoras e etiquetas", str(corpo.get("hosp")), ip)
+                return _resp(h, cod, r)
             if acao in ("admin/clinicas", "admin/clinicas/hospital", "admin/clinicas/usuario"):
                 if acao == "admin/clinicas" and metodo == "GET":
                     return _resp(h, *cl_lista(c))

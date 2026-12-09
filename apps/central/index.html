@@ -346,6 +346,8 @@ a.gl{text-decoration:none}.gl.eh span:last-child{white-space:normal;max-width:48
 .cltab{display:grid;gap:8px;padding:0 16px 16px}.clu{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto;gap:12px;align-items:center;border:1px solid var(--linha);border-radius:14px;padding:12px 14px;background:var(--papel)}.clu b{display:block}.clu small{display:block;color:var(--sub);font-size:12.5px}.clu.off{opacity:.6}
 .chip:disabled{opacity:.4;cursor:not-allowed}a.tile{text-decoration:none}
 @media(max-width:760px){.clu{grid-template-columns:1fr}}
+.clu.pend{border-color:#d97706;background:color-mix(in srgb,#d97706 7%,var(--papel))}.clu .tg{display:inline-block;margin-bottom:4px}
+.modal>input,.modal>select,.modal>.chips{flex:none}.comc-bt{flex-wrap:wrap}
 </style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 <script src="/_gr/gr-login.js?v=2"></script>
@@ -787,10 +789,11 @@ async function carregarClinicas(){const el=$('#clLista');if(!el)return;const nb=
     return `<div class="comc ${x.ativo?'':'off'}" style="--cor:#6d4fd8"><div class="comc-top"><span class="selo"><img src="gr-clinicas.svg" alt=""></span><span class="tags">${x.ativo?'<span class="tg ok">ativo</span>':'<span class="tg bl">desligado</span>'}</span></div>
       <b class="nm">${esc(x.nome)}</b><small>${esc(x.cidade||'')}${x.cnpj?' · CNPJ '+esc(x.cnpj):''}</small><small>👥 ${n} pessoa(s) com acesso · ${x.modulos.length} módulo(s)</small>
       <div class="clmods">${x.modulos.map(m=>`<span>${esc(CLM[m]||m)}</span>`).join('')||'<span class="no">nenhum módulo marcado</span>'}</div>
-      <div class="comc-bt"><button class="btn pri" data-clu="${esc(x.id)}">Quem acessa</button><button class="btn" data-clh="${esc(x.id)}">Editar</button></div></div>`}).join('')
+      <div class="comc-bt"><button class="btn pri" data-clu="${esc(x.id)}">Quem acessa${(()=>{const n=CL.usuarios.filter(u=>u.hosp===x.id&&u.pendente).length;return n?` · ${n} aguardando`:''})()}</button><button class="btn" data-clh="${esc(x.id)}">Editar</button><button class="btn" data-cli="${esc(x.id)}" title="Configuração interna da GR">🖨️ Impressoras e etiquetas</button></div></div>`}).join('')
     :'<div class="vazio">Nenhum hospital cadastrado ainda. Use “Novo hospital”.</div>';
   el.querySelectorAll('[data-clh]').forEach(b=>b.onclick=()=>editarHosp(CL.hospitais.find(x=>x.id===b.dataset.clh)));
   el.querySelectorAll('[data-clu]').forEach(b=>b.onclick=()=>{CLH=b.dataset.clu;desenharClU()});
+  el.querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>editarImp(CL.hospitais.find(x=>x.id===b.dataset.cli)));
   if(CLH)desenharClU()}
 const chipsCl=(lista,nomes,marc,grupo,perm)=>`<div class="chips" data-grupo="${grupo}">${lista.map(k=>`<button type="button" class="chip" data-v="${k}" aria-pressed="${marc.includes(k)}" ${perm&&!perm.includes(k)?'disabled title="O hospital não contratou este módulo"':''}>${esc(nomes[k]||k)}</button>`).join('')}</div>`;
 const marcados=(f,g)=>[...f.querySelectorAll(`.chips[data-grupo="${g}"] .chip[aria-pressed=true]`)].map(b=>b.dataset.v);
@@ -804,10 +807,23 @@ function editarHosp(x){x=x||{nome:'',cidade:'',cnpj:'',modulos:['recepcao','tria
     ${x.id?`<label class="dica"><input type="checkbox" id="ha" ${x.ativo?'checked':''} style="height:auto"> Hospital ativo</label>`:''}
     <p class="msg" id="hm"></p><div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Salvar</button></div>`,f=>{ligaChips(f);$('#cn',f).onclick=fechar;
     $('#ok',f).onclick=async()=>{$('#ok',f).disabled=true;try{await api('admin/clinicas/hospital',{metodo:'POST',corpo:{id:x.id,nome:$('#hn',f).value,cidade:$('#hc',f).value,cnpj:$('#hj',f).value,modulos:marcados(f,'mod'),ativo:x.id?$('#ha',f).checked:true}});fechar();carregarClinicas()}catch(e){$('#ok',f).disabled=false;if(e.message!=='sessao')$('#hm',f).textContent=e.message}}})}
+const CLI_CAMPOS={nome:'Nome',senha:'Senha',data:'Data e hora',nascimento:'Nascimento',prontuario:'Prontuário',setor:'Setor',leito:'Leito',acompanhante:'“Acompanhante de …”',qrcode:'QR code do atendimento'};
+function editarImp(x){const c=Object.assign({senha:'Térmica 80 mm',pulseira:'Não usa',etiqueta:'Não usa',campos:['nome','senha','data','acompanhante'],copias:1,modelo:'',obs:''},x.impressao||{}),O=CL.impressao;
+  const sel=(id,k)=>`<select id="${id}">${O[k].map(o=>`<option ${o===c[k]?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  modal(`<h2>🖨️ Impressoras e etiquetas · ${esc(x.nome)}</h2><p class="dica">Configuração interna da GR. O hospital não vê esta tela.</p>
+    <div class="lbl">Senha da recepção</div>${sel('is','senha')}
+    <div class="lbl">Pulseira do paciente</div>${sel('ip','pulseira')}
+    <div class="lbl">Etiqueta grande (paciente e acompanhante, para colar na roupa)</div>${sel('ie','etiqueta')}
+    <div class="lbl">O que sai na etiqueta</div>${chipsCl(O.campos,CLI_CAMPOS,c.campos,'cmp')}
+    <div class="lbl">Cópias por impressão</div><input id="ic" type="number" min="1" max="5" value="${esc(c.copias)}">
+    <div class="lbl">Modelo da impressora</div><input id="im" value="${esc(c.modelo)}" placeholder="Ex.: térmica de etiquetas da recepção">
+    <div class="lbl">Observação</div><input id="io" value="${esc(c.obs)}">
+    <p class="msg" id="imsg"></p><div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Salvar</button></div>`,f=>{ligaChips(f);$('#cn',f).onclick=fechar;
+    $('#ok',f).onclick=async()=>{$('#ok',f).disabled=true;try{await api('admin/clinicas/impressao',{metodo:'POST',corpo:{hosp:x.id,senha:$('#is',f).value,pulseira:$('#ip',f).value,etiqueta:$('#ie',f).value,campos:marcados(f,'cmp'),copias:$('#ic',f).value,modelo:$('#im',f).value,obs:$('#io',f).value}});fechar();carregarClinicas()}catch(e){$('#ok',f).disabled=false;if(e.message!=='sessao')$('#imsg',f).textContent=e.message}}})}
 function desenharClU(){const box=$('#clUsu'),h=CL&&CL.hospitais.find(x=>x.id===CLH);if(!box||!h)return;const l=CL.usuarios.filter(u=>u.hosp===h.id);
-  box.innerHTML=`<section class="bloco" style="margin-top:18px"><div class="bloco-c"><div><h3>👥 Quem acessa · ${esc(h.nome)}</h3><small>Marque a função de cada pessoa e os módulos em que ela entra. A mesma enfermeira pode fazer triagem e aplicar medicação.</small></div><button class="btn pri" id="clNovoU">+ Pessoa</button></div>
-  ${l.length?`<div class="cltab">${l.map(u=>`<div class="clu ${u.ativo?'':'off'}"><div><b>${esc(u.nome)}</b><small>${esc(u.funcoes.map(f=>CLF[f]||f).join(', ')||'sem função')}${u.registro?' · '+esc(u.registro):''}</small><small>${u.email?'✉ '+esc(u.email):''}${u.cpf?' · CPF '+esc(u.cpf):''}${u.ativo?'':' · acesso desligado'}</small></div>
-    <div class="clmods">${u.modulos.map(m=>`<span>${esc(CLM[m]||m)}</span>`).join('')||'<span class="no">nenhum módulo</span>'}</div><button class="btn" data-clue="${esc(u.id)}">Editar</button></div>`).join('')}</div>`:'<div class="vazio">Ninguém cadastrado neste hospital ainda.</div>'}</section>`;
+  box.innerHTML=`<section class="bloco" style="margin-top:18px"><div class="bloco-c"><div><h3>👥 Quem acessa · ${esc(h.nome)}</h3><small>Quem se cadastra pelo sistema do hospital escolhe o que faz (enfermeira, secretária, tesouraria…) e já chega com os módulos pré-marcados, aguardando liberação. Aqui você confere, libera e acrescenta ou tira módulos.</small></div><button class="btn pri" id="clNovoU">+ Pessoa</button></div>
+  ${l.length?`<div class="cltab">${[...l].sort((a,b)=>(b.pendente||0)-(a.pendente||0)).map(u=>`<div class="clu ${u.ativo?'':'off'} ${u.pendente?'pend':''}"><div>${u.pendente?'<span class="tg bl">aguardando liberação</span>':''}<b>${esc(u.nome)}</b><small>${esc(u.funcoes.map(f=>CLF[f]||f).join(', ')||'sem função')}${u.registro?' · '+esc(u.registro):''}</small><small>${u.email?'✉ '+esc(u.email):''}${u.cpf?' · CPF '+esc(u.cpf):''}${u.ativo?'':' · acesso desligado'}</small></div>
+    <div class="clmods">${u.modulos.map(m=>`<span>${esc(CLM[m]||m)}</span>`).join('')||'<span class="no">nenhum módulo</span>'}</div><button class="btn ${u.pendente?'pri':''}" data-clue="${esc(u.id)}">${u.pendente?'Conferir e liberar':'Editar'}</button></div>`).join('')}</div>`:'<div class="vazio">Ninguém cadastrado neste hospital ainda.</div>'}</section>`;
   $('#clNovoU').onclick=()=>editarClU(h,null);box.querySelectorAll('[data-clue]').forEach(b=>b.onclick=()=>editarClU(h,l.find(u=>u.id===b.dataset.clue)));box.scrollIntoView({behavior:'smooth',block:'start'})}
 function editarClU(h,u){u=u||{nome:'',email:'',cpf:'',funcoes:[],modulos:[],registro:'',ativo:1};
   modal(`<h2>${u.id?esc(u.nome):'Nova pessoa · '+esc(h.nome)}</h2>

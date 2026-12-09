@@ -409,6 +409,21 @@ body.modo-tv>*:not(#tvroot){display:none!important}
 .tvr b{font:800 2.5cqw var(--fd)}.tvr span{font-size:1.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvr small{font-size:1.05cqw;color:#9bb0c9}
 .tvw footer{text-align:center;font-size:1.4cqw;color:#9bb0c9}
 .tvsom{position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);z-index:1000;background:#facc15;color:#0b2240;font-weight:800;font-size:1.1rem;padding:1rem 1.6rem;border-radius:1rem;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+/* ---------- v10: fontes mais escuras, senhas, etiquetas e cadastro por função ---------- */
+:root:not([data-theme="dark"]){--ink2:#3E4E63}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink2:#9BB0C9}}
+.tabs button{color:var(--ink);font-weight:500}.tabs button.on{color:#fff;font-weight:700}
+.fch button{color:var(--ink);font-weight:600}.fch .fl{color:var(--ink)}
+:root:not([data-theme="dark"]) .stp{color:color-mix(in srgb,var(--c) 72%,#000)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stp{color:var(--c)}}
+.kpi small,.li small,.mesa .id,small.sub{color:var(--ink2)}
+.scur{text-align:center;padding:1rem;margin:.8rem;border-radius:.9rem;background:#0b2240;color:#fff}.scur small{color:#facc15;text-transform:uppercase;letter-spacing:.15em;font-weight:700;font-size:.75rem}.scs{font:800 3.4rem/1.1 var(--fd);color:#facc15}.scur span{color:#c7d5e6;font-size:.88rem}
+.sbts{display:grid;gap:.5rem;padding:0 .9rem .9rem}.sbts .btn{height:3rem;font-size:1rem;justify-content:center}
+.etqs{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:1rem}
+.etq{position:relative;width:24rem;max-width:100%;aspect-ratio:2/1;background:#fff;color:#111;border:2px dashed #94a3b8;border-radius:.8rem;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.2rem;box-shadow:var(--sh)}
+.etq small{font-weight:800;letter-spacing:.15em;color:#2563eb}.etq.ac small{color:#0d9488}.etq b{font:800 1.45rem var(--fd)}.etq span{font-size:.9rem}
+.qrf{position:absolute;right:1rem;bottom:1rem;width:4rem;height:4rem;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/1rem 1rem;border:3px solid #111;border-radius:.2rem}
+.rolg{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.45rem}.rolg button{min-height:2.6rem;border:1px solid #c9d4ea;border-radius:.6rem;background:#fff;font-size:.86rem;font-weight:600;color:#14283E;padding:.3rem .5rem}.rolg button.on{background:#2563EB;border-color:#2563EB;color:#fff}
 </style>
 </head>
 <body>
@@ -458,9 +473,9 @@ body.modo-tv>*:not(#tvroot){display:none!important}
    <label class="cp" for="k1">Nome completo<input id="k1" type="text"></label>
    <label class="cp" for="k2">CPF<input id="k2" type="text" placeholder="Um cadastro por CPF em cada hospital"></label>
    <label class="cp" for="k3">E-mail<input id="k3" type="text" placeholder="Vai receber o link de confirmação"></label>
-   <label class="cp" for="k4">Cargo<select id="k4"><option>Recepcionista</option><option>Enfermagem</option><option>Médico</option><option>Farmácia</option><option>Financeiro</option><option>Outro</option></select></label>
+   <div class="cp">O que você faz no hospital?<div class="rolg" id="k4"></div></div><div class="lav" id="k5" hidden style="margin:0 0 .7rem"></div>
    <button class="btn" data-env="1">Enviar cadastro</button>
-   <div class="lav" id="lgok" hidden style="margin:.7rem 0 0">No sistema real: chega um e-mail com o link de confirmação (vale 48 horas). Depois a administração do hospital libera o cadastro e escolhe os módulos.</div>
+   <div class="lav" id="lgok" hidden style="margin:.7rem 0 0">Cadastro enviado. No sistema real chega um e-mail com o link de confirmação (vale 48 horas). Os módulos já ficam pré-marcados pelo que você faz; a administração confere, libera e pode acrescentar ou tirar módulos.</div>
   </div>
   <div class="lselo">🔒 Conexão segura · certificado SSL</div>
   <div class="siga"><b>Siga a GR Software</b><span>Instagram @grsoftwarebr</span><span>Facebook GR Software</span><span>grsoftware.com.br</span>
@@ -666,7 +681,7 @@ const cnt=s=>ATS.filter(a=>a.st==s).length,ativos=()=>ATS.filter(a=>a.st!='agend
 function aviso(t,erro){let a=$('#avz');if(!a){a=document.createElement('div');a.id='avz';a.setAttribute('role','status');document.body.appendChild(a)}a.textContent=t;a.className=erro?'on er':'on';clearTimeout(a._t);a._t=setTimeout(()=>a.className='',erro?7000:4000)}
 function notif(tela,txt){NOTI.unshift({tela,txt,t:NOW(),lido:false})}
 function nNoti(){return NOTI.filter(n=>!n.lido&&pode(n.tela)).length}
-function chamar(a,local){CHAM.unshift([a.senha,a.pc.n,local,NOW()]);NCH++;tvSync();a.vist=true;aviso('Chamando '+a.senha+' · '+a.pc.n+' para '+local+'. Aparece na TV da sala de espera.')}
+function chamar(a,local){a.chamadas=(a.chamadas||0)+1;CHAM.unshift([a.senha,a.pc.n,local,NOW()]);NCH++;tvSync();a.vist=true;aviso('Chamando '+a.senha+' · '+a.pc.n+' para '+local+'. Aparece na TV da sala de espera.')}
 function mudar(a,st,obs){a.st=st;a.hist.push([st,NOW(),quemSou()+(obs?' · '+obs:'')]);if(FIM.includes(st))a.saida=NOW();
  if(st=='aguarda_triagem')notif('triagem',a.pc.n+' chegou e aguarda triagem');
  if(st=='aguarda_medico')notif('medico',a.pc.n+(a.tri?' foi triado':' foi classificado na recepção')+(a.risco!=null?' como '+RC[a.risco][0]:'')+' e aguarda o médico');
@@ -736,7 +751,7 @@ function fichaAt(id){const a=ATS.find(x=>x.id==id);if(!a)return;const cli=!['rec
  if(a.st=='aguarda_exame'&&pode('medico'))ac.push(`<button class="btn" data-exok="${a.id}">Resultado chegou: reavaliar</button>`);
  if(['aguarda_medicacao','medicacao'].includes(a.st)&&pode('medicacao'))ac.push(`<button class="btn" data-go2="medicacao">Ir para a sala de medicação</button>`);
  if(!FIM.includes(a.st)&&a.st!='agendado'&&pode('recepcao'))ac.push(`<button class="btn s" data-evd="${a.id}">Saiu sem atendimento</button>`);
- if(a.st!='agendado')ac.push(`<button class="btn s" data-msg="Pulseira e etiquetas enviadas para a impressora da recepção.">Imprimir pulseira</button>`);
+ if(a.st!='agendado')ac.push(`<button class="btn s" data-msg="Pulseira enviada para a impressora da recepção.">Imprimir pulseira</button><button class="btn s" data-etq="${a.id}">Etiquetas</button>`);
  ficha(`<span class="sn">${a.senha||'agenda'}</span>${a.pc.n} ${sPill(a.st)}`,`<div class="cols"><div>${esq}</div><div>${dados}${clin}</div></div>`,ac.join(''),'xl')}
 function fichaPac(pr){const p=PAC.find(x=>x.p==pr);if(!p)return;const at=ATS.filter(a=>a.pc==p);ficha('Ficha do paciente · '+p.n,`<div class="cols"><div>${sec('Identificação',kvs([['Nome',p.n],['Nome social',p.ns],['Nascimento',p.d+' · '+idade(p.d)+' anos'],['Sexo',p.sx=='F'?'Feminino':p.sx=='M'?'Masculino':'Não informado'],['Nome da mãe',p.mae],['Prontuário',p.p]]),'rec')}${sec('Documentos e contato',kvs([['CPF',p.cpf],['Cartão SUS',p.cns],['Telefone',p.tel],['Endereço',p.end]]),'ctr')}</div><div>${sec('Atendimento por',kvs([['Tipo',p.c],['Operadora e plano',p.op],['Alergias',p.alg||'Nenhuma informada']]),'cnv')}${sec('Atendimentos de hoje',at.length?at.map(a=>`<button class="li" data-at="${a.id}"><div><b>${a.tipo} · ${a.dest}</b><small>chegada ${hm(a.cheg)} · ${a.prof||'sem médico ainda'}</small></div><div class="f">${sPill(a.st)}</div></button>`).join(''):li('Nenhum atendimento hoje','O histórico completo fica no prontuário'),'age')}</div></div>`,`<button class="btn s" data-edp="${p.p}">Editar cadastro</button>${pode('recepcao')?`<button class="btn" data-selp="${p.p}">Novo atendimento</button>`:''}`,'')}
 function novoAt(){NV={};ficha('Novo atendimento · 1 de 2 · quem é o paciente?',`<label class="cp big" for="nb">Procure por nome, CPF ou prontuário<input id="nb" placeholder="Ex.: Joana, 302.198 ou 008815" autocomplete="off"></label><div id="nbr" class="nbr"></div>`+nt('Sempre procure antes de cadastrar, para a mesma pessoa não ficar com dois prontuários.'),`<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-cadp="1">${ic('mais')}Não achou? Cadastrar paciente novo</button>`,'');buscaP('');setTimeout(()=>$('#nb')&&$('#nb').focus(),60)}
@@ -746,7 +761,7 @@ function cadPac(seguir,p){const e=p||{},vd=k=>e[k]&&!String(e[k]).includes('•'
  +sec('Paciente',campos(['^Nome completo*'+vd('n'),'Nascimento*@'+vd('d'),'Sexo|Feminino;Masculino;Não informado'+(e.sx?'='+(e.sx=='F'?'Feminino':'Masculino'):''),'CPF'+vd('cpf'),'Cartão SUS (CNS)'+vd('cns'),'RG'+vd('rg'),'Telefone ou WhatsApp'+vd('tel')])+`<div class="cp">Como será atendido${apSeg(e.c)}</div>`,'rec')
  +sec('Mais dados',campos(['Nome social'+vd('ns'),'^Nome da mãe'+vd('mae'),'^Nome do pai','Raça/cor|Não informada;Branca;Preta;Parda;Amarela;Indígena','Estado civil|Não informado;Solteiro(a);Casado(a);União estável;Viúvo(a);Divorciado(a)','E-mail']),'ctr',0)
  +sec('Endereço',campos(['CEP','^Endereço'+vd('end'),'Número','Bairro','Cidade=Vila Esperança','UF=SP']),'ppf',0)
- +sec('Responsável e acompanhante',campos(['^Responsável (menor ou incapaz)','Parentesco','Telefone do responsável','^Acompanhante']),'rh',0)
+ +sec('Responsável e acompanhante',campos(['^Responsável (menor ou incapaz)','Parentesco','Telefone do responsável','^Acompanhante'])+nt('A etiqueta grande do acompanhante (para colar na roupa) sai pela ficha do atendimento, botão Etiquetas.'),'rh',0)
  +sec('Saúde e consentimento',campos(['Alergias conhecidas~'+vd('alg'),'Autorização de uso dos dados (LGPD) assinada?']),'qua',0)
  +nt('Obrigatório só nome e nascimento, para não travar a recepção. Toque no título de cada parte para abrir ou fechar. O Cartão SUS é cobrado depois, no faturamento.'),
  `<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-salvp="${p?'e:'+p.p:seguir?1:0}">${p?'Salvar alterações':seguir?'Salvar e seguir para a senha':'Salvar cadastro'}</button>`,'')}
@@ -765,7 +780,7 @@ function escolhaConv(){ficha('Qual convênio o paciente está usando? · '+NV.p.
 function fichaConv(id){const c=CONVS.find(x=>x[0]==id);NV.cv=c;ficha(`<span class="cvt" style="--c:${c[2]}"></span>${c[1]} · ${NV.p.n}`,sec('Carteirinha',campos(['Número da carteirinha*','Validade@','Plano|Enfermaria;Apartamento;Ambulatorial','Titular ou dependente|Titular;Dependente']),'cnv')+sec('Guia e autorização',campos(['Tipo de guia|Consulta;SP/SADT (exames e procedimentos);Internação','Número da guia','Senha de autorização','Elegibilidade conferida no portal da operadora?']),'ctr')+nt('Conferir a elegibilidade sozinho depende do contrato e da integração com cada operadora: a contratar e testar. Até lá, a recepção confere no portal da operadora e marca aqui.'),`<button class="btn s" data-voltcv="1">Trocar convênio</button><button class="btn" data-sconv="1">Salvar convênio e gerar senha</button>`,'md')}
 function criarAt(v){const tp=v['Tipo de atendimento']||'Urgência',p=NV.p,ap=v['Atendimento por']||p.c,rv=v['Risco na chegada'],r=rv===''||rv==null?null:+rv,urg=tp.startsWith('Urg'),pref=(v['Prioridade']||'').startsWith('Pref'),md=v['Médico']||'Primeiro';
  p.c=ap;p.op=ap=='Convênio'&&NV.conv?NV.conv.nome+(NV.conv.plano?' · '+NV.conv.plano:''):'';
- const a=novoReg(p.p,{tipo:tp.split(' (')[0],dest:urg?(r===0?'Sala de emergência':'Clínica médica'):(v['Especialidade ou setor']||'Clínica médica'),prof:md.startsWith('Primeiro')?'':md,prio:pref?'Preferencial':'Normal',senha:(r!=null&&r<2?'E-0':pref?'P-0':'N-0')+NS++,cheg:NOW(),risco:r,conv:NV.conv||null});
+ const a=novoReg(p.p,{tipo:tp.split(' (')[0],dest:urg?(r===0?'Sala de emergência':'Clínica médica'):(v['Especialidade ou setor']||'Clínica médica'),prof:md.startsWith('Primeiro')?'':md,prio:pref?'Preferencial':'Normal',senha:(r!=null&&r<2?'E-0':pref?'P-0':'N-0')+NS++,cheg:NOW(),risco:r,conv:NV.conv||null,acomp:v['Acompanhante']||''});
  const st=tp.startsWith('Exame')?'aguarda_exame':tp.startsWith('Intern')?'internado':r!=null&&r<2?'aguarda_medico':'aguarda_triagem';
  mudar(a,st,r!=null?'classificado na recepção: '+RC[r][0]:'entrada');NV={};return a}
 function senhaGerada(a){const px=a.st=='aguarda_medico'?['Consultório 1','Vai direto para o médico (classificado na chegada)']:a.st=='aguarda_triagem'?['Triagem 1','Próximo passo: triagem']:a.st=='aguarda_exame'?['Raio-X','Próximo passo: setor de exames']:['Internação','Pedido de internação enviado'];
@@ -1071,6 +1086,23 @@ Object.assign(FM,{patrimonio:['Cadastrar item de patrimônio',['§Item','O quê*
  'farmacia:7':['Lançar contagem',['Medicamento|'+MEDS.map(m=>m.n.split(' · ')[0]).join(';'),'Lote','Quantidade contada#','Local|Farmácia central;Satélite do pronto-atendimento;Satélite da UTI;Carrinho de emergência','Observação~'],'a diferença aparece para o farmacêutico aprovar ou apurar.']});
 FM['patrimonio:1']=FM.patrimonio;
 Object.assign(CF,{'farmacia:8':['Exportar relatórios',()=>aviso('Relatórios gerados em PDF e planilha (modelo).')]});
+/* ---------- controle de senhas na Recepção ---------- */
+I.senha='<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M14 5v14" stroke-dasharray="2 2"/>';
+NG.at=[['Recepção',['recepcao','senhas','agendamento']]];
+let SLOC='Triagem 1';
+const SFILA={'Triagem 1':['aguarda_triagem'],'Consultório 1':['aguarda_medico','reavaliacao'],'Sala de medicação':['aguarda_medicacao']},
+ filaS=l=>ATS.filter(a=>SFILA[l||SLOC].includes(a.st)).sort((x,y)=>(!!x.pulos)-(!!y.pulos)||(y.prio!='Normal')-(x.prio!='Normal')||(x.ord??x.cheg)-(y.ord??y.cheg)),
+ proxSenha=()=>{const f=filaS();if(!f.length)return aviso('Ninguém na fila de '+SLOC+'.',1);const a=f.find(x=>!CHAM.some(c=>c[0]==x.senha&&c[2]==SLOC));if(!a)return aviso('Todos da fila de '+SLOC+' já foram chamados. Use Chamar de novo ou o botão Chamar da senha.',1);chamar(a,SLOC);rerender()};
+M.splice(M.findIndex(m=>m.id=='recepcao')+1,0,{id:'senhas',n:'Senhas',g:'at',i:'senha',e:2,b:[()=>filaS('Triagem 1').length+' na fila da triagem'],k:[['Fila da triagem',()=>filaS('Triagem 1').length,'warn'],['Fila do consultório',()=>filaS('Consultório 1').length,'warn'],['Fila da medicação',()=>filaS('Sala de medicação').length,'warn'],['Última chamada',()=>CHAM[0]?CHAM[0][0]:'—','info']],t:['Controle de senhas','Histórico de chamadas'],a:'Chamar próxima',f:['Chamar a próxima, chamar de novo e voltar para a anterior','Pular uma senha (vai para o fim da fila)','Chamar uma senha específica','Encerrar quem não compareceu','Tudo aparece na TV na hora']});
+Object.assign(CF,{senhas:['Chamar próxima',proxSenha],'senhas:1':['Chamar próxima',proxSenha]});
+V.senhas=()=>{const f=filaS(),c=CHAM[0];return pre(`<div class="fch"><span class="fl">Chamar para:</span>${Object.keys(SFILA).map(l=>`<button class="${SLOC==l?'on':''}" data-sloc="${l}">${l} <b>${filaS(l).length}</b></button>`).join('')}</div>`,two(box('Fila de senhas · '+SLOC+' '+P('preferencial primeiro','info'),f.map(a=>`<div class="li fila"><span class="sn">${a.senha}</span><div><b>${a.pc.n}</b><small>${a.prio!='Normal'?'<b style="color:var(--warn)">Preferencial</b> · ':''}chegou ${hm(a.cheg)} · esperando ${dur(dif(a.cheg))}${a.pulos?` · <b>pulada ${a.pulos}×</b>`:''}${a.chamadas?` · chamada ${a.chamadas}×`:''}</small></div><div class="f"><div class="bt2"><button class="btn s" data-spul="${a.id}">Pular</button><button class="btn s" data-saus="${a.id}">Não compareceu</button><button class="btn" data-cha="${a.id}" data-loc="${SLOC}">Chamar</button></div></div></div>`).join('')||'<div class="vz">Ninguém nesta fila agora.</div>'),
+ box('Painel de chamada',`<div class="scur"><small>Última chamada</small><div class="scs">${c?c[0]:'—'}</div><span>${c?c[1]+' · '+c[2]+' · '+hm(c[3]):'Ninguém foi chamado ainda'}</span></div><div class="sbts"><button class="btn" data-sprox="1">▶ Chamar próxima</button><button class="btn s" data-srep="1">↻ Chamar de novo</button><button class="btn s" data-svol="1">◀ Voltar para a anterior</button></div><div style="padding:0 .9rem"><label class="cp" for="sesp">Chamar uma senha específica<span style="display:flex;gap:.4rem"><input id="sesp" placeholder="Ex.: N-058" autocomplete="off"><button class="btn" data-sesp="1">Chamar</button></span></label></div>`+nt('Pular: a senha vai para o fim da fila e fica marcada. Não compareceu: encerra a senha com o registro de quantas vezes foi chamada. Toda chamada aparece na TV na hora.')),'1.5fr 1fr'))};
+V['senhas:1']=()=>box('Histórico de chamadas de hoje',`<table><thead><tr>${['Hora','Senha','Paciente','Chamado para'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${CHAM.map(x=>`<tr><td>${hm(x[3])}</td><td><span class="sn">${x[0]}</span></td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table>`,'style="flex:1"');
+/* ---------- etiqueta grande (paciente e acompanhante) ---------- */
+function etiqueta(id){const a=ATS.find(x=>x.id==id);if(!a)return;const ac=a.acomp||'Acompanhante (nome)';
+ ficha('Etiquetas · '+a.pc.n,`<div class="etqs"><div class="etq"><small>PACIENTE</small><b>${a.pc.n}</b><span>Senha ${a.senha||'—'} · ${a.dest}</span><span>Nasc. ${a.pc.d} · Pront. ${a.pc.p}</span><span>${new Date().toLocaleDateString('pt-BR')} ${hora()}</span><i class="qrf"></i></div><div class="etq ac"><small>ACOMPANHANTE</small><b>${ac}</b><span>Acompanhante de ${abv(a.pc.n)}</span><span>Senha ${a.senha||'—'} · ${a.dest}</span><span>${new Date().toLocaleDateString('pt-BR')} ${hora()}</span><i class="qrf"></i></div></div>`+nt('Etiqueta adesiva grande, para colar na roupa. Tamanho, impressora e campos que saem são configurados pela GR no painel interno; aqui é só a prévia.'),`<button class="btn s" data-fp="1">Fechar</button><button class="btn" data-msg="Etiquetas enviadas para a impressora de etiquetas (modelo).">Imprimir etiquetas</button>`,'md')}
+/* ---------- cadastro de usuário: a pessoa diz o que faz no hospital ---------- */
+const ROLS=[['enf','Enfermeira(o)',['Triagem e enfermagem','Assistência']],['tec','Técnico(a) de enfermagem',['Triagem e enfermagem']],['med','Médico(a)',['Médicos','Assistência']],['rec','Recepção / secretária',['Recepção','Painel da TV']],['far','Farmácia',['Farmácia e compras']],['tes','Tesouraria / financeiro',['Financeiro','Recursos públicos']],['ctb','Contabilidade',['Financeiro']],['dp','Departamento pessoal',['Pessoas e folha']],['cmp','Compras',['Farmácia e compras']],['pat','Patrimônio e almoxarifado',['Patrimônio e almoxarifado']],['dir','Diretoria',['Gestão','Recursos públicos']],['out','Outro',[]]];
 const vv=x=>typeof x=='function'?x():x,bdg=id=>{const n=id=='comunicacao'?8:id=='triagem'?cnt('aguarda_triagem'):id=='medico'?cnt('aguarda_medico')+cnt('reavaliacao'):id=='medicacao'?cnt('aguarda_medicacao'):id=='farmacia'?pendF():0;return n?'<em>'+n+'</em>':''};
 function sino(){const n=nNoti(),e=$('#snn');if(e){e.textContent=n;e.style.display=n?'':'none'}}
 function rerender(){if(!$('#view'))return;const m=M.find(x=>x.id==cur&&pode(x.id)&&(x.g==app||x.g=='*')),r=$('#view .rol'),s=r?r.scrollTop:0;$('#view').innerHTML=m?modulo(m):inicio();menu();sino();tvSync();const r2=$('#view .rol');if(r2)r2.scrollTop=s}
@@ -1097,6 +1129,14 @@ const A_=k=>ATS.find(x=>x.id==+String(k).split(':')[0]),I_=k=>+String(k).split('
  if(d.at)return fichaAt(+d.at);
  if(d.pac)return fichaPac(d.pac);
  if(d.med)return cadMed(medQ(d.med));
+ if(d.rol){document.querySelectorAll('[data-rol]').forEach(b=>b.classList.toggle('on',b==t));const r=ROLS.find(x=>x[0]==d.rol);$('#k5').hidden=false;$('#k5').innerHTML=r[2].length?'<b>Módulos que você vai usar:</b> '+r[2].join(', ')+'. A administração confere antes de liberar e pode acrescentar ou tirar.':'A administração escolhe os módulos ao liberar o seu cadastro.';return}
+ if(d.sloc){SLOC=d.sloc;return rerender()}
+ if(d.sprox)return proxSenha();
+ if(d.srep||d.svol){const c=CHAM[d.svol?1:0];if(!c)return aviso(d.svol?'Não há senha anterior.':'Ninguém foi chamado ainda.',1);CHAM.unshift([c[0],c[1],c[2],NOW()]);NCH++;tvSync();rerender();return aviso((d.svol?'Voltou para a senha ':'Chamando de novo ')+c[0]+' · '+c[1])}
+ if(d.sesp){const v=($('#sesp').value||'').trim().toUpperCase(),a=ATS.find(x=>x.senha==v&&!FIM.includes(x.st));if(!a)return aviso('Senha '+(v||'em branco')+' não encontrada entre as que estão em atendimento.',1);chamar(a,Object.keys(SFILA).find(l=>SFILA[l].includes(a.st))||SLOC);return rerender()}
+ if(d.spul){const a=A_(d.spul),f=filaS();a.ord=Math.max(...f.map(x=>x.ord??x.cheg))+1;a.pulos=(a.pulos||0)+1;rerender();return aviso('Senha '+a.senha+' pulada: foi para o fim da fila.')}
+ if(d.saus){const a=A_(d.saus);mudar(a,'evadiu','não compareceu depois de '+(a.chamadas||0)+' chamada(s)');return aviso('Senha '+a.senha+' encerrada: não compareceu.')}
+ if(d.etq)return etiqueta(+d.etq);
  if(d.pcat){PCAT=d.pcat;return rerender()}
  if(d.fr){FR=d.fr;return rerender()}if(d.mo){MO=d.mo;return rerender()}if(d.mfil){MF=d.mfil;return rerender()}
  if(d.nt){const n=NOTI[+d.nt];n.lido=true;fecha();return vai(n.tela)}
@@ -1149,6 +1189,7 @@ const A_=k=>ATS.find(x=>x.id==+String(k).split(':')[0]),I_=k=>+String(k).split('
  else if(t.id=='mb')$('#side').classList.add('on'),$('#vu').classList.add('on');else if(t.id=='rc'){$('#app').classList.toggle('rec');if(cur=='inicio')desenha()}
  else if(t.id=='tm'){const r=document.documentElement,a=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=a=='dark'?'light':'dark'}
  else if(t.id=='sn')avisos()});
+$('#k4').innerHTML=ROLS.map(r=>`<button type="button" data-rol="${r[0]}">${r[1]}</button>`).join('');
 $('#pf').innerHTML=Object.entries(PF).map(([k,v])=>`<option value="${k}">${v[1]} · ${v[0]}</option>`).join('');
 $('#lms').innerHTML='<button data-lm="*">'+ic('grade')+'Entrada geral</button>'+G.map(g=>`<button data-lm="${g[0]}">${ic(g[3])}${g[1]}</button>`).join('');
 $('#pf').onchange=e=>{pf=e.target.value;tab=0;desenha();if($('#esc').classList.contains('on'))escolha()};
