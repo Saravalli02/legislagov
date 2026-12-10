@@ -441,6 +441,7 @@ body.modo-tv>*:not(#tvroot){display:none!important}
 .rpc footer{margin-top:1.2rem;font-size:.7rem;color:#666;text-align:center}
 .pce{max-width:52rem;margin:1rem auto 0}
 @media print{body.imprimindo>*:not(#fx){display:none!important}body.imprimindo #fx{position:static;display:block;background:none;padding:0}body.imprimindo .fxb{box-shadow:none;width:auto;height:auto;max-height:none;border-radius:0}body.imprimindo .fxb>header,body.imprimindo #fxf,body.imprimindo .pce{display:none!important}body.imprimindo #fxc{overflow:visible;padding:0}body.imprimindo .rpc{border:0;max-width:none}}
+.btn.atu{display:inline-flex;align-items:center;gap:.4rem;height:2.4rem;white-space:nowrap}.btn.atu .i{width:1.05rem;height:1.05rem}.btn.atu:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -458,7 +459,7 @@ body.modo-tv>*:not(#tvroot){display:none!important}
    <div class="inst"><b>Santa Casa Modelo</b><small id="lk"></small></div>
    <span class="demo">Modelo de layout · dados fictícios</span>
    <div class="busca"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="bq" type="search" placeholder="Buscar tela deste módulo" autocomplete="off" aria-label="Busca"><div id="ach"></div></div>
-   <select class="sel" id="un" aria-label="Unidade"><option>Unidade principal</option><option>Ambulatório</option><option>Pronto-socorro</option></select>
+   <button class="btn s atu" id="atu" title="Busca a versão mais nova do sistema"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Atualizar</span></button>
    <select class="sel" id="pf" aria-label="Pessoa que está usando (modelo)"></select>
    <button class="ib" id="sn" aria-label="Avisos"><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><i id="snn">5</i></button>
    <button class="ib" id="tm" aria-label="Trocar tema claro e escuro"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></button>
@@ -1365,6 +1366,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#sw')&&$('#swm'))$('
 document.addEventListener('change',e=>{if(e.target.dataset.f=='Medicamento'){const m=MEDS.find(x=>x.n==e.target.value),b=e.target.closest('.rxf');if(m&&b){const s=k=>b.querySelector(`[data-f="${k}"]`);s('Dose').value=br(m.dose);s('Unidade').value=m.un;s('Via').value=m.via}}});
 document.addEventListener('input',e=>{const k=TRK[e.target.dataset.f];if(k){const x=VS.find(z=>z[0]==k),v=num(e.target.value);e.target.closest('.cp').classList.toggle('al',v!=null&&x[3](v))}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')fecha()});
+$('#atu').addEventListener('click',async()=>{const b=$('#atu');b.disabled=true;b.querySelector('span').textContent='Atualizando…';try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.update().catch(()=>{});if(r.waiting)r.waiting.postMessage('pular')}}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()});
 document.addEventListener('change',e=>{if(e.target.dataset.tvn){TVC.nome=e.target.checked;tvSync();rerender()}});
 setInterval(()=>{if(!$('#lg').classList.contains('on'))rerender()},30000);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h=='tv'){location.reload();return}if(h&&h!=cur&&h!='m-'+GA()[2])vai(h)});
