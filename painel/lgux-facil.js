@@ -9,7 +9,7 @@
   const FAV = {
     secretaria: ['inicio', 'pendencias', 'protocolo', 'materias', 'sessoes', 'expedientes', 'oficios', 'ouvidoria'],
     procurador: ['inicio', 'pendencias', 'materias', 'prazos', 'comissoes', 'usuarios', 'acessos'],
-    procuradoria: ['pendencias', 'procPareceres', 'protocolo', 'materias', 'prazos', 'procMao', 'expedientes', 'usuarios', 'acessos'],
+    procuradoria: ['procMesa', 'pendencias', 'procPareceres', 'protocolo', 'materias', 'prazos', 'procMao', 'expedientes', 'usuarios', 'acessos'],
     adm: ['inicio', 'pendencias', 'protocolo', 'materias', 'sessoes', 'expedientes', 'ouvidoria'],
     padrao: ['inicio', 'pendencias', 'materias', 'sessoes', 'expedientes'],
     vereador: ['verInicio', 'pendencias', 'verAssinar', 'verProposituras', 'verSessoes', 'verComissoes', 'expedientes'],
@@ -21,7 +21,7 @@
   const BARRA = {
     secretaria: ['inicio', 'pendencias', 'protocolo', 'materias'],
     procurador: ['inicio', 'pendencias', 'materias', 'prazos'],
-    procuradoria: ['pendencias', 'procPareceres', 'materias', 'prazos'],
+    procuradoria: ['procMesa', 'pendencias', 'procPareceres', 'materias'],
     adm: ['inicio', 'pendencias', 'protocolo', 'materias'],
     padrao: ['inicio', 'pendencias', 'materias', 'sessoes'],
     vereador: ['verInicio', 'pendencias', 'verAssinar', 'verSessoes'],
