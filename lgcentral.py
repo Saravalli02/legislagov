@@ -92,7 +92,7 @@ SISTEMAS = [
 # ---------------- GR Clínicas: hospitais e quem acessa cada módulo ----------------
 # Por enquanto é o cadastro mestre (a GR decide quem entra em qual módulo de cada hospital).
 # O sistema do hospital vai ler daqui quando sair do modelo; nenhuma senha fica nesta tabela.
-CL_MODULOS = ["recepcao", "enfermagem", "medicos", "farmacia", "patrimonio", "financeiro", "dp", "diretoria"]
+CL_MODULOS = ["recepcao", "enfermagem", "medicos", "pediatria", "transporte", "farmacia", "patrimonio", "financeiro", "dp", "diretoria"]
 # nomes antigos (antes de juntar os módulos em 09/12/2026) -> nome novo
 CL_ANTIGOS = {"triagem": "enfermagem", "assistencia": "enfermagem", "tv": "recepcao", "suprimentos": "farmacia",
               "recursos": "financeiro", "pessoas": "dp", "portal-func": "dp", "apoio": "patrimonio", "gestao": "diretoria",
@@ -106,7 +106,7 @@ def _cl_mods(lista):
         if m in CL_MODULOS and m not in r:
             r.append(m)
     return r
-CL_FUNCOES = ["medico", "pediatra", "recepcao", "triagem", "medicacao", "enfermagem", "farmacia", "financeiro",
+CL_FUNCOES = ["medico", "pediatra", "samu", "motorista", "transporte", "recepcao", "triagem", "medicacao", "enfermagem", "farmacia", "financeiro",
               "contabilidade", "dp", "compras", "patrimonio", "diretoria", "administrador", "prefeitura"]
 
 
