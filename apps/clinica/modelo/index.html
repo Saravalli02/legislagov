@@ -444,6 +444,21 @@ body.modo-tv>*:not(#tvroot){display:none!important}
 .btn.atu{display:inline-flex;align-items:center;gap:.4rem;height:2.4rem;white-space:nowrap}.btn.atu .i{width:1.05rem;height:1.05rem}.btn.atu:disabled{opacity:.6}
 tr.rc>td{background:color-mix(in srgb,var(--rc) 13%,var(--sf))}tr.rc>td:first-child{box-shadow:inset 5px 0 0 var(--rc)}tr.rc:hover>td{background:color-mix(in srgb,var(--rc) 22%,var(--sf))}
 .lgcs{display:inline-flex;flex-wrap:wrap;gap:.35rem .8rem;margin-left:.8rem;font-size:.76rem;font-weight:500}.lgcs .lgc i{width:.75rem;height:.75rem}
+#fx{z-index:300}#avz{z-index:310}
+.chw{display:flex;flex-direction:column;min-height:0}.chh{display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;border-bottom:1px solid var(--ln)}.chh b{display:block}.chh small{color:var(--ink2);font-size:.8rem;display:flex;align-items:center;gap:.35rem}
+.chw .av,.chp .av{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:.85rem;flex:none;position:relative}
+.std{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;background:var(--c)}.chp .av .std{position:absolute;right:-1px;bottom:-1px;box-shadow:0 0 0 2px var(--sf)}
+.chm{flex:1;min-height:12rem;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.5rem;background:var(--sf2)}
+.msg{max-width:72%;align-self:flex-start;background:var(--sf);border:1px solid var(--ln);border-radius:1rem 1rem 1rem .3rem;padding:.55rem .8rem;font-size:.92rem}.msg small{display:block;font-size:.7rem;color:var(--ink2);margin-top:.2rem}
+.msg.eu{align-self:flex-end;background:var(--pri);color:#fff;border-color:var(--pri);border-radius:1rem 1rem .3rem 1rem}.msg.eu small{color:rgba(255,255,255,.8);text-align:right}.msg .sn{background:rgba(255,255,255,.25)}
+.chq{display:flex;gap:.35rem;flex-wrap:wrap;padding:.55rem .8rem 0;align-items:center}.chip2{border:1px solid var(--ln);background:var(--sf);border-radius:2rem;padding:.3rem .7rem;font-size:.8rem;font-weight:600;color:var(--ink)}.chip2:hover{border-color:var(--pri)}
+.chq select{height:2rem;border:1px dashed var(--pri);border-radius:2rem;padding:0 .6rem;font-size:.8rem;background:var(--sf);color:var(--pri);font-weight:600}
+.chi{display:flex;gap:.5rem;padding:.6rem .8rem}.chi textarea{flex:1;resize:none;border:1px solid var(--ln);border-radius:.8rem;padding:.55rem .75rem;font:inherit;font-size:.95rem;background:var(--sf);color:var(--ink)}.chi .btn{align-self:stretch;padding:0 1.2rem}
+.chpv{display:block;padding:0 .9rem .7rem;color:var(--ink2);font-size:.74rem}
+.chp{align-items:center}.chp.on{background:var(--pri2)}.chp>div{flex:1;min-width:0}.nlb{font-style:normal;background:var(--crit);color:#fff;border-radius:1rem;font-size:.72rem;font-weight:800;padding:.1rem .45rem}
+.trm .ck{align-items:flex-start}.trl{font-size:.86rem;margin:.2rem 0 .8rem}.trl a{color:var(--pri);font-weight:600}
+.cp.trk{margin:.2rem 0 .7rem;min-height:2.8rem;border-color:var(--pri)}.cp.trk a{color:var(--pri);font-weight:700}
+#lgok.er{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
 </style>
 </head>
 <body>
@@ -494,6 +509,7 @@ tr.rc>td{background:color-mix(in srgb,var(--rc) 13%,var(--sf))}tr.rc>td:first-ch
    <label class="cp" for="k2">CPF<input id="k2" type="text" placeholder="Um cadastro por CPF em cada hospital"></label>
    <label class="cp" for="k3">E-mail<input id="k3" type="text" placeholder="Vai receber o link de confirmação"></label>
    <div class="cp">O que você faz no hospital?<div class="rolg" id="k4"></div></div><div class="lav" id="k5" hidden style="margin:0 0 .7rem"></div>
+   <label class="cp ck2 trk" for="k6"><input type="checkbox" id="k6"><span>Li e aceito os <a href="https://grsoftware.com.br/termos/" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="https://grsoftware.com.br/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a></span></label>
    <button class="btn" data-env="1">Enviar cadastro</button>
    <div class="lav" id="lgok" hidden style="margin:.7rem 0 0">Cadastro enviado. No sistema real chega um e-mail com o link de confirmação (vale 48 horas). Os módulos já ficam pré-marcados pelo que você faz; a administração confere, libera e pode acrescentar ou tirar módulos.</div>
   </div>
@@ -1268,7 +1284,39 @@ G.forEach(g=>g[1]=tc(g[1]));M.forEach(m=>m.n=tc(m.n));
 /* cor de fundo da linha: classificação de risco; sem classificação, preferencial ou normal; finalizado em cinza */
 const corLinha=a=>FIM.includes(a.st)||a.st=='agendado'?'#94a3b8':a.risco!=null?RC[a.risco][1]:a.prio!='Normal'?'#a855f7':'#16a34a',
  legCor=()=>`<span class="lgcs">${[['Normal','#16a34a'],['Preferencial','#a855f7'],...RC.slice(0,3).map(r=>[r[0],r[1]]),['Não urgente','#2563eb'],['Saiu ou agendado','#94a3b8']].map(x=>`<span class="lgc" style="--c:${x[1]}"><i></i>${x[0]}</span>`).join('')}</span>`;
-const vv=x=>typeof x=='function'?x():x,bdg=id=>{const n=id=='comunicacao'?8:id=='triagem'?cnt('aguarda_triagem'):id=='medico'?aguMed(false):id=='pediatria'?aguMed(true):id=='medicacao'?cnt('aguarda_medicacao'):id=='farmacia'?pendF():0;return n?'<em>'+n+'</em>':''};
+/* ---------- Recados como chat interno (estilo MSN): quem está trabalhando hoje à direita, conversa particular no meio ---------- */
+const EQH=[['Dr. Caio Mendes','Clínico geral','Consultório 1','online'],['Dra. Bia Couto','Pediatra','Consultório pediátrico','online'],['Enf. Lívia Rocha','Enfermeira','Triagem','online'],['Téc. Sueli Amaral','Técnica de enfermagem','Sala de medicação','online'],['Bruna Teles','Recepcionista','Recepção','online'],['Farm. Júlia Prado','Farmacêutica (plantão)','Farmácia','online'],['Sandra Vilar','Financeiro','Tesouraria','online'],['Enf. Rogério Paz','Equipe do SAMU','Base do SAMU','ocupado'],['Silvana Prates','Transporte','Agendamento de transporte','online'],['Wagner Lima','Patrimônio','Almoxarifado','ausente'],['Helena Prado','Administradora','Administração','online']],
+ STQ={online:['Disponível','#16a34a'],ocupado:['Ocupado','#dc2626'],ausente:['Ausente','#f59e0b']};
+const CONV={'Dr. Caio Mendes':[{de:'ele',txt:'Bruna, o paciente da N-055 já pode ir para a medicação.',t:atr(14),lida:true},{de:'eu',txt:'Ok, já avisei a sala de medicação.',t:atr(12),lida:true}],
+ 'Enf. Lívia Rocha':[{de:'ele',txt:'Chegou alguma criança para a triagem?',t:atr(6),lida:false}],
+ 'Farm. Júlia Prado':[{de:'ele',txt:'O omeprazol está abaixo do mínimo, já pedi para compras.',t:atr(40),lida:false},{de:'ele',txt:'Qualquer pedido urgente me chama aqui.',t:atr(39),lida:false}]};
+let CHP='Dr. Caio Mendes',CHD='';
+const nl=n=>(CONV[n]||[]).filter(m=>m.de=='ele'&&!m.lida).length,nlT=()=>EQH.reduce((s,p)=>s+(p[0]==PF[pf][1]?0:nl(p[0])),0),
+ RAP=['O paciente já saiu.','Paciente aguardando você.','Pode me ligar no ramal?','Ok, obrigado!','Estou indo.'];
+V.comunicacao=()=>{const eu=PF[pf][1],ppl=EQH.filter(p=>p[0]!=eu);if(!ppl.some(p=>p[0]==CHP))CHP=ppl[0][0];const p=EQH.find(x=>x[0]==CHP),ms=CONV[CHP]||[];ms.forEach(m=>{if(m.de=='ele')m.lida=true});
+ setTimeout(()=>{const c=$('#chm');if(c)c.scrollTop=c.scrollHeight;const x=$('#chtx');if(x&&!x.value&&CHD)x.value=CHD},0);
+ const at=ATS.filter(a=>a.senha&&a.st!='agendado').slice(-12).reverse();
+ return `<div class="area" style="grid-template-columns:minmax(0,2fr) minmax(15rem,1fr)"><section class="box chw"><div class="chh"><span class="av">${ini(p[0])}</span><div><b>${p[0]}</b><small><i class="std" style="--c:${STQ[p[3]][1]}"></i>${STQ[p[3]][0]} · ${p[1]} · ${p[2]}</small></div></div>
+ <div class="chm" id="chm">${ms.length?ms.map(m=>`<div class="msg ${m.de=='eu'?'eu':''}"><div>${m.txt.replace(/</g,'&lt;').replace(/\[(N|P|E)-(\d+)\]/g,'<b class="sn">$1-$2</b>')}</div><small>${hm(m.t)}${m.de=='eu'?(m.lida?' · lida ✓✓':' · enviada ✓'):''}</small></div>`).join(''):`<div class="vz">Nenhuma mensagem com ${p[0].split(' ').slice(0,2).join(' ')} ainda. Escreva abaixo.</div>`}</div>
+ <div class="chq">${RAP.map(r=>`<button class="chip2" data-rap="${r}">${r}</button>`).join('')}<select id="chpac" aria-label="Citar um paciente"><option value="">+ Citar paciente pela senha</option>${at.map(a=>`<option value="${a.senha}">${a.senha} · ${a.pc.n.split(' ')[0]} · ${ST[a.st][0]}</option>`).join('')}</select></div>
+ <div class="chi"><textarea id="chtx" rows="2" placeholder="Mensagem particular para ${p[0].split(' ').slice(0,2).join(' ')} (Enter envia)"></textarea><button class="btn" data-chenv="1">Enviar</button></div>
+ <small class="chpv">As conversas ficam registradas. Cite o paciente pela senha ou prontuário e evite dados de saúde além do necessário.</small></section>
+ <section class="box"><h2>Trabalhando hoje <span class="chip">${ppl.filter(x=>x[3]!='ausente').length}</span></h2><div class="rol">${['online','ocupado','ausente'].map(s=>ppl.filter(x=>x[3]==s).map(x=>`<button class="li chp ${x[0]==CHP?'on':''}" data-chp="${x[0]}"><span class="av">${ini(x[0])}<i class="std" style="--c:${STQ[x[3]][1]}"></i></span><div><b>${x[0]}</b><small>${x[1]} · ${x[2]}</small></div>${nl(x[0])?`<em class="nlb">${nl(x[0])}</em>`:''}</button>`).join('')).join('')}</div></section></div>`};
+function enviarChat(){const x=$('#chtx'),t=(x&&x.value||'').trim();if(!t)return;const p=CHP,m={de:'eu',txt:t,t:NOW(),lida:false};(CONV[p]=CONV[p]||[]).push(m);CHD='';rerender();
+ const est=EQH.find(e=>e[0]==p);if(est&&est[3]=='online')setTimeout(()=>{m.lida=true;const r=['Ok, obrigado!','Certo, já vejo.','Recebido 👍','Pode deixar.'][Math.floor(Math.random()*4)];CONV[p].push({de:'ele',txt:r,t:NOW(),lida:false});if(cur!='comunicacao'||CHP!=p)notif('comunicacao',p.split(' ').slice(0,2).join(' ')+': '+r);rerender();sino()},2500)}
+document.addEventListener('keydown',e=>{if(e.target.id=='chtx'&&e.key=='Enter'&&!e.shiftKey){e.preventDefault();enviarChat()}});
+document.addEventListener('input',e=>{if(e.target.id=='chtx')CHD=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id=='chpac'&&e.target.value){const x=$('#chtx');x.value=(x.value?x.value+' ':'')+'['+e.target.value+'] ';CHD=x.value;x.focus();e.target.value=''}});
+Object.assign(M.find(m=>m.id=='comunicacao'),{b:[()=>nlT()?nlT()+' não lidas':'em dia',()=>nlT()?'info':''],k:[['Não lidas',()=>nlT(),'info'],['Trabalhando hoje',()=>EQH.filter(p=>p[3]!='ausente').length,'sau'],['Comunicados',2],['Urgentes',1,'crit']],t:['Conversas','Canais','Chamados','Mural']});
+CF.comunicacao=['Nova conversa',()=>{const x=$('#chtx');if(x)x.focus()}];
+/* ---------- termos de uso e privacidade: aceite no cadastro e no primeiro acesso (clickwrap, por versão) ---------- */
+const TERMOS_V='2026-11-30',TOK={};try{Object.assign(TOK,JSON.parse(localStorage.getItem('grc-termos')||'{}'))}catch(e){}
+const termOk=()=>TOK[pf]==TERMOS_V;
+function termos(seguir){TERMOS_SEG=seguir;ficha('Antes de entrar: Termos de Uso e Privacidade',`<div class="trm">${sec('O que você precisa saber',`<div class="ck"><i>1</i><div><b>Dado de saúde é sigiloso</b><small>Prontuário, triagem, receita e exames são dados sensíveis (LGPD, art. 11) e protegidos pelo sigilo profissional. Só olhe o que precisa para o seu trabalho.</small></div></div><div class="ck"><i>2</i><div><b>Tudo fica registrado</b><small>O sistema guarda quem abriu, alterou ou imprimiu cada ficha, com data e hora.</small></div></div><div class="ck"><i>3</i><div><b>Sua senha é só sua</b><small>Não empreste a senha nem deixe o sistema aberto. Saia ao terminar o plantão.</small></div></div><div class="ck"><i>4</i><div><b>Recados também ficam registrados</b><small>Use o chat só para o trabalho; cite o paciente pela senha ou prontuário.</small></div></div><div class="ck w"><i>!</i><div><b>Uso indevido</b><small>Acesso fora da função, cópia ou divulgação de dados pode gerar responsabilidade administrativa, civil e criminal.</small></div></div>`,'seg')}
+ <p class="trl">Leia o texto completo: <a href="https://grsoftware.com.br/termos/" target="_blank" rel="noopener">Termos de Uso</a> · <a href="https://grsoftware.com.br/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a> · versão ${TERMOS_V}</p>
+ <label class="cp ck2 trk" for="trck"><input type="checkbox" id="trck"><span>Li e aceito os Termos de Uso e a Política de Privacidade</span></label></div>`,`<button class="btn s" data-trno="1">Não aceito</button><button class="btn" data-trok="1">Aceitar e continuar</button>`,'md')}
+let TERMOS_SEG=null;
+const vv=x=>typeof x=='function'?x():x,bdg=id=>{const n=id=='comunicacao'?nlT():id=='triagem'?cnt('aguarda_triagem'):id=='medico'?aguMed(false):id=='pediatria'?aguMed(true):id=='medicacao'?cnt('aguarda_medicacao'):id=='farmacia'?pendF():0;return n?'<em>'+n+'</em>':''};
 function sino(){const n=nNoti(),e=$('#snn');if(e){e.textContent=n;e.style.display=n?'':'none'}}
 function rerender(){if(!$('#view'))return;const m=M.find(x=>x.id==cur&&pode(x.id)&&(x.g==app||x.g=='*')),r=$('#view .rol'),s=r?r.scrollTop:0;$('#view').innerHTML=m?modulo(m):inicio();menu();sino();tvSync();const r2=$('#view .rol');if(r2)r2.scrollTop=s}
 function inicio(){const v=vis(),g=GA(),h=new Date().getHours(),ns=NOTI.filter(n=>pode(n.tela)&&(M.find(m=>m.id==n.tela)||{}).g==app).slice(0,7);
@@ -1315,6 +1363,11 @@ const A_=k=>ATS.find(x=>x.id==+String(k).split(':')[0]),I_=k=>+String(k).split('
  if(d.pcab)return fichaPC();
  if(d.impc){document.body.classList.add('imprimindo');setTimeout(()=>{try{window.print()}catch(e){}document.body.classList.remove('imprimindo')},50);return}
  if(d.pcent){const v=vobj(),pr=v['Protocolo da Prefeitura (depois de entregar)'],dt=v['Entregue em'];if(!pr||!dt)return aviso('Informe o protocolo e a data de entrega.',1);if(!dataOk(dt))return aviso('Confira a data de entrega.',1);PCM.entregue=[dt,pr];notif('portal-pref','Prestação de contas de '+PCM.mes+' entregue · protocolo '+pr);rerender();fichaPC();return aviso('Prestação de '+PCM.mes+' marcada como entregue.')}
+ if(d.chp){CHP=d.chp;CHD='';return rerender()}
+ if(d.rap){const x=$('#chtx');x.value=d.rap;CHD=d.rap;x.focus();return}
+ if(d.chenv)return enviarChat();
+ if(d.trok){if(!$('#trck').checked)return aviso('Marque "Li e aceito" para continuar.',1);TOK[pf]=TERMOS_V;try{localStorage.setItem('grc-termos',JSON.stringify(TOK))}catch(e){}fecha();aviso('Aceite registrado em '+new Date().toLocaleDateString('pt-BR')+' às '+hora()+' · versão '+TERMOS_V+'. No sistema real fica gravado com o IP.');const f=TERMOS_SEG;TERMOS_SEG=null;if(f)f();return}
+ if(d.trno){fecha();TERMOS_SEG=null;return aviso('Sem aceitar os termos não é possível entrar no sistema.',1)}
  if(d.sviag){const v=vobj(),pa=v['Paciente (nome ou prontuário)'],de=v['Destino'],dt=v['Dia (dd/mm)'],hr=v['Saída'],vc=(v['Veículo']||'').split(' · ')[0],mt=v['Motorista'],m=MOTS.find(x=>x[0]==mt);
   if(!pa||!de||!dt||!hr)return aviso('Preencha paciente, destino, dia e horário de saída.',1);
   if(ocupado(dt,hr,vc,mt).length)return aviso('Já existe viagem nesse horário com '+vc+' ou com '+mt+'. Escolha outro veículo, motorista ou horário.',1);
@@ -1360,11 +1413,11 @@ const A_=k=>ATS.find(x=>x.id==+String(k).split(':')[0]),I_=k=>+String(k).split('
  else if(d.novo)painel(d.novo,form(d.novo));
  else if(d.pn)painel(d.pn,`<p style="margin-top:0;color:var(--ink2);font-size:.86rem">Painel de detalhes. Abre por cima da tela, sem sair de onde você está.</p>${li('Situação','Atualizada agora',P('Em andamento','info'))}${li('Responsável','Equipe do setor')}${li('Histórico','3 registros · tudo fica gravado na auditoria')}<div style="display:flex;gap:.5rem;margin-top:.9rem;flex-wrap:wrap"><button class="btn" data-fp="1">Abrir registro</button><button class="btn s" data-fp="1">Enviar recado</button></div>`);
  else if(d.sair)entrada('*');else if(d.lm)entrada(d.lm,d.lm!='*'&&!(d.lm in ac()));
- else if(d.ent){if(lga=='*')return escolha();if(!(lga in ac()))return entrada(lga,1);$('#lg').classList.remove('on');app=lga;cur='inicio';vai('m-'+GA()[2])}
+ else if(d.ent){if(!termOk())return termos(()=>t.click());if(lga=='*')return escolha();if(!(lga in ac()))return entrada(lga,1);$('#lg').classList.remove('on');app=lga;cur='inicio';vai('m-'+GA()[2])}
  else if(d.esc)escolha();else if(d.neg)$('#emsg').textContent='Este usuário não tem permissão para acessar o módulo '+d.neg+'.';
  else if(t.id=='swb'){const m=$('#swm');m.classList.toggle('on');t.setAttribute('aria-expanded',m.classList.contains('on'))}
  else if(d.conta)painel('Trocar minha senha','<label class="cp" for="s1">Senha atual<input id="s1" disabled placeholder="No modelo não é pedida"></label><label class="cp" for="s2">Senha nova (mínimo 8 caracteres)<input id="s2" disabled></label>'+li('E-mail do cadastro','confirmado',P('ok','ok'))+li('CPF','•••.412.•••-••')+li('Conta Google','Ligar para entrar sem senha',P('Ligar','info')));
- else if(d.cad){const c=d.cad=='1';document.querySelectorAll('.ltabs button').forEach(x=>x.classList.toggle('on',x.dataset.cad==d.cad));$('#lge').hidden=c;$('#lgk').hidden=!c;$('#lgok').hidden=true}else if(d.env){$('#lgok').hidden=false}
+ else if(d.cad){const c=d.cad=='1';document.querySelectorAll('.ltabs button').forEach(x=>x.classList.toggle('on',x.dataset.cad==d.cad));$('#lge').hidden=c;$('#lgk').hidden=!c;$('#lgok').hidden=true}else if(d.env){if(!$('#k6').checked){$('#lgok').hidden=false;$('#lgok').classList.add('er');$('#lgok').dataset.t=$('#lgok').dataset.t||$('#lgok').textContent;$('#lgok').textContent='Para criar a conta é preciso aceitar os Termos de Uso e a Política de Privacidade.';return}$('#lgok').classList.remove('er');if($('#lgok').dataset.t)$('#lgok').textContent=$('#lgok').dataset.t;$('#lgok').hidden=false}
  else if(t.id=='mb')$('#side').classList.add('on'),$('#vu').classList.add('on');else if(t.id=='rc'){$('#app').classList.toggle('rec');if(cur=='inicio')desenha()}
  else if(t.id=='tm'){const r=document.documentElement,a=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=a=='dark'?'light':'dark'}
  else if(t.id=='sn')avisos()});
