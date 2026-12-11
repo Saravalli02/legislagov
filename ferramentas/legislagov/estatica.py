@@ -9,6 +9,7 @@ import glob, json, os, re, sys, collections
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 arqs = [os.path.join(RAIZ, "painel", "index.html")] + sorted(glob.glob(os.path.join(RAIZ, "painel", "lg*.js")))
 arqs += [os.path.join(RAIZ, "assets", f) for f in ("sincronia.js", "carregando.js", "boasvindas.js")]
+arqs += sorted(glob.glob(os.path.join(RAIZ, "painel", "*.css")))   # lg-ds.css: a fonte dos tokens
 R = {"arquivos": len(arqs)}
 C = collections.Counter
 inline, imp, cores, sombras, raios, fsz, fam, vars_, forms, campos, tarea, sel, inp_tipos = 0, 0, C(), C(), C(), C(), C(), C(), 0, 0, 0, 0, C()

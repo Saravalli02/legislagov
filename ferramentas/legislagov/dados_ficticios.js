@@ -23,6 +23,13 @@
     ['PL', '004', 'Dispõe sobre a obrigatoriedade de placas em obras públicas', 'v4', 'devolvido', 18, ''],
   ];
   const nomeV = id => (V.find(v => v[0] === id) || [])[1];
+  // pareceres jurídicos fictícios (para a pesquisa de pareceres anteriores)
+  const PARECER = {
+    PL010: 'Pela constitucionalidade e legalidade. Matéria de interesse local (CF, art. 30, I); a autorização para convênio não cria despesa sem dotação. Recomenda-se emenda para indicar a fonte de recursos.',
+    PL009: 'Pela legalidade, com ressalva: a alteração de horário do comércio é de competência municipal (Súmula Vinculante 38), mas o texto deve preservar as regras de feriados previstas em lei federal.',
+    PL008: 'Pela constitucionalidade. A criação de conselho consultivo por iniciativa parlamentar é admitida quando não interfere na estrutura administrativa do Executivo nem cria cargos.',
+    PL007: 'Pela legalidade. A obrigação de coleta seletiva em prédios públicos atende à Política Nacional de Resíduos Sólidos (Lei 12.305/2010) e não gera despesa nova relevante.',
+    PL006: 'Pela legalidade. A entidade comprovou funcionamento regular há mais de um ano e finalidade não lucrativa, conforme exige a lei municipal de utilidade pública.' };
   const TL = { protocolado: ['Protocolado', 'Encaminhado ao Presidente para despacho'], enviado: ['Enviado à Câmara'],
     analise: ['Protocolado', 'Despachado pelo Presidente', 'Encaminhado à Procuradoria para parecer'],
     comissao: ['Protocolado', 'Despachado pelo Presidente', 'Parecer da Procuradoria anexado', 'Encaminhado à Comissão'],
@@ -35,7 +42,8 @@
     return { id: 'demo-' + t + n, numero: `${t} ${n}/${ano}`, full: `${t}-${ano}-${n.padStart(5, '0')}`, autor: 'Ver. ' + nomeV(aut), autorId: aut, ementa: em,
       unidade: 'Gabinete do Vereador ' + nomeV(aut), comissao: com, status: st, resultado: st === 'votacao' && i === 4 ? '' : (st === 'concluido' ? 'aprovado' : ''),
       data: br(d(dias)), tipo: t, tipoNome: { PL: 'Projeto de Lei', REQ: 'Requerimento', IND: 'Indicação', MOC: 'Moção' }[t], docs: [],
-      timeline: ev.map((label, k) => ({ date: tl(d(Math.max(0, dias - k * 2))), label })) };
+      timeline: ev.map((label, k) => ({ date: tl(d(Math.max(0, dias - k * 2))), label: label === 'Parecer da Procuradoria anexado' && PARECER[t + n] ? 'Parecer jurídico da Procuradoria Legislativa: ' + PARECER[t + n] : label })),
+      ...(PARECER[t + n] ? { parecerJuridico: PARECER[t + n] } : {}) };
   });
   protocolos = [...novos, ...protocolos.filter(p => !String(p.id).startsWith('demo-'))];
   salvarProtocolos(); try { renderAll(); } catch (e) { }

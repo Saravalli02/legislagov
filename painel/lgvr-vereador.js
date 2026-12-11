@@ -121,6 +121,7 @@
   const statusCls = p => ({ protocolado: 'av', analise: 'an', comissao: 'an', votacao: p.resultado === 'aprovado' ? 'ok' : 'vo', aguardando_exec: 'av', devolvido: 'er', rejeitado: 'er', concluido: 'ok' })[p.status] || '';
   const tag = p => `<span class="lgvr-tag t-${statusCls(p)}">${esc(statusTxt(p))}</span>`;
   const ehMinha = (p, v) => p.autorId === v.id || (p.coautores || []).includes(v.id);
+  window.lgvrAtual = () => atual();   // usado pelas mesas de trabalho (lgsit) para saber quem é o vereador da sessão
 
   /* ajustes no Painel Administrativo: novo status e o tipo correto na lista de matérias */
   function integrarAdministrativo() {
@@ -796,7 +797,7 @@
   .lgvr-card-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
   .lgvr-card-cab h3{margin:0!important;display:flex;align-items:center;gap:8px}.lgvr-card-cab h3 .lgv31-ic{width:18px;height:18px;flex-basis:18px}
   .lgvr-sub{font-size:12.5px;color:var(--lg28-muted)}
-  .lgvr-grade{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+  .lgvr-grade{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}.lgvr-grade>*{min-width:0}.lgvr-grade .lgt-tabela{min-width:0}
   .lgvr-tempo{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--lg28-stroke)}
   .lgvr-tempo li{position:relative;padding:3px 0 11px 8px;font-size:13px}
   .lgvr-tempo li::before{content:"";position:absolute;left:-23px;top:8px;width:10px;height:10px;border-radius:50%;background:#8b9cff;border:2px solid var(--lg28-panel)}
@@ -807,9 +808,9 @@
   .lgvr-dia b{font-size:18px;line-height:1}.lgvr-dia span{font-size:11px;color:var(--lg28-muted);text-transform:uppercase}
   .lgvr-aviso{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:10px;background:rgba(226,170,28,.1);border:1px solid rgba(226,170,28,.4)}
   .lgvr-aviso span{flex:1}.lgvr-aviso b{display:block;font-size:13.5px}.lgvr-aviso small{color:var(--lg28-muted)}.lgvr-aviso > .lgv31-ic{color:#e2aa1c}
-  .lgvr-tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--lg28-inset);border:1px solid var(--lg28-stroke);color:var(--lg28-ink);vertical-align:middle}
-  .lgvr-tag.t-ok{background:rgba(47,191,113,.14);border-color:transparent;color:#1f9d5c}.lgvr-tag.t-av{background:rgba(226,170,28,.16);border-color:transparent;color:#b8860b}
-  .lgvr-tag.t-an{background:rgba(139,156,255,.16);border-color:transparent;color:#6f7fe8}.lgvr-tag.t-vo{background:rgba(57,189,246,.14);border-color:transparent;color:#1b8fc4}.lgvr-tag.t-er{background:rgba(229,72,77,.14);border-color:transparent;color:#e5484d}
+  .lgvr-tag{display:inline-block;padding:3px 9px;border-radius:var(--ds-raio-pilula);font-size:var(--ds-fs-min);font-weight:700;white-space:nowrap;background:var(--lg28-inset);border:1px solid var(--lg28-stroke);color:var(--lg28-ink);vertical-align:middle}
+  .lgvr-tag.t-ok{background:var(--ds-ok-bg);border-color:transparent;color:var(--ds-ok)}.lgvr-tag.t-av{background:var(--ds-aviso-bg);border-color:transparent;color:var(--ds-aviso)}
+  .lgvr-tag.t-an{background:var(--ds-info-bg);border-color:transparent;color:var(--ds-info)}.lgvr-tag.t-vo{background:var(--ds-roxo-bg);border-color:transparent;color:var(--ds-roxo)}.lgvr-tag.t-er{background:var(--ds-erro-bg);border-color:transparent;color:var(--ds-erro)}
   .lgvr-click{cursor:pointer}.lgvr-click:hover td{background:rgba(127,127,127,.06)}
   .lgvr-tipos{border:1px solid var(--lg28-stroke);border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
   .lgvr-tipos legend,.lgvr-coaut legend,.lgvr-opts legend{font-size:12.5px;font-weight:600;color:var(--lg28-muted);padding:0 6px}

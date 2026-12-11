@@ -82,7 +82,22 @@
   const prazoChip = p => { try { return window.lgavChip ? lgavChip(p) : ''; } catch (e) { return ''; } };
   const peso = p => { const z = prazo(p); if (!z) return 9e9; return (z.cor === 'vermelho' ? -1e9 : 0) + new Date(z.vence).getTime() / 1e3; };
 
-  window.LGSit = { de, chip, desde: desdeReal, txtDesde, tipoNome, FASES };
+  /* prazo legal (tem base em lei) x prazo definido pela Câmara (configuração dos prazos); permanência é outra coisa */
+  const rotuloPrazo = pz => !pz || !pz.cfg ? 'Prazo' : (pz.cfg.base ? 'Prazo legal' : 'Prazo definido pela Câmara') + (pz.cfg.quem ? ' · ' + pz.cfg.quem : '');
+  /* passos da linha do tempo com o tempo até o passo seguinte (permanência) */
+  function passos(p) {
+    const tl = (p.timeline || []).map(t => ({ label: t.label, d: lerData(t.date), date: t.date }));
+    return tl.map((t, i) => { const fim = i + 1 < tl.length ? tl[i + 1].d : new Date(); const dias = t.d && fim ? Math.max(0, Math.floor((fim - t.d) / 864e5)) : null;
+      return { ...t, dias, atual: i === tl.length - 1 }; });
+  }
+  function tabelaPassos(p) {
+    const ps = passos(p); if (!ps.length) return '<p class="lgsit-det2">Sem registros na linha do tempo.</p>';
+    return `<ol class="lgsit-passos">${ps.map(x => `<li class="${x.atual ? 'atual' : ''}"><span class="lgsit-pd">${esc(x.d ? x.d.toLocaleDateString('pt-BR') : x.date || '—')}</span>
+      <span class="lgsit-pl">${esc(x.label)}</span><span class="lgsit-pt">${x.dias === null ? '—' : x.atual ? (x.dias === 0 ? 'desde hoje' : `há ${x.dias} dia(s), ainda aqui`) : (x.dias === 0 ? 'no mesmo dia' : `${x.dias} dia(s) até o passo seguinte`)}</span></li>`).join('')}</ol>
+      <p class="lgsit-det2">Permanência é o tempo corrido entre um registro e o seguinte. Não é prazo: os prazos aparecem no semáforo.</p>`;
+  }
+
+  window.LGSit = { de, chip, desde: desdeReal, txtDesde, tipoNome, FASES, passos, tabelaPassos, rotuloPrazo };
 
   /* ---------------- tabela de matérias (reutilizada nas mesas) ---------------- */
   function linhas(ps, opt = {}) {
@@ -155,12 +170,15 @@
     box.innerHTML = `<div><small>Onde está agora</small><b>${esc(s.onde)}</b></div>
       <div><small>Situação</small>${chip(p)}<span class="lgsit-det2">${esc(s.detalhe)}</span></div>
       <div><small>Desde</small><b>${d ? esc(d.toLocaleDateString('pt-BR')) : '—'}</b><span class="lgsit-det2">${esc(txtDesde(d))}</span></div>
-      <div><small>${pz && pz.cfg ? esc(pz.cfg.quem || 'Prazo') + ' · prazo' : 'Prazo'}</small>${prazoChip(p) || '<b>Sem prazo nesta etapa</b>'}</div>`;
+      <div><small>${esc(rotuloPrazo(pz))}</small>${prazoChip(p) || '<b>Sem prazo nesta etapa</b>'}${pz && pz.cfg && pz.cfg.base ? `<span class="lgsit-det2">${esc(pz.cfg.base)}</span>` : ''}</div>`;
+    let hist = document.getElementById('lgsit-perm');
+    if (!hist) { box.insertAdjacentHTML('afterend', '<details id="lgsit-perm" class="lgsit-perm"><summary>Tempo de cada passo da tramitação</summary><div></div></details>'); hist = document.getElementById('lgsit-perm'); }
+    hist.querySelector('div').innerHTML = tabelaPassos(p);
     const tag = document.getElementById('cd-tag'); if (tag) { tag.className = 'lgsit lgsit-' + s.fase; tag.textContent = s.rotulo; }
   }
   function instalarDetalhe() {
     const f = window.abrirDetalheCam; if (typeof f !== 'function' || f.__lgsit) return;
-    const w = function (id, ...r) { const x = f.call(this, id, ...r); try { faixaOnde(id); } catch (e) { console.error(e); } return x; };
+    const w = function (id, ...r) { const x = f.call(this, id, ...r); try { faixaOnde(id); modeloNoDetalhe(id); } catch (e) { console.error(e); } return x; };
     w.__lgsit = true; window.abrirDetalheCam = w; try { abrirDetalheCam = w; } catch (e) { }
   }
 
@@ -180,7 +198,14 @@
   }
 
   /* ---------------- Mesa da Secretaria Legislativa (Início do Painel Administrativo) ---------------- */
-  let filtroSec = '', buscaSec = '';
+  let filtroSec = '', buscaSec = '', prazoSec = '';
+  const corPrazo = p => { const z = prazo(p); return z ? z.cor : ''; };
+  const filtroPrazo = (andam, atual) => {
+    const v = andam.filter(p => corPrazo(p) === 'vermelho').length, a = andam.filter(p => corPrazo(p) === 'amarelo').length;
+    return `<div class="lgsit-chips" role="group" aria-label="Filtrar por prazo">
+      <button type="button" class="lgsit-chip v${atual === 'vermelho' ? ' ativo' : ''}" data-prazo="vermelho" aria-pressed="${atual === 'vermelho'}">Prazo vencido <b>${v}</b></button>
+      <button type="button" class="lgsit-chip a${atual === 'amarelo' ? ' ativo' : ''}" data-prazo="amarelo" aria-pressed="${atual === 'amarelo'}">Perto de vencer <b>${a}</b></button></div>`;
+  };
   function mesaSecretaria() {
     const h = document.getElementById('view-lgv14-inicio'); if (!h) return;
     h.classList.add('lgsit-mesa-on');
@@ -196,7 +221,7 @@
     }
     const edita = nivel('legislativo') === 'edicao';
     const andam = lista().filter(emAndamento);
-    let ps = andam.filter(p => (!filtroSec || de(p).grupo === filtroSec) && buscaOk(p, norm(buscaSec)));
+    let ps = andam.filter(p => (!filtroSec || de(p).grupo === filtroSec) && (!prazoSec || corPrazo(p) === prazoSec) && buscaOk(p, norm(buscaSec)));
     ps = ps.sort((a, b) => peso(a) - peso(b));
     const venc = andam.filter(p => { const z = prazo(p); return z && z.cor === 'vermelho'; }).length;
     const titLocal = filtroSec ? (LOCAIS.find(x => x[0] === filtroSec) || [])[1] : '';
@@ -208,14 +233,15 @@
           <button type="button" class="lgt-btn" data-ir="oficios">${ic('expedientes')}Ofícios</button>
           <button type="button" class="lgt-btn" data-ir="sessoes">${ic('sessoes')}Sessões e pauta</button></div>` : '<span class="lgsit-consulta">Acesso somente para consulta</span>'}</div>
       ${contadores(andam, filtroSec)}
-      <div class="lgsit-barra"><label class="lgsit-busca"><span class="lgsit-sr">Buscar matéria</span><input type="search" id="lgsit-q" placeholder="Buscar por número, ementa, autor ou comissão" value="${esc(buscaSec)}"></label>
-        <span class="lgsit-filtro">${titLocal ? `Mostrando: <b>${esc(titLocal)}</b> <button type="button" class="lgt-mini" data-limpa>Mostrar todas</button>` : 'Mostrando todas, das mais urgentes para as menos urgentes'}</span></div>
+      <div class="lgsit-barra">${filtroPrazo(andam, prazoSec)}<label class="lgsit-busca"><span class="lgsit-sr">Buscar matéria</span><input type="search" id="lgsit-q" placeholder="Buscar por número, ementa, autor ou comissão" value="${esc(buscaSec)}"></label>
+        <span class="lgsit-filtro">${titLocal || prazoSec ? `Mostrando: <b>${esc([titLocal, prazoSec === 'vermelho' ? 'prazo vencido' : prazoSec ? 'perto de vencer' : ''].filter(Boolean).join(' · '))}</b> <button type="button" class="lgt-mini" data-limpa>Mostrar todas</button>` : 'Das mais urgentes para as menos urgentes'}</span></div>
       <div class="lgsit-rolagem"><table class="docket lgsit-tab">${cabecalho}<tbody>${linhas(ps, { vazio: buscaSec ? 'Nenhuma matéria encontrada com essa busca.' : filtroSec ? 'Nenhuma matéria neste local agora.' : 'Nenhuma matéria em andamento.' })}</tbody></table></div>
       <div class="lgsit-rodape"><button type="button" class="lgt-mini" data-ir="materias">Ver todas as matérias, inclusive as concluídas</button><button type="button" class="lgt-mini" data-ir="prazos">Prazos da tramitação</button></div>`;
     ligarLinhas(box);
     box.querySelectorAll('[data-local]').forEach(b => b.onclick = () => { filtroSec = filtroSec === b.dataset.local ? '' : b.dataset.local; mesaSecretaria(); });
+    box.querySelectorAll('[data-prazo]').forEach(b => b.onclick = () => { prazoSec = prazoSec === b.dataset.prazo ? '' : b.dataset.prazo; mesaSecretaria(); });
     box.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => window.lgv31Go && lgv31Go(b.dataset.ir));
-    const lp = box.querySelector('[data-limpa]'); if (lp) lp.onclick = () => { filtroSec = ''; mesaSecretaria(); };
+    const lp = box.querySelector('[data-limpa]'); if (lp) lp.onclick = () => { filtroSec = ''; prazoSec = ''; mesaSecretaria(); };
     const q = box.querySelector('#lgsit-q');
     q.oninput = () => { buscaSec = q.value; const pos = q.selectionStart; mesaSecretaria(); const n = document.getElementById('lgsit-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } };
   }
@@ -263,14 +289,167 @@
         ${atalho('procMao', 'Assinaturas à mão', 'Documentos assinados à mão para conferir')}
         ${atalho('prazos', 'Prazos da Câmara', 'Todas as etapas com prazo e semáforo')}
       </div>
+      ${secaoPareceres()}
       <section class="lgsit-mesa" aria-labelledby="lgsit-proc-c">
         <div class="lgsit-mesa-cab"><div><h2 id="lgsit-proc-c">Matérias nas comissões</h2><p>Para acompanhar: já têm o parecer jurídico e aguardam o parecer da comissão.</p></div></div>
         <div class="lgsit-rolagem"><table class="docket lgsit-tab">${cabecalho}<tbody>${linhas(comissoes, { vazio: 'Nenhuma matéria nas comissões agora.' })}</tbody></table></div>
       </section>`;
-    ligarLinhas(v);
+    ligarLinhas(v); ligarPareceres(v, desenharProc);
     v.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => window.lgv31Go && lgv31Go(b.dataset.ir));
   }
   window.lgsitMesaProcuradoria = mesaProcuradoria;
+
+  /* ---------------- Procuradoria: pareceres anteriores (pesquisa e reaproveitamento) ---------------- */
+  function pareceresAnteriores(termo) {
+    const t = norm(termo);
+    return lista().filter(p => p.parecerJuridico).map(p => {
+      const ev = (p.timeline || []).find(x => /parecer (jurídico )?da procuradoria|parecer jurídico/i.test(x.label || '')); return { p, data: ev ? lerData(ev.date) : null };
+    }).filter(({ p }) => !t || [p.numero, p.ementa, p.autor, p.parecerJuridico].some(x => norm(x).includes(t))).sort((a, b) => (b.data || 0) - (a.data || 0));
+  }
+  let buscaParecer = '';
+  function secaoPareceres() {
+    const l = pareceresAnteriores(buscaParecer);
+    return `<section class="lgsit-mesa" aria-labelledby="lgsit-proc-h"><div class="lgsit-mesa-cab"><div><h2 id="lgsit-proc-h">Pareceres anteriores</h2>
+      <p>Histórico dos pareceres jurídicos já registrados. Pesquise por número, ementa, autor ou trecho do parecer.</p></div></div>
+      <div class="lgsit-barra"><label class="lgsit-busca"><span class="lgsit-sr">Pesquisar pareceres</span><input type="search" id="lgsit-qp" placeholder="Número, ementa, autor ou trecho" value="${esc(buscaParecer)}"></label>
+        <span class="lgsit-filtro">${l.length} parecer(es)</span></div>
+      <div class="lgsit-rolagem"><table class="docket lgsit-tab"><thead><tr><th>Matéria</th><th>Parecer</th><th>Data</th><th><span class="lgsit-sr">Ações</span></th></tr></thead><tbody>
+      ${l.length ? l.slice(0, 40).map(({ p, data }) => `<tr><td class="lgsit-num"><b>${esc(p.numero)}</b><small>${esc(tipoNome(p))}</small></td>
+        <td class="lgsit-em"><span>${esc(p.ementa)}</span><small class="lgsit-trecho">${esc(String(p.parecerJuridico).slice(0, 220))}${String(p.parecerJuridico).length > 220 ? '…' : ''}</small></td>
+        <td class="lgsit-pd2">${data ? esc(data.toLocaleDateString('pt-BR')) : '—'}</td>
+        <td class="lgsit-ac"><button type="button" class="lgt-mini" data-ver="${esc(p.id)}">Ver matéria</button><button type="button" class="lgt-mini" data-copiar="${esc(p.id)}">Copiar texto</button></td></tr>`).join('')
+        : `<tr><td colspan="4" class="lgsit-vazio">${buscaParecer ? 'Nenhum parecer com esse termo.' : 'Ainda não há pareceres jurídicos registrados.'}</td></tr>`}</tbody></table></div></section>`;
+  }
+  function ligarPareceres(raiz, redesenhar) {
+    raiz.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => abrirMateria(b.dataset.ver));
+    raiz.querySelectorAll('[data-copiar]').forEach(b => b.onclick = async () => {
+      const p = lista().find(x => x.id === b.dataset.copiar); if (!p) return;
+      try { await navigator.clipboard.writeText(p.parecerJuridico); b.textContent = 'Copiado'; } catch (e) { b.textContent = 'Não foi possível copiar'; }
+      setTimeout(() => { b.textContent = 'Copiar texto'; }, 1800);
+    });
+    const q = raiz.querySelector('#lgsit-qp');
+    if (q) q.oninput = () => { buscaParecer = q.value; const pos = q.selectionStart; redesenhar(); const n = document.getElementById('lgsit-qp'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } } };
+  }
+  /* no detalhe da matéria em análise: inserir um parecer anterior como ponto de partida (só ao clicar; o texto continua editável) */
+  function modeloNoDetalhe(id) {
+    const ta = document.getElementById('lg24-juridico'); if (!ta || document.getElementById('lgsit-modelo')) return;
+    const l = pareceresAnteriores('').filter(x => x.p.id !== id); if (!l.length) return;
+    ta.insertAdjacentHTML('afterend', `<div id="lgsit-modelo" class="lgsit-modelo"><label><span>Começar a partir de um parecer anterior</span>
+      <select><option value="">Escolha um parecer anterior (opcional)</option>${l.slice(0, 30).map(({ p }) => `<option value="${esc(p.id)}">${esc(p.numero)} · ${esc(String(p.ementa).slice(0, 60))}</option>`).join('')}</select></label>
+      <button type="button" class="lgt-mini">Inserir no campo</button><small>O texto entra no campo para você revisar e ajustar. Nada é registrado até você confirmar.</small></div>`);
+    const box = document.getElementById('lgsit-modelo');
+    box.querySelector('button').onclick = () => { const p = lista().find(x => x.id === box.querySelector('select').value); if (!p) return;
+      if (ta.value.trim() && !confirm('Substituir o texto que já está no campo pelo parecer anterior?')) return; ta.value = p.parecerJuridico; ta.focus(); };
+  }
+
+  /* ---------------- Presidência ---------------- */
+  const ehPres = () => { try { return !!(window.lgvrPresidenteAtual && lgvrPresidenteAtual()); } catch (e) { return false; } };
+  function sessoesFuturas() {
+    let ag = []; try { ag = JSON.parse(localStorage.getItem('lgv11_agenda_v1') || '[]'); } catch (e) { }
+    const h = new Date(); h.setHours(0, 0, 0, 0);
+    return ag.filter(x => x && x.when).map(x => ({ quando: new Date(x.when), titulo: x.title || 'Sessão', local: x.local || 'Plenário' })).filter(x => x.quando >= h).sort((a, b) => a.quando - b.quando);
+  }
+  let filtroPres = '';
+  function mesaPresidencia() {
+    if (!ehPres()) { try { lgtUI.aviso('Função exclusiva do Presidente da Câmara.', 'erro'); } catch (e) { } return window.lgvrAbrir && lgvrAbrir('inicio'); }
+    criarView('lgsit-pres'); gotoShared('lgsit-pres'); if (window.lgv31Mark) lgv31Mark('presMesa'); scrollTo(0, 0); desenharPres();
+  }
+  function desenharPres() {
+    const v = document.getElementById('view-lgsit-pres'); if (!v) return;
+    const L = lista(), edita = nivel('vereador') === 'edicao';
+    const grupos = [
+      ['despacho', 'Aguardando despacho', 'proposições protocoladas', L.filter(p => p.status === 'protocolado'), 'presDespacho', 'Despachar'],
+      ['pauta', 'Na Ordem do Dia', 'prontas para votação', L.filter(p => p.status === 'votacao' && !p.resultado && !(p.veto && !p.veto.resultado)), 'presPauta', 'Abrir a pauta'],
+      ['veto', 'Vetos a apreciar', 'voltaram do Executivo', L.filter(p => p.status === 'votacao' && p.veto && !p.veto.resultado), 'presPauta', 'Abrir a pauta'],
+      ['autografo', 'Autógrafos e promulgação', 'aprovadas aguardando assinatura', L.filter(p => p.status === 'votacao' && p.resultado === 'aprovado'), 'presAutografos', 'Assinar'],
+      ['prefeitura', 'Com o Prefeito', 'sanção ou veto em curso', L.filter(p => p.status === 'aguardando_exec'), 'materias', 'Acompanhar'],
+      ['devolvido', 'Devolvidas ao autor', 'para correção', L.filter(p => p.status === 'devolvido'), 'materias', 'Acompanhar'],
+    ];
+    const ativo = grupos.find(g => g[0] === filtroPres);
+    const fila = (ativo ? ativo[3] : grupos.slice(0, 4).flatMap(g => g[3])).slice().sort((a, b) => peso(a) - peso(b));
+    const venc = grupos.slice(0, 4).flatMap(g => g[3]).filter(p => corPrazo(p) === 'vermelho').length;
+    const prox = sessoesFuturas().slice(0, 3);
+    let atos = 0; try { const d = JSON.parse(localStorage.getItem('lgvr_v1') || '{}'); atos = (d.atos || []).length; } catch (e) { }
+    let pend = ''; try { pend = window.lgavCardPendencias ? lgavCardPendencias() : ''; } catch (e) { }
+    v.innerHTML = `<div class="letterhead"><div><div class="kicker">Presidência da Câmara</div><h1>Mesa da Presidência</h1>
+        <div class="date">Despachos, Ordem do Dia, autógrafos e atos que dependem do Presidente. As decisões continuam nas telas próprias.</div></div></div>
+      ${pend}
+      <section class="lgsit-mesa" aria-labelledby="lgsit-pres-t">
+        <div class="lgsit-mesa-cab"><div><h2 id="lgsit-pres-t">O que depende da Presidência</h2>
+          <p>${fila.length} item(ns)${venc ? ` · <b class="lgsit-alerta">${venc} com prazo vencido</b>` : ''}. Escolha um grupo para ver só ele.</p></div>
+          ${edita ? `<div class="lgsit-acoes"><button type="button" class="lgt-btn primario" data-ir="presSessao">${ic('votacao')}Sessão plenária</button>
+            <button type="button" class="lgt-btn" data-ir="presAtos">${ic('editor')}Atos da Presidência</button></div>` : ''}</div>
+        <div class="lgsit-locais" role="group" aria-label="Filtrar">${grupos.map(([k, n, sub, l]) => { const vv = l.filter(p => corPrazo(p) === 'vermelho').length;
+          return `<button type="button" class="lgsit-local${filtroPres === k ? ' ativo' : ''}${l.length ? '' : ' zero'}" data-g="${k}" aria-pressed="${filtroPres === k}"><b>${l.length}</b><span>${esc(n)}</span><small>${vv ? `<em>${vv} com prazo vencido</em>` : esc(sub)}</small></button>`; }).join('')}</div>
+        <div class="lgsit-rolagem"><table class="docket lgsit-tab">${cabecalho.replace('<th>Prazo</th>', '<th>Prazo</th><th><span class="lgsit-sr">Ação</span></th>')}<tbody>
+        ${fila.length ? fila.map(p => { const g = grupos.find(x => x[3].includes(p)); const s = de(p), d = desdeReal(p);
+          return `<tr class="clickable" tabindex="0" data-lgsit="${esc(p.id)}"><td class="lgsit-num"><b>${esc(p.numero)}</b><small>${esc(tipoNome(p))}</small></td>
+          <td class="lgsit-em"><span>${esc(p.ementa)}</span><small>${esc(p.autor || '')}</small></td><td class="lgsit-onde"><span>${esc(s.onde)}</span><small>${esc(txtDesde(d))}</small></td>
+          <td class="lgsit-st">${chip(p, true)}</td><td class="lgsit-pz">${prazoChip(p) || '<span class="lgsit-sem">—</span>'}</td>
+          <td class="lgsit-ac">${g && edita ? `<button type="button" class="lgt-mini" data-acao="${g[4]}">${esc(g[5])}</button>` : ''}</td></tr>`; }).join('')
+          : `<tr><td colspan="6" class="lgsit-vazio">${filtroPres ? 'Nada neste grupo agora.' : 'Nada esperando a Presidência agora.'}</td></tr>`}</tbody></table></div>
+      </section>
+      <div class="lgsit-duas">
+        <section class="lgsit-quadro" aria-labelledby="lgsit-pres-s"><h2 id="lgsit-pres-s">Próximas sessões</h2>
+          ${prox.length ? `<ul class="lgsit-lista">${prox.map(x => `<li><b>${esc(x.titulo)}</b><span>${esc(x.quando.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }))} às ${esc(x.quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }))} · ${esc(x.local)}</span></li>`).join('')}</ul>`
+            : '<p class="lgsit-det2">Nenhuma sessão marcada na agenda.</p>'}
+          <div class="lgsit-rodape"><button type="button" class="lgt-mini" data-ir="presSessao">Sessão plenária</button><button type="button" class="lgt-mini" data-ir="presPauta">Ordem do Dia</button></div></section>
+        <section class="lgsit-quadro" aria-labelledby="lgsit-pres-a"><h2 id="lgsit-pres-a">Atos da Presidência</h2>
+          <p class="lgsit-det2">${atos ? `${atos} ato(s) registrado(s).` : 'Nenhum ato registrado ainda.'} Portarias e demais atos ficam na tela própria, com numeração e assinatura.</p>
+          <div class="lgsit-rodape"><button type="button" class="lgt-mini" data-ir="presAtos">Abrir os atos</button></div></section>
+      </div>`;
+    ligarLinhas(v);
+    v.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filtroPres = filtroPres === b.dataset.g ? '' : b.dataset.g; desenharPres(); });
+    v.querySelectorAll('[data-ir],[data-acao]').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.ir || b.dataset.acao; if (k === 'materias' && window.lgvrAbrir) return lgvrAbrir('materias'); window.lgv31Go && lgv31Go(k); });
+  }
+  window.lgsitMesaPresidencia = mesaPresidencia;
+
+  /* ---------------- Vereador: onde estão as minhas matérias ---------------- */
+  const vereadorAtual = () => { try { const a = window.lgvrAtual && lgvrAtual(); return a ? a.v : null; } catch (e) { return null; } };
+  const minhaMat = (p, v) => p.autorId === v.id || (p.coautores || []).includes(v.id);
+  function decorarVereador(k) {
+    const v = vereadorAtual();
+    // 1) linhas das tabelas (Minhas proposituras / Acompanhar matérias): onde está e há quanto tempo
+    document.querySelectorAll('#view-lgvr-proposituras tr[onclick*="lgvrVer("], #view-lgvr-materias tr[onclick*="lgvrVer("]').forEach(tr => {
+      if (tr.querySelector('.lgsit-onde-mini')) return;
+      const id = (tr.getAttribute('onclick').match(/lgvrVer\('([^']+)'/) || [])[1]; const p = lista().find(x => x.id === id); if (!p) return;
+      const s = de(p), d = desdeReal(p); const td = tr.querySelector('.lgvr-tag') ? tr.querySelector('.lgvr-tag').closest('td') : tr.cells[tr.cells.length - 1];
+      if (td) td.insertAdjacentHTML('beforeend', `<small class="lgsit-onde-mini">${esc(s.onde)} · ${esc(txtDesde(d))}</small>`);
+    });
+    // 2) início: as minhas matérias em andamento, onde está cada uma
+    if (k === 'inicio' && v) {
+      const raiz = document.getElementById('view-lgvr-inicio'); if (!raiz || raiz.querySelector('#lgsit-ver-minhas')) return;
+      const minhas = lista().filter(p => minhaMat(p, v));
+      const andam = minhas.filter(p => !['concluido', 'rejeitado', 'arquivado'].includes(p.status)).sort((a, b) => peso(a) - peso(b));
+      const devolv = andam.filter(p => p.status === 'devolvido');
+      const ref = raiz.querySelector('.lgvs-fazer') || raiz.querySelector('.lgvs-ola'); if (!ref) return;
+      ref.insertAdjacentHTML('afterend', `<section id="lgsit-ver-minhas" class="lgsit-mesa" aria-labelledby="lgsit-ver-t">
+        <div class="lgsit-mesa-cab"><div><h2 id="lgsit-ver-t">Onde estão as suas matérias</h2>
+          <p>${andam.length ? `${andam.length} em andamento${devolv.length ? ` · <b class="lgsit-alerta">${devolv.length} devolvida(s) para correção</b>` : ''}. Toque na matéria para ver cada passo e quanto tempo levou.` : 'Nenhuma matéria sua em andamento agora.'}</p></div>
+          <div class="lgsit-acoes"><button type="button" class="lgt-mini" data-vp>Ver todas as minhas proposituras</button></div></div>
+        ${andam.length ? `<div class="lgsit-rolagem"><table class="docket lgsit-tab">${cabecalho}<tbody>${linhas(andam.slice(0, 8))}</tbody></table></div>` : ''}</section>`);
+      const sec = document.getElementById('lgsit-ver-minhas'); ligarLinhas(sec);
+      sec.querySelector('[data-vp]').onclick = () => lgvrAbrir('proposituras');
+    }
+  }
+  function instalarVereador() {
+    const f = window.lgvrAbrir; if (typeof f !== 'function' || f.__lgsit) return;
+    const w = function (k, ...r) { const x = f.call(this, k, ...r); try { decorarVereador(k); } catch (e) { console.error('lgsit vereador', e); } return x; };
+    w.__lgsit = true; window.lgvrAbrir = w;
+    const g = window.lgvrVer; if (typeof g === 'function' && !g.__lgsit) {
+      const wv = function (id, ...r) { const x = g.call(this, id, ...r); try { faixaModal(id); } catch (e) { console.error('lgsit detalhe vereador', e); } return x; };
+      wv.__lgsit = true; window.lgvrVer = wv;
+    }
+  }
+  function faixaModal(id) {
+    const p = lista().find(x => x.id === id); const cab = document.querySelector('#lgt-modal .lgt-modal-cab'); if (!p || !cab || document.getElementById('lgsit-onde-m')) return;
+    const s = de(p), d = desdeReal(p), pz = prazo(p);
+    cab.insertAdjacentHTML('afterend', `<div id="lgsit-onde-m" class="lgsit-faixa lgsit-faixa-m" role="status">
+      <div><small>Onde está agora</small><b>${esc(s.onde)}</b></div><div><small>Situação</small>${chip(p)}<span class="lgsit-det2">${esc(s.detalhe)}</span></div>
+      <div><small>Desde</small><b>${d ? esc(d.toLocaleDateString('pt-BR')) : '—'}</b><span class="lgsit-det2">${esc(txtDesde(d))}</span></div>
+      <div><small>${esc(rotuloPrazo(pz))}</small>${prazoChip(p) || '<b>Sem prazo nesta etapa</b>'}</div></div>
+      <details class="lgsit-perm"><summary>Tempo de cada passo da tramitação</summary><div>${tabelaPassos(p)}</div></details>`);
+  }
 
   /* atualiza a mesa aberta quando os dados mudam (outro usuário, sincronia) */
   function redesenharAberta() {
@@ -278,101 +457,14 @@
       const sec = document.getElementById('lgsit-mesa-sec'); const h = document.getElementById('view-lgv14-inicio');
       if (sec && h && h.style.display !== 'none' && !sec.contains(document.activeElement)) mesaSecretaria();
       const pv = document.getElementById('view-lgsit-proc'); if (pv && pv.style.display !== 'none' && !pv.contains(document.activeElement)) desenharProc();
+      const pr = document.getElementById('view-lgsit-pres'); if (pr && pr.style.display !== 'none' && !pr.contains(document.activeElement)) desenharPres();
       const mv = document.getElementById('view-cam-materias'); if (mv && mv.style.display !== 'none' && document.activeElement !== document.getElementById('search-input')) renderMateriasNovo();
     } catch (e) { }
   }
   window.addEventListener('storage', e => { if (e.key && /protocolos/.test(e.key)) setTimeout(redesenharAberta, 50); });
   window.addEventListener('lgsync', () => setTimeout(redesenharAberta, 50));
 
-  /* ---------------- estilos ---------------- */
-  const css = document.createElement('style'); css.id = 'lgsit-style'; css.textContent = `
-  /* paleta das situações: contraste AA no claro e no escuro */
-  :root{--s-ela-bg:#eef1f5;--s-ela:#3b4656;--s-pro-bg:#e7effb;--s-pro:#1d4f91;--s-ana-bg:#fff3d6;--s-ana:#7a4800;--s-del-bg:#efe9fd;--s-del:#5330a6;
-    --s-apr-bg:#e2f4e8;--s-apr:#1b6837;--s-enc-bg:#e0f2f4;--s-enc:#0d5c68;--s-dev-bg:#fde8e8;--s-dev:#9a1b1b;--s-arq-bg:#eceef1;--s-arq:#495260}
-  html[data-lgv31-layout="moderno"]{--s-ela-bg:rgba(195,202,214,.14);--s-ela:#cdd4df;--s-pro-bg:rgba(96,156,255,.16);--s-pro:#a9c8ff;--s-ana-bg:rgba(245,184,70,.16);--s-ana:#f7c66d;
-    --s-del-bg:rgba(170,140,255,.17);--s-del:#c9b6ff;--s-apr-bg:rgba(90,200,130,.15);--s-apr:#8fdcaa;--s-enc-bg:rgba(80,190,205,.15);--s-enc:#86d5df;--s-dev-bg:rgba(255,110,110,.15);--s-dev:#ffa3a3;--s-arq-bg:rgba(170,178,190,.13);--s-arq:#b8c0cc}
-  .lgsit{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;font:600 12.5px/1.35 var(--v32-font,inherit);white-space:nowrap;background:var(--s-ela-bg);color:var(--s-ela)}
-  .lgsit::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-  .lgsit-elaboracao{background:var(--s-ela-bg);color:var(--s-ela)}.lgsit-protocolado{background:var(--s-pro-bg);color:var(--s-pro)}
-  .lgsit-analise{background:var(--s-ana-bg);color:var(--s-ana)}.lgsit-deliberacao{background:var(--s-del-bg);color:var(--s-del)}
-  .lgsit-aprovado,.lgsit-concluido{background:var(--s-apr-bg);color:var(--s-apr)}.lgsit-encaminhado{background:var(--s-enc-bg);color:var(--s-enc)}
-  .lgsit-devolvido,.lgsit-rejeitado{background:var(--s-dev-bg);color:var(--s-dev)}.lgsit-arquivado{background:var(--s-arq-bg);color:var(--s-arq)}
-  .lgsit-det{display:block;margin-top:4px;font-size:12px;color:var(--lg28-muted,#5b6676)}
-  /* etiquetas antigas do Painel do Vereador e do detalhe seguem a mesma paleta */
-  .lgvr-tag.t-av{background:var(--s-ana-bg)!important;color:var(--s-ana)!important}.lgvr-tag.t-an{background:var(--s-pro-bg)!important;color:var(--s-pro)!important}
-  .lgvr-tag.t-ok{background:var(--s-apr-bg)!important;color:var(--s-apr)!important}.lgvr-tag.t-er{background:var(--s-dev-bg)!important;color:var(--s-dev)!important}
-  .lgvr-tag.t-vo{background:var(--s-del-bg)!important;color:var(--s-del)!important}
-  /* tabelas */
-  table.lgsit-tab{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
-  table.lgsit-tab thead th{position:sticky;top:0;z-index:1;text-align:left;font:600 12px/1.3 var(--v32-font,inherit);letter-spacing:.01em;color:var(--lg28-muted,#5b6676);background:var(--lg28-panel2,var(--lg28-bg,#f4f6f9));padding:10px 14px;border-bottom:1px solid var(--lg28-stroke,#dde2ea)}
-  table.lgsit-tab tbody td{padding:12px 14px;border-bottom:1px solid var(--lg28-stroke,#e6e9ef);vertical-align:top;font-size:14px;color:var(--lg28-ink,#1d2430);background:transparent}
-  table.lgsit-tab tbody tr.clickable{cursor:pointer}
-  table.lgsit-tab tbody tr.clickable:hover td{background:color-mix(in srgb,var(--lg28-ink,#1d2430) 4%,transparent)}
-  table.lgsit-tab tbody tr.clickable:focus-visible{outline:3px solid #2f6bff;outline-offset:-3px}
-  table.lgsit-tab small{display:block;margin-top:3px;font-size:12.5px;color:var(--lg28-muted,#5b6676);line-height:1.35}
-  .lgsit-num{width:118px;white-space:nowrap}.lgsit-num b{color:var(--lg28-ink,#1d2430);font-weight:700}
-  .lgsit-em span{display:block;line-height:1.4}.lgsit-onde{width:190px}.lgsit-onde span{font-weight:600}.lgsit-st{width:210px}.lgsit-pz{width:210px}
-  .lgsit-pz .lgav-chip{white-space:normal}
-  .lgsit-sem{color:var(--lg28-muted,#8a94a3)}
-  .lgsit-vazio{padding:28px 14px!important;text-align:center;color:var(--lg28-muted,#5b6676)!important}
-  .filter-tab .lgsit-n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:18px;text-align:center;background:color-mix(in srgb,currentColor 14%,transparent)}
-  .lgsit-contagem{margin:6px 0 10px;font-size:13px;color:var(--lg28-muted,#5b6676)}
-  .lgsit-rolagem{overflow-x:auto;border:1px solid var(--lg28-stroke,#dde2ea);border-radius:12px;background:var(--lg28-panel,#fff)}
-  .lgsit-rolagem table.lgsit-tab tbody tr:last-child td{border-bottom:0}
-  #view-cam-materias table.lgsit-tab{border:1px solid var(--lg28-stroke,#dde2ea);border-radius:12px;overflow:hidden;background:var(--lg28-panel,#fff)}
-  /* mesas */
-  .lgsit-mesa{margin:18px 0 22px}
-  .lgsit-mesa-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:12px}
-  .lgsit-mesa-cab h2{margin:0;font:700 19px/1.25 var(--v32-font,inherit);color:var(--lg28-ink,#1d2430)}
-  .lgsit-mesa-cab p{margin:4px 0 0;font-size:14px;color:var(--lg28-muted,#5b6676)}
-  .lgsit-alerta{color:var(--s-dev)}
-  .lgsit-acoes{display:flex;gap:8px;flex-wrap:wrap}
-  .lgsit-consulta{font-size:13px;color:var(--lg28-muted,#5b6676)}
-  .lgsit-locais{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}
-  .lgsit-local{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--lg28-stroke,#dde2ea);background:var(--lg28-panel,#fff);color:var(--lg28-ink,#1d2430);cursor:pointer;font:inherit}
-  .lgsit-local b{font:700 24px/1.1 var(--v32-font,inherit);font-variant-numeric:tabular-nums}
-  .lgsit-local span{font-weight:600;font-size:13.5px}
-  .lgsit-local small{font-size:12px;color:var(--lg28-muted,#5b6676)}
-  .lgsit-local small em{font-style:normal;font-weight:600;color:var(--s-dev)}
-  .lgsit-local.zero b{color:var(--lg28-muted,#8a94a3)}
-  .lgsit-local:hover{border-color:var(--lg28-muted,#8a94a3)}
-  .lgsit-local.ativo{border-color:var(--lgt-acc,#1f4e79);box-shadow:inset 0 0 0 1px var(--lgt-acc,#1f4e79)}
-  .lgsit-local:focus-visible,.lgsit-atalho:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
-  .lgsit-barra{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 10px}
-  .lgsit-busca{flex:1 1 320px;max-width:520px}
-  .lgsit-busca input{width:100%;height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--lg28-stroke,#cfd6e0);background:var(--lg28-panel,#fff);color:var(--lg28-ink,#1d2430);font:14px var(--v32-font,inherit)}
-  .lgsit-filtro{font-size:13px;color:var(--lg28-muted,#5b6676)}
-  .lgsit-rodape{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .lgsit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .lgsit-atalhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 8px}
-  .lgsit-atalho{display:flex;flex-direction:column;gap:3px;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--lg28-stroke,#dde2ea);background:var(--lg28-panel,#fff);color:var(--lg28-ink,#1d2430);cursor:pointer;font:inherit}
-  .lgsit-atalho b{font-size:14.5px}.lgsit-atalho small{font-size:12.5px;color:var(--lg28-muted,#5b6676)}
-  .lgsit-atalho:hover{border-color:var(--lg28-muted,#8a94a3)}
-  /* faixa do detalhe */
-  .lgsit-faixa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:14px 0 18px;border:1px solid var(--lg28-stroke,#dde2ea);border-radius:12px;overflow:hidden;background:var(--lg28-stroke,#dde2ea)}
-  .lgsit-faixa>div{background:var(--lg28-panel,#fff);padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
-  .lgsit-faixa small{font-size:12px;color:var(--lg28-muted,#5b6676)}
-  .lgsit-faixa b{font-size:15px;color:var(--lg28-ink,#1d2430)}
-  .lgsit-det2{font-size:12.5px;color:var(--lg28-muted,#5b6676)}
-  @media (max-width:900px){.lgsit-faixa{grid-template-columns:1fr 1fr}.lgsit-onde,.lgsit-st,.lgsit-pz{width:auto}}
-  @media (max-width:640px){
-    .lgsit-faixa{grid-template-columns:1fr}
-    table.lgsit-tab thead{display:none}
-    table.lgsit-tab,table.lgsit-tab tbody,table.lgsit-tab tr,table.lgsit-tab td{display:block;width:auto}
-    table.lgsit-tab tbody tr{padding:10px 12px;border-bottom:1px solid var(--lg28-stroke,#e6e9ef)}
-    table.lgsit-tab tbody td{border:0;padding:3px 0}
-  }
-  /* legibilidade no claro: botões do rodapé do menu não parecem desligados */
-  html[data-lgv31-layout="simples"] :is(body,#v32) aside.sidebar .sidebar-foot .logout-btn{color:#2b3442!important;border-color:#cfd6e0!important}
-  html[data-lgv31-layout="simples"] :is(body,#v32) aside.sidebar .sidebar-foot .logout-btn:hover{color:#0f1722!important;background:#eef2f7!important}
-  /* mesa da Secretaria: os números genéricos e o acesso rápido saem; expedientes e agenda lado a lado */
-  .lgsit-mesa-on #lg27-stats,.lgsit-mesa-on .lg27-actions,.lgsit-mesa-on [data-lgsit-oculto]{display:none!important}
-  .lgsit-mesa-on .lg27-dashboard-grid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))!important}
-  .lgsit-mesa-on .lg27-dashboard-grid>.lg27-panel{grid-column:auto!important;min-height:0!important}
-  /* etiqueta antiga da lista base: contraste mínimo */
-  html[data-lgv31-layout="simples"] #view-cam-detalhe .detail-head .tag:not(.lgsit){color:#1d2430!important}
-  `;
-  document.head.appendChild(css);
+  /* estilos: painel/lg-ds.css (Design System) */
 
   /* ---------------- instalação ---------------- */
   function instalarProcuradoria() {
@@ -383,7 +475,14 @@
     if (window.LG_ACTIONS) LG_ACTIONS.procMesa = () => mesaProcuradoria();
     try { if (sessionStorage.getItem('lg_area') === 'procuradoria' && window.lgv33Render) lgv33Render(); } catch (e) { }
   }
-  function instalar() { instalarMaterias(); instalarDetalhe(); instalarInicio(); instalarProcuradoria(); }
+  function instalarPresidencia() {
+    const A = window.LG_AREAS; if (!A || !A.vereador || A.vereador.__lgsit) return;
+    A.vereador.__lgsit = true;
+    const g = A.vereador.menu.find(x => x[0] === 'Presidência');
+    if (g && !g[1].some(i => i[0] === 'presMesa')) g[1].unshift(['presMesa', 'Mesa da Presidência', 'home', () => mesaPresidencia(), 'pres']);
+    if (window.LG_ACTIONS) LG_ACTIONS.presMesa = () => mesaPresidencia();
+  }
+  function instalar() { instalarMaterias(); instalarDetalhe(); instalarInicio(); instalarProcuradoria(); instalarPresidencia(); instalarVereador(); }
   instalar();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(instalar, 0));
   window.addEventListener('load', () => setTimeout(instalar, 50));

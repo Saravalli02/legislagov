@@ -13,7 +13,7 @@
     adm: ['inicio', 'pendencias', 'protocolo', 'materias', 'sessoes', 'expedientes', 'ouvidoria'],
     padrao: ['inicio', 'pendencias', 'materias', 'sessoes', 'expedientes'],
     vereador: ['verInicio', 'pendencias', 'verAssinar', 'verProposituras', 'verSessoes', 'verComissoes', 'expedientes'],
-    presidente: ['verInicio', 'pendencias', 'verAssinar', 'presDespacho', 'presSessao', 'presAutografos', 'verProposituras'],
+    presidente: ['verInicio', 'presMesa', 'pendencias', 'verAssinar', 'presDespacho', 'presSessao', 'presAutografos', 'verProposituras'],
     transparencia: ['pendencias', 'transp', 'calendario', 'pntp'],
     site: ['pendencias', 'siteNoticias'],
   };

@@ -1,0 +1,187 @@
+/* =====================================================================
+   LegislaGov — DESIGN SYSTEM (fonte única de tokens e componentes base)
+   11/12/2026 · fase 1
+   · Os valores são os que o painel já usava (identidade preservada). A mudança visível é a borda dos campos no claro, que
+     passa a ter contraste de 3:1 (WCAG 2.2, 1.4.11).
+   · As camadas antigas (v32 "simples"/"moderno") passam a ler daqui: cores do tema, texto, bordas, superfícies.
+   · Componentes base: foco, situação das matérias, tabelas operacionais, filtros, mesas de trabalho, estados vazios.
+   · Para mudar uma cor, um raio ou uma altura no sistema inteiro: mude aqui.
+   ===================================================================== */
+
+/* ---------------- tokens: claro (padrão) ---------------- */
+:root, html[data-lgv31-layout="simples"] {
+  /* tipografia */
+  --ds-fonte: Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ds-fs-min: 12px;      /* menor texto permitido (rótulos, legendas) */
+  --ds-fs-1: 12.5px;      /* auxiliar */
+  --ds-fs-2: 13.5px;      /* tabelas e textos de apoio */
+  --ds-fs-3: 14px;        /* corpo */
+  --ds-fs-4: 16px;        /* subtítulo de seção */
+  --ds-fs-5: 19px;        /* título de seção */
+  --ds-fs-6: 26px;        /* título da tela */
+  --ds-fs-7: 34px;        /* saudação */
+  --ds-peso-normal: 400; --ds-peso-medio: 600; --ds-peso-forte: 700;
+  --ds-linha: 1.45; --ds-linha-titulo: 1.25;
+  /* superfícies e texto */
+  --ds-fundo: #f4f6f8;
+  --ds-superficie: #ffffff;
+  --ds-superficie-2: #f8f9fb;      /* áreas internas, cabeçalho de tabela */
+  --ds-texto: #1f2933;
+  --ds-texto-2: #5b6670;           /* secundário: 5,9:1 sobre branco */
+  --ds-borda: #dde2e7;             /* separadores (decorativo) */
+  --ds-borda-campo: #8b95a1;       /* contorno de campos e controles: 3:1 sobre branco */
+  --ds-acento: #1f4e79;
+  --ds-acento-texto: #ffffff;
+  --ds-selecionado: #e8eff6;
+  --ds-foco: #2f6bff;
+  /* estados (texto 4,5:1 sobre o próprio fundo) */
+  --ds-neutro-bg: #eceef1; --ds-neutro: #495260;
+  --ds-info-bg: #e7effb;   --ds-info: #1d4f91;
+  --ds-aviso-bg: #fff3d6;  --ds-aviso: #7a4800;
+  --ds-roxo-bg: #efe9fd;   --ds-roxo: #5330a6;
+  --ds-ciano-bg: #e0f2f4;  --ds-ciano: #0d5c68;
+  --ds-ok-bg: #e2f4e8;     --ds-ok: #1b6837;
+  --ds-erro-bg: #fde8e8;   --ds-erro: #9a1b1b;
+  /* espaçamento, alturas, raios, sombras */
+  --ds-esp-1: 4px; --ds-esp-2: 8px; --ds-esp-3: 12px; --ds-esp-4: 16px; --ds-esp-5: 24px; --ds-esp-6: 32px;
+  --ds-alt-campo: 40px; --ds-alt-botao: 40px; --ds-alt-botao-p: 32px;
+  --ds-raio-p: 6px; --ds-raio: 9px; --ds-raio-g: 12px; --ds-raio-pilula: 999px;
+  --ds-sombra-1: 0 1px 2px rgba(16, 24, 40, .06);
+  --ds-sombra-2: 0 4px 12px rgba(16, 24, 40, .08);
+  --ds-sombra-modal: 0 24px 60px rgba(16, 24, 40, .22);
+}
+
+/* ---------------- tokens: escuro ---------------- */
+html[data-lgv31-layout="moderno"] {
+  --ds-fundo: #08090a;
+  --ds-superficie: #121315;
+  --ds-superficie-2: #0e0f11;
+  --ds-texto: #eceef1;
+  --ds-texto-2: #9097a1;           /* 6,4:1 sobre a superfície */
+  --ds-borda: #25272b;
+  --ds-borda-campo: #5f6670;       /* 3:1 sobre a superfície escura */
+  --ds-acento: #f2f3f5;
+  --ds-acento-texto: #0b0c0e;
+  --ds-selecionado: rgba(57, 189, 246, .14);
+  --ds-foco: #7fb0ff;
+  --ds-neutro-bg: rgba(170, 178, 190, .13); --ds-neutro: #c3cad6;
+  --ds-info-bg: rgba(96, 156, 255, .16);    --ds-info: #a9c8ff;
+  --ds-aviso-bg: rgba(245, 184, 70, .16);   --ds-aviso: #f7c66d;
+  --ds-roxo-bg: rgba(170, 140, 255, .17);   --ds-roxo: #c9b6ff;
+  --ds-ciano-bg: rgba(80, 190, 205, .15);   --ds-ciano: #86d5df;
+  --ds-ok-bg: rgba(90, 200, 130, .15);      --ds-ok: #8fdcaa;
+  --ds-erro-bg: rgba(255, 110, 110, .15);   --ds-erro: #ffa3a3;
+  --ds-sombra-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --ds-sombra-2: 0 4px 14px rgba(0, 0, 0, .45);
+  --ds-sombra-modal: 0 24px 60px rgba(0, 0, 0, .6);
+}
+
+/* ---------------- foco visível (teclado) em todo o painel ---------------- */
+html body :is(button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role=button], [role=tab]):focus-visible {
+  outline: 3px solid var(--ds-foco);
+  outline-offset: 2px;
+}
+
+/* ---------------- situação das matérias ---------------- */
+.lgsit { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: var(--ds-raio-pilula); font: var(--ds-peso-medio) var(--ds-fs-1)/1.35 var(--ds-fonte); white-space: nowrap; background: var(--ds-neutro-bg); color: var(--ds-neutro); }
+.lgsit::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.lgsit-elaboracao, .lgsit-arquivado { background: var(--ds-neutro-bg); color: var(--ds-neutro); }
+.lgsit-protocolado { background: var(--ds-info-bg); color: var(--ds-info); }
+.lgsit-analise { background: var(--ds-aviso-bg); color: var(--ds-aviso); }
+.lgsit-deliberacao { background: var(--ds-roxo-bg); color: var(--ds-roxo); }
+.lgsit-aprovado, .lgsit-concluido { background: var(--ds-ok-bg); color: var(--ds-ok); }
+.lgsit-encaminhado { background: var(--ds-ciano-bg); color: var(--ds-ciano); }
+.lgsit-devolvido, .lgsit-rejeitado { background: var(--ds-erro-bg); color: var(--ds-erro); }
+.lgsit-det, .lgsit-onde-mini { display: block; margin-top: 4px; font-size: var(--ds-fs-1); color: var(--ds-texto-2); }
+.lgsit-det2 { font-size: var(--ds-fs-1); color: var(--ds-texto-2); }
+.lgsit-alerta { color: var(--ds-erro); }
+
+/* ---------------- tabelas operacionais ---------------- */
+table.lgsit-tab { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+table.lgsit-tab thead th { position: sticky; top: 0; z-index: 1; text-align: left; font: var(--ds-peso-medio) var(--ds-fs-min)/1.3 var(--ds-fonte); color: var(--ds-texto-2); background: var(--ds-superficie-2); padding: 10px 14px; border-bottom: 1px solid var(--ds-borda); }
+table.lgsit-tab tbody td { padding: 12px 14px; border-bottom: 1px solid var(--ds-borda); vertical-align: top; font-size: var(--ds-fs-3); color: var(--ds-texto); background: transparent; }
+table.lgsit-tab tbody tr.clickable { cursor: pointer; }
+table.lgsit-tab tbody tr.clickable:hover td { background: color-mix(in srgb, var(--ds-texto) 4%, transparent); }
+table.lgsit-tab tbody tr.clickable:focus-visible { outline: 3px solid var(--ds-foco); outline-offset: -3px; }
+table.lgsit-tab small { display: block; margin-top: 3px; font-size: var(--ds-fs-1); color: var(--ds-texto-2); line-height: 1.35; }
+.lgsit-num { width: 118px; white-space: nowrap; } .lgsit-num b { color: var(--ds-texto); font-weight: var(--ds-peso-forte); }
+.lgsit-em span { display: block; line-height: 1.4; }
+.lgsit-onde { width: 190px; } .lgsit-onde span { font-weight: var(--ds-peso-medio); }
+.lgsit-st { width: 210px; } .lgsit-pz { width: 210px; } .lgsit-pz .lgav-chip { white-space: normal; }
+.lgsit-ac { width: 1%; white-space: nowrap; text-align: right; } .lgsit-ac .lgt-mini + .lgt-mini { margin-left: 6px; }
+.lgsit-pd2 { width: 110px; white-space: nowrap; }
+.lgsit-trecho { font-style: italic; }
+.lgsit-sem { color: var(--ds-texto-2); }
+.lgsit-vazio { padding: 28px 14px !important; text-align: center; color: var(--ds-texto-2) !important; }
+.lgsit-contagem { margin: 6px 0 10px; font-size: var(--ds-fs-2); color: var(--ds-texto-2); }
+.lgsit-rolagem { overflow-x: auto; border: 1px solid var(--ds-borda); border-radius: var(--ds-raio-g); background: var(--ds-superficie); container-type: inline-size; }
+.lgsit-rolagem table.lgsit-tab tbody tr:last-child td { border-bottom: 0; }
+#view-cam-materias table.lgsit-tab { border: 1px solid var(--ds-borda); border-radius: var(--ds-raio-g); overflow: hidden; background: var(--ds-superficie); }
+/* tabela estreita (painel do vereador, celular): vira lista de cartões */
+@container (max-width: 760px) {
+  table.lgsit-tab thead { display: none; }
+  table.lgsit-tab, table.lgsit-tab tbody, table.lgsit-tab tr, table.lgsit-tab td { display: block; width: auto; }
+  table.lgsit-tab tbody tr { padding: 10px 14px; border-bottom: 1px solid var(--ds-borda); }
+  table.lgsit-tab tbody td { border: 0; padding: 3px 0; }
+  .lgsit-ac { text-align: left; }
+}
+
+/* ---------------- filtros, contadores e mesas ---------------- */
+.filter-tab .lgsit-n { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: var(--ds-raio-pilula); font-size: var(--ds-fs-min); font-weight: var(--ds-peso-forte); line-height: 18px; text-align: center; background: color-mix(in srgb, currentColor 14%, transparent); }
+.lgsit-mesa { margin: 18px 0 22px; }
+.lgsit-mesa-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.lgsit-mesa-cab h2 { margin: 0; font: var(--ds-peso-forte) var(--ds-fs-5)/var(--ds-linha-titulo) var(--ds-fonte); color: var(--ds-texto); }
+.lgsit-mesa-cab p { margin: 4px 0 0; font-size: var(--ds-fs-3); color: var(--ds-texto-2); }
+.lgsit-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.lgsit-consulta { font-size: var(--ds-fs-2); color: var(--ds-texto-2); }
+.lgsit-locais { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.lgsit-local, .lgsit-atalho { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; border-radius: var(--ds-raio-g); border: 1px solid var(--ds-borda); background: var(--ds-superficie); color: var(--ds-texto); cursor: pointer; font: inherit; }
+.lgsit-local b { font: var(--ds-peso-forte) 24px/1.1 var(--ds-fonte); font-variant-numeric: tabular-nums; }
+.lgsit-local span { font-weight: var(--ds-peso-medio); font-size: var(--ds-fs-2); }
+.lgsit-local small, .lgsit-atalho small { font-size: var(--ds-fs-min); color: var(--ds-texto-2); }
+.lgsit-local small em { font-style: normal; font-weight: var(--ds-peso-medio); color: var(--ds-erro); }
+.lgsit-local.zero b { color: var(--ds-texto-2); }
+.lgsit-local:hover, .lgsit-atalho:hover { border-color: var(--ds-borda-campo); }
+.lgsit-local.ativo { border-color: var(--ds-acento); box-shadow: inset 0 0 0 1px var(--ds-acento); }
+.lgsit-atalho { gap: 3px; padding: 14px 16px; } .lgsit-atalho b { font-size: 14.5px; }
+.lgsit-atalhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 0 0 8px; }
+.lgsit-barra { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 10px; }
+.lgsit-busca { flex: 1 1 320px; max-width: 520px; }
+.lgsit-busca input { width: 100%; height: var(--ds-alt-campo); padding: 0 12px; border-radius: var(--ds-raio); border: 1px solid var(--ds-borda-campo); background: var(--ds-superficie); color: var(--ds-texto); font: var(--ds-fs-3) var(--ds-fonte); }
+.lgsit-filtro { font-size: var(--ds-fs-2); color: var(--ds-texto-2); }
+.lgsit-rodape { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.lgsit-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lgsit-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.lgsit-chip { display: inline-flex; align-items: center; gap: 6px; height: var(--ds-alt-botao-p); padding: 0 12px; border-radius: var(--ds-raio-pilula); border: 1px solid var(--ds-borda-campo); background: var(--ds-superficie); color: var(--ds-texto); font: var(--ds-peso-medio) var(--ds-fs-2) var(--ds-fonte); cursor: pointer; }
+.lgsit-chip b { font-variant-numeric: tabular-nums; } .lgsit-chip.v b { color: var(--ds-erro); } .lgsit-chip.a b { color: var(--ds-aviso); }
+.lgsit-chip.ativo { border-color: var(--ds-acento); box-shadow: inset 0 0 0 1px var(--ds-acento); }
+.lgsit-duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin: 0 0 18px; }
+.lgsit-quadro { border: 1px solid var(--ds-borda); border-radius: var(--ds-raio-g); background: var(--ds-superficie); padding: var(--ds-esp-4); }
+.lgsit-quadro h2 { margin: 0 0 8px; font: var(--ds-peso-forte) var(--ds-fs-4)/1.3 var(--ds-fonte); color: var(--ds-texto); }
+.lgsit-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .lgsit-lista li { display: flex; flex-direction: column; gap: 2px; }
+.lgsit-lista span { font-size: var(--ds-fs-2); color: var(--ds-texto-2); }
+/* Início do Administrativo: números genéricos e acesso rápido dão lugar à mesa da Secretaria */
+.lgsit-mesa-on #lg27-stats, .lgsit-mesa-on .lg27-actions, .lgsit-mesa-on [data-lgsit-oculto] { display: none !important; }
+.lgsit-mesa-on .lg27-dashboard-grid { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important; }
+.lgsit-mesa-on .lg27-dashboard-grid > .lg27-panel { grid-column: auto !important; min-height: 0 !important; }
+
+/* ---------------- detalhe: onde está agora, permanência, modelo de parecer ---------------- */
+.lgsit-faixa { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 14px 0 18px; border: 1px solid var(--ds-borda); border-radius: var(--ds-raio-g); overflow: hidden; background: var(--ds-borda); }
+.lgsit-faixa > div { background: var(--ds-superficie); padding: 12px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; }
+.lgsit-faixa small { font-size: var(--ds-fs-min); color: var(--ds-texto-2); }
+.lgsit-faixa b { font-size: 15px; color: var(--ds-texto); }
+.lgsit-faixa .lgav-chip { white-space: normal; }
+#lgt-modal .lgsit-faixa, .lgsit-faixa-m { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 10px; }
+.lgsit-perm { margin: 0 0 16px; border: 1px solid var(--ds-borda); border-radius: var(--ds-raio-g); background: var(--ds-superficie); }
+.lgsit-perm > summary { cursor: pointer; padding: 11px 14px; font-weight: var(--ds-peso-medio); font-size: var(--ds-fs-3); color: var(--ds-texto); }
+.lgsit-perm > div { padding: 0 14px 12px; }
+.lgsit-passos { list-style: none; margin: 0 0 8px; padding: 0; display: grid; }
+.lgsit-passos li { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; padding: 8px 0; border-top: 1px solid var(--ds-borda); font-size: var(--ds-fs-2); color: var(--ds-texto); }
+.lgsit-passos li.atual .lgsit-pl { font-weight: var(--ds-peso-forte); }
+.lgsit-pd, .lgsit-pt { color: var(--ds-texto-2); font-variant-numeric: tabular-nums; font-size: var(--ds-fs-2); }
+.lgsit-pt { text-align: right; }
+.lgsit-modelo { display: grid; gap: 6px; margin: -4px 0 12px; } .lgsit-modelo label { display: grid; gap: 4px; font-size: var(--ds-fs-2); color: var(--ds-texto-2); }
+.lgsit-modelo select { height: 38px; border-radius: var(--ds-raio-p); border: 1px solid var(--ds-borda-campo); background: var(--ds-superficie); color: var(--ds-texto); padding: 0 8px; }
+.lgsit-modelo small { font-size: var(--ds-fs-min); color: var(--ds-texto-2); }
+@media (max-width: 900px) { .lgsit-faixa { grid-template-columns: 1fr 1fr; } .lgsit-onde, .lgsit-st, .lgsit-pz { width: auto; } }
+@media (max-width: 640px) { .lgsit-faixa { grid-template-columns: 1fr; } .lgsit-passos li { grid-template-columns: 1fr; } .lgsit-pt { text-align: left; } }
