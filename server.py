@@ -830,6 +830,19 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json(409, {"ok": False, "erro": str(e)})
                 lgapi.registrar(camara, u["usuario"], "Número de protocolo", f"{d.get('tipo')} {n:04d}/{d.get('ano')}", self._ip())
                 return self._json(200, {"ok": True, "numero": n})
+            if caminho == "/api/auditoria" and metodo == "POST":
+                # registro de auditoria das telas: qualquer pessoa com sessão acrescenta eventos dela mesma (11/12/2026)
+                d = self._corpo(200_000)
+                try:
+                    aceitos, repetidos, recusados = lgapi.auditoria_registrar(camara, u, d.get("eventos"), self._ip(), ignorar_ids=())
+                except Exception:
+                    return self._json(500, {"ok": False, "erro": "Não foi possível gravar o registro de auditoria."})
+                return self._json(200 if not recusados else 422, {"ok": not recusados, "aceitos": aceitos, "repetidos": repetidos, "recusados": recusados})
+            if caminho == "/api/auditoria" and metodo == "GET":
+                if lgapi.pode_ler(camara, lgapi.AUDITORIA, u) is not True:
+                    return self._json(403, {"ok": False, "erro": "Só a GR Software lê o registro de auditoria."})
+                total, quebra = lgapi.auditoria_conferir(camara)
+                return self._json(200, {"ok": True, "itens": json.loads(lgapi.auditoria_para_master(camara)[0]), "total": total, "integro": quebra is None})
             if caminho == "/api/mudancas" and metodo == "GET":
                 desde = int((re.search(r"desde=(\d+)", self.path) or [0, "0"])[1])
                 dados, seq = lgapi.mudancas(camara, desde, u)
@@ -854,17 +867,25 @@ class Handler(SimpleHTTPRequestHandler):
                         with lgapi._trava:
                             lgapi.gravar_usuarios(camara, json.loads(valor), u)
                         return self._json(200, {"ok": True, "versao": 0, "valor": json.dumps(lgapi.usuarios(camara), ensure_ascii=False)})
-                    if chave == lgapi.AUDITORIA:   # registro de ações: só acrescenta; quem não é administrador não recebe o conteúdo
-                        pode, motivo = lgapi.pode_gravar_valor(camara, chave, u, valor)
-                        if not pode:
-                            return self._json(403, {"ok": False, "erro": "Sem permissão: " + motivo})
-                        junto, mudou = lgapi.mesclar_auditoria(camara, valor, u)
-                        versao = None
-                        if mudou:
-                            _ok, _a, versao = lgapi.gravar(camara, chave, junto, None, u["usuario"])
+                    if chave == lgapi.AUDITORIA:
+                        # telas antigas ainda mandam a lista inteira: só os eventos novos desta sessão viram linhas da
+                        # tabela de auditoria (autoria e hora do servidor); a informação antiga não é regravada (11/12/2026)
+                        try:
+                            lista = json.loads(valor)
+                        except Exception:
+                            lista = None
+                        if not isinstance(lista, list):
+                            lgapi.registrar(camara, u["usuario"], "Auditoria recusada", "registro antigo com valor inválido", self._ip())
+                            return self._json(400, {"ok": False, "erro": "Registro inválido."})
+                        try:
+                            lgapi.auditoria_registrar(camara, u, [x for x in lista if isinstance(x, dict)][:lgapi.AUD_MAX_LOTE], self._ip(),
+                                                      ignorar_ids=lgapi.auditoria_ids_antigos(camara))
+                        except Exception:
+                            return self._json(500, {"ok": False, "erro": "Não foi possível gravar o registro de auditoria."})
                         resp = {"ok": True}
                         if lgapi.pode_ler(camara, chave, u) is True:   # só o master recebe o registro
-                            resp.update({"versao": versao, "valor": junto})
+                            valor_m, versao_m = lgapi.auditoria_para_master(camara)
+                            resp.update({"versao": versao_m, "valor": valor_m})
                         return self._json(200, resp)
                     with lgapi._trava:
                         # versão antiga: primeiro junta (409); só depois confere a permissão sobre o que mudou

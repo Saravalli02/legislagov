@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="../assets/sincronia.js?v=202612102005"></script>
-<script src="../assets/carregando.js?v=202612102005"></script>
+<script src="../assets/sincronia.js?v=202612110534"></script>
+<script src="../assets/carregando.js?v=202612110534"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="app/app-192.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="LegislaGov">
-<script src="app/instalar.js?v=202612102005" defer></script>
+<script src="app/instalar.js?v=202612110534" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LegislaGov — Câmara Municipal</title>
 <link rel="icon" type="image/png" href="logo-legislagov.png">
@@ -435,9 +435,9 @@ input::placeholder,textarea::placeholder {color:#8498b4!important;}
 body.nao-master .so-master,body.nao-master [data-v31="linhaTempo"]{display:none!important}
 </style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
-<script src="../assets/boasvindas.js?v=202612102005" defer></script>
-<link rel="stylesheet" href="/_gr/gr-login.css?v=202612102005">
-<script src="/_gr/gr-login.js?v=202612102005"></script>
+<script src="../assets/boasvindas.js?v=202612110534" defer></script>
+<link rel="stylesheet" href="/_gr/gr-login.css?v=202612110534">
+<script src="/_gr/gr-login.js?v=202612110534"></script>
 <style>
 /* login no estilo GR: formulário à esquerda, banner da GR à direita */
 @media (min-width:901px){html.grl-on .auth-screen{padding-right:calc(var(--grl-w) + 20px);box-sizing:border-box}}
@@ -1249,14 +1249,37 @@ function getAuditLogs() {
   try { const srv = JSON.parse(localStorage.getItem('lg_registro_srv_v1') || '[]'); a = a.concat(srv.map(x => ({ id: 'srv-' + x.id, _t: new Date(x.quando).getTime(), data: new Date(x.quando).toLocaleString('pt-BR'), usuario: x.usuario, email: x.usuario, municipio: municipioAtual, acao: x.acao + ' (servidor)', detalhes: (x.detalhe || '—') + (x.ip ? ' · endereço ' + x.ip : '') }))); } catch (e) { }
   return a.sort((x, y) => y._t - x._t);
 }
+// Registro de auditoria (11/12/2026): a tela só informa o que aconteceu; o servidor grava com o usuário da sessão,
+// a hora do servidor e sem permitir alteração (POST /api/auditoria). Sem conexão, o evento espera numa fila local
+// (lgsync_audit_fila, que não é sincronizada) e é reenviado depois. Ninguém regrava legislagov_audit_v1.
+const AUDIT_FILA = 'lgsync_audit_fila';
+function lerFilaAuditoria() { try { return JSON.parse(localStorage.getItem(AUDIT_FILA)) || []; } catch (e) { return []; } }
+function gravarFilaAuditoria(f) { try { localStorage.setItem(AUDIT_FILA, JSON.stringify(f.slice(-500))); } catch (e) {} }
+let enviandoAuditoria = false;
+async function enviarAuditoria() {
+  if (enviandoAuditoria) return; const fila = lerFilaAuditoria(); if (!fila.length) return;
+  if (!(window.LG_SYNC && LG_SYNC.ativo)) return;   // prévia local, sem servidor: o registro é do servidor
+  enviandoAuditoria = true; const lote = fila.slice(0, 50);
+  try {
+    const r = await fetch('/api/auditoria', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-LG': '1' }, body: JSON.stringify({ eventos: lote }) });
+    if (r.ok || r.status === 422) {   // 422: o servidor recusou eventos inválidos e anotou a recusa no registro dele
+      const ids = new Set(lote.map(x => x.id)); gravarFilaAuditoria(lerFilaAuditoria().filter(x => !ids.has(x.id)));
+      if (r.status === 422) console.warn('LegislaGov: o servidor recusou eventos de auditoria inválidos.');
+    } else if (r.status === 401 || r.status === 403) {
+      // sem sessão: os eventos esperam a próxima entrada
+    } else console.warn('LegislaGov: o registro de auditoria não foi gravado agora; vai tentar de novo.', r.status);
+  } catch (e) { console.warn('LegislaGov: sem conexão para o registro de auditoria; vai tentar de novo.'); }
+  finally { enviandoAuditoria = false; if (lerFilaAuditoria().length && lerFilaAuditoria().length < fila.length) setTimeout(enviarAuditoria, 300); }
+}
+setInterval(enviarAuditoria, 30000); window.addEventListener('online', () => enviarAuditoria());
 function registrarLog(acao, detalhes) {
-  const logs = getAuditLocal();
-  logs.unshift({ id: Date.now() + '-' + Math.random().toString(36).slice(2,7), data: new Date().toLocaleString('pt-BR'), usuario: usuarioAtual ? usuarioAtual.nome : 'Sistema', email: usuarioAtual ? usuarioAtual.email : 'sistema', municipio: municipioAtual, acao, detalhes: detalhes || '—' });
-  try { localStorage.setItem(AUDIT_KEY, JSON.stringify(logs.slice(0, 500))); } catch (e) {}
+  const fila = lerFilaAuditoria();
+  fila.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), acao: String(acao || '').slice(0, 200), detalhes: String(detalhes || '—').slice(0, 2000) });
+  gravarFilaAuditoria(fila); setTimeout(enviarAuditoria, 0);
 }
 async function renderAdmin() {
   carregarAdministracaoApi();
-  const logs = getAuditLogs().filter(l => l.municipio === municipioAtual);
+  const logs = getAuditLogs().filter(l => l.servidor || String(l.id || '').startsWith('srv-') || l.municipio === municipioAtual);
   const total = document.getElementById('admin-log-total'); const usersEl = document.getElementById('admin-user-total');
   if (total) total.textContent = logs.length;
   if (usersEl) {
@@ -3361,32 +3384,32 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-msg{color:#c5
 html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):hover,html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):focus-visible{border-color:#1f4e79!important;background:#fff!important}
 </style>
 
-<script src="../assets/transparencia-catalogo.js?v=202612102005"></script>
-<script src="lgt-publicacoes.js?v=202612102005"></script>
-<script src="lgok-confirmar.js?v=202612102005"></script>
-<script src="lgf-financeiro.js?v=202612102005"></script>
-<script src="lgs-assinatura.js?v=202612102005"></script>
-<script src="lgvr-vereador.js?v=202612102005"></script>
-<script src="lgcm-comissoes.js?v=202612102005"></script>
-<script src="lgcg-cargos.js?v=202612102005"></script>
-<script src="lgcad-cadastro.js?v=202612102005"></script>
-<script src="lgux-facil.js?v=202612102005"></script>
-<script src="../assets/leis-comum.js?v=202612102005"></script>
-<script src="../assets/tv.js?v=202612102005"></script>
-<script src="lgpl-plenario.js?v=202612102005"></script>
-<script src="lgfx-funcoes.js?v=202612102005"></script>
-<script src="lgou-ouvidoria.js?v=202612102005"></script>
-<script src="lglc-licitacoes.js?v=202612102005"></script>
-<script src="lgav-avisos.js?v=202612102005"></script>
-<script src="../assets/qr.js?v=202612102005"></script>
-<script src="lgpr-protocolo.js?v=202612102005"></script>
-<script src="lgrl-relatorios.js?v=202612102005"></script>
-<script src="lglt-linha-tempo.js?v=202612102005"></script>
-<script src="lgct-conta.js?v=202612102005"></script>
-<script src="lgsg-seguranca.js?v=202612102005"></script>
-<script src="lgsc-site.js?v=202612102005"></script>
-<script src="lgtr-treinamento.js?v=202612102005"></script>
-<script src="lgsit-situacao.js?v=202612102005"></script>
+<script src="../assets/transparencia-catalogo.js?v=202612110534"></script>
+<script src="lgt-publicacoes.js?v=202612110534"></script>
+<script src="lgok-confirmar.js?v=202612110534"></script>
+<script src="lgf-financeiro.js?v=202612110534"></script>
+<script src="lgs-assinatura.js?v=202612110534"></script>
+<script src="lgvr-vereador.js?v=202612110534"></script>
+<script src="lgcm-comissoes.js?v=202612110534"></script>
+<script src="lgcg-cargos.js?v=202612110534"></script>
+<script src="lgcad-cadastro.js?v=202612110534"></script>
+<script src="lgux-facil.js?v=202612110534"></script>
+<script src="../assets/leis-comum.js?v=202612110534"></script>
+<script src="../assets/tv.js?v=202612110534"></script>
+<script src="lgpl-plenario.js?v=202612110534"></script>
+<script src="lgfx-funcoes.js?v=202612110534"></script>
+<script src="lgou-ouvidoria.js?v=202612110534"></script>
+<script src="lglc-licitacoes.js?v=202612110534"></script>
+<script src="lgav-avisos.js?v=202612110534"></script>
+<script src="../assets/qr.js?v=202612110534"></script>
+<script src="lgpr-protocolo.js?v=202612110534"></script>
+<script src="lgrl-relatorios.js?v=202612110534"></script>
+<script src="lglt-linha-tempo.js?v=202612110534"></script>
+<script src="lgct-conta.js?v=202612110534"></script>
+<script src="lgsg-seguranca.js?v=202612110534"></script>
+<script src="lgsc-site.js?v=202612110534"></script>
+<script src="lgtr-treinamento.js?v=202612110534"></script>
+<script src="lgsit-situacao.js?v=202612110534"></script>
 <script>/* botão verde "Fale com o desenvolvedor" */
 document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>{const S=window.LG_SYNC||{},e=S.eu||{};return{sistema:'camara',cliente:S.camaraNome||S.camara||'',nome:e.nome||''}},{lado:'esq'}));</script>
 </body></html>

@@ -19,6 +19,7 @@ Rotas:
   POST /api/publico/enviar         envios do site (ouvidoria, e-SIC, fale conosco, inscrições)
 """
 import base64
+import datetime
 import hashlib
 import hmac
 import json
@@ -73,6 +74,11 @@ CREATE TABLE IF NOT EXISTS dados(camara TEXT NOT NULL, chave TEXT NOT NULL, valo
 CREATE TABLE IF NOT EXISTS historico(id INTEGER PRIMARY KEY AUTOINCREMENT, camara TEXT, chave TEXT, versao INTEGER, valor TEXT, quando TEXT, por TEXT);
 CREATE TABLE IF NOT EXISTS registro(id INTEGER PRIMARY KEY AUTOINCREMENT, camara TEXT, quando TEXT, usuario TEXT, acao TEXT, detalhe TEXT, ip TEXT);
 CREATE TABLE IF NOT EXISTS contador(nome TEXT PRIMARY KEY, valor INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS auditoria(id INTEGER PRIMARY KEY AUTOINCREMENT, camara TEXT NOT NULL, quando TEXT NOT NULL, usuario_id TEXT,
+    login TEXT NOT NULL, nome TEXT, perfil TEXT, acao TEXT NOT NULL, detalhe TEXT, ip TEXT, id_local TEXT, hash TEXT NOT NULL,
+    UNIQUE(camara, login, id_local));
+CREATE TRIGGER IF NOT EXISTS auditoria_sem_alterar BEFORE UPDATE ON auditoria BEGIN SELECT RAISE(ABORT, 'auditoria: registro não pode ser alterado'); END;
+CREATE TRIGGER IF NOT EXISTS auditoria_sem_apagar BEFORE DELETE ON auditoria BEGIN SELECT RAISE(ABORT, 'auditoria: registro não pode ser apagado'); END;
 CREATE TABLE IF NOT EXISTS arquivos(camara TEXT NOT NULL, id TEXT NOT NULL, tipo TEXT, tamanho INTEGER, publico INTEGER DEFAULT 0,
     criado TEXT, por TEXT, acesso TEXT, PRIMARY KEY(camara, id));
 CREATE TABLE IF NOT EXISTS redefinir(token TEXT PRIMARY KEY, usuario_id TEXT NOT NULL, camara TEXT NOT NULL, expira REAL NOT NULL, usado REAL);
@@ -1762,7 +1768,7 @@ def _regra(chave, q):
     if chave in (ALERTAS, REGISTRO_SRV):
         return False   # só o servidor escreve
     if chave == AUDITORIA:
-        return "auditoria" if q.edita_algo else False   # todos acrescentam; ninguém apaga nem muda
+        return "auditoria" if q.login else False   # todos acrescentam pela tabela de auditoria; ninguém apaga nem muda
     if eh_chave_protocolo(chave):
         # protocolo travado: nem o administrador muda o que foi protocolado (só andamentos)
         return "protocolo" if (q.adm or q.edita_algo) else False
@@ -1922,25 +1928,136 @@ def pode_ler(camara, chave, u, q=None):
 
 
 # ---------------------------------------------------------------- dados
-def mesclar_auditoria(camara, valor_txt, u):
-    """Junta as ações novas ao registro existente. Nada é apagado; quem fez é carimbado pelo servidor."""
-    try:
-        novo = json.loads(valor_txt)
-    except Exception:
-        novo = []
+# ---------------------------------------------------------------- auditoria (11/12/2026)
+# O servidor registra os eventos das telas na tabela "auditoria" do banco da Câmara:
+# · autoria vem da sessão (nunca do que o navegador manda); data e hora vêm do servidor;
+# · só acrescenta: o próprio banco recusa UPDATE e DELETE (gatilhos) e cada linha leva o resumo da anterior (hash encadeado);
+# · cada Câmara tem o seu banco; o evento vai para a Câmara da sessão;
+# · eventos inválidos são recusados e a recusa fica no registro do servidor; falha ao gravar também.
+# O histórico antigo (legislagov_audit_v1 na tabela dados) fica como estava e continua aparecendo para quem pode ler.
+RE_ID_LOCAL = re.compile(r"\d{10,14}-[a-z0-9]{3,10}")
+AUD_MAX_LOTE = 50
+AUD_MAX_HORA = 600
+_aud_ritmo = {}
+
+
+def _aud_texto(v, n):
+    t = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", str(v if v is not None else "")).strip()
+    return t[:n]
+
+
+def auditoria_validar(ev):
+    """(evento limpo, None) ou (None, motivo). Só acao, detalhes e id local vêm do navegador."""
+    if not isinstance(ev, dict):
+        return None, "evento não é um objeto"
+    acao = _aud_texto(ev.get("acao"), 200)
+    if not acao:
+        return None, "evento sem ação"
+    if len(str(ev.get("acao") or "")) > 400:
+        return None, "ação longa demais"
+    det = ev.get("detalhes", ev.get("detalhe", ""))
+    if isinstance(det, (dict, list)):
+        det = json.dumps(det, ensure_ascii=False)
+    det = _aud_texto(det, 2000)
+    idl = str(ev.get("id") or "")
+    if idl and not RE_ID_LOCAL.fullmatch(idl):
+        return None, "identificador do evento inválido"
+    return {"acao": acao, "detalhe": det, "id_local": idl or None}, None
+
+
+def auditoria_registrar(camara, u, eventos, ip="", ignorar_ids=()):
+    """Grava os eventos da sessão u. Devolve (aceitos, repetidos, recusados). Levanta erro se o banco falhar."""
+    if not u or not u.get("usuario"):
+        raise PermissionError("sem sessão")
+    if not isinstance(eventos, list):
+        registrar(camara, u["usuario"], "Auditoria recusada", "lote não é uma lista", ip)
+        return 0, 0, 1
+    login = u["usuario"]
+    agora_h = int(time.time() // 3600)
+    chave_r = (camara, login, agora_h)
+    usados = _aud_ritmo.get(chave_r, 0)
+    aceitos = repetidos = recusados = 0
+    motivos = []
+    c = _cam(camara)
+    with _trava:
+        ult = c.execute("SELECT hash FROM auditoria WHERE camara=? ORDER BY id DESC LIMIT 1", (camara,)).fetchone()
+        anterior = ult["hash"] if ult else ""
+        for ev in eventos[:AUD_MAX_LOTE]:
+            limpo, motivo = auditoria_validar(ev)
+            if not limpo:
+                recusados += 1; motivos.append(motivo); continue
+            if limpo["id_local"] and limpo["id_local"] in ignorar_ids:
+                repetidos += 1; continue
+            if usados >= AUD_MAX_HORA:
+                recusados += 1; motivos.append("limite de eventos por hora"); continue
+            quando = agora()
+            base = "|".join([anterior, camara, quando, login, limpo["acao"], limpo["detalhe"], limpo["id_local"] or ""])
+            h = hashlib.sha256(base.encode("utf-8")).hexdigest()
+            try:
+                cur = c.execute("INSERT OR IGNORE INTO auditoria(camara, quando, usuario_id, login, nome, perfil, acao, detalhe, ip, id_local, hash) "
+                                "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                                (camara, quando, u.get("id"), login, u.get("nome", ""), u.get("perfil", ""), limpo["acao"], limpo["detalhe"], ip[:60],
+                                 limpo["id_local"], h))
+            except Exception as e:
+                registrar(camara, login, "Falha ao gravar auditoria", f"{type(e).__name__}: {str(e)[:200]}", ip)
+                raise
+            if cur.rowcount:
+                aceitos += 1; usados += 1; anterior = h
+            else:
+                repetidos += 1
+        if len(eventos) > AUD_MAX_LOTE:
+            recusados += len(eventos) - AUD_MAX_LOTE; motivos.append(f"mais de {AUD_MAX_LOTE} eventos no mesmo envio")
+    _aud_ritmo[chave_r] = usados
+    for k in [k for k in _aud_ritmo if k[2] < agora_h]:
+        _aud_ritmo.pop(k, None)
+    if recusados:
+        registrar(camara, login, "Auditoria recusada", f"{recusados} evento(s): " + "; ".join(sorted(set(motivos)))[:300], ip)
+    return aceitos, repetidos, recusados
+
+
+def auditoria_lista(camara, n=3000):
+    """Eventos para a tela do administrador, no mesmo formato do registro antigo."""
+    out = []
+    for r in _cam(camara).execute("SELECT id, quando, login, nome, perfil, acao, detalhe FROM auditoria WHERE camara=? ORDER BY id DESC LIMIT ?",
+                                  (camara, int(n))):
+        try:
+            data = datetime.datetime.strptime(r["quando"], "%Y-%m-%dT%H:%M:%S%z").strftime("%d/%m/%Y, %H:%M:%S")
+        except Exception:
+            data = r["quando"]
+        out.append({"id": f"a-{r['id']}", "quando": r["quando"], "data": data, "usuario": r["nome"] or r["login"], "email": r["login"],
+                    "perfil": r["perfil"], "acao": r["acao"], "detalhes": r["detalhe"] or "—", "servidor": True})
+    return out
+
+
+def auditoria_conferir(camara):
+    """Refaz o encadeamento: devolve (total, primeira linha quebrada ou None)."""
+    anterior, total = "", 0
+    for r in _cam(camara).execute("SELECT * FROM auditoria WHERE camara=? ORDER BY id", (camara,)):
+        total += 1
+        base = "|".join([anterior, camara, r["quando"], r["login"], r["acao"], r["detalhe"] or "", r["id_local"] or ""])
+        if hashlib.sha256(base.encode("utf-8")).hexdigest() != r["hash"]:
+            return total, r["id"]
+        anterior = r["hash"]
+    return total, None
+
+
+def auditoria_ids_antigos(camara):
+    """Ids do registro antigo (dados): não são aceitos de novo como eventos novos."""
     r = _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave=?", (camara, AUDITORIA)).fetchone()
     try:
-        velho = json.loads(r["valor"]) if r else []
+        return {str(x.get("id")) for x in json.loads(r["valor"]) if isinstance(x, dict)} if r else set()
+    except Exception:
+        return set()
+
+
+def auditoria_para_master(camara):
+    """Registro novo + histórico antigo, para o usuário master."""
+    r = _cam(camara).execute("SELECT valor, versao FROM dados WHERE camara=? AND chave=?", (camara, AUDITORIA)).fetchone()
+    try:
+        velho = [x for x in json.loads(r["valor"]) if isinstance(x, dict)] if r else []
     except Exception:
         velho = []
-    ids = {str(x.get("id")) for x in velho if isinstance(x, dict)}
-    acrescentar = []
-    for x in novo if isinstance(novo, list) else []:
-        if isinstance(x, dict) and str(x.get("id")) not in ids:
-            x = dict(x)
-            x["usuario"], x["email"], x["registradoEm"] = u.get("nome", ""), u.get("usuario", ""), agora()   # não dá para assinar por outro
-            acrescentar.append(x); ids.add(str(x.get("id")))
-    return json.dumps((acrescentar + [x for x in velho if isinstance(x, dict)])[:5000], ensure_ascii=False), bool(acrescentar)
+    return json.dumps(auditoria_lista(camara) + velho, ensure_ascii=False), (r["versao"] if r else 0)
 
 
 def registro_servidor(camara, n=500):
@@ -2057,6 +2174,8 @@ def carregar(camara, u):
             out[r["chave"]] = [_publico(r["chave"], r["valor"], camara), r["versao"]]
     if u:
         out[CHAVE_USUARIOS] = [json.dumps(usuarios(camara), ensure_ascii=False), 0]
+        if pode_ler(camara, AUDITORIA, u, q) is True:
+            out[AUDITORIA] = list(auditoria_para_master(camara))
     if u and q.adm:
         out[REGISTRO_SRV] = [registro_servidor(camara), 0]
     return out, seq
