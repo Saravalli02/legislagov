@@ -618,6 +618,27 @@ tr.rc>td:first-child{box-shadow:none}
 .rec2{padding:.5rem .9rem;border-bottom:1px solid var(--ln);font-size:var(--fs-2)}
 .rec2:last-child{border-bottom:0}.rec2 small{display:block;color:var(--ink2);font-size:var(--fs-1)}
 @media (max-width:760px){.fil{grid-template-columns:auto minmax(0,1fr) auto}.fil .ac{grid-column:1/-1}}
+
+/* GR-DS fase6: acabamento */
+/* cabeçalho mais limpo: selo discreto, endereço só em tela larga */
+#top .demo{color:var(--ink2);background:transparent;border:1px dashed var(--campo-borda);font-weight:600}
+@media (max-width:1600px){#top #lk{display:none}}
+/* indicadores das telas: cor só para alerta */
+.kpi,.kpi.sau,.kpi.info{border-left-color:var(--ln)}
+.kpi.ok{border-left-color:color-mix(in srgb,var(--ok) 55%,var(--ln))}
+/* matriz de acessos: primeira coluna fixa ao rolar para o lado */
+.rpc table td:first-child,.rpc table th:first-child{position:static!important;background:transparent!important}
+#view table:not(.rpk) th:first-child,#view table:not(.rpk) td:first-child{position:sticky;left:0;z-index:1;background:var(--sf)}
+#view table:not(.rpk) thead th:first-child{background:var(--sf2)}
+#view tr.rc>td:first-child{background:color-mix(in srgb,var(--rc) 13%,var(--sf))}
+@media (max-width:760px){#view table th:first-child,#view table td:first-child{position:static}}
+/* microinterações discretas */
+.btn,.tar,.ajuda button,.seg button,.escala button,.fch button{transition:background-color .12s,border-color .12s,color .12s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* estados vazios com mais respiro */
+.vz{padding:1.2rem .9rem;color:var(--ink2)}
+/* foco visível consistente */
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1782,6 +1803,13 @@ inicio=function(){const g=GA(),hr=new Date().getHours(),ns=NOTI.filter(n=>pode(n
  <div class="cent"><div style="display:grid;gap:var(--gap,.9rem)">${fila}${box('O que fazer agora '+(tarefas.length?P(tarefas.length,tarefas.some(m=>vv(m.b[1])=='crit')?'crit':'warn'):''),tarHtml)}${emdia.length?box('Em dia',`<div class="emdia">${emdia.map(m=>`<button data-go="${m.id}">${m.n}<small>${vv(m.b[0])}</small></button>`).join('')}</div>`):''}</div><div style="display:grid;gap:var(--gap,.9rem)">${atencao}${recHtml}</div></div>`}
 window.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const k=t.closest('[data-kgo]');if(k){e.preventDefault();e.stopImmediatePropagation();if(k.dataset.kfr)FR=k.dataset.kfr;return vai(k.dataset.kgo)}
  if(t.closest('[data-acao]')){e.preventDefault();e.stopImmediatePropagation();const ac=ACAO[app];if(ac)ac[1]()}},true);
+
+/* GR-DS fase6 js: semântica para leitor de tela */
+(()=>{const fb=$('#fxb');if(fb){fb.setAttribute('role','dialog');fb.setAttribute('aria-modal','true');fb.setAttribute('aria-labelledby','fxt')}
+ const marca=()=>{document.querySelectorAll('#nav .it').forEach(b=>b.classList.contains('on')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('.fch button[data-fr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
+  document.querySelectorAll('.rkb').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')))};
+ let p=0;new MutationObserver(()=>{if(p)return;p=requestAnimationFrame(()=>{p=0;marca()})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});marca()})();
 </script>
 </body>
 </html>
