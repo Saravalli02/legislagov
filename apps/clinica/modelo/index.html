@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
+<script>try{if(localStorage.getItem('grc-tema')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
@@ -679,6 +680,9 @@ tr.rc>td:first-child{box-shadow:none}
 /* tri-estado: "Não informado" marcado fica neutro, para não parecer resposta dada */
 .seg button[data-v=""][aria-checked="true"]{background:var(--sf2);color:var(--ink2);font-weight:600;box-shadow:inset 0 0 0 1px var(--campo-borda)}
 .seg button[data-v=""][aria-checked="true"]::before{content:"– "}
+
+/* entrada e escolha do módulo sempre no tema claro */
+#lg,#esc{color:var(--ink);color-scheme:light;--bg:#F2F5F9;--sf:#FFFFFF;--sf2:#F6F8FB;--ln:#DAE2EC;--ink:#14283E;--ink2:#4A5B70;--menu:#14283E;--menu2:#1C3552;--mink:#C7D5E6;--pri:#1D4ED8;--pri2:#E4ECFD;--sau:#0F766E;--sau2:#DDF3F0;--crit:#B91C1C;--crit2:#FBE3E6;--warn:#92400E;--warn2:#FCEFD6;--ok:#166534;--ok2:#DDF2E4;--sh:0 1px 2px rgba(20,40,62,.06),0 6px 18px rgba(20,40,62,.07);--fd:"Sora","Figtree",system-ui,sans-serif;--fb:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--campo-borda:#7B8DA3;--btn:#1D4ED8}
 </style>
 </head>
 <body>
@@ -1648,7 +1652,7 @@ const A_=k=>ATS.find(x=>x.id==+String(k).split(':')[0]),I_=k=>+String(k).split('
  else if(d.conta)painel('Trocar minha senha','<label class="cp" for="s1">Senha atual<input id="s1" disabled placeholder="No modelo não é pedida"></label><label class="cp" for="s2">Senha nova (mínimo 8 caracteres)<input id="s2" disabled></label>'+li('E-mail do cadastro','confirmado',P('ok','ok'))+li('CPF','•••.412.•••-••')+li('Conta Google','Ligar para entrar sem senha',P('Ligar','info')));
  else if(d.cad){const c=d.cad=='1';document.querySelectorAll('.ltabs button').forEach(x=>x.classList.toggle('on',x.dataset.cad==d.cad));$('#lge').hidden=c;$('#lgk').hidden=!c;$('#lgok').hidden=true}else if(d.env){if(!$('#k6').checked){$('#lgok').hidden=false;$('#lgok').classList.add('er');$('#lgok').dataset.t=$('#lgok').dataset.t||$('#lgok').textContent;$('#lgok').textContent='Para criar a conta é preciso aceitar os Termos de Uso e a Política de Privacidade.';return}$('#lgok').classList.remove('er');if($('#lgok').dataset.t)$('#lgok').textContent=$('#lgok').dataset.t;$('#lgok').hidden=false}
  else if(t.id=='mb')$('#side').classList.add('on'),$('#vu').classList.add('on');else if(t.id=='rc'){$('#app').classList.toggle('rec');if(cur=='inicio')desenha()}
- else if(t.id=='tm'){const r=document.documentElement,a=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=a=='dark'?'light':'dark'}
+ else if(t.id=='tm'){const r=document.documentElement,a=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=a=='dark'?'light':'dark';try{localStorage.setItem('grc-tema',r.dataset.theme)}catch(e){}}
  else if(t.id=='sn')avisos()});
 $('#k4').innerHTML=ROLS.map(r=>`<button type="button" data-rol="${r[0]}">${r[1]}</button>`).join('');
 $('#pf').innerHTML=Object.entries(PF).map(([k,v])=>`<option value="${k}">${v[1]} · ${v[0]}</option>`).join('');
