@@ -484,6 +484,201 @@ small{font-size:var(--fs-1)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rkb{color:color-mix(in srgb,var(--c) 45%,#fff)}}
 :root[data-theme="dark"] .rkb.on{color:#fff}:root[data-theme="dark"] .rkb.on[data-rk="1"],:root[data-theme="dark"] .rkb.on[data-rk="2"],:root[data-theme="dark"] .rkb.on[data-rk="3"],:root[data-theme="dark"] .rkb.on[data-rk0="1"],:root[data-theme="dark"] .rkb.on[data-rk0="2"],:root[data-theme="dark"] .rkb.on[data-rk0="3"]{color:#111827}
 .it span{white-space:normal;overflow:visible;line-height:1.2}
+
+/* GR-DS fase2: campos, foco, faixa do paciente, tri-estado, cartões no celular */
+:root{--campo-borda:#7B8DA3;--h-campo:2.5rem;--h-btn:2.4rem}
+:root[data-theme="dark"]{--campo-borda:#6A86A8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--campo-borda:#6A86A8}}
+.cp input,.cp select,.cp textarea{border-color:var(--campo-borda)}
+#fxc .cp input,#fxc .cp select,#pnc .cp input,#pnc .cp select{height:var(--h-campo)}
+input[type=checkbox],input[type=radio]{accent-color:var(--btn);width:1.05rem;height:1.05rem}
+.cp [aria-invalid="true"]{border-color:var(--crit);box-shadow:0 0 0 1px var(--crit)}
+.ferr{display:block;color:var(--crit);font-size:var(--fs-1);font-weight:600;margin-top:.25rem}
+.ferr::before{content:"! "}
+.pular{position:fixed;left:.6rem;top:-3rem;z-index:400;background:var(--btn);color:#fff;padding:.5rem .9rem;border-radius:var(--r-sm);font-weight:700;text-decoration:none}
+.pular:focus{top:.6rem}
+#fxt:focus{outline:none}
+/* tri-estado */
+.tri{display:flex;flex-direction:column;gap:.25rem}
+.seg{display:inline-flex;border:1px solid var(--campo-borda);border-radius:var(--r-sm);overflow:hidden;align-self:flex-start;background:var(--sf)}
+.seg button{padding:0 .75rem;height:2.2rem;font-size:var(--fs-1);color:var(--ink);border-right:1px solid var(--ln)}
+.seg button:last-child{border-right:0}
+.seg button[aria-checked="true"]{background:var(--btn);color:#fff;font-weight:700}
+.seg button[aria-checked="true"]::before{content:"✓ "}
+/* selecionado também sem cor */
+.rkb.on::before,.segp button.on::before{content:"✓ "}
+.fch button.on{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+/* faixa de identificação do paciente */
+.faixa{position:sticky;top:-1.1rem;box-shadow:0 -1.1rem 0 var(--sf),var(--sh-1);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .9rem;margin:-.2rem 0 .8rem;padding:.6rem .8rem;border-radius:var(--r-md);background:var(--sf2);border:1px solid var(--ln);border-left:4px solid var(--btn)}
+.faixa .fn{font:700 var(--fs-3) var(--fd);color:var(--ink)}
+.faixa .fn small{font:500 var(--fs-1) var(--fb);color:var(--ink2);margin-left:.35rem}
+.faixa .fd{font-size:var(--fs-1);color:var(--ink2);white-space:nowrap}
+.faixa .fd b{color:var(--ink);font-weight:600}
+.faixa .fa{font-size:var(--fs-1);font-weight:700;padding:.15rem .55rem;border-radius:var(--r-pill);white-space:nowrap}
+.faixa .fa.al{background:var(--crit2);color:var(--crit)}
+.faixa .fa.nr{background:var(--warn2);color:var(--warn)}
+.faixa .fa.sa{background:var(--ok2);color:var(--ok)}
+.faixa .frk{display:inline-flex;align-items:center;gap:.3rem;font-size:var(--fs-1);font-weight:700;color:var(--ink)}
+.faixa .frk i{width:.8rem;height:.8rem;border-radius:2px;background:var(--c)}
+.fxpac{margin-right:auto;font-size:var(--fs-1);color:var(--ink2);align-self:center}
+.fxpac b{color:var(--ink)}
+button[data-ocupado]{opacity:.7;cursor:progress}
+/* confirmação de descarte */
+#cfx{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,21,36,.45);border-radius:inherit}
+#cfx>div{background:var(--sf);color:var(--ink);border-radius:var(--r-lg);box-shadow:var(--sh-3);padding:1.1rem 1.2rem;max-width:24rem}
+#cfx h3{margin:0 0 .4rem;font:700 var(--fs-4) var(--fd)}
+#cfx p{margin:0 0 1rem;color:var(--ink2);font-size:var(--fs-2)}
+#cfx .bts{display:flex;gap:.5rem;justify-content:flex-end}
+/* tabelas viram cartões em tela estreita */
+@media (max-width:760px){
+ #view table,#fxc table{display:block;border:0}
+ #view thead,#fxc thead{display:none}
+ #view tbody,#fxc tbody{display:block}
+ #view tbody tr,#fxc tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .8rem;padding:.65rem .75rem;border-bottom:1px solid var(--ln)}
+ #view tbody td,#fxc tbody td{display:block;padding:0!important;border:0!important;min-width:0;white-space:normal}
+ #view tbody td[data-l]::before,#fxc tbody td[data-l]::before{content:attr(data-l);display:block;font-size:var(--fs-1);font-weight:600;color:var(--ink2);text-transform:none;letter-spacing:0}
+ #view tbody td[colspan],#fxc tbody td[colspan]{grid-column:1/-1}
+}
+@media (max-width:760px){
+ #view tr.rc{background:color-mix(in srgb,var(--rc) 13%,var(--sf));box-shadow:inset 5px 0 0 var(--rc)}
+ #view tr.rc>td{background:transparent!important;box-shadow:none!important}
+ #top .busca,#top .sel,#top .inst small,#top .demo{display:none}
+ #top .btn.atu span{display:none}#top .btn.atu{padding:0 .6rem}
+ #top .inst{min-width:0;overflow:hidden}#top .inst b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ #view .lgcs{display:none}
+}
+@media (max-width:760px){#view .bh .p,#view .box>header .p{white-space:normal}}
+@media (max-width:760px){#view .p.info{white-space:normal}}
+
+/* GR-DS fase3: quadro de pacientes, alertas de espera, rodapé no celular */
+tr.rc>td:first-child{box-shadow:none}
+.qdp td{vertical-align:middle}
+.qdp .sub{display:block;font-size:var(--fs-1);color:var(--ink2);margin-top:.1rem}
+.qdp .esp b{font-variant-numeric:tabular-nums}
+.qdp .px{font-size:var(--fs-1);color:var(--ink);font-weight:600}
+.qdp .px small{display:block;font-weight:500;color:var(--ink2)}
+.atr{display:inline-block;margin-top:.15rem;padding:.05rem .45rem;border-radius:var(--r-pill);background:var(--crit2);color:var(--crit);font-size:var(--fs-1);font-weight:700;white-space:nowrap}
+.atr::before{content:"⏱ "}
+.atrb{margin:.25rem 0 .1rem;padding:.2rem .5rem;border-radius:var(--r-sm);background:var(--crit2);color:var(--crit);font-size:var(--fs-1);font-weight:700}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.fbar select{height:2.15rem;border:1px solid var(--campo-borda);border-radius:var(--r-pill);padding:0 .7rem;background:var(--sf);color:var(--ink);font-size:var(--fs-2)}
+.protb{display:inline-flex;align-items:center;gap:.35rem;margin-left:auto;font-size:var(--fs-1);font-weight:600;color:var(--warn);background:var(--warn2);padding:.1rem .55rem;border-radius:var(--r-pill)}
+.protb.ok{color:var(--ok);background:var(--ok2)}
+.protb button{color:inherit;text-decoration:underline;font-weight:700;font-size:inherit}
+.faixa .fd.cv b{font-weight:700}
+.faixa .btn{height:2.1rem;font-size:var(--fs-1)}
+@media (max-width:760px){
+ #fxf.mts:not(.ab) button.s:not([data-fp]):not([data-mais]){display:none}
+ #fxf.mts{flex-wrap:wrap}
+}
+@media (min-width:761px){#fxf [data-mais]{display:none}}
+@media (max-width:1180px){.qdp .c-dest{display:none}}
+
+/* GR-DS fase4: campos inteligentes */
+.ajuda{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+.ajuda button{height:1.8rem;padding:0 .6rem;border:1px solid var(--campo-borda);border-radius:var(--r-pill);background:var(--sf);color:var(--ink);font-size:var(--fs-1);font-weight:600}
+.ajuda button[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:var(--btn)}
+.ajuda button[aria-pressed="true"]::before{content:"✓ "}
+.ajuda button:hover{border-color:var(--pri);color:var(--pri)}
+.pacok{display:block;margin-top:.25rem;font-size:var(--fs-1);font-weight:600}
+.pacok.ok{color:var(--ok)}.pacok.ok::before{content:"✓ "}
+.pacok.nao{color:var(--warn)}.pacok.nao::before{content:"! "}
+.cp:has(> .escala){grid-column:span 2}
+.escala{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:.2rem;margin-top:.3rem}
+.escala button{height:2rem;border:1px solid var(--campo-borda);border-radius:var(--r-xs);background:var(--sf);color:var(--ink);font-size:var(--fs-1);font-weight:700;font-variant-numeric:tabular-nums}
+.escala button[aria-pressed="true"]{background:var(--btn);color:#fff;border-color:var(--btn)}
+.cp.oculto{display:none!important}
+.negar{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:0 0 .6rem}
+.negar small{color:var(--ink2);font-size:var(--fs-1)}
+
+/* GR-DS fase5: Início como central de trabalho */
+.cent{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:var(--gap,.9rem);align-items:start}
+@media (max-width:1100px){.cent{grid-template-columns:1fr}}
+.kpis .kpi.neutro{border-left-color:var(--ln)}
+.kpis button.kpi{text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.kpis button.kpi:hover{border-color:var(--btn)}
+.kpis button.kpi span.ir{float:right;font-size:var(--fs-1);color:var(--pri);font-weight:600}
+.tar{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;padding:.65rem .9rem;border-bottom:1px solid var(--ln);background:none;color:var(--ink);font:inherit}
+.tar:last-child{border-bottom:0}
+.tar:hover{background:var(--sf2)}
+.tar .sev{flex:none;width:.6rem;height:.6rem;border-radius:50%;background:var(--ink2)}
+.tar.crit .sev{background:var(--crit)}.tar.warn .sev{background:var(--warn)}
+.tar .tx{flex:1;min-width:0}.tar .tx b{display:block;font-weight:600}.tar .tx small{display:block;color:var(--ink2);font-size:var(--fs-1)}
+.tar .ir{flex:none;font-size:var(--fs-1);font-weight:700;color:var(--pri)}
+.tar.crit .tx small{color:var(--crit)}
+.fil{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:.3rem .8rem;padding:.55rem .9rem;border-bottom:1px solid var(--ln)}
+.fil:last-child{border-bottom:0}
+.fil .nm{min-width:0}.fil .nm b{display:block}.fil .nm small{display:block;color:var(--ink2);font-size:var(--fs-1)}
+.fil .tm{text-align:right;font-size:var(--fs-1);color:var(--ink2);white-space:nowrap}.fil .tm b{display:block;color:var(--ink);font-size:var(--fs-2)}
+.bh2{display:flex;align-items:center;gap:.5rem}
+.bh2 .btn{margin-left:auto;height:2rem;font-size:var(--fs-1)}
+.emdia{display:flex;flex-wrap:wrap;gap:.35rem;padding:.7rem .9rem}
+.emdia button{border:1px solid var(--ln);border-radius:var(--r-pill);padding:.25rem .7rem;background:var(--sf);color:var(--ink);font-size:var(--fs-1)}
+.emdia button small{color:var(--ink2);margin-left:.3rem}
+.rec2{padding:.5rem .9rem;border-bottom:1px solid var(--ln);font-size:var(--fs-2)}
+.rec2:last-child{border-bottom:0}.rec2 small{display:block;color:var(--ink2);font-size:var(--fs-1)}
+@media (max-width:760px){.fil{grid-template-columns:auto minmax(0,1fr) auto}.fil .ac{grid-column:1/-1}}
+
+/* GR-DS fase6: acabamento */
+/* cabeçalho mais limpo: selo discreto, endereço só em tela larga */
+#top .demo{color:var(--ink2);background:transparent;border:1px dashed var(--campo-borda);font-weight:600}
+@media (max-width:1600px){#top #lk{display:none}}
+/* indicadores das telas: cor só para alerta */
+.kpi,.kpi.sau,.kpi.info{border-left-color:var(--ln)}
+.kpi.ok{border-left-color:color-mix(in srgb,var(--ok) 55%,var(--ln))}
+/* matriz de acessos: primeira coluna fixa ao rolar para o lado */
+.rpc table td:first-child,.rpc table th:first-child{position:static!important;background:transparent!important}
+#view table:not(.rpk) th:first-child,#view table:not(.rpk) td:first-child{position:sticky;left:0;z-index:1;background:var(--sf)}
+#view table:not(.rpk) thead th:first-child{background:var(--sf2)}
+#view tr.rc>td:first-child{background:color-mix(in srgb,var(--rc) 13%,var(--sf))}
+@media (max-width:760px){#view table th:first-child,#view table td:first-child{position:static}}
+/* microinterações discretas */
+.btn,.tar,.ajuda button,.seg button,.escala button,.fch button{transition:background-color .12s,border-color .12s,color .12s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* estados vazios com mais respiro */
+.vz{padding:1.2rem .9rem;color:var(--ink2)}
+/* foco visível consistente */
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+
+[hidden]{display:none!important}
+/* GR-DS homologacao: entrada e pré-autenticação, confirmação da negação em bloco */
+.lcard{border-radius:14px;width:min(29rem,100%);padding:1.75rem 2rem 1.5rem;box-shadow:0 1px 2px rgba(16,24,40,.05),0 16px 40px -20px rgba(16,24,40,.22)}
+.lgb{border-radius:16px}
+.lvo{text-decoration:none}
+.lvo:hover{text-decoration:underline}
+.lgrs{font-size:12px;letter-spacing:.28em}
+.lprod{gap:.8rem}
+.lprod>div{min-width:0}
+.lprod small{font-size:12px;letter-spacing:.12em;white-space:nowrap}
+.lav{border-radius:10px}
+.lselo{max-width:100%;text-align:center;flex-wrap:wrap}
+.lrt{margin:.2rem 0 .3rem;font:700 var(--fs-5) var(--fd);color:var(--ink)}
+.lrd{margin:0 0 1rem;color:var(--ink2);font-size:var(--fs-2);line-height:1.45}
+#lge .btn,#lgk .btn,#lgr .btn{width:100%;height:2.75rem}
+@media (max-width:480px){
+ .lgf{padding:.75rem}
+ .lcard{border-radius:12px;padding:1.25rem 1.1rem 1.25rem}
+ .lprod svg{width:2.8rem;height:2.8rem}
+ .lprod small{letter-spacing:.06em;white-space:normal}
+ .lgrs{letter-spacing:.2em}
+}
+.negar{min-height:2.4rem}
+.negc{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .8rem;width:100%;padding:.6rem .8rem;border:1px solid var(--warn);border-radius:var(--r-md);background:var(--warn2)}
+.negc b{color:var(--ink)}.negc small{flex-basis:100%;order:3;color:var(--ink2);font-size:var(--fs-1)}
+.negc span{display:flex;gap:.4rem;margin-left:auto}
+.negc.ok{border-color:var(--ok);background:var(--ok2)}
+
+/* GR-DS homologacao: textos sem corte */
+.fxb .vit{grid-template-columns:repeat(auto-fill,minmax(6.4rem,1fr))}
+.vit small{overflow-wrap:anywhere}
+.lt small,.lt b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+.ev b{white-space:normal!important;text-overflow:clip!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.kpi small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
+#nav{mask-image:linear-gradient(to bottom,#000 calc(100% - 1.6rem),transparent);-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 1.6rem),transparent);padding-bottom:1.2rem}
+
+/* tri-estado: "Não informado" marcado fica neutro, para não parecer resposta dada */
+.seg button[data-v=""][aria-checked="true"]{background:var(--sf2);color:var(--ink2);font-weight:600;box-shadow:inset 0 0 0 1px var(--campo-borda)}
+.seg button[data-v=""][aria-checked="true"]::before{content:"– "}
 </style>
 </head>
 <body>
@@ -515,7 +710,7 @@ small{font-size:var(--fs-1)}
 <div id="esc"><div class="ecx"><div class="etp"><div class="lgt"><span class="gr" aria-hidden="true"></span><div><b>GR Clínicas</b><small>Santa Casa Modelo</small></div></div><button class="btn s" data-sair="1">Sair</button></div><h1 id="eti"></h1><p>Escolha o módulo em que vai trabalhar agora. Você pode trocar depois, pelo botão no alto do menu.</p><div class="ecs" id="ecs"></div><p id="emsg" role="status"></p><p class="erd">Cada módulo também tem o seu endereço próprio. Quem só tem um módulo liberado entra direto nele.</p></div></div>
 <div id="lg" class="on">
  <div class="lgf"><div class="lcard">
-  <button class="lvo" type="button">‹ Voltar para o site</button>
+  <a class="lvo" href="https://grsoftware.com.br/">‹ Voltar para o site</a>
   <div class="lgrs"><span class="gr" aria-hidden="true"></span>GR SOFTWARE</div>
   <div class="lprod"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#19e3d0"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#0b1a3a"/><path d="M26 12h12v14h14v12H38v14H26V38H12V26h14z" fill="none" stroke="url(#gc1)" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 32h10l4-7 6 14 4-7h12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>GR <span>Clínicas</span></b><small>GESTÃO HOSPITALAR INTEGRADA</small></div></div>
   <div class="lav"><b id="lgm">Entrada geral</b> · <span id="lgu">clinicas.grsoftware.com.br/</span><br>MODELO DE DEMONSTRAÇÃO · Os dados são fictícios e a senha não é pedida.</div>
@@ -527,7 +722,15 @@ small{font-size:var(--fs-1)}
    <button class="btn" data-ent="1">Entrar</button>
    <div class="lou">OU ENTRE COM</div>
    <button class="btn s" data-ent="1"><b style="color:#2563EB">G</b> Google</button>
-   <p class="lgl"><button type="button">Esqueci minha senha</button></p>
+   <p class="lgl"><button type="button" data-rec="1">Esqueci minha senha</button></p>
+  </div>
+  <div id="lgr" hidden>
+   <h2 class="lrt">Recuperar senha</h2>
+   <p class="lrd">Informe o e-mail ou o CPF do seu cadastro. Se ele existir, enviamos um link para criar uma senha nova.</p>
+   <label class="cp" for="lr1">E-mail ou CPF<input id="lr1" type="text" autocomplete="username"></label>
+   <button class="btn" data-rec="2">Enviar link de recuperação</button>
+   <div class="lav" id="lrok" role="status" hidden style="margin:.8rem 0 0"></div>
+   <p class="lgl"><button type="button" data-rec="0">‹ Voltar para entrar</button></p>
   </div>
   <div id="lgk" hidden>
    <label class="cp" for="k1">Nome completo<input id="k1" type="text"></label>
@@ -763,7 +966,8 @@ const kvs=r=>`<div class="kv">${r.map(x=>`<div><small>${x[0]}</small><b>${x[1]==
  pre=(h,b)=>`<div class="area" style="grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)">${h}${b}</div>`;
 /* formulário: '*' obrigatório, '^' largo, '|a;b=b' lista, '#' número, '@' data, '~' texto longo, '?' caixa de marcar, '=valor' já preenchido */
 function campos(sp){return '<div class="fg2">'+sp.map(s=>{let l=s,v='',o,dv,w='';const id='g'+(GID++);if(l[0]=='^'){w='w2';l=l.slice(1)}
- if(l.includes('|')){[l,o]=l.split('|');if(o.includes('=')){[o,dv]=o.split('=')}const rq=l.endsWith('*');if(rq)l=l.slice(0,-1);return `<label class="cp ${w}" for="${id}">${l}${rq?'<span class="req">*</span>':''}<select id="${id}" data-f="${l}">${o.split(';').map(x=>`<option ${x==dv?'selected':''}>${x}</option>`).join('')}</select></label>`}
+ {const m3=!l.includes('|')&&/^(.*)!(?:=(Sim|Não))?$/.exec(l);if(m3)return triCampo(id,m3[1],w,m3[2]||'')}
+ if(l.includes('|')){[l,o]=l.split('|');if(o.includes('=')){[o,dv]=o.split('=')}const rq=l.endsWith('*');if(rq)l=l.slice(0,-1);return `<label class="cp ${w}" for="${id}">${l}${rq?'<span class="req">*</span>':''}<select id="${id}" data-f="${l}" ${rq?'required aria-required="true"':''}>${o.split(';').map(x=>`<option ${x==dv?'selected':''} ${x===''?'value=""':''}>${x===''?'Selecione':x}</option>`).join('')}</select></label>`}
  if(l.includes('=')){const k=l.indexOf('=');v=l.slice(k+1);l=l.slice(0,k)}const t=l.slice(-1);
  if(t=='?'){l=l.slice(0,-1);return `<label class="cp ck2 ${w}" for="${id}"><input type="checkbox" id="${id}" data-f="${l}" ${v=='1'?'checked':''}><span>${l}</span></label>`}
  if(t=='~'){l=l.slice(0,-1);const rq=l.endsWith('*');if(rq)l=l.slice(0,-1);return `<label class="cp lg2" for="${id}">${l}${rq?'<span class="req">*</span>':''}<textarea id="${id}" data-f="${l}" rows="2">${v.replace(/</g,'&lt;')}</textarea></label>`}
@@ -784,7 +988,7 @@ V.triagem=()=>{const l=ATS.filter(a=>a.st=='aguarda_triagem'||a.st=='triagem').s
  return two(box('Fila da triagem '+P('preferencial primeiro, depois ordem de chegada','info'),l.map(a=>`<div class="li fila"><span class="sn">${a.senha}</span><div><b>${a.pc.n}</b><small>${idade(a.pc.d)} anos · ${a.pc.c} · ${a.tipo}${a.prio!='Normal'?' · <b style="color:var(--warn)">Preferencial</b>':''}</small><small>chegou ${hm(a.cheg)} · esperando ${dur(dif(a.cheg))}${a.pc.alg?' · alergia no cadastro: '+a.pc.alg:''}</small></div><div class="f">${sPill(a.st)}<div class="bt2"><button class="btn s" data-cha="${a.id}" data-loc="Triagem 1">Chamar</button><button class="btn" data-tri="${a.id}">${a.st=='triagem'?'Continuar triagem':'Fazer triagem'}</button></div></div></div>`).join('')||'<div class="vz">Ninguém aguardando triagem agora.</div>'),box('Classificação nas últimas 3 horas',RC.map((r,i)=>{const n=tri.filter(a=>a.risco===i).length;return `<div class="sbar" style="--c:${r[1]}"><span>${r[0]}</span><span class="sbt"><i style="width:${n?Math.min(100,n*25):3}%"></i></span><b>${n}</b></div>`}).join('')+nt('A cor define a ordem no consultório. Os tempos de cada cor seguem o protocolo do hospital.')),'1.7fr 1fr')};
 V['triagem:1']=()=>box('Triados hoje',tbA(['Hora','Paciente','Classificação','PA','FC','Temp.','Sat.','Glicemia','Condições','Triado por','Situação agora'],ATS.filter(a=>a.tri).sort((x,y)=>y.tri.t-x.tri.t),a=>{const t=a.tri;return [hm(t.t),`<b>${a.pc.n}</b>`,rsk(a.risco),t.pas?t.pas+'×'+t.pad:'—',t.fc??'—',vz(t.tp)?'—':br(t.tp),t.sat??'—',t.gl??'—',(t.cond||[]).join(', ')||'—',t.quem.split(' · ')[0],sPill(a.st)]}),'style="flex:1"');
 function mesaMed(a){const t=a.tri,sm=!t,c=a.risco!=null?RC[a.risco][1]:sm?'#94a3b8':RC[4][1],off=['aguarda_medicacao','medicacao','aguarda_exame'].includes(a.st),al=(t&&t.alg)||a.pc.alg;
- return `<div class="mesa ${off?'off':''} ${a.st=='reavaliacao'||(a.st=='aguarda_medico'&&a.risco===0)?'pisca':''}" data-mf="${a.id}" style="--c:${c}"><div class="bd ${sm?'sem':''}"></div><div class="mt1"><span class="sn">${a.senha}</span>${a.risco!=null?rsk(a.risco):''}${sm?'<span class="stp" style="--c:#64748b">Sem triagem</span>':''}<span style="margin-left:auto">${sPill(a.st)}</span></div><h4>${a.pc.n}</h4><div class="id">${idade(a.pc.d)} anos · ${a.pc.c} · CPF ${a.pc.cpf}</div><div class="qx">${t?t.queixa:a.risco!=null?'Classificado na recepção como '+RC[a.risco][0]+(a.st=='aguarda_medico'?'. Veio direto, sem triagem: atender primeiro.':'. Aguardando a triagem.'):a.tipo+' · '+a.dest+'. Ainda não passou pela triagem.'}</div><div class="vt">${vitMini(t)}${(t&&t.cond||[]).map(c=>`<span class="al">${c}</span>`).join('')}${al?`<span class="al">Alergia: ${al}</span>`:''}</div><div class="ft">${ic('pon')}<span>chegou ${hm(a.cheg)} · ${dur(dif(a.cheg))}</span>${off?`<button class="btn s" data-mf="${a.id}">Ver ficha</button>`:`<button class="btn" data-atd="${a.id}">${a.st=='consulta'?'Abrir ficha':a.st=='reavaliacao'?'Reavaliar':'Chamar e atender'}</button>`}</div></div>`}
+ return `<div class="mesa ${off?'off':''} ${a.st=='reavaliacao'||(a.st=='aguarda_medico'&&a.risco===0)?'pisca':''}" data-mf="${a.id}" style="--c:${c}"><div class="bd ${sm?'sem':''}"></div><div class="mt1"><span class="sn">${a.senha}</span>${a.risco!=null?rsk(a.risco):''}${sm?'<span class="stp" style="--c:#64748b">Sem triagem</span>':''}<span style="margin-left:auto">${sPill(a.st)}</span></div><h4>${a.pc.n}</h4><div class="id">${idade(a.pc.d)} anos · ${a.pc.c} · Pront. ${a.pc.p}</div><div class="qx">${t?t.queixa:a.risco!=null?'Classificado na recepção como '+RC[a.risco][0]+(a.st=='aguarda_medico'?'. Veio direto, sem triagem: atender primeiro.':'. Aguardando a triagem.'):a.tipo+' · '+a.dest+'. Ainda não passou pela triagem.'}</div><div class="vt">${vitMini(t)}${(t&&t.cond||[]).map(c=>`<span class="al">${c}</span>`).join('')}${al?`<span class="al">Alergia: ${al}</span>`:''}</div><div class="ft">${ic('pon')}<span>chegou ${hm(a.cheg)} · ${dur(dif(a.cheg))}</span>${off?`<button class="btn s" data-mf="${a.id}">Ver ficha</button>`:`<button class="btn" data-atd="${a.id}">${a.st=='consulta'?'Abrir ficha':a.st=='reavaliacao'?'Reavaliar':'Chamar e atender'}</button>`}</div></div>`}
 V.medico=()=>{let l=ATS.filter(a=>ORD.includes(a.st)&&ped(a)==!!MESP);if(MF=='tri')l=l.filter(a=>a.tri);if(MF=='meus')l=l.filter(a=>!a.prof||a.prof==PF[pf][1]);const pr=a=>a.st=='consulta'?0:a.st=='aguarda_medico'&&a.risco!=null&&a.risco<2?1:a.st=='reavaliacao'?1:['aguarda_medicacao','medicacao','aguarda_exame'].includes(a.st)?4:a.tri||a.risco!=null?2:3;l.sort((x,y)=>MO=='pri'?(pr(x)-pr(y)||RO(x)-RO(y)||x.cheg-y.cheg):x.cheg-y.cheg);
  return pre(`<div class="fch"><span class="fl">Ordem:</span><button class="${MO=='pri'?'on':''}" data-mo="pri">Prioridade</button><button class="${MO=='che'?'on':''}" data-mo="che">Hora de chegada</button><span class="fl">Mostrar:</span><button class="${MF=='todos'?'on':''}" data-mfil="todos">Todos</button><button class="${MF=='tri'?'on':''}" data-mfil="tri">Só triados</button><button class="${MF=='meus'?'on':''}" data-mfil="meus">Meus e sem médico</button></div>`,`<section class="box"><div class="rol"><div class="mesas">${l.map(mesaMed).join('')||'<div class="vz">Nenhum paciente aguardando.</div>'}</div></div></section>`)};
 V['medico:1']=()=>box('Atendidos hoje',tbA(['Paciente','Médico','Chegada','Início da consulta','Saída','Tempo total','Hipótese diagnóstica','Situação'],ATS.filter(a=>a.cons&&ped(a)==!!MESP).sort((x,y)=>y.cons.ini-x.cons.ini),a=>[`<b>${a.pc.n}</b>`,a.cons.quem.split(' · ')[0],hm(a.cheg),hm(a.cons.ini),hm(a.saida),a.saida!=null?dur((a.saida-a.cheg+1440)%1440):'em andamento',a.cons.cid||'—',sPill(a.st)]),'style="flex:1"');
@@ -805,7 +1009,7 @@ function fichaAt(id){const a=ATS.find(x=>x.id==id);if(!a)return;const cli=!['rec
  const tot=a.cheg==null?'—':dur(a.saida!=null?(a.saida-a.cheg+1440)%1440:dif(a.cheg));
  const esq=sec('Caminho no hospital',kvs([['Chegada',hm(a.cheg)],['Saída',hm(a.saida)],['Tempo total',tot],['Senha',a.senha||'—']])+`<div class="tls">${tl}</div>`,'pon');
  const dados=sec('Paciente',kvs([['Nome',a.pc.n],['CPF',a.pc.cpf],['Nascimento',a.pc.d+' · '+idade(a.pc.d)+' anos'],['Prontuário',a.pc.p],['Cartão SUS',a.pc.cns],['Nome da mãe',a.pc.mae],['Telefone',a.pc.tel],['Atendimento por',a.pc.c+(a.pc.op?' · '+a.pc.op:'')],['Tipo',a.tipo],['Destino',a.dest],['Médico',a.prof||'—'],['Prioridade',a.prio]].concat(a.conv?[['Convênio',a.conv.nome],['Carteirinha',a.conv.cart],['Guia',a.conv.guia||'—']]:[])),'rec');
- const clin=cli?(a.tri?sec('Triagem · '+a.tri.quem.split(' · ')[0]+' às '+hm(a.tri.t),`<div style="margin-bottom:.6rem">${rsk(a.risco)}</div>${vitHtml(a.tri)}${kvs([['Queixa',a.tri.queixa],['Condições',(a.tri.cond||[]).join(', ')||'Nenhuma informada'],['Alergias',a.tri.alg||'Nenhuma informada'],['Remédios em uso',a.tri.uso||'Nenhum informado']])}`,'tri'):sec('Triagem','<div class="lavx" style="margin:0 0 .8rem">Ainda não passou pela triagem.</div>','tri'))+(a.cons?sec('Consulta · '+a.cons.quem.split(' · ')[0]+' às '+hm(a.cons.ini),kvs([['Hipótese diagnóstica',a.cons.cid],['Conduta',a.cons.cond],['Reavaliar depois da medicação',a.cons.reav?'Sim':'Não'],['Exames pedidos',a.exa.join(', ')]]),'medi'):'')+(a.presc.length?sec('Medicação',a.presc.map(p=>{const m=medQ(p.m);return li(m.n,`${br(p.dose)} ${p.un} · ${p.via} · ${p.freq}`,p.ap?P('Aplicado '+hm(p.apt),'ok'):p.fs=='separado'?P('Separado pela farmácia','info'):P('Aguardando a farmácia','warn'))}).join(''),'sala'):''):sec('Conteúdo clínico','<div class="lavx" style="margin:0 0 .8rem">Triagem, consulta e prescrição aparecem só para a equipe assistencial. A recepção vê a situação e os horários.</div>','seg');
+ const clin=cli?(a.tri?sec('Triagem · '+a.tri.quem.split(' · ')[0]+' às '+hm(a.tri.t),`<div style="margin-bottom:.6rem">${rsk(a.risco)}</div>${vitHtml(a.tri)}${kvs([['Queixa',a.tri.queixa],['Condições',condTxt(a.tri)+(a.tri.negBloco?' ('+a.tri.negBloco.split(':')[0].toLowerCase()+')':'')],['Alergias',a.tri.alg||'Não registradas'],['Remédios em uso',a.tri.uso||'Não registrados']])}`,'tri'):sec('Triagem','<div class="lavx" style="margin:0 0 .8rem">Ainda não passou pela triagem.</div>','tri'))+(a.cons?sec('Consulta · '+a.cons.quem.split(' · ')[0]+' às '+hm(a.cons.ini),kvs([['Hipótese diagnóstica',a.cons.cid],['Conduta',a.cons.cond],['Reavaliar depois da medicação',a.cons.reav?'Sim':'Não'],['Exames pedidos',a.exa.join(', ')]]),'medi'):'')+(a.presc.length?sec('Medicação',a.presc.map(p=>{const m=medQ(p.m);return li(m.n,`${br(p.dose)} ${p.un} · ${p.via} · ${p.freq}`,p.ap?P('Aplicado '+hm(p.apt),'ok'):p.fs=='separado'?P('Separado pela farmácia','info'):P('Aguardando a farmácia','warn'))}).join(''),'sala'):''):sec('Conteúdo clínico','<div class="lavx" style="margin:0 0 .8rem">Triagem, consulta e prescrição aparecem só para a equipe assistencial. A recepção vê a situação e os horários.</div>','seg');
  const ac=[];if(a.st=='agendado'&&pode('recepcao'))ac.push(`<button class="btn" data-chk="${a.id}">Dar entrada agora</button>`);
  if(['aguarda_triagem','triagem'].includes(a.st)&&pode('triagem'))ac.push(`<button class="btn" data-tri="${a.id}">Abrir na triagem</button>`);
  if(['aguarda_medico','consulta','reavaliacao','aguarda_triagem','triagem'].includes(a.st)&&pode('medico'))ac.push(`<button class="btn" data-atd="${a.id}">Abrir no consultório</button>`);
@@ -814,23 +1018,23 @@ function fichaAt(id){const a=ATS.find(x=>x.id==id);if(!a)return;const cli=!['rec
  if(!FIM.includes(a.st)&&a.st!='agendado'&&pode('recepcao'))ac.push(`<button class="btn s" data-evd="${a.id}">Saiu sem atendimento</button>`);
  if(a.st!='agendado')ac.push(`<button class="btn s" data-msg="Pulseira enviada para a impressora da recepção.">Imprimir pulseira</button><button class="btn s" data-etq="${a.id}">Etiquetas</button>`);
  ficha(`<span class="sn">${a.senha||'agenda'}</span>${a.pc.n} ${sPill(a.st)}`,`<div class="cols"><div>${esq}</div><div>${dados}${clin}</div></div>`,ac.join(''),'xl')}
-function fichaPac(pr){const p=PAC.find(x=>x.p==pr);if(!p)return;const at=ATS.filter(a=>a.pc==p);ficha('Ficha do paciente · '+p.n,`<div class="cols"><div>${sec('Identificação',kvs([['Nome',p.n],['Nome social',p.ns],['Nascimento',p.d+' · '+idade(p.d)+' anos'],['Sexo',p.sx=='F'?'Feminino':p.sx=='M'?'Masculino':'Não informado'],['Nome da mãe',p.mae],['Prontuário',p.p]]),'rec')}${sec('Documentos e contato',kvs([['CPF',p.cpf],['Cartão SUS',p.cns],['Telefone',p.tel],['Endereço',p.end]]),'ctr')}</div><div>${sec('Atendimento por',kvs([['Tipo',p.c],['Operadora e plano',p.op],['Alergias',p.alg||'Nenhuma informada']]),'cnv')}${sec('Atendimentos de hoje',at.length?at.map(a=>`<button class="li" data-at="${a.id}"><div><b>${a.tipo} · ${a.dest}</b><small>chegada ${hm(a.cheg)} · ${a.prof||'sem médico ainda'}</small></div><div class="f">${sPill(a.st)}</div></button>`).join(''):li('Nenhum atendimento hoje','O histórico completo fica no prontuário'),'age')}</div></div>`,`<button class="btn s" data-edp="${p.p}">Editar cadastro</button>${pode('recepcao')?`<button class="btn" data-selp="${p.p}">Novo atendimento</button>`:''}`,'')}
-function novoAt(pd){NV={ped:!!pd};ficha(pd?'Atendimento de criança (pediatria) · 1 de 2 · quem é a criança?':'Novo atendimento · 1 de 2 · quem é o paciente?',`<label class="cp big" for="nb">Procure por nome, CPF ou prontuário<input id="nb" placeholder="Ex.: Joana, 302.198 ou 008815" autocomplete="off"></label><div id="nbr" class="nbr"></div>`+nt('Sempre procure antes de cadastrar, para a mesma pessoa não ficar com dois prontuários.'),`<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-cadp="1">${ic('mais')}Não achou? Cadastrar paciente novo</button>`,'');buscaP('');setTimeout(()=>$('#nb')&&$('#nb').focus(),60)}
+function fichaPac(pr){const p=PAC.find(x=>x.p==pr);if(!p)return;const at=ATS.filter(a=>a.pc==p);ficha('Ficha do paciente · '+p.n,`<div class="cols"><div>${sec('Identificação',kvs([['Nome',p.n],['Nome social',p.ns],['Nascimento',p.d+' · '+idade(p.d)+' anos'],['Sexo',p.sx=='F'?'Feminino':p.sx=='M'?'Masculino':'Não informado'],['Nome da mãe',p.mae],['Prontuário',p.p]]),'rec')}${sec('Documentos e contato',kvs([['CPF',p.cpf],['Cartão SUS',p.cns],['Telefone',p.tel],['Endereço',p.end]]),'ctr')}</div><div>${sec('Atendimento por',kvs([['Tipo',p.c],['Operadora e plano',p.op],['Alergias',p.alg||'Não registradas']]),'cnv')}${sec('Atendimentos de hoje',at.length?at.map(a=>`<button class="li" data-at="${a.id}"><div><b>${a.tipo} · ${a.dest}</b><small>chegada ${hm(a.cheg)} · ${a.prof||'sem médico ainda'}</small></div><div class="f">${sPill(a.st)}</div></button>`).join(''):li('Nenhum atendimento hoje','O histórico completo fica no prontuário'),'age')}</div></div>`,`<button class="btn s" data-edp="${p.p}">Editar cadastro</button>${pode('recepcao')?`<button class="btn" data-selp="${p.p}">Novo atendimento</button>`:''}`,'')}
+function novoAt(pd){NV={ped:!!pd};ficha(pd?'Atendimento de criança (pediatria) · 1 de 2 · quem é a criança?':'Novo atendimento · 1 de 2 · quem é o paciente?',`<label class="cp big" for="nb">Procure por nome, CPF ou prontuário<input id="nb" placeholder="Ex.: Joana, 302.198 ou 008815" autocomplete="off"></label><div id="nbr" class="nbr"></div>`+nt('Sempre procure antes de cadastrar, para a mesma pessoa não ficar com dois prontuários.'),`<button class="btn s" data-fp="1">Cancelar</button>${pd?'':`<button class="btn s" data-cadped="1">${ic('ped')}Cadastrar criança</button>`}<button class="btn" data-cadp="1">${ic('mais')}${pd?'Não achou? Cadastrar a criança':'Não achou? Cadastrar paciente novo'}</button>`,'');buscaP('');setTimeout(()=>$('#nb')&&$('#nb').focus(),60)}
 function buscaP(q){const dg=q.replace(/\D/g,''),r=PAC.filter(p=>sem(p.n).includes(sem(q))||(dg.length>=3&&(p.cpf.replace(/\D/g,'').includes(dg)||p.p.includes(dg)))).slice(0,9),o=$('#nbr');if(o)o.innerHTML=r.length?r.map(p=>{const a=ATS.find(x=>x.pc==p&&!FIM.includes(x.st)&&x.st!='agendado');return `<button class="pcard" data-selp="${p.p}"><span class="av">${ini(p.n)}</span><div><b>${p.n}</b><small>CPF ${p.cpf} · nasc. ${p.d} · ${p.c}</small><small>Prontuário ${p.p}${a?' · <b style="color:var(--warn)">já está em atendimento</b>':''}</small></div></button>`}).join(''):'<div class="lavx">Ninguém encontrado com esse dado. Confira a grafia ou cadastre o paciente.</div>'}
 function cadPac(seguir,p){const pd=!p&&NV.ped,e=p||{},vd=k=>e[k]&&!String(e[k]).includes('•')&&e[k]!='—'&&e[k]!='não informado'?'='+e[k]:'';
- ficha(p?'Editar cadastro · '+p.n:pd?'Cadastro de criança (pediatria)':'Cadastro de paciente',`<div class="lavx" id="dup" hidden></div>`+(pd?sec('Responsável pela criança',campos(['^Nome do responsável*','Parentesco do responsável|Mãe;Pai;Avó ou avô;Tutor(a);Outro','CPF do responsável','Telefone do responsável'])+nt('Criança só é atendida com o responsável cadastrado. A etiqueta do acompanhante sai com o nome dele.'),'rh'):'')
- +sec('Paciente',campos(['^Nome completo*'+vd('n'),'Nascimento*@'+vd('d'),'Sexo|Feminino;Masculino;Não informado'+(e.sx?'='+(e.sx=='F'?'Feminino':'Masculino'):''),'CPF'+vd('cpf'),'Cartão SUS (CNS)'+vd('cns'),'RG'+vd('rg'),'Telefone ou WhatsApp'+vd('tel')])+`<div class="cp">Como será atendido${apSeg(e.c)}</div>`,'rec')
+ ficha(p?'Editar cadastro · '+p.n:pd?'Cadastro de criança (pediatria)':'Cadastro de paciente',`<div class="lavx" id="dup" hidden></div>`+(pd?sec('Responsável pela criança',campos(['^Nome do responsável*','Parentesco do responsável*|;Mãe;Pai;Avó ou avô;Tutor(a);Outro','CPF do responsável','Telefone do responsável'])+nt('Criança só é atendida com o responsável cadastrado. A etiqueta do acompanhante sai com o nome dele.'),'rh'):'')
+ +sec('Paciente',campos(['^Nome completo*'+vd('n'),'Nascimento*@'+vd('d'),'Sexo*|;Feminino;Masculino;Não informado'+(p?'='+(e.sx=='F'?'Feminino':e.sx=='M'?'Masculino':'Não informado'):''),'CPF'+vd('cpf'),'Cartão SUS (CNS)'+vd('cns'),'RG'+vd('rg'),'Telefone ou WhatsApp'+vd('tel')])+`<div class="cp">Como será atendido${apSeg(e.c)}</div>`,'rec')
  +sec('Mais dados',campos(['Nome social'+vd('ns'),'^Nome da mãe'+vd('mae'),'^Nome do pai','Raça/cor|Não informada;Branca;Preta;Parda;Amarela;Indígena','Estado civil|Não informado;Solteiro(a);Casado(a);União estável;Viúvo(a);Divorciado(a)','E-mail']),'ctr',0)
  +sec('Endereço',campos(['CEP','^Endereço'+vd('end'),'Número','Bairro','Cidade=Vila Esperança','UF=SP']),'ppf',0)
  +(pd?'':sec('Responsável e acompanhante',campos(['^Responsável (menor ou incapaz)','Parentesco','Telefone do responsável','^Acompanhante'])+nt('A etiqueta grande do acompanhante (para colar na roupa) sai pela ficha do atendimento, botão Etiquetas.'),'rh',0))
  +sec('Saúde e consentimento',campos(['Alergias conhecidas~'+vd('alg'),'Autorização de uso dos dados (LGPD) assinada?']),'qua',0)
- +nt('Obrigatório só nome e nascimento, para não travar a recepção. Toque no título de cada parte para abrir ou fechar. O Cartão SUS é cobrado depois, no faturamento.'),
+ +nt('Obrigatório só nome, nascimento e sexo, para não travar a recepção. Sexo não vem marcado: escolha com o paciente (ou "Não informado"). Toque no título de cada parte para abrir ou fechar. O Cartão SUS é cobrado depois, no faturamento.'),
  `<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-salvp="${p?'e:'+p.p:seguir?1:0}">${p?'Salvar alterações':seguir?'Salvar e seguir para a senha':'Salvar cadastro'}</button>`,'')}
 function apSeg(c){c=c||'SUS';return `<div class="segp">${['SUS','Convênio','Particular'].map(x=>`<button type="button" class="${x==c?'on':''}" data-ap="${x}">${x}</button>`).join('')}<input type="hidden" data-f="Atendimento por" value="${c}"></div><small class="aph">${c=='Convênio'?'Ao gerar a senha, o sistema pergunta qual é o convênio.':'SUS e particular: só os dados básicos, para ser rápido.'}</small>`}
-function passo2(pr){const p=PAC.find(x=>x.p==pr);NV={p,ped:NV.ped||idade(p.d)<=12};const ja=ATS.find(x=>x.pc==p&&!FIM.includes(x.st)&&x.st!='agendado');
+function passo2(pr){const p=PAC.find(x=>x.p==pr);const pdx=NV.ped;NV={p,ped:pdx,pedIdade:!pdx&&idade(p.d)<=PROTO.ped};const ja=ATS.find(x=>x.pc==p&&!FIM.includes(x.st)&&x.st!='agendado');
  ficha('Novo atendimento · '+p.n,`<div class="pac" style="margin-bottom:.8rem"><div class="av">${ini(p.n)}</div><div style="flex:1"><b>${p.n}</b><br><small style="color:var(--ink2)">CPF ${p.cpf} · nasc. ${p.d} · ${idade(p.d)} anos · prontuário ${p.p}</small></div><button class="btn s" data-novoat="1">Trocar paciente</button><button class="btn s" data-edp="${p.p}">Editar cadastro</button></div>`
  +(ja?`<div class="lavx">Este paciente já está em atendimento (${ST[ja.st][0]}). Confira antes de abrir outro.</div>`:'')
- +sec('Vai para qual consultório?',`<div class="segp">${['Clínico geral','Pediatria'].map(x=>`<button type="button" class="${(x=='Pediatria')==NV.ped?'on':''}" data-cons="${x}">${x}</button>`).join('')}<input type="hidden" data-f="Consultório" value="${NV.ped?'Pediatria':'Clínico geral'}"></div><small class="aph">${idade(p.d)} anos${idade(p.d)<=12?' · criança: o sistema já marcou Pediatria':''}</small>`,'ped')+sec('Como será atendido',apSeg(p.c),'cnv')
+ +sec('Vai para qual consultório?',`<div class="segp">${['Clínico geral','Pediatria'].map(x=>`<button type="button" class="${!NV.pedIdade&&(x=='Pediatria')==NV.ped?'on':''}" data-cons="${x}">${x}</button>`).join('')}<input type="hidden" data-f="Consultório" ${NV.pedIdade?'data-req="Consultório"':''} value="${NV.pedIdade?'':NV.ped?'Pediatria':'Clínico geral'}"></div><small class="aph">${NV.pedIdade?`<b>${idade(p.d)} anos.</b> Pelo critério do hospital (até ${PROTO.ped} anos) o atendimento segue o fluxo infantil. Confirme tocando em Pediatria, ou escolha Clínico geral.`:idade(p.d)+' anos'+(NV.ped?' · fluxo infantil escolhido na abertura':'')}</small>`,'ped')+sec('Como será atendido',apSeg(p.c),'cnv')
  +sec('Chegou grave? Classifique já (opcional)',`<input type="hidden" data-f="Risco na chegada" id="rk0v" value=""><div class="rks">${RC.map((r,i)=>`<button type="button" class="rkb" style="--c:${r[1]}" data-rk0="${i}">${r[0]}</button>`).join('')}</div>`+nt('Emergência e Muito urgente vão direto para o médico, sem esperar a triagem. As outras cores entram na fila da triagem já marcadas. Sem marcar nada, quem classifica é a triagem.'),'qua')
  +sec('Atendimento',campos(['Tipo de atendimento|Urgência (pronto-atendimento);Consulta;Retorno;Exame;Internação eletiva','Prioridade|Normal;Preferencial (idoso, gestante, pessoa com deficiência)']),'age')
  +sec('Mais opções',campos(['Especialidade ou setor|Clínica médica;Pediatria;Ortopedia;Ginecologia;Cardiologia;Raio-X;Laboratório','Médico|Primeiro disponível;Dr. Caio Mendes;Dra. Bia Couto;Dra. Íris Valim;Dr. Ney Farah','Acompanhante','Observação para o setor~']),'ctr',0)
@@ -864,12 +1068,12 @@ function modoTV(){document.body.classList.add('modo-tv');const el=document.creat
  setInterval(()=>{const r=el.querySelector('.tvrel');if(r)r.textContent=relogio()},15000);
  el.addEventListener('click',e=>{if(e.target.id=='tvsom'){SOM=1;bip();try{document.documentElement.requestFullscreen()}catch(x){}pinta(pega())}})}
 const pacDe=v=>({n:v['Nome completo'],ns:v['Nome social'],d:v['Nascimento'],sx:v['Sexo']=='Feminino'?'F':v['Sexo']=='Masculino'?'M':'',mae:v['Nome da mãe'],cpf:v['CPF']||'não informado',cns:v['Cartão SUS (CNS)']||'não informado',tel:v['Telefone ou WhatsApp']||'—',end:v['Endereço']?v['Endereço']+(v['Número']?', '+v['Número']:'')+' · '+v['Cidade']+'-'+v['UF']:'—',c:v['Atendimento por'],op:v['Operadora']&&v['Operadora']!='Não se aplica'?v['Operadora']+(v['Plano e acomodação']?' · '+v['Plano e acomodação']:''):'',alg:v['Alergias conhecidas']||'',rg:v['RG']||'',resp:v['Nome do responsável']||v['Responsável (menor ou incapaz)']||''});
-function fichaTri(id){const a=ATS.find(x=>x.id==id);if(!a)return;if(a.st=='aguarda_triagem')mudar(a,'triagem');const t=a.tri||{},d=k=>vz(t[k])?'':'='+br(t[k]),cd=c=>t.cond&&t.cond.includes(c)?'=1':'',al=t.alg||a.pc.alg;
- ficha(`<span class="sn">${a.senha}</span>Ficha de triagem · ${a.pc.n}`,`<div class="cols"><div>${sec('Paciente',kvs([['Nome',a.pc.n],['Idade',idade(a.pc.d)+' anos'],['CPF',a.pc.cpf],['Atendimento por',a.pc.c],['Chegou',hm(a.cheg)+' · há '+dur(dif(a.cheg))],['Tipo',a.tipo],['Alergia no cadastro',a.pc.alg||'Nenhuma']]),'rec')}${sec('Classificação de risco',`<input type="hidden" data-f="Classificação" id="rkv" value="${a.risco??''}"><div class="rks">${RC.map((r,i)=>`<button type="button" class="rkb ${a.risco===i?'on':''}" style="--c:${r[1]}" data-rk="${i}">${r[0]}</button>`).join('')}</div>`+campos(['Encaminhar para|Clínica médica;Pediatria;Ortopedia;Ginecologia;Sala de emergência='+a.dest]),'qua')}${sec('Condições e histórico',campos(CONDS.map(c=>c+'?'+cd(c)).concat(['Alergias~'+(al?'='+al:''),'Remédios que usa~'+(t.uso?'='+t.uso:'')])),'enf')}</div><div>${sec('Sinais vitais',campos(Object.keys(TRK).map(l=>l+'#'+d(TRK[l]))),'ps')}${sec('Queixa',campos(['Queixa principal~'+(t.queixa?'='+t.queixa:''),'Começou quando|Hoje;1 a 3 dias;Mais de 3 dias;Mais de 1 semana'+(t.ini?'='+t.ini:'')]),'cht')}${nt('Nenhum campo é obrigatório: preencha o que der. Valor fora da faixa fica em vermelho para o médico. A triagem fica registrada com o nome de quem fez: '+quemSou()+'.')}</div></div>`,`<button class="btn s" data-cha="${a.id}" data-loc="Triagem 1">Chamar na TV</button><button class="btn s" data-fp="1">Fechar sem salvar</button><button class="btn" data-stri="${a.id}">Salvar triagem e enviar para o médico</button>`,'xl')}
+function fichaTri(id){const a=ATS.find(x=>x.id==id);if(!a)return;if(a.st=='aguarda_triagem')mudar(a,'triagem');const t=a.tri||{},d=k=>vz(t[k])?'':'='+br(t[k]),cd=c=>t.cond&&t.cond.includes(c)?'=Sim':t.condNao&&t.condNao.includes(c)?'=Não':'',al=t.alg||a.pc.alg;
+ ficha(`<span class="sn">${a.senha}</span>Ficha de triagem · ${a.pc.n}`,`<div class="cols"><div>${sec('Paciente',kvs([['Nome',a.pc.n],['Idade',idade(a.pc.d)+' anos'],['CPF',a.pc.cpf],['Atendimento por',a.pc.c],['Chegou',hm(a.cheg)+' · há '+dur(dif(a.cheg))],['Tipo',a.tipo],['Alergia no cadastro',a.pc.alg||'Nenhuma']]),'rec')}${sec('Classificação de risco',`<input type="hidden" data-f="Classificação" id="rkv" value="${a.risco??''}"><div class="rks">${RC.map((r,i)=>`<button type="button" class="rkb ${a.risco===i?'on':''}" style="--c:${r[1]}" data-rk="${i}">${r[0]}</button>`).join('')}</div>`+campos(['Encaminhar para|Clínica médica;Pediatria;Ortopedia;Ginecologia;Sala de emergência='+a.dest]),'qua')}${sec('Condições e histórico','<div class="negar">'+NEGAR_HTML+'</div>'+campos(CONDS.map(c=>c+'!'+cd(c)).concat(['Alergias~'+(al?'='+al:''),'Remédios que usa~'+(t.uso?'='+t.uso:'')])),'enf')}</div><div>${sec('Sinais vitais',campos(Object.keys(TRK).map(l=>l+'#'+d(TRK[l]))),'ps')}${sec('Queixa',campos(['Queixa principal~'+(t.queixa?'='+t.queixa:''),'Começou quando|Hoje;1 a 3 dias;Mais de 3 dias;Mais de 1 semana'+(t.ini?'='+t.ini:'')]),'cht')}${nt('Nenhum campo é obrigatório: preencha o que der. Valor fora da faixa fica em vermelho para o médico. A triagem fica registrada com o nome de quem fez: '+quemSou()+'.')}</div></div>`,`<button class="btn s" data-cha="${a.id}" data-loc="Triagem 1">Chamar na TV</button><button class="btn s" data-fp="1">Fechar sem salvar</button><button class="btn" data-stri="${a.id}">Salvar triagem e enviar para o médico</button>`,'xl')}
 function atender(id){const a=ATS.find(x=>x.id==id);if(!a)return;if(['aguarda_medico','aguarda_triagem','triagem','reavaliacao'].includes(a.st)){const re=a.st=='reavaliacao';a.prof=['med','ped'].includes(pf)?PF[pf][1]:(a.prof||(ped(a)?'Dra. Bia Couto':'Dr. Caio Mendes'));a.cons=a.cons||{quem:quemSou(),ini:NOW(),anam:'',exf:'',cid:'',cond:'',reav:false};chamar(a,locMed(a));mudar(a,'consulta',re?'reavaliação':'')}fichaMed(id)}
 function fichaMed(id){const a=ATS.find(x=>x.id==id);if(!a)return;RX=[];const t=a.tri,c=a.cons||{},ex=['Hemograma','Glicemia','Eletrocardiograma','Raio-X','Urina tipo 1','Troponina','Raio-X de tórax','Gasometria','PCR'];
  const esq=sec('Paciente',kvs([['Idade',idade(a.pc.d)+' anos · '+(a.pc.sx=='F'?'feminino':'masculino')],['CPF',a.pc.cpf],['Atendimento por',a.pc.c+(a.pc.op?' · '+a.pc.op:'')],['Chegou',hm(a.cheg)+' · há '+dur(dif(a.cheg))]]),'rec')
-  +(t?sec('Triagem · '+t.quem.split(' · ')[0]+' às '+hm(t.t),`<div style="margin-bottom:.6rem">${rsk(a.risco)}</div>${vitHtml(t)}${kvs([['Queixa',t.queixa],['Começou',t.ini],['Condições',(t.cond||[]).join(', ')||'Nenhuma informada'],['Alergias',t.alg||a.pc.alg||'Nenhuma informada'],['Remédios em uso',t.uso||'Nenhum informado']])}`,'tri'):sec('Triagem','<div class="lavx" style="margin:0 0 .8rem">Este paciente ainda não passou pela triagem. Em urgência, o médico pode atender antes.</div>','tri'))
+  +(t?sec('Triagem · '+t.quem.split(' · ')[0]+' às '+hm(t.t),`<div style="margin-bottom:.6rem">${rsk(a.risco)}</div>${vitHtml(t)}${kvs([['Queixa',t.queixa],['Começou',t.ini],['Condições',condTxt(t)],['Alergias',t.alg||a.pc.alg||'Não registradas'],['Remédios em uso',t.uso||'Não registrados']])}`,'tri'):sec('Triagem','<div class="lavx" style="margin:0 0 .8rem">Este paciente ainda não passou pela triagem. Em urgência, o médico pode atender antes.</div>','tri'))
   +sec('Exames',`<div class="exg">${campos(ex.map(x=>x+'?'+(a.exa.some(z=>z.startsWith(x))?'=1':'')).concat(['^Outro exame']))}</div>`,'exa')
   +sec('Depois da medicação',campos(['^Reavaliar o paciente depois da medicação?'+(c.reav?'=1':'')])+nt('Marcado: depois de medicado o paciente volta para a sua fila. Sem marcar: a sala de medicação dá a alta ao concluir.'),'pon')
   +(a.presc.length?sec('Medicação já prescrita neste atendimento',a.presc.map(p=>{const m=medQ(p.m);return li(m.n.split(' · ')[0],`${br(p.dose)} ${p.un} · ${p.via} · ${p.freq}`,p.ap?P('Aplicado '+hm(p.apt),'ok'):P(p.fs=='separado'?'Separado':'Aguardando farmácia','warn'))}).join(''),'sala'):'')
@@ -882,7 +1086,7 @@ function salvarCons(a){const v=vobj();a.cons=Object.assign(a.cons||{quem:quemSou
 function cadMed(m){const e=m||{},v=k=>e[k]!=null&&e[k]!==''?'='+e[k]:'';
  ficha(m?'Ficha do medicamento · '+m.n.split(' · ')[0]:'Cadastrar medicamento',
  sec('Identificação',campos(['^Nome e apresentação*'+v('n'),'^Princípio ativo (DCB)'+v('pa'),'Forma|Ampola;Frasco-ampola;Bolsa;Comprimido;Gotas;Aerossol;Seringa','Concentração','Unidade padrão da dose|mg;g;mL;UI;gotas;jatos'+(e.un?'='+e.un:''),'Dose padrão#'+(e.dose!=null?'='+br(e.dose):''),'Via padrão|EV;IM;VO;SC;Inalatória'+(e.via?'='+e.via:''),'Fabricante','Registro na Anvisa','Código de barras (GTIN)']),'far')
- +sec('Classificação',campos(['Está na RENAME?'+(e.rename?'=1':''),'Componente|Uso hospitalar;Básico;Estratégico (recebido do Ministério);Especializado (APAC)','Controle|Nenhum;Controle especial (Portaria 344/98);Antimicrobiano;Antimicrobiano reservado (CCIH);Geladeira'+(e.ctrl?'='+e.ctrl:''),'Alto custo?']),'qua')
+ +sec('Classificação',campos(['Está na RENAME?'+(e.rename?'=1':''),'Componente|Uso hospitalar;Básico;Estratégico (recebido do Ministério);Especializado (APAC)','Controle*|;Nenhum;Controle especial (Portaria 344/98);Antimicrobiano;Antimicrobiano reservado (CCIH);Geladeira'+(e.ctrl?'='+e.ctrl:''),'Alto custo?']),'qua')
  +sec('De onde vem o estoque',campos(['Origem padrão|Compra · produção SUS;Compra · emenda MAC;Compra · convênio SES-SP;Compra · recursos próprios;Recebido da Secretaria de Estado;Recebido do Ministério da Saúde;Doação'+(e.org?'='+e.org:''),'Fornecedor habitual','Contrato ou ata de preço','Teto de preço (tabela CMED)'])+nt('Remédio recebido do Estado ou do Ministério não pode ser cobrado do paciente nem do convênio. A origem fica gravada lote por lote.'),'alm')
  +sec('Quais verbas podem pagar a compra',campos(['Produção SUS?=1','Complemento SUS Paulista?=1','Emenda individual MAC (federal; só RENAME, para uso no atendimento)?'+(e.rename?'=1':''),'Convênio SES-SP (só se estiver no plano de trabalho)?'+(e.ses?'=1':''),'Subvenção municipal (só se o plano de trabalho prever)?','Recursos próprios e doações?=1'])+nt('O Financeiro usa estas marcas para barrar o pagamento com uma verba que não pode comprar este item (Contas e verbas › Pagar com conferência).'),'fin')
  +sec('Como é cobrado quando o paciente usa',campos(['SUS|Sem cobrança à parte (vale o procedimento do atendimento);Faturado em APAC;Faturado à parte, quando a tabela permitir','Convênio: tabela|Brasíndice;Simpro;Tabela própria do contrato'+(e.tab?'='+e.tab:''),'Código na tabela do convênio','Particular: preço de venda#','Conta contábil de consumo=4.1.2 Medicamentos e materiais','Centro de custo padrão|Do setor que usou;Farmácia']),'cnv')
@@ -909,23 +1113,23 @@ const PX='Paciente (nome, prontuário ou leito)',FM={
 'pronto-socorro:2':['Colocar em observação',[PX,'Leito de observação|OBS-4','Motivo~','Reavaliar em|1 hora;2 horas;4 horas','Prescrição da observação~'],'o leito de observação fica ocupado, a enfermagem recebe as tarefas e o alerta de reavaliação é marcado.'],
 'prontuario':['Nova evolução',['Tipo|Evolução médica;Evolução de enfermagem;Fisioterapia;Nutrição;Serviço social;Psicologia','Evolução~','Diagnóstico (CID)','Conduta~','Assinar agora?'],'a evolução entra na linha do tempo com autor, data e hora. Depois de assinada só muda por retificação, com a versão anterior guardada.'],
 'prontuario:1':['Prescrever',['Item|Medicamento;Dieta;Cuidado de enfermagem;Fisioterapia;Oxigênio','Medicamento ou descrição','Dose','Via|Oral;Endovenosa;Intramuscular;Subcutânea;Inalatória','Frequência|6/6 h;8/8 h;12/12 h;1× ao dia;Se necessário','Dias de tratamento#','Observação~'],'o item vai para a conferência da Farmácia, o horário entra no aprazamento da Enfermagem e a dieta aparece na Nutrição. Alergia registrada bloqueia e pede justificativa.'],
-'prontuario:2':['Pedir exame',['Exame|Hemograma;PCR;Glicemia;Creatinina;Urina tipo 1;Raio-X de tórax;Ultrassom;Tomografia','Urgência|Rotina;Urgente','Indicação clínica~','Jejum?'],'o pedido aparece em Laboratório e exames na etapa "Solicitado" e a coleta entra nas tarefas da enfermagem.'],
+'prontuario:2':['Pedir exame',['Exame|Hemograma;PCR;Glicemia;Creatinina;Urina tipo 1;Raio-X de tórax;Ultrassom;Tomografia','Urgência|Rotina;Urgente','Indicação clínica~','Jejum?!'],'o pedido aparece em Laboratório e exames na etapa "Solicitado" e a coleta entra nas tarefas da enfermagem.'],
 'prontuario:3':['Novo documento',['Modelo|Atestado;Receita;Declaração de comparecimento;Termo de consentimento;Sumário de alta;Encaminhamento','Texto~','Dias de afastamento#','Assinar agora?'],'o documento fica no prontuário, numerado e com versão. Assinado, pode ser impresso ou liberado no portal do paciente.'],
 'enfermagem':['Registrar administração',[PX,'Medicamento=Ceftriaxona 1 g','Horário previsto=16h00','Situação|Administrado;Não administrado;Adiado','Motivo (se não administrou)~','Lote lido no código de barras'],'o horário fica marcado como feito, o consumo entra na conta do paciente e a justificativa, se houver, avisa o médico.'],
 'enfermagem:1':['Registrar sinais vitais',[PX,'Pressão arterial','Frequência cardíaca#','Frequência respiratória#','Temperatura#','Saturação (%)#','Dor (0 a 10)#','Glicemia#','Observação~'],'os valores entram no gráfico do prontuário. Fora da faixa do hospital, o médico responsável é avisado.'],
 'enfermagem:2':['Passar o plantão',['Setor|Enfermaria A;Enfermaria B;UTI;Pronto-socorro','Turno|Manhã para tarde;Tarde para noite;Noite para manhã','Quem recebe','Pendências gerais~','Equipamentos e materiais conferidos?'],'as pendências de cada leito seguem para o próximo turno e fica gravado quem entregou e quem recebeu.'],
-'internacao':['Nova internação',[PX,'Origem|Pronto-socorro;Ambulatório;Centro cirúrgico;Transferência externa','Tipo|Clínica;Cirúrgica;Obstétrica;Pediátrica;UTI','Leito|A-06;B-17;UTI-3','Médico responsável|Dr. Caio Mendes;Dra. Íris Valim;Dr. Ney Farah','Diagnóstico inicial (CID)','Atendimento por|SUS;Convênio;Particular','Acompanhante','Isolamento?'],'o leito passa a ocupado no mapa, o prontuário abre a internação, a Nutrição recebe a dieta e o Faturamento abre a conta (AIH no SUS).'],
-'internacao:1':['Pedir transferência',[PX,'Leito atual','Leito de destino|A-06;B-17;UTI-3','Motivo|Piora clínica;Melhora clínica;Isolamento;Manutenção do leito;Pedido da família','Precisa de maqueiro?','Observação~'],'o leito de destino fica reservado, o de origem vai para a higienização ao sair e a mudança entra no cálculo das diárias.'],
+'internacao':['Nova internação',[PX,'Origem|Pronto-socorro;Ambulatório;Centro cirúrgico;Transferência externa','Tipo|Clínica;Cirúrgica;Obstétrica;Pediátrica;UTI','Leito|A-06;B-17;UTI-3','Médico responsável|Dr. Caio Mendes;Dra. Íris Valim;Dr. Ney Farah','Diagnóstico inicial (CID)','Atendimento por|SUS;Convênio;Particular','Acompanhante','Isolamento?!'],'o leito passa a ocupado no mapa, o prontuário abre a internação, a Nutrição recebe a dieta e o Faturamento abre a conta (AIH no SUS).'],
+'internacao:1':['Pedir transferência',[PX,'Leito atual','Leito de destino|A-06;B-17;UTI-3','Motivo|Piora clínica;Melhora clínica;Isolamento;Manutenção do leito;Pedido da família','Precisa de maqueiro?!','Observação~'],'o leito de destino fica reservado, o de origem vai para a higienização ao sair e a mudança entra no cálculo das diárias.'],
 'internacao:2':['Registrar alta',[PX,'Tipo de alta|Melhorada;Curada;A pedido;Transferência;Óbito','Data e hora','Sumário de alta assinado?','Receita entregue?','Retorno marcado para@','Orientações~'],'o leito vai sozinho para a fila de limpeza, a conta fecha e segue para o Faturamento, e o retorno entra na agenda.'],
 'centro-cirurgico':['Agendar cirurgia',[PX,'Procedimento','Cirurgião|Dra. Íris Valim;Dr. Ney Farah;Dra. Bia Couto','Anestesia|Geral;Raquidiana;Local;Sedação','Sala|Sala 1;Sala 2;Sala 3','Data@','Início previsto','Duração prevista (h)#','Precisa de OPME?','Reservar leito pós-operatório?'],'a sala fica reservada no mapa, a farmácia e a esterilização recebem o pedido de kit e o leito pós-operatório fica reservado.'],
 'centro-cirurgico:1':['Abrir checklist da cirurgia',['Cirurgia|Prótese de quadril · Sala 1;Histerectomia · Sala 2;Hérnia inguinal · Sala 1','Fase|Antes da anestesia;Antes do corte;Antes de sair da sala','Responsável pela conferência'],'a cirurgia só muda de fase com a anterior completa, e o checklist assinado fica no prontuário.'],
 'centro-cirurgico:2':['Lançar material usado',['Cirurgia|Prótese de quadril · Sala 1;Histerectomia · Sala 2','Material','Quantidade#','Lote ou número de série','É OPME?','Etiqueta do implante colada no prontuário?'],'sai do estoque pelo lote, entra na conta do paciente e fica rastreável pelo número de série.'],
 'exames':['Nova solicitação',[PX,'Exame|Hemograma;PCR;Glicemia;Troponina;Urina tipo 1;Raio-X;Ultrassom;Tomografia','Urgência|Rotina;Urgente','Médico solicitante','Indicação clínica~'],'entra na coluna "Solicitado"; a etiqueta da amostra é impressa na coleta.'],
-'exames:1':['Lançar resultado',['Amostra','Exame','Resultado','Unidade','Valor crítico?','Quem foi avisado (se crítico)','Observação~'],'o resultado fica aguardando validação. Valor crítico só é liberado com o registro de quem foi avisado e a hora.'],
+'exames:1':['Lançar resultado',['Amostra','Exame','Resultado','Unidade','Valor crítico?!','Quem foi avisado (se crítico)','Observação~'],'o resultado fica aguardando validação. Valor crítico só é liberado com o registro de quem foi avisado e a hora.'],
 'exames:2':['Novo laudo',['Exame|Raio-X de tórax · Geni T. Ramos;Raio-X de tornozelo · Fábio J. Meira','Modelo de laudo|Raio-X normal;Raio-X com alteração;Ultrassom;Tomografia','Achados~','Conclusão~','Assinar agora?'],'o laudo assinado aparece no prontuário e, se liberado, no portal do paciente; o exame entra na conta.'],
 'exames:3':['Agendar exame de imagem',[PX,'Exame|Raio-X;Ultrassom;Tomografia;Ecocardiograma','Sala e equipamento|Sala 2 · ultrassom;Sala 3 · raio-X;Sala 4 · tomógrafo;Beira do leito','Data@','Horário','Preparo~'],'o horário entra na lista de trabalho da sala e o preparo é enviado ao setor ou ao paciente.'],
 'farmacia':['Entrada de nota',['Fornecedor','Número da nota','Pedido de compra|2026/418;2026/415;Sem pedido','Medicamento','Lote','Validade@','Quantidade#','Valor unitário#','Local|Central;Geladeira 1;Cofre;Satélite UTI'],'o lote entra em quarentena até a conferência do farmacêutico; a nota é conferida com o pedido e vai para contas a pagar.'],
-'farmacia:1':['Cadastrar medicamento',['Nome comercial','Princípio ativo','Apresentação|Comprimido;Frasco-ampola;Ampola;Bolsa;Seringa;Frasco','Concentração','Está na RENAME?','Controle|Nenhum;Controle especial;Antimicrobiano;Antimicrobiano reservado;Geladeira','Estoque mínimo#','Estoque máximo#','Código de barras'],'o medicamento fica disponível para prescrição e compra. A marca RENAME é usada pelo Financeiro para saber qual verba pode pagar.'],
+'farmacia:1':['Cadastrar medicamento',['Nome comercial','Princípio ativo','Apresentação|Comprimido;Frasco-ampola;Ampola;Bolsa;Seringa;Frasco','Concentração','Está na RENAME?','Controle*|;Nenhum;Controle especial;Antimicrobiano;Antimicrobiano reservado;Geladeira','Estoque mínimo#','Estoque máximo#','Código de barras'],'o medicamento fica disponível para prescrição e compra. A marca RENAME é usada pelo Financeiro para saber qual verba pode pagar.'],
 'farmacia:2':['Bloquear ou liberar lote',['Lote|MER112 · Meropeném;DIP009 · Dipirona;SF118 · Soro fisiológico','Ação|Liberar da quarentena;Bloquear;Descartar','Motivo~','Conferido por'],'lote bloqueado não aparece na dispensação. Descarte gera termo e baixa no estoque como perda.'],
 'farmacia:3':['Registrar devolução',[PX,'Medicamento','Lote','Quantidade#','Motivo|Prescrição suspensa;Paciente recusou;Alta;Frasco vencido ou aberto;Sobra de ampola','Destino|Voltar ao estoque;Descarte'],'depois de conferida, a devolução sai da conta do paciente e volta ao saldo do mesmo lote, ou vira perda com termo de descarte.'],
 'almoxarifado':['Cadastrar produto',['Descrição','Grupo|Material médico;Material hospitalar;Limpeza;Escritório;Rouparia','Unidade de compra','Unidade de uso','Conversão (uso por compra)#','Estoque mínimo#','Local padrão','Controla lote e validade?'],'o produto fica disponível para requisição e compra, e entra no aviso de estoque mínimo.'],
@@ -973,8 +1177,8 @@ const PX='Paciente (nome, prontuário ou leito)',FM={
 'patrimonio':['Cadastrar equipamento',['Descrição','Número de patrimônio','Número de série','Setor e local','Comprado com|Recurso próprio;Emenda;Convênio;Doação','Valor de compra#','Data de compra@','Garantia até@','Precisa de calibração?'],'o bem entra no inventário e na contabilidade. Comprado com verba pública, fica marcado como bem com restrição.'],
 'patrimonio:1':['Abrir ordem de serviço',['Equipamento ou local','Tipo|Corretiva;Preventiva;Instalação','Problema~','Urgência|Normal;Urgente','Equipamento parado?'],'entra na coluna "Aberta". Equipamento parado aparece como indisponível para o setor.'],
 'patrimonio:2':['Registrar calibração',['Equipamento','Data@','Empresa ou responsável','Número do certificado','Próxima em@','Resultado|Aprovado;Aprovado com ajuste;Reprovado'],'atualiza a validade. Reprovado bloqueia o equipamento e avisa a Qualidade.'],
-'qualidade':['Notificar evento',['Tipo|Queda;Erro de medicação;Quase erro;Lesão por pressão;Falha de identificação;Infecção;Outro','Setor','Data e hora','O que aconteceu~','Houve dano ao paciente?|Não;Leve;Moderado;Grave','Notificar sem se identificar?'],'a Qualidade recebe para investigar e abrir plano de ação. Notificar não gera punição.'],
-'qualidade:1':['Registrar caso de infecção',[PX,'Tipo|Sítio cirúrgico;Urinária por sonda;Corrente sanguínea por cateter;Pneumonia por ventilação;Pele','Data do início@','Cultura colhida?','Microrganismo','Precaução|Padrão;Contato;Gotículas;Aerossóis'],'o caso entra na vigilância, o leito ganha o aviso de precaução e os números alimentam as taxas do mês.'],
+'qualidade':['Notificar evento',['Tipo|Queda;Erro de medicação;Quase erro;Lesão por pressão;Falha de identificação;Infecção;Outro','Setor','Data e hora','O que aconteceu~','Houve dano ao paciente?*|;Não;Leve;Moderado;Grave','Notificar sem se identificar?'],'a Qualidade recebe para investigar e abrir plano de ação. Notificar não gera punição.'],
+'qualidade:1':['Registrar caso de infecção',[PX,'Tipo|Sítio cirúrgico;Urinária por sonda;Corrente sanguínea por cateter;Pneumonia por ventilação;Pele','Data do início@','Cultura colhida?!','Microrganismo','Precaução|Padrão;Contato;Gotículas;Aerossóis'],'o caso entra na vigilância, o leito ganha o aviso de precaução e os números alimentam as taxas do mês.'],
 'qualidade:2':['Novo indicador',['Nome','Fórmula~','De onde vem o dado','Meta','Periodicidade|Mensal;Trimestral','Responsável'],'o indicador passa a ser calculado sozinho e acompanhado contra a meta.'],
 'gestao':['Cadastrar recurso recebido',['Tipo|Emenda parlamentar;Convênio estadual;Subvenção municipal;Contrato de gestão;Doação;Campanha','Número do instrumento','Quem repassa','Valor#','Vigência de@','Vigência até@','Objeto (plano de trabalho)~','Metas~'],'cria a fonte de recurso no Financeiro, com conta exclusiva, regras e calendário de prestação de contas.'],
 'gestao:1':['Nova prestação de contas',['Recurso|Convênio SES-SP;Subvenção municipal;Emenda individual MAC','Período de@','Período até@','Para quem|Secretaria de Estado;Prefeitura;Tribunal de Contas;Gestor do SUS','Incluir extrato e notas?'],'o sistema junta as notas, os pagamentos e o extrato já ligados àquele recurso e monta a relação para conferência e envio.'],
@@ -992,7 +1196,7 @@ const PX='Paciente (nome, prontuário ou leito)',FM={
 function menu(){const v=vis(),g=GA(),ok=G.filter(x=>x[0] in ac()),it=m=>`<button class="it ${cur==m.id?'on':''}" data-go="${m.id}" title="${m.n}">${ic(m.i)}<span>${m.n}</span>${bdg(m.id)}</button>`;
  $('#lk').textContent=URL+g[2];const n=PF[pf][1].replace(/^(Dr\.|Enf\.|Sr\.) /,'').split(' ');$('#uci').textContent=(n[0][0]+(n[1]||' ')[0]).trim();$('#ucn').textContent=PF[pf][1];$('#ucc').textContent=PF[pf][0];
  $('#sw').innerHTML=`<button class="swb" id="swb" aria-haspopup="true" aria-expanded="false"><span class="swi">${ic(g[3])}</span><span class="swt"><small>Módulo</small><b>${g[1]}</b></span>${ic('chev')}</button><div class="swm" id="swm" role="menu">`+[...ok,...G.filter(x=>!ok.includes(x))].map(x=>{const bl=!(x[0] in ac());return `<button role="menuitemradio" class="${bl?'bl':''}" aria-checked="${x[0]==app}" ${bl?'aria-disabled="true"':`data-go="m-${x[2]}"`}><span class="swi">${ic(bl?'cad':x[3])}</span><span class="swt"><b>${x[1]}</b><small>${bl?'Sem permissão para este usuário':x[4]}</small></span></button>`}).join('')+`<button class="td" data-esc="1"><span class="swi">${ic('grade')}</span><span class="swt"><b>Ver todos os módulos</b><small>Tela de escolha do módulo</small></span></button></div>`;
- $('#nav').innerHTML=(app=='at'&&pode('recepcao')&&!ro()?`<button class="it nv" data-novoat="1">${ic('mais')}<span>Novo atendimento</span></button><button class="it nv ped" data-novoat="ped">${ic('ped')}<span>Atendimento de criança</span></button>`:'')+`<button class="it ${cur=='inicio'?'on':''}" data-go="inicio">${ic('home')}<span>Início</span></button>`+NG[app].map(([t,ids])=>{const l=ids.map(i=>v.find(m=>m.id==i)).filter(Boolean);return l.length?`<div class="grp">${t}</div>`+l.map(it).join(''):''}).join('')+`<div class="grp">Equipe</div>`+v.filter(m=>m.g=='*'&&m.id!='portal-func').map(it).join('')+`<div class="grp">Minha conta</div>`+v.filter(m=>m.id=='portal-func').map(it).join('')+`<button class="it" data-conta="1">${ic('chave')}<span>Trocar Minha Senha</span></button>`}
+ $('#nav').innerHTML=(app=='at'&&pode('recepcao')&&!ro()?`<button class="it nv" data-novoat="1">${ic('mais')}<span>Novo atendimento</span></button>`:'')+`<button class="it ${cur=='inicio'?'on':''}" data-go="inicio">${ic('home')}<span>Início</span></button>`+NG[app].map(([t,ids])=>{const l=ids.map(i=>v.find(m=>m.id==i)).filter(Boolean);return l.length?`<div class="grp">${t}</div>`+l.map(it).join(''):''}).join('')+`<div class="grp">Equipe</div>`+v.filter(m=>m.g=='*'&&m.id!='portal-func').map(it).join('')+`<div class="grp">Minha conta</div>`+v.filter(m=>m.id=='portal-func').map(it).join('')+`<button class="it" data-conta="1">${ic('chave')}<span>Trocar Minha Senha</span></button>`}
 function escolha(){const ks=Object.keys(ac());fecha();$('#lg').classList.remove('on');if(ks.length==1){$('#esc').classList.remove('on');return vai('m-'+G.find(g=>g[0]==ks[0])[2])}$('#eti').textContent='Olá, '+PF[pf][1];$('#emsg').textContent='';$('#ecs').innerHTML=G.map(g=>{const tem=g[0] in ac(),so=PF[pf][3].includes(g[0]);return `<button class="ecd ${tem?so?'so':'':'bl'}" ${tem?`data-go="m-${g[2]}"`:`data-neg="${g[1]}"`}><span class="q">${ic(tem?g[3]:'cad')}</span><b>${g[1]}</b><small>${g[4]}</small><u>${tem?so?'● Só consulta':'● Liberado':'Sem permissão'}</u></button>`}).join('');$('#esc').classList.add('on')}
 const KI={at:[['Atendimentos hoje',86],['Na fila da recepção',7,'warn'],['Esperando no pronto-socorro',9,'warn'],['Agendados para hoje',41]],as:[['Pacientes internados',47,'sau','de 62 leitos'],['Medicações atrasadas',4,'crit'],['Cirurgias hoje',6],['Altas previstas',4,'ok']],su:[['Prescrições para dispensar',23],['Itens abaixo do mínimo',10,'crit'],['Requisições abertas',4],['Compras para aprovar',3,'warn']],fi:[['Contas a pagar hoje',5,'warn'],['Pagamentos barrados',1,'crit'],['Contas SUS com erro',12,'crit'],['Glosas em recurso',3]],ap:[['Plantões hoje',46,'sau'],['Leitos para limpar',3,'warn'],['Chamados abertos',11],['Preventivas atrasadas',2,'crit']],ge:[['Prestações a entregar',2,'warn'],['Documentos a vencer',3,'warn'],['Cadastros esperando aprovação',2,'info'],['Usuários ativos',214]]};
 /* ---------- escopo de expansão (Pessoas e folha, Recursos públicos, Portais, Protocolo, Diretoria) ---------- */
@@ -1230,7 +1434,7 @@ const MASK={data:v=>{v=v.replace(/\D/g,'').slice(0,8);return v.length>4?v.slice(
  tel:v=>{v=v.replace(/\D/g,'').slice(0,11);if(!v)return '';if(v.length<=2)return '('+v;const r=v.slice(2);return '('+v.slice(0,2)+') '+(r.length>8?r.slice(0,5)+'-'+r.slice(5):r.length>4?r.slice(0,4)+'-'+r.slice(4):r)},
  cep:v=>{v=v.replace(/\D/g,'').slice(0,8);return v.length>5?v.slice(0,5)+'-'+v.slice(5):v},
  cns:v=>v.replace(/\D/g,'').slice(0,15).replace(/(\d{3})(?=\d)/g,'$1 ')},
- tipoMask=t=>{if(t.tagName!='INPUT'||t.type=='checkbox')return '';const f=t.dataset.f||t.getAttribute('aria-label')||'';if(t.placeholder=='dd/mm/aaaa')return 'data';if(/^CPF/.test(f)||t.id=='k2')return 'cpf';if(/Telefone|WhatsApp/.test(f))return 'tel';if(/^CEP/.test(f))return 'cep';if(/Cartão SUS|CNS/.test(f))return 'cns';return ''},
+ tipoMask=t=>{if(t.tagName!='INPUT'||t.type=='checkbox')return '';const f=t.dataset.f||t.getAttribute('aria-label')||'';if(t.placeholder=='dd/mm/aaaa')return 'data';if(/^CPF/.test(f)||t.id=='k2')return 'cpf';if(/Telefone|WhatsApp/.test(f))return 'tel';if(/^CEP/.test(f))return 'cep';if(/Cartão SUS|CNS/.test(f))return 'cns';return tipoMask2(f)},
  dataOk=s=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);if(!m)return false;const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getDate()==+m[1]&&d.getMonth()==+m[2]-1&&+m[3]>1900&&d<=new Date(Date.now()+366*864e5)};
 document.addEventListener('focusin',e=>{if(tipoMask(e.target))e.target.inputMode='numeric'});
 document.addEventListener('input',e=>{const t=e.target,k=tipoMask(t);if(!k)return;const fim=t.selectionStart==t.value.length,v=MASK[k](t.value);if(v!==t.value&&fim)t.value=v;if(k=='data'){const c=t.closest('.cp');if(c)c.classList.toggle('al',t.value.length==10&&!dataOk(t.value))}});
@@ -1270,7 +1474,7 @@ M.push({id:'samu',n:'SAMU',g:'tp',i:'amb',e:4,b:[()=>VIAT.filter(v=>v[3]=='Dispo
 Object.assign(FM,{samu:['Registrar ocorrência',['§Ocorrência','Número na regulação (192)*','^O que aconteceu~','^Endereço','Viatura|'+VIAT.map(v=>v[0]).join(';'),'§Horários','Acionamento','Saída da base','Chegada no local','Chegada no hospital','Liberação','§Destino','Destino do paciente|Pronto-atendimento da Santa Casa;Outro hospital;Atendido no local'],'a ocorrência fica no histórico da viatura e, se o paciente veio para a Santa Casa, a recepção já recebe o aviso.'],
  'samu:1':['Cadastrar viatura',['Código*','Tipo|Suporte básico (USB);Suporte avançado (USA);Motolância','Placa*','Ano','Quilometragem#','Próxima revisão@','Número de patrimônio'],'a viatura entra na escala e no Patrimônio.'],
  'samu:2':['Montar equipe de plantão',['Data@','Plantão|07h às 19h;19h às 07h','Viatura|'+VIAT.map(v=>v[0]).join(';'),'Condutor socorrista','Técnico de enfermagem','Enfermeiro','Médico'],'a equipe aparece no painel da base.'],
- 'transporte:1':['Novo pedido de transporte',['Paciente (nome ou prontuário)*','^Para onde*','Motivo|Tratamento contínuo;Consulta especializada;Exame;Retorno;Alta hospitalar','Quando precisa@','Precisa de acompanhante?','Precisa de ambulância (maca)?','Pedido por|Clínico geral;Pediatria;Recepção;Secretaria de Saúde'],'o pedido entra na fila de quem monta a agenda.'],
+ 'transporte:1':['Novo pedido de transporte',['Paciente (nome ou prontuário)*','^Para onde*','Motivo|Tratamento contínuo;Consulta especializada;Exame;Retorno;Alta hospitalar','Quando precisa@','Precisa de acompanhante?!','Precisa de ambulância (maca)?!','Pedido por|Clínico geral;Pediatria;Recepção;Secretaria de Saúde'],'o pedido entra na fila de quem monta a agenda.'],
  'transporte:2':['Cadastrar motorista',['^Nome completo*','CPF','Telefone','Categoria da CNH|D;E;C;B','Validade da CNH@','Curso de condutor de veículo de emergência?','Validade do curso@'],'o motorista passa a aparecer na agenda; documento vencido bloqueia a escala em ambulância.'],
  'transporte:3':['Cadastrar veículo',['Código*','Tipo|Ambulância de remoção (tipo A);Van;Carro;Micro-ônibus','Placa*','Lugares#','Licenciamento até@','Número de patrimônio'],'o veículo entra na agenda e no Patrimônio.']});
 function agViagem(){ficha('Agendar viagem',sec('Paciente e destino',campos(['^Paciente (nome ou prontuário)*','^Destino*','Motivo|Tratamento contínuo;Consulta especializada;Exame;Retorno;Alta hospitalar','Acompanhante']),'rec')+sec('Quando e com quem',campos(['Dia (dd/mm)*=10/12','Saída*=07h00','Veículo|'+VEIC.map(v=>v[0]+' · '+v[1]).join(';'),'Motorista|'+MOTS.map(m=>m[0]).join(';')]),'amb')+nt('Ao salvar, o sistema confere se o veículo ou o motorista já têm viagem no mesmo horário e se o motorista pode dirigir aquele veículo.'),`<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-sviag="1">Agendar</button>`,'md')}
@@ -1407,7 +1611,7 @@ const A_=k=>ATS.find(x=>x.id==+String(k).split(':')[0]),I_=k=>+String(k).split('
  if(d.cha){chamar(A_(d.cha),d.loc);return rerender()}
  if(d.tri)return fichaTri(+d.tri);
  if(d.rk){$('#rkv').value=d.rk;document.querySelectorAll('.rkb').forEach(b=>b.classList.toggle('on',b==t));return}
- if(d.stri){const a=A_(d.stri),v=vobj(),tr={quem:quemSou(),t:NOW()};Object.entries(TRK).forEach(([l,k])=>tr[k]=num(v[l]));tr.cond=CONDS.filter(c=>v[c]=='Sim');tr.alg=v['Alergias']||'';tr.uso=v['Remédios que usa']||'';tr.queixa=v['Queixa principal']||'';tr.ini=v['Começou quando'];a.tri=tr;const r=v['Classificação'];a.risco=r===''||r==null?null:+r;a.dest=v['Encaminhar para']||a.dest;if(tr.alg&&!a.pc.alg)a.pc.alg=tr.alg;fecha();mudar(a,'aguarda_medico');const f=foraFx(tr);return aviso('Triagem salva. '+a.pc.n+' foi para a fila do médico'+(a.risco!=null?' como '+RC[a.risco][0]:' sem classificação')+(f.length?'. Fora da faixa: '+f.map(x=>x[1].toLowerCase()).join(', '):'')+'.')}
+ if(d.stri){const a=A_(d.stri),v=vobj(),tr={quem:quemSou(),t:NOW()};Object.entries(TRK).forEach(([l,k])=>tr[k]=num(v[l]));tr.cond=CONDS.filter(c=>v[c]=='Sim');tr.condNao=CONDS.filter(c=>v[c]=='Não');if(v['Negação em bloco'])tr.negBloco=v['Negação em bloco'];tr.alg=v['Alergias']||'';tr.uso=v['Remédios que usa']||'';tr.queixa=v['Queixa principal']||'';tr.ini=v['Começou quando'];a.tri=tr;const r=v['Classificação'];a.risco=r===''||r==null?null:+r;a.dest=v['Encaminhar para']||a.dest;if(tr.alg&&!a.pc.alg)a.pc.alg=tr.alg;fecha();mudar(a,'aguarda_medico');const f=foraFx(tr);return aviso('Triagem salva. '+a.pc.n+' foi para a fila do médico'+(a.risco!=null?' como '+RC[a.risco][0]:' sem classificação')+(f.length?'. Fora da faixa: '+f.map(x=>x[1].toLowerCase()).join(', '):'')+'.')}
  if(d.atd)return atender(+d.atd);
  if(d.exok){const a=A_(d.exok);fecha();mudar(a,'reavaliacao','resultado de exame');return aviso(a.pc.n+' voltou para a fila do médico com o resultado.')}
  if(d.rxa){const a=A_(d.rxa),v=vobj(),m=MEDS.find(x=>x.n==v['Medicamento']),ds=num(v['Dose']);if(!m||!ds)return aviso('Escolha o medicamento e informe a dose.',1);RX.push({m:m.id,dose:ds,un:v['Unidade'],via:v['Via'],freq:v['Quando'],obs:v['Observação (diluição, velocidade)']||''});return rxList(a)}
@@ -1463,6 +1667,214 @@ setInterval(()=>{if(!$('#lg').classList.contains('on'))rerender()},30000);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h=='tv'){location.reload();return}if(h&&h!=cur&&h!='m-'+GA()[2])vai(h)});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(cur=='inicio')desenha()},120)});
 if(location.hash=='#tv')modoTV();else{const h=location.hash.slice(1),g=G.find(x=>'m-'+x[2]==h),m=M.find(x=>x.id==h);if(g)app=g[0];else if(m&&m.g!='*'){app=m.g;cur=h}desenha();if(!m)entrada(g?app:'*');tvSync()}
+
+/* GR-DS fase2: ficha acessível, faixa do paciente, proteção de clique, tri-estado, cartões no celular */
+function triCampo(id,l,w,v=''){return `<div class="cp tri ${w}"><span id="${id}l">${l}</span><input type="hidden" id="${id}" data-f="${l}" value="${v}"><div class="seg" role="radiogroup" aria-labelledby="${id}l">${['Não informado','Sim','Não'].map(x=>{const xv=x=='Não informado'?'':x;return `<button type="button" role="radio" aria-checked="${xv===v}" data-tri3="${id}" data-v="${xv}">${x}</button>`}).join('')}</div></div>`}
+(()=>{
+ const FX=$('#fx');let ORIG=null,SNAP='',ABR=false;
+ const vis=e=>!!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)&&!e.closest('details:not([open]) > :not(summary)');
+ const foc=r=>[...r.querySelectorAll('a[href],button:not([disabled]),input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')].filter(vis);
+ const snap=()=>JSON.stringify([...FX.querySelectorAll('#fxc [data-f]')].map(e=>e.type=='checkbox'?e.checked:e.value));
+ const sujo=()=>FX.classList.contains('on')&&!$('#cfx')&&SNAP!==''&&snap()!==SNAP;
+ const mask=c=>{const d=String(c||'').replace(/\D/g,'');return d.length==11?'•••.'+d.slice(3,6)+'.'+d.slice(6,9)+'-••':d.length==15?'••• •••• '+d.slice(7,11)+' ••••':''};
+ window.faixaPac=(p,a)=>{if(!p)return '';const alg=String((a&&a.tri&&a.tri.alg)||p.alg||'').trim(),sem=/^(nenhum|nega|sem\b|não possui|nao possui)/i.test(alg);
+  const fa=!alg?'<span class="fa nr">Alergias não registradas</span>':sem?'<span class="fa sa">Sem alergias conhecidas</span>':`<span class="fa al">Alergias: ${alg}</span>`;
+  const id=p.d?idade(p.d):null,sx=p.sx=='F'?'Feminino':p.sx=='M'?'Masculino':'Sexo não informado',doc=mask(p.cns)?'CNS '+mask(p.cns):mask(p.cpf)?'CPF '+mask(p.cpf):'';
+  const rk=a&&a.risco!=null&&RC[a.risco]?`<span class="frk" style="--c:${RC[a.risco][1]}"><i></i>${RC[a.risco][0]}</span>`:a&&!FIM.includes(a.st)&&a.st!='agendado'?'<span class="frk">Sem classificação</span>':'';
+  return `<div class="faixa" role="group" aria-label="Paciente em atendimento"><span class="fn">${p.ns||p.n}${p.ns?`<small>nome civil: ${p.n}</small>`:''}</span><span class="fd"><b>${id!=null?id+' anos':''}</b>${p.d?' · '+p.d:''} · ${sx}</span>${doc?`<span class="fd">${doc}</span>`:''}${p.p?`<span class="fd">Pront. <b>${p.p}</b></span>`:''}${a&&a.senha?`<span class="fd">Senha <b>${a.senha}</b></span>`:''}${rk}${fa}</div>`};
+ const poeFaixa=(p,a,tit)=>{if(!FX.classList.contains('on')||!p)return;if(tit){const t=$('#fxt'),ps=[...t.querySelectorAll('.stp')].map(x=>x.outerHTML).join('');t.innerHTML=tit+ps}const c=$('#fxc');if(c.querySelector(':scope > .faixa'))return;c.insertAdjacentHTML('afterbegin',faixaPac(p,a));
+  const f=$('#fxf');if(!f.hidden&&f.querySelector('button:not([data-fp])')&&!f.querySelector('.fxpac'))f.insertAdjacentHTML('afterbegin',`<span class="fxpac">Registrando para <b>${p.ns||p.n}</b>${a&&a.senha?' · senha '+a.senha:''}</span>`);SNAP=snap()};
+ const embrulha=(nome,pega)=>{const o=window[nome];if(typeof o!='function')return;window[nome]=function(...x){const r=o.apply(this,x);try{const [p,a,tit]=pega(...x);poeFaixa(p,a,tit)}catch(e){}return r}};
+ const doAt=id=>{const a=ATS.find(x=>x.id==id);return [a&&a.pc,a]};
+ const _ficha=ficha;
+ ficha=function(...x){const era=FX.classList.contains('on');if(!era){const ae=document.activeElement;ORIG=ae&&ae!==document.body?ae:null}ABR=true;try{_ficha.apply(this,x)}finally{ABR=false}
+  $('#cfx')&&$('#cfx').remove();SNAP=snap();
+  requestAnimationFrame(()=>{if(!FX.classList.contains('on'))return;SNAP=snap();const c=$('#fxc'),lim=c.getBoundingClientRect().top+c.clientHeight*.6;
+   const alvo=c.querySelector('[autofocus]')||foc(c).find(e=>/INPUT|SELECT|TEXTAREA/.test(e.tagName)&&!e.readOnly&&e.getBoundingClientRect().top<lim);
+   if(alvo)alvo.focus();else{const t=$('#fxt');t.tabIndex=-1;t.focus()}})};
+ const _fecha=fecha;
+ fecha=function(...x){const era=FX.classList.contains('on');_fecha.apply(this,x);$('#cfx')&&$('#cfx').remove();
+  if(era&&!ABR){SNAP='';const o=ORIG;ORIG=null;setTimeout(()=>{if(FX.classList.contains('on'))return;if(o&&document.contains(o)&&vis(o))o.focus();else{const v=$('#view'),t=v&&v.querySelector('h1,h2');if(t){t.tabIndex=-1;t.focus()}}},0)}};
+ embrulha('fichaAt',id=>[...doAt(id),'Ficha do atendimento']);embrulha('fichaTri',id=>[...doAt(id),'Triagem']);embrulha('fichaMed',id=>[...doAt(id),'Consulta']);
+ embrulha('passo2',pr=>[PAC.find(x=>x.p==pr),null]);embrulha('fichaPac',pr=>[PAC.find(x=>x.p==pr),null]);embrulha('fichaConv',()=>[NV&&NV.p,null]);
+ const confirma=()=>{const d=document.createElement('div');d.id='cfx';d.innerHTML='<div role="alertdialog" aria-modal="true" aria-labelledby="cfxt" aria-describedby="cfxd"><h3 id="cfxt">Descartar o que foi preenchido?</h3><p id="cfxd">Há informações nesta ficha que ainda não foram salvas.</p><div class="bts"><button class="btn s" data-cfx="0">Descartar</button><button class="btn" data-cfx="1">Continuar preenchendo</button></div></div>';$('#fxb').appendChild(d);d.querySelector('[data-cfx="1"]').focus()};
+ window.addEventListener('keydown',e=>{
+  if(e.key=='Escape'&&$('#cfx')){e.preventDefault();e.stopImmediatePropagation();$('#cfx').remove();return}
+  if(e.key=='Escape'&&sujo()){e.preventDefault();e.stopImmediatePropagation();return confirma()}
+  if(e.key=='Tab'&&FX.classList.contains('on')){const r=$('#cfx')||$('#fxb'),l=foc(r);if(!l.length)return;const i=l.indexOf(document.activeElement);
+   if(e.shiftKey&&(i<=0)){e.preventDefault();l[l.length-1].focus()}else if(!e.shiftKey&&(i==-1||i==l.length-1)){e.preventDefault();l[0].focus()}}
+  const ed=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if(e.key=='F2'&&!FX.classList.contains('on')&&typeof novoAt=='function'&&(typeof pode!='function'||pode('recepcao'))){e.preventDefault();novoAt()}
+  if(e.key=='/'&&!ed&&!FX.classList.contains('on')&&$('#bq')){e.preventDefault();$('#bq').focus()}
+ },true);
+ window.addEventListener('click',e=>{const t=e.target;
+  const tb=t.closest&&t.closest('[data-tri3]');if(tb){e.preventDefault();e.stopImmediatePropagation();const g=tb.parentElement;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b===tb));$('#'+tb.dataset.tri3).value=tb.dataset.v;$('#'+tb.dataset.tri3).dispatchEvent(new Event('change',{bubbles:true}));return}
+  const cf=t.closest&&t.closest('[data-cfx]');if(cf){e.preventDefault();e.stopImmediatePropagation();if(cf.dataset.cfx=='1'){$('#cfx').remove();const f=foc($('#fxc')).find(x=>/INPUT|SELECT|TEXTAREA/.test(x.tagName));(f||$('#fxt')).focus()}else{SNAP='';fecha()}return}
+  if(FX.classList.contains('on')&&sujo()&&(t===FX||(t.closest('[data-fp]')&&FX.contains(t)&&!/sem salvar/i.test(t.closest('[data-fp]').textContent)))){e.preventDefault();e.stopImmediatePropagation();return confirma()}
+  const b=t.closest&&t.closest('button');if(!b)return;
+  if(b.dataset.ocupado){e.preventDefault();e.stopImmediatePropagation();return}
+  const salva=b.closest('#fxf')&&!b.matches('[data-fp],.s');
+  if(salva){const vz=[...document.querySelectorAll('#fxc select[required]')].filter(s=>!s.value&&vis(s)).concat([...document.querySelectorAll('#fxc input[type=hidden][data-req]')].filter(s=>!s.value&&vis(s.parentElement)));
+   document.querySelectorAll('#fxc .ferr').forEach(x=>x.remove());document.querySelectorAll('#fxc [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+   if(vz.length){e.preventDefault();e.stopImmediatePropagation();vz.forEach(s=>{s.setAttribute('aria-invalid','true');(s.type=='hidden'?s.parentElement:s).insertAdjacentHTML('afterend','<span class="ferr">Escolha uma opção</span>')});(vz[0].type=='hidden'?vz[0].parentElement.querySelector('button'):vz[0]).focus();return aviso('Falta escolher: '+vz.map(s=>s.dataset.f).join(', ')+'.',1)}}
+  if(salva||b.matches('.btn:not(.s)')){setTimeout(()=>{if(!document.contains(b))return;b.dataset.ocupado='1';setTimeout(()=>b.removeAttribute('data-ocupado'),900)},0)}
+ },true);
+ // rótulos das colunas para os cartões no celular
+ const rot=()=>document.querySelectorAll('#view table,#fxc table').forEach(tb=>{const hs=[...tb.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(!hs.length)return;tb.querySelectorAll('tbody tr').forEach(tr=>{let c=0;[...tr.children].forEach(td=>{if(!td.hasAttribute('data-l')&&hs[c])td.setAttribute('data-l',hs[c]);c+=+(td.getAttribute('colspan')||1)})})});
+ let pend=0;new MutationObserver(()=>{if(pend)return;pend=requestAnimationFrame(()=>{pend=0;rot()})}).observe(document.body,{childList:true,subtree:true});rot();
+ // pular para o conteúdo
+ const v=$('#view');if(v&&!$('.pular')){v.tabIndex=-1;document.body.insertAdjacentHTML('afterbegin','<a class="pular" href="#view">Ir para o conteúdo</a>');$('.pular').addEventListener('click',e=>{e.preventDefault();v.focus()})}
+})();
+
+/* GR-DS fase3 js: quadro de pacientes com próximo passo, alertas de espera pelo protocolo confirmado pela instituição */
+const PROTO=(()=>{try{return Object.assign({conf:false,nome:'Protocolo de Manchester',lim:[0,10,60,120,240],quem:'',em:'',ped:12},JSON.parse(localStorage.getItem('gr_proto_v1')||'{}'))}catch(e){return {conf:false,nome:'Protocolo de Manchester',lim:[0,10,60,120,240],quem:'',em:'',ped:12}}})();
+const podeProto=()=>pode('administracao')||pode('diretoria')||pode('qualidade');
+/* minutos acima do limite: só com tempos confirmados, só antes do primeiro atendimento médico, contado da chegada */
+const atraso=a=>{if(!PROTO.conf||a.risco==null||a.cons||a.cheg==null)return 0;if(!['aguarda_triagem','triagem','aguarda_medico'].includes(a.st))return 0;const l=PROTO.lim[a.risco];if(l==null||l==='')return 0;const x=dif(a.cheg)-Number(l);return x>0?x:0};
+const PASSO={agendado:['Dar entrada','Recepção'],aguarda_triagem:['Triagem','Enfermagem'],triagem:['Concluir a triagem','Enfermagem'],aguarda_medico:['Consulta','Médico'],consulta:['Decisão do médico','Médico'],aguarda_exame:['Resultado do exame','Laboratório'],aguarda_medicacao:['Medicação','Sala de medicação'],medicacao:['Concluir a medicação','Sala de medicação'],reavaliacao:['Reavaliação','Médico']};
+const protoSelo=()=>PROTO.conf?`<span class="protb ok">Alertas de espera ligados · ${PROTO.nome}${podeProto()?' · <button data-proto="1">ver tempos</button>':''}</span>`:`<span class="protb" title="Os tempos ainda não foram confirmados pela direção técnica">Alertas de espera desligados${podeProto()?' · <button data-proto="1">configurar</button>':''}</span>`;
+function fichaProto(){ficha('Tempos de espera por classificação de risco',`<p class="nt" style="margin-top:0">O sistema só avisa atraso com os tempos que a direção técnica do hospital validou. Os valores abaixo vêm do Protocolo de Manchester como referência e podem ser trocados. A espera conta da chegada até o primeiro atendimento médico.</p>
+ <div class="fg2"><label class="cp w2"><span>Protocolo adotado</span><input id="pnm" value="${PROTO.nome}"></label>
+ ${RC.map((r,i)=>`<label class="cp"><span><i style="display:inline-block;width:.7rem;height:.7rem;border-radius:2px;background:${r[1]};margin-right:.35rem"></i>${r[0]} · minutos</span><input id="pl${i}" inputmode="numeric" value="${PROTO.lim[i]??''}"></label>`).join('')}
+ <label class="cp w2"><span>Idade máxima para o fluxo infantil (anos)</span><input id="pped" inputmode="numeric" value="${PROTO.ped}"></label>
+ <label class="cp w2 ck2" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" id="pcf" ${PROTO.conf?'checked':''}> <span>Confirmo que estes tempos foram validados pela direção técnica do hospital</span></label></div>
+ ${PROTO.conf?`<p class="nt">Confirmado por ${PROTO.quem} em ${PROTO.em}.</p>`:''}`,`<button class="btn s" data-fp>Cancelar</button><button class="btn" data-sproto="1">Salvar tempos</button>`)}
+V._rec0=V.recepcao;
+V.recepcao=()=>{const g={agu:a=>['aguarda_triagem','aguarda_medico','aguarda_exame','aguarda_medicacao','reavaliacao'].includes(a.st),emat:a=>['triagem','consulta','medicacao'].includes(a.st),atr:a=>atraso(a)>0,fim:a=>FIM.includes(a.st),todos:()=>true};
+ const f=g[FR]||(a=>a.st==FR),l=ATS.filter(f).sort((x,y)=>(x.st=='agendado')-(y.st=='agendado')||(FIM.includes(x.st))-(FIM.includes(y.st))||atraso(y)-atraso(x)||RO(x)-RO(y)||(x.cheg??9999)-(y.cheg??9999));
+ const n=k=>ATS.filter(g[k]||(a=>a.st==k)).length;
+ const chips=[['todos','Todos'],['agu','Aguardando'],['emat','Em atendimento'],...(PROTO.conf?[['atr','Acima do tempo']]:[]),['fim','Finalizados'],['agendado','Agendados']];
+ const detal=['triagem','aguarda_triagem','aguarda_medico','consulta','aguarda_exame','aguarda_medicacao','medicacao','reavaliacao'];
+ const cab=`<div class="fch fbar">${chips.map(c=>`<button class="${FR==c[0]?'on':''}" data-fr="${c[0]}" aria-pressed="${FR==c[0]}">${c[1]} <b>${n(c[0])}</b></button>`).join('')}<select data-frsel aria-label="Filtrar por situação"><option value="">Por situação…</option>${detal.map(s=>`<option value="${s}" ${FR==s?'selected':''}>${ST[s][0]} (${cnt(s)})</option>`).join('')}</select></div>`;
+ const pr=a=>{if(FIM.includes(a.st))return '<span class="sub">Atendimento encerrado</span>';const p=PASSO[a.st];if(!p)return '';
+   const bt=a.st=='agendado'&&pode('recepcao')?`<button class="btn s" data-chk="${a.id}">Dar entrada</button>`:a.st=='aguarda_triagem'&&pode('triagem')?`<button class="btn s" data-tri="${a.id}">Fazer triagem</button>`:'';
+   return bt||`<span class="px">${p[0]}<small>${p[1]}</small></span>`};
+ const esp=a=>{if(a.st=='agendado')return `<b>${hm(a.ag)}</b><span class="sub">horário marcado</span>`;if(FIM.includes(a.st))return `<b>${dur((a.saida-a.cheg+1440)%1440)}</b><span class="sub">${hm(a.cheg)} às ${hm(a.saida)}</span>`;const x=atraso(a);return `<b>${dur(dif(a.cheg))}</b><span class="sub">desde ${hm(a.cheg)}</span>${x?`<span class="atr" title="Acima do tempo de ${RC[a.risco][0]} no ${PROTO.nome}">+${dur(x)} do limite</span>`:''}`};
+ const linha=a=>`<tr data-at="${a.id}" class="rc" style="--rc:${corLinha(a)}"><td>${FIM.includes(a.st)||a.st=='agendado'?'<span class="sub">—</span>':rsk(a.risco)}${a.prio!='Normal'?'<span class="sub"><b>Preferencial</b></span>':''}</td><td><span class="sn">${a.senha||'—'}</span></td><td><b>${a.pc.ns||a.pc.n}</b><span class="sub">${idade(a.pc.d)} anos · ${a.pc.c}${a.pc.op?' · '+a.pc.op:''}</span></td><td class="c-dest">${a.dest}${a.prof?`<span class="sub">${a.prof}</span>`:''}</td><td class="esp">${esp(a)}</td><td>${sPill(a.st)}</td><td>${pr(a)}</td></tr>`;
+ return pre(cab.replace('</div>',protoSelo()+'</div>'),box('Atendimentos de hoje'+legCor(),`<table class="qdp"><thead><tr>${['Risco','Senha','Paciente','Destino','Espera','Situação','Próximo passo'].map((x,i)=>`<th ${i==3?'class="c-dest"':''}>${x}</th>`).join('')}</tr></thead><tbody>${l.map(linha).join('')||'<tr><td colspan="7" style="color:var(--ink2)">Ninguém nesta situação agora.</td></tr>'}</tbody></table>`))};
+const _mm=mesaMed;mesaMed=function(a){let s=_mm(a);const x=atraso(a);if(x)s=s.replace('<h4>',`<div class="atrb">⏱ Acima do tempo de ${RC[a.risco][0]}: +${dur(x)}</div><h4>`);return s};
+(()=>{const FX=$('#fx');
+ window.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-frsel]');if(s&&s.value){FR=s.value;rerender()}},true);
+ window.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest('[data-proto]')){e.preventDefault();e.stopImmediatePropagation();return fichaProto()}
+  if(t.closest('[data-sproto]')){e.preventDefault();e.stopImmediatePropagation();const lim=RC.map((r,i)=>{const v=$('#pl'+i).value.replace(/\D/g,'');return v===''?'':Number(v)});const cf=$('#pcf').checked;
+   if(cf&&lim.some(v=>v===''))return aviso('Para ligar os alertas, informe o tempo de todas as cores.',1);
+   Object.assign(PROTO,{ped:Math.min(17,Math.max(0,parseInt($('#pped').value,10)||12)),nome:$('#pnm').value.trim()||'Protocolo da instituição',lim,conf:cf,quem:cf?PF[pf][1]:'',em:cf?new Date().toLocaleDateString('pt-BR'):''});try{localStorage.setItem('gr_proto_v1',JSON.stringify(PROTO))}catch(x){}
+   fecha();aviso(cf?'Tempos confirmados. Os alertas de espera estão ligados.':'Tempos guardados. Os alertas continuam desligados até a confirmação.');return rerender()}
+  if(t.closest('[data-mais]')){e.preventDefault();e.stopImmediatePropagation();const f=$('#fxf');f.classList.toggle('ab');t.closest('[data-mais]').textContent=f.classList.contains('ab')?'Menos ações':'Mais ações';return}
+ },true);
+ /* depois de abrir qualquer ficha: rodapé com "Mais ações" no celular e seção do paciente recolhida quando a faixa já identifica */
+ const _f=ficha;ficha=function(...x){const r=_f.apply(this,x);const f=$('#fxf');f.classList.remove('mts','ab');f.querySelector('[data-mais]')?.remove();
+  const sec=[...f.querySelectorAll('button')].filter(b=>!b.matches('[data-fp]')&&b.matches('.s'));if(sec.length>=3){f.classList.add('mts');f.insertAdjacentHTML('afterbegin','<button class="btn s" data-mais>Mais ações</button>')}return r};
+ const recolhe=()=>{if(!FX.classList.contains('on')||!$('#fxc > .faixa'))return;document.querySelectorAll('#fxc details.sec').forEach(d=>{const h3=d.querySelector('summary h3');if(h3&&h3.textContent.trim()=='Paciente'){d.open=false;h3.lastChild.textContent='Cadastro completo do paciente'}})};
+ ['fichaMed','fichaTri','fichaAt'].forEach(n=>{const o=window[n];window[n]=function(...x){const r=o.apply(this,x);recolhe();return r}});
+ const _p2=window.passo2;window.passo2=function(...x){const r=_p2.apply(this,x);const fx=$('#fxc > .faixa'),pc=$('#fxc > .pac');if(fx&&pc){const bs=[...pc.querySelectorAll('button')];if(bs.length){const w=document.createElement('span');w.style.cssText='margin-left:auto;display:flex;gap:.4rem';bs.forEach(b=>w.appendChild(b));fx.appendChild(w)}pc.remove()}return r};
+ const _fp=window.faixaPac;window.faixaPac=(p,a)=>{let s=_fp(p,a);if(!s||!a)return s;const cv=`<span class="fd cv">${p.c||''}${p.op?' · '+p.op:''}</span>${a.cheg!=null?`<span class="fd">Chegou <b>${hm(a.cheg)}</b>${FIM.includes(a.st)?'':' · há '+dur(dif(a.cheg))}</span>`:''}`;const x=atraso(a);return s.replace('</div>',cv+(x?`<span class="atr">+${dur(x)} do limite</span>`:'')+'</div>')};
+})();
+/* Configurações da Administração: protocolo de espera */
+V._adm1=V['administracao:1'];if(typeof V._adm1=='function')V['administracao:1']=()=>box('Tempos de espera por classificação de risco',`<div class="li"><div><b>${PROTO.conf?PROTO.nome+': confirmado':'Ainda não confirmado'}</b><small>${PROTO.conf?`Por ${PROTO.quem} em ${PROTO.em}. `:''}${RC.map((r,i)=>r[0]+' '+(PROTO.lim[i]===''?'—':PROTO.lim[i]+' min')).join(' · ')}</small></div><div class="f"><button class="btn s" data-proto="1">${PROTO.conf?'Revisar':'Configurar e confirmar'}</button></div></div>`)+V._adm1();
+
+/* GR-DS fase4 js: campos inteligentes (lista para escolher, máscara, atalho explícito, campo condicional) */
+const condTxt=t=>{const s=(t.cond||[]),n=(t.condNao||[]);if(!s.length&&!n.length)return 'Não perguntadas';return (s.length?s.join(', '):'Nenhuma confirmada')+(n.length?' · nega: '+n.join(', ').toLowerCase():'')+(s.length+n.length<CONDS.length?' · sem resposta: '+CONDS.filter(c=>!s.includes(c)&&!n.includes(c)).join(', ').toLowerCase():'')};
+Object.assign(MASK,{
+ cnpj:v=>{v=v.replace(/\D/g,'').slice(0,14);return v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')},
+ hora:v=>{v=v.replace(/\D/g,'').slice(0,4);return v.length>2?v.slice(0,2)+':'+v.slice(2):v},
+ mes:v=>{v=v.replace(/\D/g,'').slice(0,6);return v.length>2?v.slice(0,2)+'/'+v.slice(2):v},
+ dh:v=>{v=v.replace(/\D/g,'').slice(0,12);let s=MASK.data(v.slice(0,8));if(v.length>8)s+=' '+MASK.hora(v.slice(8));return s},
+ pa:v=>{v=v.replace(/[^\d]/g,'').slice(0,6);return v.length>3?v.slice(0,3)+'x'+v.slice(3):v},
+ placa:v=>{v=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);return v.length>3?v.slice(0,3)+'-'+v.slice(3):v},
+ cbo:v=>{v=v.replace(/\D/g,'').slice(0,6);return v.length>4?v.slice(0,4)+'-'+v.slice(4):v},
+ pis:v=>{v=v.replace(/\D/g,'').slice(0,11);return v.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{5})(\d)/,'$1.$2.$3').replace(/\.(\d{2})(\d)$/,'.$1-$2')},
+ cnes:v=>v.replace(/\D/g,'').slice(0,7),uf:v=>v.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2)});
+const HORAS=/^(Horário|Horário previsto|Início previsto|Entrada|Saída|Acionamento|Saída da base|Chegada no local|Chegada no hospital|Liberação)$/;
+function tipoMask2(f){if(/^CNPJ/.test(f))return 'cnpj';if(HORAS.test(f))return 'hora';if(/^(Competência|Mês|Competência \(mês\/ano\))$/.test(f))return 'mes';if(f=='Data e hora')return 'dh';if(/^Pressão arterial/.test(f))return 'pa';if(f=='Placa')return 'placa';if(f=='CBO')return 'cbo';if(f=='PIS/NIS')return 'pis';if(f=='CNES')return 'cnes';if(f=='UF')return 'uf';return ''}
+(()=>{
+ const UF='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+ const SETORES=['Recepção','Triagem','Consultório 1','Consultório pediátrico','Sala de medicação','Sala de emergência','Observação','Enfermaria','Centro cirúrgico','Laboratório','Raio-X','Farmácia','Almoxarifado','Cozinha','Lavanderia','Limpeza','Manutenção','Administração','Financeiro','Faturamento','Departamento Pessoal','Diretoria'];
+ const DL={pac:()=>PAC.map(p=>`${p.n} · pront. ${p.p}`),eq:()=>[...new Set([...(typeof EQH!='undefined'?EQH.map(e=>e[0]):[]),...Object.values(PF).map(v=>v[1])])],med:()=>MEDS.map(m=>m.n),setor:()=>SETORES,
+  exame:()=>['Hemograma','Glicemia','Ureia e creatinina','Sódio e potássio','PCR','Troponina','Gasometria','TGO e TGP','Urina tipo 1','Beta-HCG','Raio-X de tórax','Raio-X de membro','Eletrocardiograma','Ultrassom','Tomografia'],
+  lote:()=>MEDS.filter(m=>m.lote).map(m=>`${m.lote} · ${m.n.split(' · ')[0]} · validade ${m.val}`),cid:()=>[...new Set(ATS.map(a=>a.cons&&a.cons.cid).filter(Boolean))],oper:()=>[...new Set(PAC.map(p=>p.op&&p.op.split(' · ')[0]).filter(Boolean))],indice:()=>['IPCA','INPC','IGP-M'],cargo:()=>[...new Set(Object.values(PF).map(v=>v[0]))],orgao:()=>['Prefeitura Municipal','Secretaria Estadual da Saúde','Ministério da Saúde','Tribunal de Contas do Estado'],unid:()=>['Unidade principal','Ambulatório','Pronto-socorro'],
+  parent:()=>['Mãe','Pai','Filho(a)','Cônjuge','Irmão(ã)','Avó ou avô','Tutor(a)','Cuidador(a)','Outro'],amostra:()=>['Sangue venoso','Sangue arterial','Urina','Fezes','Secreção','Swab nasal','Líquor'],und:()=>['Ampola','Frasco','Frasco-ampola','Comprimido','Cápsula','Caixa','Bisnaga','Envelope','Unidade','mL'],uf:()=>UF};
+ const REGRA=[[/^(Paciente( \(.*\))?|Paciente ou prontuário|Paciente chamado|Sobre o paciente \(opcional\))$/,'pac'],
+  [/^(Responsável|Médico solicitante|Conferido por|Prescrito por|Autorizado por|Colaborador|Funcionário|Substituto|Responsável pela conferência|Responsável pelo fechamento|Responsável pelo item|Fiscal do contrato|Gestor do contrato|Responsável técnico|Responsável no hospital|Condutor socorrista|Técnico de enfermagem|Enfermeiro|Médico|Quem recebe|Usuário|Para \(pessoa ou setor\)|Quem foi avisado \(se crítico\))$/,'eq'],
+  [/^Medicamento( ou descrição)?$/,'med'],[/^(Setor|Setor ou destino|Setor e local|Local padrão|Centro de custo)$/,'setor'],[/^Exame$/,'exame'],[/^(Parentesco|Parentesco do acompanhante)$/,'parent'],[/^Lote( lido no código de barras)?$/,'lote'],[/^(Diagnóstico( inicial)? \(CID\)|CID principal)$/,'cid'],[/^Operadora$/,'oper'],[/^Índice de reajuste$/,'indice'],[/^Cargo$/,'cargo'],[/^(Presta contas a|Concedente)$/,'orgao'],[/^Unidade$/,'unid'],[/^Amostra$/,'amostra'],[/^Unidade de (compra|uso)$/,'und'],[/^UF$/,'uf']];
+ const EU=/^(Responsável|Conferido por|Responsável pela conferência|Responsável pelo fechamento|Autorizado por|Prescrito por|Médico solicitante|Quem recebe)$/;
+ const ATALHO={'Dor (0 a 10)':'escala','Dias de afastamento':[1,2,3,5,7,15],'Dias de tratamento':[3,5,7,10,14],'Avisar quantos dias antes':[15,30,60,90],'Avisar quantos dias antes do fim':[30,60,90,120]};
+ const MODELO={'Preparo':['Sem preparo.','Jejum de 8 horas.','Bexiga cheia: beber 1 litro de água 1 hora antes.'],'Orientações':['Retornar ao pronto-socorro se os sintomas piorarem.','Seguir a receita entregue.','Procurar a UBS para acompanhamento.'],'Alergias':['Nega alergias.'],'Remédios que usa':['Não usa remédios.']};
+ const COND={'Quem foi avisado (se crítico)':[['Valor crítico?'],'Sim'],'Microrganismo':[['Cultura colhida?'],'Sim'],'Quantidade de leitos':[['Tem leitos?'],true],'Próxima manutenção':[['Precisa de manutenção preventiva?','Precisa de calibração?'],true],'Validade do curso':[['Curso de condutor de veículo de emergência?'],true]};
+ const garanteDL=k=>{const id='dl-'+k;let d=document.getElementById(id);if(!d){d=document.createElement('datalist');d.id=id;document.body.appendChild(d)}d.innerHTML=DL[k]().map(x=>`<option value="${String(x).replace(/"/g,'&quot;')}">`).join('');return id};
+ const mesStr=o=>{const d=new Date();d.setMonth(d.getMonth()+o);return String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+ const ajuda=(inp,bts)=>{if(inp.parentElement.querySelector('.ajuda'))return;inp.insertAdjacentHTML('afterend',`<div class="ajuda">${bts.map(b=>`<button type="button" data-aj="${String(b[1]).replace(/"/g,'&quot;')}" data-modo="${b[2]||'troca'}">${b[0]}</button>`).join('')}</div>`)};
+ const pacMsg=inp=>{let m=inp.parentElement.querySelector('.pacok');const v=inp.value.trim();if(!v){m&&m.remove();return}const p=PAC.find(x=>v==`${x.n} · pront. ${x.p}`||v==x.p||sem(v)==sem(x.n));if(!m){m=document.createElement('span');inp.insertAdjacentElement('afterend',m)}m.className='pacok '+(p?'ok':'nao');m.textContent=p?`${p.n} · ${idade(p.d)} anos · nasc. ${p.d} · prontuário ${p.p}`:'Não encontrado no cadastro: confira o nome ou escolha da lista'};
+ const aplicaCond=()=>{const c=$('#fxc');if(!c)return;Object.entries(COND).forEach(([alvo,[ctrls,val]])=>{const a=c.querySelector(`[data-f="${alvo}"]`)||c.querySelector(`[data-f^="${alvo}"]`);if(!a)return;const cp=a.closest('.cp');const on=ctrls.some(n=>{const e=c.querySelector(`[data-f="${n}"]`);if(!e)return false;return val===true?(e.type=='checkbox'?e.checked:e.value=='Sim'):e.value==val});if(cp){cp.classList.toggle('oculto',!on);if(!on&&a.value&&a.type!='checkbox'){a.value=''}}})};
+ window.enriquece=()=>{const c=$('#fxc');if(!c)return;
+  c.querySelectorAll('input[data-f]:not([type=hidden]):not([type=checkbox]),textarea[data-f]').forEach(inp=>{if(inp.dataset.rq)return;inp.dataset.rq='1';const f=inp.dataset.f.replace(/[*]$/,'');
+   if(inp.tagName=='INPUT'){const r=REGRA.find(x=>x[0].test(f));if(r){inp.setAttribute('list',garanteDL(r[1]));inp.autocomplete='off';if(r[1]=='pac'){inp.addEventListener('change',()=>pacMsg(inp));inp.addEventListener('blur',()=>pacMsg(inp))}}
+    if(EU.test(f))ajuda(inp,[['Eu: '+PF[pf][1],PF[pf][1]]]);
+    if(HORAS.test(f))ajuda(inp,[['Agora','@agora']]);
+    if(/^(Competência|Mês|Competência \(mês\/ano\))$/.test(f))ajuda(inp,[['Este mês',mesStr(0)],['Mês passado',mesStr(-1)]]);
+    if(f=='Ano'){const y=new Date().getFullYear();ajuda(inp,[[String(y),y],[String(y-1),y-1]])}
+    if(/^Módulos (liberados|contratados)$/.test(f)&&!inp.parentElement.querySelector('.ajuda')){inp.readOnly=true;inp.placeholder='Toque nos módulos abaixo';ajuda(inp,G.filter(g=>g[0]!='*').map(g=>[g[1],g[1],'multi']))}
+    if(f=='E-mail'){inp.type='email';inp.inputMode='email'}
+    if(/^(Arquivo do banco \(OFX\)|Anexo)$/.test(f)){inp.type='file';if(/OFX/.test(f))inp.accept='.ofx'}
+    const at=ATALHO[f];if(at=='escala'){if(!inp.parentElement.querySelector('.escala'))inp.insertAdjacentHTML('afterend',`<div class="escala" role="group" aria-label="${f}">${[...Array(11).keys()].map(n=>`<button type="button" data-escala="${n}" aria-pressed="${inp.value===String(n)}">${n}</button>`).join('')}</div>`)}else if(at)ajuda(inp,at.map(n=>[String(n),n]))}
+   const md=MODELO[f];if(md&&inp.tagName=='TEXTAREA')ajuda(inp,md.map(t=>['+ '+t.replace(/\.$/,''),t,'soma']))});
+  c.querySelectorAll('[data-f]').forEach(e=>{if(e.dataset.rqc)return;e.dataset.rqc='1';e.addEventListener('change',aplicaCond)});aplicaCond()};
+ window.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const aj=t.closest('[data-aj]');if(aj){e.preventDefault();e.stopImmediatePropagation();const inp=aj.closest('.cp').querySelector('input[data-f],textarea[data-f]');let v=aj.dataset.aj;if(v=='@agora')v=hm(NOW());if(aj.dataset.modo=='multi'){const s=inp.value?inp.value.split(', '):[];const i=s.indexOf(v);i<0?s.push(v):s.splice(i,1);inp.value=s.join(', ');aj.setAttribute('aria-pressed',i<0)}else if(aj.dataset.modo=='soma'){inp.value=(inp.value.trim()?inp.value.trim()+' ':'')+v}else inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));inp.focus();return}
+  const es=t.closest('[data-escala]');if(es){e.preventDefault();e.stopImmediatePropagation();const inp=es.closest('.cp').querySelector('input[data-f]');inp.value=es.dataset.escala;es.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===es));inp.dispatchEvent(new Event('change',{bubbles:true}));return}
+  if(t.closest('[data-negacond]')){e.preventDefault();e.stopImmediatePropagation();const sem=CONDS.filter(cn=>cn!='Gestante').filter(cn=>{const h=$('#fxc').querySelector(`input[type=hidden][data-f="${cn}"]`);return h&&h.value===''});const box=t.closest('.negar');if(!sem.length)return aviso('Todas as condições já têm resposta.');
+   box.innerHTML=`<div class="negc" role="group" aria-label="Confirmar negação"><b>O paciente negou estas ${sem.length} condições?</b><small>${sem.join(', ')}</small><span><button type="button" class="btn s" data-negac="0">Cancelar</button><button type="button" class="btn" data-negac="1">Sim, o paciente negou</button></span></div>`;box.querySelector('[data-negac="1"]').focus();return}
+  const nc=t.closest('[data-negac]');if(nc){e.preventDefault();e.stopImmediatePropagation();const box=nc.closest('.negar');if(nc.dataset.negac=='1'){const sem=[];CONDS.filter(cn=>cn!='Gestante').forEach(cn=>{const h=$('#fxc').querySelector(`input[type=hidden][data-f="${cn}"]`);if(h&&h.value===''){h.value='Não';sem.push(cn);h.parentElement.querySelectorAll('[data-tri3]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v==='Não'))}});
+   const reg=`Negação em bloco confirmada por ${PF[pf][1]} às ${hm(NOW())}: ${sem.join(', ')}`;let hd=$('#fxc input[data-f="Negação em bloco"]');if(!hd){$('#fxc').insertAdjacentHTML('beforeend','<input type="hidden" data-f="Negação em bloco">');hd=$('#fxc input[data-f="Negação em bloco"]')}hd.value=reg;box.dataset.marcadas=JSON.stringify(sem);
+   box.innerHTML=`<div class="negc ok" role="status"><b>${sem.length} condições registradas como "Não"</b><small>${reg}. Dá para corrigir cada uma abaixo.</small><span><button type="button" class="btn s" data-negac="2">Desfazer</button></span></div>`}
+   else if(nc.dataset.negac=='2'){JSON.parse(box.dataset.marcadas||'[]').forEach(cn=>{const h=$('#fxc').querySelector(`input[type=hidden][data-f="${cn}"]`);if(h&&h.value==='Não'){h.value='';h.parentElement.querySelectorAll('[data-tri3]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===''))}});const hd=$('#fxc input[data-f="Negação em bloco"]');if(hd)hd.value='';box.innerHTML=NEGAR_HTML;aviso('Negação desfeita: as condições voltaram para "Não informado".')}
+   else box.innerHTML=NEGAR_HTML;return}
+ },true);
+ window.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tri3]'))setTimeout(aplicaCond,0)});
+ window.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('#fxc input[data-f]')&&ATALHO[t.dataset.f]=='escala'){const b=t.parentElement.querySelectorAll('.escala button');b.forEach(x=>x.setAttribute('aria-pressed',x.dataset.escala===t.value))}});
+ const _f=ficha;ficha=function(...x){const r=_f.apply(this,x);try{enriquece()}catch(err){console.warn(err)}return r};
+})();
+
+/* GR-DS fase5 js: Início de cada departamento = central de trabalho */
+const KL={at:[['recepcao','emat'],['recepcao','aguarda_triagem'],['recepcao','agendado'],['senhas']],tr:[['triagem'],['medicacao'],['internacao'],['internacao']],md:[['medico'],['medico'],['medico'],['medico']],pd:[['pediatria'],['pediatria'],['pediatria'],['pediatria']],tp:[['samu'],['samu'],['transporte'],['transporte']],su:[['farmacia'],['farmacia'],['farmacia'],['compras']],pa:[['patrimonio'],['patrimonio'],['almoxarifado'],['hotelaria']],fi:[['financeiro'],['financeiro'],['sus'],['repasses']],pe:[['dp'],['ponto'],['ponto'],['esocial']],ge:[['diretoria'],['protocolo'],['gestao'],['qualidade']]};
+const FILA={at:a=>!FIM.includes(a.st)&&a.st!='agendado',tr:a=>['aguarda_triagem','triagem','aguarda_medicacao','medicacao'].includes(a.st),md:a=>['aguarda_medico','reavaliacao','consulta'].includes(a.st)&&!ped(a),pd:a=>['aguarda_medico','reavaliacao','consulta'].includes(a.st)&&ped(a)};
+const ACAO={at:['Novo atendimento',()=>novoAt()],tr:['Chamar próximo da triagem',()=>proxTri()],md:['Chamar próximo paciente',()=>proxMed()],pd:['Chamar próxima criança',()=>proxMed()]};
+const alerta=k=>{const v=vv(k[1]);return ['crit','warn'].includes(k[2])&&v!==0&&v!=='0'&&!/^0\b/.test(String(v))};
+inicio=function(){const g=GA(),hr=new Date().getHours(),ns=NOTI.filter(n=>pode(n.tela)&&(M.find(m=>m.id==n.tela)||{}).g==app&&!n.lido).slice(0,6),ms=vis().filter(m=>m.g==app);
+ const kp=(KI[app]||[]).map((k,i)=>{const l=(KL[app]||[])[i],ok=l&&pode(l[0]);const cls='kpi '+(alerta(k)?k[2]:'neutro');const inner=`<small>${k[0]}</small><b>${vv(k[1])}</b>${k[3]?`<span>${k[3]}</span>`:''}`;return ok?`<button class="${cls}" data-kgo="${l[0]}" data-kfr="${l[1]||''}" title="Abrir ${M.find(m=>m.id==l[0]).n}">${inner}</button>`:`<div class="${cls}">${inner}</div>`}).join('');
+ const sevOrd={crit:0,warn:1},daFila={at:'recepcao',md:'medico',pd:'pediatria'}[app];const tarefas=ms.filter(m=>m.id!==daFila&&m.b&&['crit','warn'].includes(vv(m.b[1]))).sort((x,y)=>sevOrd[vv(x.b[1])]-sevOrd[vv(y.b[1])]);
+ const emdia=ms.filter(m=>!tarefas.includes(m));
+ const tarHtml=tarefas.length?tarefas.map(m=>`<button class="tar ${vv(m.b[1])}" data-go="${m.id}"><i class="sev" aria-hidden="true"></i><span class="tx"><b>${m.n}</b><small>${vv(m.b[0])}</small></span><span class="ir">${vv(m.b[1])=='crit'?'Resolver':'Ver'} ›</span></button>`).join(''):li('Nada pendente neste departamento','Quando surgir algo, aparece aqui em ordem de urgência.');
+ let fila='';
+ if(FILA[app]){const l=ATS.filter(FILA[app]).sort((x,y)=>atraso(y)-atraso(x)||(x.st=='consulta')-(y.st=='consulta')||RO(x)-RO(y)||x.cheg-y.cheg),ac=ACAO[app],podeAc=ac&&(app=='at'?pode('recepcao'):app=='tr'?pode('triagem'):pode(app=='pd'?'pediatria':'medico'));
+  const btn=a=>a.st=='aguarda_triagem'&&pode('triagem')?`<button class="btn s" data-tri="${a.id}">Fazer triagem</button>`:['aguarda_medico','reavaliacao','consulta'].includes(a.st)&&pode(ped(a)?'pediatria':'medico')?`<button class="btn s" data-atd="${a.id}">${a.st=='consulta'?'Abrir ficha':a.st=='reavaliacao'?'Reavaliar':'Atender'}</button>`:`<button class="btn s" data-at="${a.id}">Ver ficha</button>`;
+  fila=box(`<span class="bh2">Fila agora ${P(l.length,'info')}${podeAc?`<button class="btn" data-acao="1">${ac[0]}</button>`:''}</span>`,(l.slice(0,8).map(a=>{const x=atraso(a);return `<div class="fil"><span class="sn">${a.senha||'—'}</span><span class="nm"><b>${a.pc.ns||a.pc.n}</b><small>${idade(a.pc.d)} anos · ${rsk(a.risco).replace(/<[^>]+>/g,'')} · ${ST[a.st][0]}</small></span><span class="tm"><b>${dur(dif(a.cheg))}</b>${x?`<span class="atr">+${dur(x)}</span>`:'espera'}</span><span class="ac">${btn(a)}</span></div>`}).join('')||li('Ninguém na fila agora',''))+(l.length>8?`<button class="tar" data-go="${app=='at'?'recepcao':app=='tr'?'triagem':app=='pd'?'pediatria':'medico'}"><span class="tx"><b>Ver os ${l.length} da fila</b></span><span class="ir">›</span></button>`:''))}
+ const rec=FILA[app]?ATS.flatMap(a=>a.hist.slice(1).map(hh=>[hh[1],a,hh])).filter(x=>x[0]!=null&&FILA[app](x[1])||['at'].includes(app)).sort((x,y)=>dif(x[0])-dif(y[0])).slice(0,6):[];
+ const recHtml=rec.length?box('Últimos registros',rec.map(([t,a,hh])=>`<div class="rec2"><b>${a.senha||''} ${a.pc.n}</b> → ${(ST[hh[0]]||[hh[0]])[0]}<small>${hm(t)} · ${String(hh[2]||'').split(' · ')[0]}</small></div>`).join('')):'';
+ const atencao=box('Precisa de atenção '+(ns.length?P(ns.length,'warn'):''),ns.length?ns.map(n=>`<button class="li" data-nt="${NOTI.indexOf(n)}"><i class="dot crit"></i><div><b>${n.txt}</b><small>${(M.find(m=>m.id==n.tela)||{n:''}).n} · ${hm(n.t)}</small></div></button>`).join(''):li('Nenhum aviso novo','Os avisos dos setores deste departamento aparecem aqui.'));
+ return `<div class="cab oi"><div><h1>${hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite'}, ${PF[pf][1]}</h1><p>${PF[pf][0]} · ${g[1]}</p></div>${ro()?'<span class="chip">Só consulta neste módulo</span>':''}</div>
+ <div class="kpis">${kp}</div>
+ <div class="cent"><div style="display:grid;gap:var(--gap,.9rem)">${fila}${box('O que fazer agora '+(tarefas.length?P(tarefas.length,tarefas.some(m=>vv(m.b[1])=='crit')?'crit':'warn'):''),tarHtml)}${emdia.length?box('Em dia',`<div class="emdia">${emdia.map(m=>`<button data-go="${m.id}">${m.n}<small>${vv(m.b[0])}</small></button>`).join('')}</div>`):''}</div><div style="display:grid;gap:var(--gap,.9rem)">${atencao}${recHtml}</div></div>`}
+window.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const k=t.closest('[data-kgo]');if(k){e.preventDefault();e.stopImmediatePropagation();if(k.dataset.kfr)FR=k.dataset.kfr;return vai(k.dataset.kgo)}
+ if(t.closest('[data-acao]')){e.preventDefault();e.stopImmediatePropagation();const ac=ACAO[app];if(ac)ac[1]()}},true);
+
+/* GR-DS fase6 js: semântica para leitor de tela */
+(()=>{const fb=$('#fxb');if(fb){fb.setAttribute('role','dialog');fb.setAttribute('aria-modal','true');fb.setAttribute('aria-labelledby','fxt')}
+ const marca=()=>{document.querySelectorAll('#nav .it').forEach(b=>b.classList.contains('on')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('.fch button[data-fr]').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
+  document.querySelectorAll('.rkb').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')))};
+ let p=0;new MutationObserver(()=>{if(p)return;p=requestAnimationFrame(()=>{p=0;marca()})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});marca()})();
+
+/* GR-DS homologacao js */
+if(typeof entrada=='function'){const _en=entrada;entrada=function(...x){const r=_en.apply(this,x);if($('#lgr')){$('#lgr').hidden=true;$('.ltabs').hidden=false}return r}}
+const NEGAR_HTML='<button type="button" class="btn s" data-negacond="1">Nega todas as condições sem resposta</button><small>Pede confirmação, registra quem confirmou e pode ser desfeito. Gestante fica fora e precisa de resposta individual.</small>';
+window.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const r=t.closest('[data-rec]');if(r){e.preventDefault();e.stopImmediatePropagation();const v=r.dataset.rec;
+ if(v=='1'){$('#lge').hidden=true;$('#lgk').hidden=true;$('#lgr').hidden=false;$('.ltabs').hidden=true;$('#lrok').hidden=true;$('#lr1').focus()}
+ else if(v=='0'){$('#lgr').hidden=true;$('.ltabs').hidden=false;$('#lge').hidden=false;document.querySelectorAll('.ltabs button').forEach(x=>x.classList.toggle('on',x.dataset.cad=='0'));$('#lu').focus()}
+ else{const x=$('#lr1').value.trim(),o=$('#lrok');o.hidden=false;if(!x){o.textContent='Informe o e-mail ou o CPF do cadastro.';o.classList.add('er');$('#lr1').focus();return}o.classList.remove('er');o.textContent='Se houver um cadastro com esses dados, o link chega no e-mail cadastrado e vale por 1 hora. Neste modelo de demonstração nenhum e-mail é enviado.'}
+ return}
+ if(t.closest('[data-cadped]')){e.preventDefault();e.stopImmediatePropagation();NV={ped:true};return cadPac(1)}},true);
 </script>
 </body>
 </html>
