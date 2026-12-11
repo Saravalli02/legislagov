@@ -549,6 +549,30 @@ button[data-ocupado]{opacity:.7;cursor:progress}
 }
 @media (max-width:760px){#view .bh .p,#view .box>header .p{white-space:normal}}
 @media (max-width:760px){#view .p.info{white-space:normal}}
+
+/* GR-DS fase3: quadro de pacientes, alertas de espera, rodapé no celular */
+tr.rc>td:first-child{box-shadow:none}
+.qd td{vertical-align:middle}
+.qd .sub{display:block;font-size:var(--fs-1);color:var(--ink2);margin-top:.1rem}
+.qd .esp b{font-variant-numeric:tabular-nums}
+.qd .px{font-size:var(--fs-1);color:var(--ink);font-weight:600}
+.qd .px small{display:block;font-weight:500;color:var(--ink2)}
+.atr{display:inline-block;margin-top:.15rem;padding:.05rem .45rem;border-radius:var(--r-pill);background:var(--crit2);color:var(--crit);font-size:var(--fs-1);font-weight:700;white-space:nowrap}
+.atr::before{content:"⏱ "}
+.atrb{margin:.25rem 0 .1rem;padding:.2rem .5rem;border-radius:var(--r-sm);background:var(--crit2);color:var(--crit);font-size:var(--fs-1);font-weight:700}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.fbar select{height:2.15rem;border:1px solid var(--campo-borda);border-radius:var(--r-pill);padding:0 .7rem;background:var(--sf);color:var(--ink);font-size:var(--fs-2)}
+.protb{display:inline-flex;align-items:center;gap:.35rem;margin-left:auto;font-size:var(--fs-1);font-weight:600;color:var(--warn);background:var(--warn2);padding:.1rem .55rem;border-radius:var(--r-pill)}
+.protb.ok{color:var(--ok);background:var(--ok2)}
+.protb button{color:inherit;text-decoration:underline;font-weight:700;font-size:inherit}
+.faixa .fd.cv b{font-weight:700}
+.faixa .btn{height:2.1rem;font-size:var(--fs-1)}
+@media (max-width:760px){
+ #fxf.mts:not(.ab) button.s:not([data-fp]):not([data-mais]){display:none}
+ #fxf.mts{flex-wrap:wrap}
+}
+@media (min-width:761px){#fxf [data-mais]{display:none}}
+@media (max-width:1180px){.qd .c-dest{display:none}}
 </style>
 </head>
 <body>
@@ -850,7 +874,7 @@ V.triagem=()=>{const l=ATS.filter(a=>a.st=='aguarda_triagem'||a.st=='triagem').s
  return two(box('Fila da triagem '+P('preferencial primeiro, depois ordem de chegada','info'),l.map(a=>`<div class="li fila"><span class="sn">${a.senha}</span><div><b>${a.pc.n}</b><small>${idade(a.pc.d)} anos · ${a.pc.c} · ${a.tipo}${a.prio!='Normal'?' · <b style="color:var(--warn)">Preferencial</b>':''}</small><small>chegou ${hm(a.cheg)} · esperando ${dur(dif(a.cheg))}${a.pc.alg?' · alergia no cadastro: '+a.pc.alg:''}</small></div><div class="f">${sPill(a.st)}<div class="bt2"><button class="btn s" data-cha="${a.id}" data-loc="Triagem 1">Chamar</button><button class="btn" data-tri="${a.id}">${a.st=='triagem'?'Continuar triagem':'Fazer triagem'}</button></div></div></div>`).join('')||'<div class="vz">Ninguém aguardando triagem agora.</div>'),box('Classificação nas últimas 3 horas',RC.map((r,i)=>{const n=tri.filter(a=>a.risco===i).length;return `<div class="sbar" style="--c:${r[1]}"><span>${r[0]}</span><span class="sbt"><i style="width:${n?Math.min(100,n*25):3}%"></i></span><b>${n}</b></div>`}).join('')+nt('A cor define a ordem no consultório. Os tempos de cada cor seguem o protocolo do hospital.')),'1.7fr 1fr')};
 V['triagem:1']=()=>box('Triados hoje',tbA(['Hora','Paciente','Classificação','PA','FC','Temp.','Sat.','Glicemia','Condições','Triado por','Situação agora'],ATS.filter(a=>a.tri).sort((x,y)=>y.tri.t-x.tri.t),a=>{const t=a.tri;return [hm(t.t),`<b>${a.pc.n}</b>`,rsk(a.risco),t.pas?t.pas+'×'+t.pad:'—',t.fc??'—',vz(t.tp)?'—':br(t.tp),t.sat??'—',t.gl??'—',(t.cond||[]).join(', ')||'—',t.quem.split(' · ')[0],sPill(a.st)]}),'style="flex:1"');
 function mesaMed(a){const t=a.tri,sm=!t,c=a.risco!=null?RC[a.risco][1]:sm?'#94a3b8':RC[4][1],off=['aguarda_medicacao','medicacao','aguarda_exame'].includes(a.st),al=(t&&t.alg)||a.pc.alg;
- return `<div class="mesa ${off?'off':''} ${a.st=='reavaliacao'||(a.st=='aguarda_medico'&&a.risco===0)?'pisca':''}" data-mf="${a.id}" style="--c:${c}"><div class="bd ${sm?'sem':''}"></div><div class="mt1"><span class="sn">${a.senha}</span>${a.risco!=null?rsk(a.risco):''}${sm?'<span class="stp" style="--c:#64748b">Sem triagem</span>':''}<span style="margin-left:auto">${sPill(a.st)}</span></div><h4>${a.pc.n}</h4><div class="id">${idade(a.pc.d)} anos · ${a.pc.c} · CPF ${a.pc.cpf}</div><div class="qx">${t?t.queixa:a.risco!=null?'Classificado na recepção como '+RC[a.risco][0]+(a.st=='aguarda_medico'?'. Veio direto, sem triagem: atender primeiro.':'. Aguardando a triagem.'):a.tipo+' · '+a.dest+'. Ainda não passou pela triagem.'}</div><div class="vt">${vitMini(t)}${(t&&t.cond||[]).map(c=>`<span class="al">${c}</span>`).join('')}${al?`<span class="al">Alergia: ${al}</span>`:''}</div><div class="ft">${ic('pon')}<span>chegou ${hm(a.cheg)} · ${dur(dif(a.cheg))}</span>${off?`<button class="btn s" data-mf="${a.id}">Ver ficha</button>`:`<button class="btn" data-atd="${a.id}">${a.st=='consulta'?'Abrir ficha':a.st=='reavaliacao'?'Reavaliar':'Chamar e atender'}</button>`}</div></div>`}
+ return `<div class="mesa ${off?'off':''} ${a.st=='reavaliacao'||(a.st=='aguarda_medico'&&a.risco===0)?'pisca':''}" data-mf="${a.id}" style="--c:${c}"><div class="bd ${sm?'sem':''}"></div><div class="mt1"><span class="sn">${a.senha}</span>${a.risco!=null?rsk(a.risco):''}${sm?'<span class="stp" style="--c:#64748b">Sem triagem</span>':''}<span style="margin-left:auto">${sPill(a.st)}</span></div><h4>${a.pc.n}</h4><div class="id">${idade(a.pc.d)} anos · ${a.pc.c} · Pront. ${a.pc.p}</div><div class="qx">${t?t.queixa:a.risco!=null?'Classificado na recepção como '+RC[a.risco][0]+(a.st=='aguarda_medico'?'. Veio direto, sem triagem: atender primeiro.':'. Aguardando a triagem.'):a.tipo+' · '+a.dest+'. Ainda não passou pela triagem.'}</div><div class="vt">${vitMini(t)}${(t&&t.cond||[]).map(c=>`<span class="al">${c}</span>`).join('')}${al?`<span class="al">Alergia: ${al}</span>`:''}</div><div class="ft">${ic('pon')}<span>chegou ${hm(a.cheg)} · ${dur(dif(a.cheg))}</span>${off?`<button class="btn s" data-mf="${a.id}">Ver ficha</button>`:`<button class="btn" data-atd="${a.id}">${a.st=='consulta'?'Abrir ficha':a.st=='reavaliacao'?'Reavaliar':'Chamar e atender'}</button>`}</div></div>`}
 V.medico=()=>{let l=ATS.filter(a=>ORD.includes(a.st)&&ped(a)==!!MESP);if(MF=='tri')l=l.filter(a=>a.tri);if(MF=='meus')l=l.filter(a=>!a.prof||a.prof==PF[pf][1]);const pr=a=>a.st=='consulta'?0:a.st=='aguarda_medico'&&a.risco!=null&&a.risco<2?1:a.st=='reavaliacao'?1:['aguarda_medicacao','medicacao','aguarda_exame'].includes(a.st)?4:a.tri||a.risco!=null?2:3;l.sort((x,y)=>MO=='pri'?(pr(x)-pr(y)||RO(x)-RO(y)||x.cheg-y.cheg):x.cheg-y.cheg);
  return pre(`<div class="fch"><span class="fl">Ordem:</span><button class="${MO=='pri'?'on':''}" data-mo="pri">Prioridade</button><button class="${MO=='che'?'on':''}" data-mo="che">Hora de chegada</button><span class="fl">Mostrar:</span><button class="${MF=='todos'?'on':''}" data-mfil="todos">Todos</button><button class="${MF=='tri'?'on':''}" data-mfil="tri">Só triados</button><button class="${MF=='meus'?'on':''}" data-mfil="meus">Meus e sem médico</button></div>`,`<section class="box"><div class="rol"><div class="mesas">${l.map(mesaMed).join('')||'<div class="vz">Nenhum paciente aguardando.</div>'}</div></div></section>`)};
 V['medico:1']=()=>box('Atendidos hoje',tbA(['Paciente','Médico','Chegada','Início da consulta','Saída','Tempo total','Hipótese diagnóstica','Situação'],ATS.filter(a=>a.cons&&ped(a)==!!MESP).sort((x,y)=>y.cons.ini-x.cons.ini),a=>[`<b>${a.pc.n}</b>`,a.cons.quem.split(' · ')[0],hm(a.cheg),hm(a.cons.ini),hm(a.saida),a.saida!=null?dur((a.saida-a.cheg+1440)%1440):'em andamento',a.cons.cid||'—',sPill(a.st)]),'style="flex:1"');
@@ -935,7 +959,7 @@ function fichaTri(id){const a=ATS.find(x=>x.id==id);if(!a)return;if(a.st=='aguar
 function atender(id){const a=ATS.find(x=>x.id==id);if(!a)return;if(['aguarda_medico','aguarda_triagem','triagem','reavaliacao'].includes(a.st)){const re=a.st=='reavaliacao';a.prof=['med','ped'].includes(pf)?PF[pf][1]:(a.prof||(ped(a)?'Dra. Bia Couto':'Dr. Caio Mendes'));a.cons=a.cons||{quem:quemSou(),ini:NOW(),anam:'',exf:'',cid:'',cond:'',reav:false};chamar(a,locMed(a));mudar(a,'consulta',re?'reavaliação':'')}fichaMed(id)}
 function fichaMed(id){const a=ATS.find(x=>x.id==id);if(!a)return;RX=[];const t=a.tri,c=a.cons||{},ex=['Hemograma','Glicemia','Eletrocardiograma','Raio-X','Urina tipo 1','Troponina','Raio-X de tórax','Gasometria','PCR'];
  const esq=sec('Paciente',kvs([['Idade',idade(a.pc.d)+' anos · '+(a.pc.sx=='F'?'feminino':'masculino')],['CPF',a.pc.cpf],['Atendimento por',a.pc.c+(a.pc.op?' · '+a.pc.op:'')],['Chegou',hm(a.cheg)+' · há '+dur(dif(a.cheg))]]),'rec')
-  +(t?sec('Triagem · '+t.quem.split(' · ')[0]+' às '+hm(t.t),`<div style="margin-bottom:.6rem">${rsk(a.risco)}</div>${vitHtml(t)}${kvs([['Queixa',t.queixa],['Começou',t.ini],['Condições',(t.cond||[]).join(', ')||'Nenhuma marcada'],['Alergias',t.alg||a.pc.alg||'Nenhuma informada'],['Remédios em uso',t.uso||'Não registrados']])}`,'tri'):sec('Triagem','<div class="lavx" style="margin:0 0 .8rem">Este paciente ainda não passou pela triagem. Em urgência, o médico pode atender antes.</div>','tri'))
+  +(t?sec('Triagem · '+t.quem.split(' · ')[0]+' às '+hm(t.t),`<div style="margin-bottom:.6rem">${rsk(a.risco)}</div>${vitHtml(t)}${kvs([['Queixa',t.queixa],['Começou',t.ini],['Condições',(t.cond||[]).join(', ')||'Nenhuma marcada'],['Alergias',t.alg||a.pc.alg||'Não registradas'],['Remédios em uso',t.uso||'Não registrados']])}`,'tri'):sec('Triagem','<div class="lavx" style="margin:0 0 .8rem">Este paciente ainda não passou pela triagem. Em urgência, o médico pode atender antes.</div>','tri'))
   +sec('Exames',`<div class="exg">${campos(ex.map(x=>x+'?'+(a.exa.some(z=>z.startsWith(x))?'=1':'')).concat(['^Outro exame']))}</div>`,'exa')
   +sec('Depois da medicação',campos(['^Reavaliar o paciente depois da medicação?'+(c.reav?'=1':'')])+nt('Marcado: depois de medicado o paciente volta para a sua fila. Sem marcar: a sala de medicação dá a alta ao concluir.'),'pon')
   +(a.presc.length?sec('Medicação já prescrita neste atendimento',a.presc.map(p=>{const m=medQ(p.m);return li(m.n.split(' · ')[0],`${br(p.dose)} ${p.un} · ${p.via} · ${p.freq}`,p.ap?P('Aplicado '+hm(p.apt),'ok'):P(p.fs=='separado'?'Separado':'Aguardando farmácia','warn'))}).join(''),'sala'):'')
@@ -1531,7 +1555,7 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(cur
 if(location.hash=='#tv')modoTV();else{const h=location.hash.slice(1),g=G.find(x=>'m-'+x[2]==h),m=M.find(x=>x.id==h);if(g)app=g[0];else if(m&&m.g!='*'){app=m.g;cur=h}desenha();if(!m)entrada(g?app:'*');tvSync()}
 
 /* GR-DS fase2: ficha acessível, faixa do paciente, proteção de clique, tri-estado, cartões no celular */
-function triCampo(id,l,w){return `<div class="cp tri ${w}"><span id="${id}l">${l}</span><input type="hidden" id="${id}" data-f="${l}" value=""><div class="seg" role="radiogroup" aria-labelledby="${id}l">${['Não informado','Sim','Não'].map(x=>`<button type="button" role="radio" aria-checked="${x=='Não informado'}" data-tri="${id}" data-v="${x=='Não informado'?'':x}">${x}</button>`).join('')}</div></div>`}
+function triCampo(id,l,w){return `<div class="cp tri ${w}"><span id="${id}l">${l}</span><input type="hidden" id="${id}" data-f="${l}" value=""><div class="seg" role="radiogroup" aria-labelledby="${id}l">${['Não informado','Sim','Não'].map(x=>`<button type="button" role="radio" aria-checked="${x=='Não informado'}" data-tri3="${id}" data-v="${x=='Não informado'?'':x}">${x}</button>`).join('')}</div></div>`}
 (()=>{
  const FX=$('#fx');let ORIG=null,SNAP='',ABR=false;
  const vis=e=>!!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)&&!e.closest('details:not([open]) > :not(summary)');
@@ -1570,7 +1594,7 @@ function triCampo(id,l,w){return `<div class="cp tri ${w}"><span id="${id}l">${l
   if(e.key=='/'&&!ed&&!FX.classList.contains('on')&&$('#bq')){e.preventDefault();$('#bq').focus()}
  },true);
  window.addEventListener('click',e=>{const t=e.target;
-  const tb=t.closest&&t.closest('[data-tri]');if(tb){e.preventDefault();e.stopImmediatePropagation();const g=tb.parentElement;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b===tb));$('#'+tb.dataset.tri).value=tb.dataset.v;return}
+  const tb=t.closest&&t.closest('[data-tri3]');if(tb){e.preventDefault();e.stopImmediatePropagation();const g=tb.parentElement;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b===tb));$('#'+tb.dataset.tri3).value=tb.dataset.v;return}
   const cf=t.closest&&t.closest('[data-cfx]');if(cf){e.preventDefault();e.stopImmediatePropagation();if(cf.dataset.cfx=='1'){$('#cfx').remove();const f=foc($('#fxc')).find(x=>/INPUT|SELECT|TEXTAREA/.test(x.tagName));(f||$('#fxt')).focus()}else{SNAP='';fecha()}return}
   if(FX.classList.contains('on')&&sujo()&&(t===FX||(t.closest('[data-fp]')&&FX.contains(t)&&!/sem salvar/i.test(t.closest('[data-fp]').textContent)))){e.preventDefault();e.stopImmediatePropagation();return confirma()}
   const b=t.closest&&t.closest('button');if(!b)return;
@@ -1587,6 +1611,53 @@ function triCampo(id,l,w){return `<div class="cp tri ${w}"><span id="${id}l">${l
  // pular para o conteúdo
  const v=$('#view');if(v&&!$('.pular')){v.tabIndex=-1;document.body.insertAdjacentHTML('afterbegin','<a class="pular" href="#view">Ir para o conteúdo</a>');$('.pular').addEventListener('click',e=>{e.preventDefault();v.focus()})}
 })();
+
+/* GR-DS fase3 js: quadro de pacientes com próximo passo, alertas de espera pelo protocolo confirmado pela instituição */
+const PROTO=(()=>{try{return Object.assign({conf:false,nome:'Protocolo de Manchester',lim:[0,10,60,120,240],quem:'',em:''},JSON.parse(localStorage.getItem('gr_proto_v1')||'{}'))}catch(e){return {conf:false,nome:'Protocolo de Manchester',lim:[0,10,60,120,240],quem:'',em:''}}})();
+const podeProto=()=>pode('administracao')||pode('diretoria')||pode('qualidade');
+/* minutos acima do limite: só com tempos confirmados, só antes do primeiro atendimento médico, contado da chegada */
+const atraso=a=>{if(!PROTO.conf||a.risco==null||a.cons||a.cheg==null)return 0;if(!['aguarda_triagem','triagem','aguarda_medico'].includes(a.st))return 0;const l=PROTO.lim[a.risco];if(l==null||l==='')return 0;const x=dif(a.cheg)-Number(l);return x>0?x:0};
+const PASSO={agendado:['Dar entrada','Recepção'],aguarda_triagem:['Triagem','Enfermagem'],triagem:['Concluir a triagem','Enfermagem'],aguarda_medico:['Consulta','Médico'],consulta:['Decisão do médico','Médico'],aguarda_exame:['Resultado do exame','Laboratório'],aguarda_medicacao:['Medicação','Sala de medicação'],medicacao:['Concluir a medicação','Sala de medicação'],reavaliacao:['Reavaliação','Médico']};
+const protoSelo=()=>PROTO.conf?`<span class="protb ok">Alertas de espera ligados · ${PROTO.nome}${podeProto()?' · <button data-proto="1">ver tempos</button>':''}</span>`:`<span class="protb" title="Os tempos ainda não foram confirmados pela direção técnica">Alertas de espera desligados${podeProto()?' · <button data-proto="1">configurar</button>':''}</span>`;
+function fichaProto(){ficha('Tempos de espera por classificação de risco',`<p class="nt" style="margin-top:0">O sistema só avisa atraso com os tempos que a direção técnica do hospital validou. Os valores abaixo vêm do Protocolo de Manchester como referência e podem ser trocados. A espera conta da chegada até o primeiro atendimento médico.</p>
+ <div class="fg2"><label class="cp w2"><span>Protocolo adotado</span><input id="pnm" value="${PROTO.nome}"></label>
+ ${RC.map((r,i)=>`<label class="cp"><span><i style="display:inline-block;width:.7rem;height:.7rem;border-radius:2px;background:${r[1]};margin-right:.35rem"></i>${r[0]} · minutos</span><input id="pl${i}" inputmode="numeric" value="${PROTO.lim[i]??''}"></label>`).join('')}
+ <label class="cp w2 ck2" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" id="pcf" ${PROTO.conf?'checked':''}> <span>Confirmo que estes tempos foram validados pela direção técnica do hospital</span></label></div>
+ ${PROTO.conf?`<p class="nt">Confirmado por ${PROTO.quem} em ${PROTO.em}.</p>`:''}`,`<button class="btn s" data-fp>Cancelar</button><button class="btn" data-sproto="1">Salvar tempos</button>`)}
+V._rec0=V.recepcao;
+V.recepcao=()=>{const g={agu:a=>['aguarda_triagem','aguarda_medico','aguarda_exame','aguarda_medicacao','reavaliacao'].includes(a.st),emat:a=>['triagem','consulta','medicacao'].includes(a.st),atr:a=>atraso(a)>0,fim:a=>FIM.includes(a.st),todos:()=>true};
+ const f=g[FR]||(a=>a.st==FR),l=ATS.filter(f).sort((x,y)=>(x.st=='agendado')-(y.st=='agendado')||(FIM.includes(x.st))-(FIM.includes(y.st))||atraso(y)-atraso(x)||RO(x)-RO(y)||(x.cheg??9999)-(y.cheg??9999));
+ const n=k=>ATS.filter(g[k]||(a=>a.st==k)).length;
+ const chips=[['todos','Todos'],['agu','Aguardando'],['emat','Em atendimento'],...(PROTO.conf?[['atr','Acima do tempo']]:[]),['fim','Finalizados'],['agendado','Agendados']];
+ const detal=['triagem','aguarda_triagem','aguarda_medico','consulta','aguarda_exame','aguarda_medicacao','medicacao','reavaliacao'];
+ const cab=`<div class="fch fbar">${chips.map(c=>`<button class="${FR==c[0]?'on':''}" data-fr="${c[0]}" aria-pressed="${FR==c[0]}">${c[1]} <b>${n(c[0])}</b></button>`).join('')}<select data-frsel aria-label="Filtrar por situação"><option value="">Por situação…</option>${detal.map(s=>`<option value="${s}" ${FR==s?'selected':''}>${ST[s][0]} (${cnt(s)})</option>`).join('')}</select></div>`;
+ const pr=a=>{if(FIM.includes(a.st))return '<span class="sub">Atendimento encerrado</span>';const p=PASSO[a.st];if(!p)return '';
+   const bt=a.st=='agendado'&&pode('recepcao')?`<button class="btn s" data-chk="${a.id}">Dar entrada</button>`:a.st=='aguarda_triagem'&&pode('triagem')?`<button class="btn s" data-tri="${a.id}">Fazer triagem</button>`:'';
+   return bt||`<span class="px">${p[0]}<small>${p[1]}</small></span>`};
+ const esp=a=>{if(a.st=='agendado')return `<b>${hm(a.ag)}</b><span class="sub">horário marcado</span>`;if(FIM.includes(a.st))return `<b>${dur((a.saida-a.cheg+1440)%1440)}</b><span class="sub">${hm(a.cheg)} às ${hm(a.saida)}</span>`;const x=atraso(a);return `<b>${dur(dif(a.cheg))}</b><span class="sub">desde ${hm(a.cheg)}</span>${x?`<span class="atr" title="Acima do tempo de ${RC[a.risco][0]} no ${PROTO.nome}">+${dur(x)} do limite</span>`:''}`};
+ const linha=a=>`<tr data-at="${a.id}" class="rc" style="--rc:${corLinha(a)}"><td>${FIM.includes(a.st)||a.st=='agendado'?'<span class="sub">—</span>':rsk(a.risco)}${a.prio!='Normal'?'<span class="sub"><b>Preferencial</b></span>':''}</td><td><span class="sn">${a.senha||'—'}</span></td><td><b>${a.pc.ns||a.pc.n}</b><span class="sub">${idade(a.pc.d)} anos · ${a.pc.c}${a.pc.op?' · '+a.pc.op:''}</span></td><td class="c-dest">${a.dest}${a.prof?`<span class="sub">${a.prof}</span>`:''}</td><td class="esp">${esp(a)}</td><td>${sPill(a.st)}</td><td>${pr(a)}</td></tr>`;
+ return pre(cab.replace('</div>',protoSelo()+'</div>'),box('Atendimentos de hoje'+legCor(),`<table class="qd"><thead><tr>${['Risco','Senha','Paciente','Destino','Espera','Situação','Próximo passo'].map((x,i)=>`<th ${i==3?'class="c-dest"':''}>${x}</th>`).join('')}</tr></thead><tbody>${l.map(linha).join('')||'<tr><td colspan="7" style="color:var(--ink2)">Ninguém nesta situação agora.</td></tr>'}</tbody></table>`))};
+const _mm=mesaMed;mesaMed=function(a){let s=_mm(a);const x=atraso(a);if(x)s=s.replace('<h4>',`<div class="atrb">⏱ Acima do tempo de ${RC[a.risco][0]}: +${dur(x)}</div><h4>`);return s};
+(()=>{const FX=$('#fx');
+ window.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-frsel]');if(s&&s.value){FR=s.value;rerender()}},true);
+ window.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  if(t.closest('[data-proto]')){e.preventDefault();e.stopImmediatePropagation();return fichaProto()}
+  if(t.closest('[data-sproto]')){e.preventDefault();e.stopImmediatePropagation();const lim=RC.map((r,i)=>{const v=$('#pl'+i).value.replace(/\D/g,'');return v===''?'':Number(v)});const cf=$('#pcf').checked;
+   if(cf&&lim.some(v=>v===''))return aviso('Para ligar os alertas, informe o tempo de todas as cores.',1);
+   Object.assign(PROTO,{nome:$('#pnm').value.trim()||'Protocolo da instituição',lim,conf:cf,quem:cf?PF[pf][1]:'',em:cf?new Date().toLocaleDateString('pt-BR'):''});try{localStorage.setItem('gr_proto_v1',JSON.stringify(PROTO))}catch(x){}
+   fecha();aviso(cf?'Tempos confirmados. Os alertas de espera estão ligados.':'Tempos guardados. Os alertas continuam desligados até a confirmação.');return rerender()}
+  if(t.closest('[data-mais]')){e.preventDefault();e.stopImmediatePropagation();const f=$('#fxf');f.classList.toggle('ab');t.closest('[data-mais]').textContent=f.classList.contains('ab')?'Menos ações':'Mais ações';return}
+ },true);
+ /* depois de abrir qualquer ficha: rodapé com "Mais ações" no celular e seção do paciente recolhida quando a faixa já identifica */
+ const _f=ficha;ficha=function(...x){const r=_f.apply(this,x);const f=$('#fxf');f.classList.remove('mts','ab');f.querySelector('[data-mais]')?.remove();
+  const sec=[...f.querySelectorAll('button')].filter(b=>!b.matches('[data-fp]')&&b.matches('.s'));if(sec.length>=3){f.classList.add('mts');f.insertAdjacentHTML('afterbegin','<button class="btn s" data-mais>Mais ações</button>')}return r};
+ const recolhe=()=>{if(!FX.classList.contains('on')||!$('#fxc > .faixa'))return;document.querySelectorAll('#fxc details.sec').forEach(d=>{const h3=d.querySelector('summary h3');if(h3&&h3.textContent.trim()=='Paciente'){d.open=false;h3.lastChild.textContent='Cadastro completo do paciente'}})};
+ ['fichaMed','fichaTri','fichaAt'].forEach(n=>{const o=window[n];window[n]=function(...x){const r=o.apply(this,x);recolhe();return r}});
+ const _p2=window.passo2;window.passo2=function(...x){const r=_p2.apply(this,x);const fx=$('#fxc > .faixa'),pc=$('#fxc > .pac');if(fx&&pc){const bs=[...pc.querySelectorAll('button')];if(bs.length){const w=document.createElement('span');w.style.cssText='margin-left:auto;display:flex;gap:.4rem';bs.forEach(b=>w.appendChild(b));fx.appendChild(w)}pc.remove()}return r};
+ const _fp=window.faixaPac;window.faixaPac=(p,a)=>{let s=_fp(p,a);if(!s||!a)return s;const cv=`<span class="fd cv">${p.c||''}${p.op?' · '+p.op:''}</span>${a.cheg!=null?`<span class="fd">Chegou <b>${hm(a.cheg)}</b>${FIM.includes(a.st)?'':' · há '+dur(dif(a.cheg))}</span>`:''}`;const x=atraso(a);return s.replace('</div>',cv+(x?`<span class="atr">+${dur(x)} do limite</span>`:'')+'</div>')};
+})();
+/* Configurações da Administração: protocolo de espera */
+V._adm1=V['administracao:1'];if(typeof V._adm1=='function')V['administracao:1']=()=>box('Tempos de espera por classificação de risco',`<div class="li"><div><b>${PROTO.conf?PROTO.nome+': confirmado':'Ainda não confirmado'}</b><small>${PROTO.conf?`Por ${PROTO.quem} em ${PROTO.em}. `:''}${RC.map((r,i)=>r[0]+' '+(PROTO.lim[i]===''?'—':PROTO.lim[i]+' min')).join(' · ')}</small></div><div class="f"><button class="btn s" data-proto="1">${PROTO.conf?'Revisar':'Configurar e confirmar'}</button></div></div>`)+V._adm1();
 </script>
 </body>
 </html>
