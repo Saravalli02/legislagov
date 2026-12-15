@@ -711,6 +711,55 @@ tr.rc>td:first-child{box-shadow:none}
 .haud{font-size:var(--fs-1);color:var(--ink2);margin:.2rem 0 .8rem}.haud::before{content:"🔒 "}
 @media (max-width:900px){.hres{grid-template-columns:1fr auto}.hres .c3,.hres .c4,.hres .c5{display:none}.hsum{grid-template-columns:repeat(2,1fr)}.hvb{grid-template-columns:1fr}.hv>summary{grid-template-columns:1fr}.hv>summary .tg{justify-content:flex-start}}
 body.imprimindo .hv{break-inside:avoid}
+
+/* ---------- fase 9: ajustes da diretoria ---------- */
+#pf{max-width:16rem}
+.ajx{display:grid;grid-template-columns:minmax(14rem,17rem) 1fr;gap:.8rem;flex:1;min-height:0}
+.ajl{display:flex;flex-direction:column;gap:.35rem;overflow:auto;min-height:0}
+.ajl button{display:flex;align-items:center;gap:.6rem;text-align:left;padding:.6rem .7rem;border:1px solid var(--ln);border-radius:var(--r-md);background:var(--sf);color:var(--ink);min-height:3.2rem}
+.ajl button:hover{border-color:var(--btn)}
+.ajl button.on{border-color:var(--btn);box-shadow:inset 3px 0 0 var(--btn);background:color-mix(in srgb,var(--btn) 7%,var(--sf))}
+.ajl button .swi{flex:none}
+.ajl b{display:block;font-size:var(--fs-2)}
+.ajl small{display:block;font-size:var(--fs-1);color:var(--ink2)}
+.ajl small.off{color:var(--alerta);font-weight:700}
+.ajp{overflow:auto;min-height:0}
+.ajh{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.8rem;border-bottom:1px solid var(--ln)}
+.ajh h2{font:700 var(--fs-4) var(--fd);margin:0}
+.ajh p{margin:.1rem 0 0;color:var(--ink2);font-size:var(--fs-1)}
+.ajh .dir{margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap}
+.ajs{padding:.3rem .8rem .2rem;font:700 var(--fs-1) var(--fb);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin-top:.5rem}
+.ajrow{display:grid;grid-template-columns:minmax(10rem,1.3fr) 7.5rem minmax(10rem,2fr) auto;gap:.6rem;align-items:center;padding:.55rem .8rem;border-bottom:1px solid var(--ln);font-size:var(--fs-2)}
+.ajrow.cab2{font:700 var(--fs-1) var(--fb);color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;padding-top:.4rem;padding-bottom:.4rem;background:var(--sf2)}
+.ajrow .nm{display:flex;align-items:center;gap:.5rem;font-weight:600}
+.ajrow .nm small{display:block;font-weight:400;color:var(--ink2);font-size:var(--fs-1)}
+.ajrow .qm{display:flex;flex-wrap:wrap;gap:.25rem}
+.ajrow .qm span{font-size:var(--fs-1);padding:.1rem .45rem;border-radius:var(--r-pill);background:var(--sf2);border:1px solid var(--ln);color:var(--ink)}
+.ajrow .qm em{font-style:normal;font-size:var(--fs-1);color:var(--alerta);font-weight:700}
+.ajrow.desl .nm{color:var(--ink2)}
+.ajon{display:inline-flex;align-items:center;gap:.3rem;font-size:var(--fs-1);font-weight:700;padding:.15rem .55rem;border-radius:var(--r-pill);white-space:nowrap}
+.ajon::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor}
+.ajon.sim{color:var(--ok);background:var(--ok2)}
+.ajon.nao{color:var(--alerta);background:color-mix(in srgb,var(--alerta) 12%,transparent)}
+.ajvz{padding:.7rem .8rem;color:var(--ink2);font-size:var(--fs-1)}
+.ajmd{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.6rem;padding:.7rem .8rem}
+.ajmd div{border:1px solid var(--ln);border-radius:var(--r-md);padding:.6rem .7rem;background:var(--sf2)}
+.ajmd small{display:block;color:var(--ink2);font-size:var(--fs-1)}
+.ajmd b{font-size:var(--fs-2)}
+.ajf h3{font:600 var(--fs-3) var(--fd);margin:.2rem 0 .5rem;padding-bottom:.35rem;border-bottom:1px solid var(--ln)}
+.ajf h3:not(:first-child){margin-top:1.1rem}
+.ajf .ajq{margin:.1rem 0 .35rem;font-size:var(--fs-2);color:var(--ink)}
+.ajf .ajq i{color:#dc2626;font-style:normal}
+.ajf label.ajo{display:flex;align-items:flex-start;gap:.55rem;padding:.4rem .2rem;font-size:var(--fs-2);color:var(--ink);cursor:pointer;min-height:2.2rem}
+.ajf label.ajo input{width:1.15rem;height:1.15rem;margin:.1rem 0 0;flex:none;accent-color:var(--btn)}
+.ajf label.ajo small{display:block;color:var(--ink2);font-size:var(--fs-1)}
+.ajf .ajd{font-size:var(--fs-1);color:var(--ink2);margin:.3rem 0 0;padding:.5rem .65rem;border-radius:var(--r-sm);background:var(--sf2);border:1px solid var(--ln)}
+.ajf .ajd.al{background:color-mix(in srgb,var(--alerta) 10%,var(--sf));border-color:color-mix(in srgb,var(--alerta) 40%,var(--ln));color:var(--ink)}
+.ajf .ferr2{color:#b91c1c;font-weight:700;font-size:var(--fs-1);margin:.4rem 0 0}
+.ajf select{display:block;width:100%;height:2.5rem;border:1px solid var(--campo-borda);border-radius:var(--r-sm);background:var(--sf);color:var(--ink);padding:0 .6rem;font-size:var(--fs-2)}
+.lajm{font-size:var(--fs-1);margin:.2rem 0 .7rem;padding:.5rem .65rem;border-radius:var(--r-sm);background:#eef4ff;color:#1e3a8a;border:1px solid #c7d7fe}
+.lajm.al{background:#fff7ed;color:#7c2d12;border-color:#fed7aa}
+@media (max-width:900px){.ajx{grid-template-columns:1fr}.ajl{flex-direction:row;overflow-x:auto}.ajl button{min-width:12rem}.ajrow{grid-template-columns:1fr auto}.ajrow>:nth-child(2),.ajrow>:nth-child(3){grid-column:1/-1}.ajrow.cab2{display:none}}
 </style>
 </head>
 <body>
@@ -816,8 +865,8 @@ const M=[
 {id:'administracao',n:'Administração',g:'ge',i:'adm',e:1,b:['3 unidades'],k:[['Unidades',3],['Setores',28],['Usuários',214],['Contratos',17]],t:['Instituições','Configurações','Documentos'],a:'Nova unidade',f:['Instituições, unidades e setores','Módulos ligados conforme o contrato','Identidade visual da instituição','Planos e licenças','Chamados de suporte','Ambiente de demonstração','Exportação dos dados no fim do contrato']},
 {id:'seguranca',n:'Segurança e acessos',g:'ge',i:'seg',e:1,b:['38 sessões'],k:[['Usuários ativos',214],['Sessões agora',38,'sau'],['Eventos hoje',1204],['Licenças',250]],t:['Pessoas e módulos','Auditoria','Backups','Integrações'],a:'Novo perfil',f:['Permissão por módulo, ação, unidade e setor','Tudo negado até liberar, conferido no servidor','Verificação em duas etapas','Auditoria de leitura e alteração','Aparelhos e sessões','Backup automático com teste de restauração','Acesso de suporte temporário, justificado e registrado','LGPD desde o cadastro']}];
 const PF={adm:['Administradora','Helena Prado',{at:null,as:null,su:null,fi:null,ap:null,ge:null},[]],rec:['Recepcionista','Bruna Teles',{at:['recepcao','agendamento']},[]],med:['Médico','Dr. Caio Mendes',{as:['prontuario','internacao','centro-cirurgico','exames'],at:['agendamento','pronto-socorro']},[]],enf:['Enfermeira','Enf. Lívia Rocha',{as:['enfermagem','internacao','prontuario'],at:['pronto-socorro'],ap:['hotelaria']},['ap']],far:['Farmacêutico','Otávio Reis',{su:['farmacia','almoxarifado']},[]],fin:['Financeiro','Sandra Vilar',{fi:['financeiro','convenios','sus'],su:['compras']},['su']],ctb:['Contador','Marcos Antunes',{fi:['contabilidade','custos']},[]],prv:['Provedor','Sr. Álvaro Pinho',{ge:['gestao'],fi:null,ap:['qualidade']},['fi','ap']]};
-let pf='adm',app='at',cur='inicio',tab=0;
-const ac=()=>PF[pf][2],pode=id=>{const m=M.find(x=>x.id==id);if(!m)return false;if(m.g=='*'&&externo())return false;const a=m.g=='*'?app:m.g;return a in ac()&&(m.g=='*'||!ac()[a]||ac()[a].includes(id))},vis=()=>M.filter(m=>m.g==app&&pode(m.id)).concat(M.filter(m=>m.g=='*'&&pode(m.id))),ro=()=>PF[pf][3].includes(app),GA=()=>G.find(g=>g[0]==app);
+let pf='prv',app='at',cur='inicio',tab=0;
+const ac=()=>ajAc(PF[pf][2]),pode0=id=>{const m=M.find(x=>x.id==id);if(!m)return false;if(m.g=='*'&&externo())return false;const a=m.g=='*'?app:m.g;return a in ac()&&(m.g=='*'||!ac()[a]||ac()[a].includes(id))},pode=id=>ajPode(id,pode0(id)),vis=()=>M.filter(m=>m.g==app&&pode(m.id)).concat(M.filter(m=>m.g=='*'&&pode(m.id))),ro=()=>PF[pf][3].includes(app),GA=()=>G.find(g=>g[0]==app);
 const tb=(c,r)=>`<table><thead><tr>${c.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(l=>`<tr>${l.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 const box=(t,h,x='')=>`<section class="box" ${x}>${t?`<h2>${t}</h2>`:''}<div class="rol">${h}</div></section>`;
 const kan=cs=>`<div class="kan">${cs.map(([t,c,cards])=>`<div class="col" style="border-top-color:var(--${c})"><h3>${t}<span class="chip">${cards.length}</span></h3><div class="rol">${cards.map(k=>`<button class="card" data-pn="${k[0]}"><b>${k[0]}</b><small>${k[1]}</small>${k[2]?P(k[2],k[3]||''):''}</button>`).join('')}</div></div>`).join('')}</div>`;
@@ -1227,9 +1276,9 @@ const PX='Paciente (nome, prontuário ou leito)',FM={
 /* ---------- montagem ---------- */
 function menu(){const v=vis(),g=GA(),ok=G.filter(x=>x[0] in ac()),it=m=>`<button class="it ${cur==m.id?'on':''}" data-go="${m.id}" title="${m.n}">${ic(m.i)}<span>${m.n}</span>${bdg(m.id)}</button>`;
  $('#lk').textContent=URL+g[2];const n=PF[pf][1].replace(/^(Dr\.|Enf\.|Sr\.) /,'').split(' ');$('#uci').textContent=(n[0][0]+(n[1]||' ')[0]).trim();$('#ucn').textContent=PF[pf][1];$('#ucc').textContent=PF[pf][0];
- $('#sw').innerHTML=`<button class="swb" id="swb" aria-haspopup="true" aria-expanded="false"><span class="swi">${ic(g[3])}</span><span class="swt"><small>Módulo</small><b>${g[1]}</b></span>${ic('chev')}</button><div class="swm" id="swm" role="menu">`+[...ok,...G.filter(x=>!ok.includes(x))].map(x=>{const bl=!(x[0] in ac());return `<button role="menuitemradio" class="${bl?'bl':''}" aria-checked="${x[0]==app}" ${bl?'aria-disabled="true"':`data-go="m-${x[2]}"`}><span class="swi">${ic(bl?'cad':x[3])}</span><span class="swt"><b>${x[1]}</b><small>${bl?'Sem permissão para este usuário':x[4]}</small></span></button>`}).join('')+`<button class="td" data-esc="1"><span class="swi">${ic('grade')}</span><span class="swt"><b>Ver todos os módulos</b><small>Tela de escolha do módulo</small></span></button></div>`;
+ $('#sw').innerHTML=`<button class="swb" id="swb" aria-haspopup="true" aria-expanded="false"><span class="swi">${ic(g[3])}</span><span class="swt"><small>Módulo</small><b>${g[1]}</b></span>${ic('chev')}</button><div class="swm" id="swm" role="menu">`+[...ok,...G.filter(x=>!ok.includes(x)&&ajModOn(x[0]))].map(x=>{const bl=!(x[0] in ac());return `<button role="menuitemradio" class="${bl?'bl':''}" aria-checked="${x[0]==app}" ${bl?'aria-disabled="true"':`data-go="m-${x[2]}"`}><span class="swi">${ic(bl?'cad':x[3])}</span><span class="swt"><b>${x[1]}</b><small>${bl?'Sem permissão para este usuário':x[4]}</small></span></button>`}).join('')+`<button class="td" data-esc="1"><span class="swi">${ic('grade')}</span><span class="swt"><b>Ver todos os módulos</b><small>Tela de escolha do módulo</small></span></button></div>`;
  $('#nav').innerHTML=(app=='at'&&pode('recepcao')&&!ro()?`<button class="it nv" data-novoat="1">${ic('mais')}<span>Novo atendimento</span></button>`:'')+`<button class="it ${cur=='inicio'?'on':''}" data-go="inicio">${ic('home')}<span>Início</span></button>`+NG[app].map(([t,ids])=>{const l=ids.map(i=>v.find(m=>m.id==i)).filter(Boolean);return l.length?`<div class="grp">${t}</div>`+l.map(it).join(''):''}).join('')+`<div class="grp">Equipe</div>`+v.filter(m=>m.g=='*'&&m.id!='portal-func').map(it).join('')+`<div class="grp">Minha conta</div>`+v.filter(m=>m.id=='portal-func').map(it).join('')+`<button class="it" data-conta="1">${ic('chave')}<span>Trocar Minha Senha</span></button>`}
-function escolha(){const ks=Object.keys(ac());fecha();$('#lg').classList.remove('on');if(ks.length==1){$('#esc').classList.remove('on');return vai('m-'+G.find(g=>g[0]==ks[0])[2])}$('#eti').textContent='Olá, '+PF[pf][1];$('#emsg').textContent='';$('#ecs').innerHTML=G.map(g=>{const tem=g[0] in ac(),so=PF[pf][3].includes(g[0]);return `<button class="ecd ${tem?so?'so':'':'bl'}" ${tem?`data-go="m-${g[2]}"`:`data-neg="${g[1]}"`}><span class="q">${ic(tem?g[3]:'cad')}</span><b>${g[1]}</b><small>${g[4]}</small><u>${tem?so?'● Só consulta':'● Liberado':'Sem permissão'}</u></button>`}).join('');$('#esc').classList.add('on')}
+function escolha(){const ks=Object.keys(ac());fecha();$('#lg').classList.remove('on');if(ks.length==1){$('#esc').classList.remove('on');return vai('m-'+G.find(g=>g[0]==ks[0])[2])}$('#eti').textContent='Olá, '+PF[pf][1];$('#emsg').textContent='';$('#ecs').innerHTML=G.filter(g=>ajModOn(g[0])).map(g=>{const tem=g[0] in ac(),so=PF[pf][3].includes(g[0]);return `<button class="ecd ${tem?so?'so':'':'bl'}" ${tem?`data-go="m-${g[2]}"`:`data-neg="${g[1]}"`}><span class="q">${ic(tem?g[3]:'cad')}</span><b>${g[1]}</b><small>${g[4]}</small><u>${tem?so?'● Só consulta':'● Liberado':'Sem permissão'}</u></button>`}).join('');$('#esc').classList.add('on')}
 const KI={at:[['Atendimentos hoje',86],['Na fila da recepção',7,'warn'],['Esperando no pronto-socorro',9,'warn'],['Agendados para hoje',41]],as:[['Pacientes internados',47,'sau','de 62 leitos'],['Medicações atrasadas',4,'crit'],['Cirurgias hoje',6],['Altas previstas',4,'ok']],su:[['Prescrições para dispensar',23],['Itens abaixo do mínimo',10,'crit'],['Requisições abertas',4],['Compras para aprovar',3,'warn']],fi:[['Contas a pagar hoje',5,'warn'],['Pagamentos barrados',1,'crit'],['Contas SUS com erro',12,'crit'],['Glosas em recurso',3]],ap:[['Plantões hoje',46,'sau'],['Leitos para limpar',3,'warn'],['Chamados abertos',11],['Preventivas atrasadas',2,'crit']],ge:[['Prestações a entregar',2,'warn'],['Documentos a vencer',3,'warn'],['Cadastros esperando aprovação',2,'info'],['Usuários ativos',214]]};
 /* ---------- escopo de expansão (Pessoas e folha, Recursos públicos, Portais, Protocolo, Diretoria) ---------- */
 Object.assign(I,{pon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',tri:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',medi:'<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/>',sala:'<path d="M18 2l4 4M15 5l4 4M10 9l5 5M4 20l4-4M7 13l4 4 7-7-4-4z"/>',ctr:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/>',ppf:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',dp:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3.5 6"/>',eso:'<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8"/><path d="M12 12v8M9 15l3-3 3 3"/>',doc:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',ctt:'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16l2 2 4-4"/>',dir:'<path d="M12 3l2.5 2 3.2-.3.8 3.1 2.6 2-1.4 2.9 1 3-2.9 1.3-1 3-3.1-.6L12 21l-2.5-2-3.1.6-1-3L2.5 15l1-3-1.4-2.9 2.6-2 .8-3.1L8.7 5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',rp:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>'});
@@ -1586,12 +1635,12 @@ function inicio(){const v=vis(),g=GA(),h=new Date().getHours(),ns=NOTI.filter(n=
  <div class="kpis">${(KI[app]||[]).map(k=>`<div class="kpi ${k[2]||''}"><small>${k[0]}</small><b>${vv(k[1])}</b>${k[3]?`<span>${k[3]}</span>`:''}</div>`).join('')}</div>
  <div class="ini2">${box(['at','tr','md','pd'].includes(app)?'Pacientes em cada etapa agora':'Telas do módulo',fl+`<div class="tiles">${v.map(m=>`<button class="tile ${['as','at','tr','md','pd','tp'].includes(app)?'sau':''}" data-go="${m.id}"><span class="q">${ic(m.i)}</span><div style="min-width:0"><b>${m.n}</b><small class="${vv(m.b[1])||''}">${vv(m.b[0])}</small></div></button>`).join('')}</div>`)}${box('Precisa de atenção '+(ns.length?P(ns.length,'warn'):''),ns.length?ns.map(n=>`<button class="li" data-nt="${NOTI.indexOf(n)}"><i class="dot ${n.lido?'info':'crit'}"></i><div><b>${n.txt}</b><small>${(M.find(m=>m.id==n.tela)||{n:''}).n} · ${hm(n.t)}</small></div></button>`).join(''):li('Nada pendente agora','Os avisos dos setores deste módulo aparecem aqui.'))}</div>`}
 function modulo(m){const fk=m.id+(tab?':'+tab:''),fv=V[m.id+(tab?':'+tab:'')],corpo=fv?fv():`<section class="box" style="flex:1"><div class="esc"><span class="chip">Tela a detalhar · entra na etapa ${m.e}</span><h2 style="font:700 var(--fs-4) var(--fd);margin:.6rem 0 .1rem">${m.t[tab]}</h2><p style="margin:0;color:var(--ink2);font-size:var(--fs-1)">Esta aba ainda não foi desenhada. O que o módulo ${m.n} vai fazer, conforme o documento base:</p><ul>${m.f.map(x=>`<li>${x}</li>`).join('')}</ul></div></section>`;
- return `<div class="cab"><span class="qd">${ic(m.i)}</span><h1>${m.n}</h1><span class="chip">Etapa ${m.e}</span>${ro()?'<span class="chip">Só consulta</span>':''}<div class="tabs" role="tablist">${m.t.map((t,i)=>`<button role="tab" aria-selected="${i==tab}" class="${i==tab?'on':''}" data-tab="${i}">${t}</button>`).join('')}</div><div class="dir">${ro()?'':`<button class="btn" data-fm="${fk}">${ic('mais')}${CF[fk]?CF[fk][0]:FM[fk]?FM[fk][0]:m.a}</button>`}</div></div>
+ return `<div class="cab"><span class="qd">${ic(m.i)}</span><h1>${m.n}</h1>${ro()?'<span class="chip">Só consulta</span>':''}<div class="tabs" role="tablist">${m.t.map((t,i)=>`<button role="tab" aria-selected="${i==tab}" class="${i==tab?'on':''}" data-tab="${i}">${t}</button>`).join('')}</div><div class="dir">${ro()?'':`<button class="btn" data-fm="${fk}">${ic('mais')}${CF[fk]?CF[fk][0]:FM[fk]?FM[fk][0]:m.a}</button>`}</div></div>
  <div class="kpis">${m.k.map(k=>`<div class="kpi ${k[2]||''}"><small>${k[0]}</small><b>${(x=>typeof x=='number'?x.toLocaleString('pt-BR'):x)(vv(k[1]))}</b>${k[3]?`<span>${k[3]}</span>`:''}</div>`).join('')}</div>${fv&&!corpo.includes('class="area"')?`<div class="area">${corpo}</div>`:corpo}`}
 function aj(){}
 function desenha(){if(!(app in ac()))app=Object.keys(ac())[0];const m=M.find(x=>x.id==cur&&pode(x.id)&&(x.g==app||x.g=='*'));if(!m)cur='inicio';$('#view').innerHTML=m?modulo(m):inicio();menu();fecha();sino()}
 function vai(id){tab=0;$('#esc').classList.remove('on');if(id.startsWith('m-')){const g=G.find(x=>x[2]==id.slice(2));if(!g)return;if(!(g[0] in ac()))return entrada(g[0],1);app=g[0];cur='inicio'}else if(id=='inicio')cur=id;else{const m=M.find(x=>x.id==id);if(m&&m.g!='*'){if(!(m.g in ac()))return;app=m.g}cur=id}const hs=cur=='inicio'?'m-'+GA()[2]:cur;try{history.replaceState(null,'','#'+hs)}catch(e){location.hash=hs}desenha()}
-let lga='*';function entrada(a,neg){lga=a;const g=G.find(x=>x[0]==a)||['*','','','',''];fecha();$('#esc').classList.remove('on');$('#lgm').textContent=a=='*'?'Entrada geral':'Módulo '+g[1];$('#lgu').textContent=URL+g[2];$('#lgx').hidden=!neg;$('#lgx').innerHTML=neg?`<b>${PF[pf][1]}</b> não tem cadastro liberado para o módulo ${g[1]}. Peça a liberação à administração do hospital.`:'';$('#lge').hidden=false;$('#lgk').hidden=true;document.querySelectorAll('.ltabs button').forEach(x=>x.classList.toggle('on',x.dataset.cad=='0'));document.querySelectorAll('[data-lm]').forEach(b=>b.classList.toggle('on',b.dataset.lm==a));$('#lg').classList.add('on')}
+let lga='*';function entrada(a,neg){lga=a;const g=G.find(x=>x[0]==a)||['*','','','',''];fecha();$('#esc').classList.remove('on');$('#lgm').textContent=a=='*'?'Entrada geral':'Módulo '+g[1];$('#lgu').textContent=URL+g[2];$('#lgx').hidden=!neg;$('#lgx').innerHTML=neg?`<b>${PF[pf][1]}</b> não tem cadastro liberado para o módulo ${g[1]}. Peça a liberação à administração do hospital.`:'';$('#lge').hidden=false;$('#lgk').hidden=true;document.querySelectorAll('.ltabs button').forEach(x=>x.classList.toggle('on',x.dataset.cad=='0'));document.querySelectorAll('[data-lm]').forEach(b=>b.classList.toggle('on',b.dataset.lm==a));$('#lg').classList.add('on');ajEntrada(a)}
 function painel(t,h){$('#pnt').textContent=t;$('#pnc').innerHTML=h;$('#pn').classList.add('on');$('#vu').classList.add('on')}
 function fecha(){$('#fx')&&$('#fx').classList.remove('on');$('#pn').classList.remove('on');$('#vu').classList.remove('on');$('#side').classList.remove('on')}
 const form=t=>`<div class="av2">Já existe um cadastro parecido: <b>Marta L. Queiroz</b>, nascida em 1959. Confira antes de criar outro.</div><label class="cp" for="f1">Paciente<input id="f1" value="Marta Lima Queiros"></label><label class="cp" for="f2">CPF ou Cartão SUS (CNS)<input id="f2" placeholder="Somente números"></label><label class="cp" for="f3">Nome social<input id="f3"></label><label class="cp" for="f4">Atendimento por<select id="f4"><option>SUS</option><option>Convênio</option><option>Particular</option></select></label><label class="cp" for="f5">Setor de destino<select id="f5"><option>Clínica médica</option><option>Pronto-socorro</option><option>Ortopedia</option><option>Exames</option></select></label><button class="btn" data-fp="1">Salvar (modelo)</button> <button class="btn s" data-fp="1">Cancelar</button>`;
@@ -1627,7 +1676,7 @@ const A_=k=>ATS.find(x=>x.id==+String(k).split(':')[0]),I_=k=>+String(k).split('
  if(d.chp){CHP=d.chp;CHD='';return rerender()}
  if(d.rap){const x=$('#chtx');x.value=d.rap;CHD=d.rap;x.focus();return}
  if(d.chenv)return enviarChat();
- if(d.trok){if(!$('#trck').checked)return aviso('Marque "Li e aceito" para continuar.',1);TOK[pf]=TERMOS_V;try{localStorage.setItem('grc-termos',JSON.stringify(TOK))}catch(e){}fecha();aviso('Aceite registrado em '+new Date().toLocaleDateString('pt-BR')+' às '+hora()+' · versão '+TERMOS_V+'. No sistema real fica gravado com o IP.');const f=TERMOS_SEG;TERMOS_SEG=null;if(f)f();return}
+ if(d.trok){if(!$('#trck').checked)return aviso('Marque "Li e aceito" para continuar.',1);TOK[pf]=TERMOS_V;try{localStorage.setItem('grc-termos',JSON.stringify(TOK))}catch(e){}fecha();aviso('Aceite registrado em '+new Date().toLocaleDateString('pt-BR')+' às '+hora()+' · versão '+TERMOS_V+'. No sistema real fica gravado com o IP.');const f=TERMOS_SEG;TERMOS_SEG=null;if(f)setTimeout(f,0);return}
  if(d.trno){fecha();TERMOS_SEG=null;return aviso('Sem aceitar os termos não é possível entrar no sistema.',1)}
  if(d.sviag){const v=vobj(),pa=v['Paciente (nome ou prontuário)'],de=v['Destino'],dt=v['Dia (dd/mm)'],hr=v['Saída'],vc=(v['Veículo']||'').split(' · ')[0],mt=v['Motorista'],m=MOTS.find(x=>x[0]==mt);
   if(!pa||!de||!dt||!hr)return aviso('Preencha paciente, destino, dia e horário de saída.',1);
@@ -1685,7 +1734,7 @@ const A_=k=>ATS.find(x=>x.id==+String(k).split(':')[0]),I_=k=>+String(k).split('
 $('#k4').innerHTML=ROLS.map(r=>`<button type="button" data-rol="${r[0]}">${r[1]}</button>`).join('');
 $('#pf').innerHTML=Object.entries(PF).map(([k,v])=>`<option value="${k}">${v[1]} · ${v[0]}</option>`).join('');
 $('#lms').innerHTML='<button data-lm="*">'+ic('grade')+'Entrada geral</button>'+G.map(g=>`<button data-lm="${g[0]}">${ic(g[3])}${g[1]}</button>`).join('');
-$('#pf').onchange=e=>{pf=e.target.value;tab=0;desenha();if($('#esc').classList.contains('on'))escolha()};
+$('#pf').value=pf;$('#pf').onchange=e=>{pf=e.target.value;tab=0;desenha();if($('#esc').classList.contains('on'))escolha()};
 document.addEventListener('input',e=>{if(e.target.id=='nb')buscaP(e.target.value);if(e.target.dataset.f=='Nome completo'&&$('#dup')){const v=sem(e.target.value),h=v.length>3&&PAC.find(p=>sem(p.n).split(' ')[0]==v.split(' ')[0]);$('#dup').hidden=!h;if(h)$('#dup').innerHTML='Já existe um cadastro parecido: <b>'+h.n+'</b>, nascimento '+h.d+', prontuário '+h.p+'. Confira antes de criar outro.'}});
 $('#bq').oninput=e=>{const q=e.target.value.trim().toLowerCase(),a=$('#ach'),n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();if(!q){a.style.display='none';return}
  const r=vis().filter(m=>n(m.n+' '+m.t.join(' ')).includes(n(q))).slice(0,6);a.innerHTML=r.length?r.map(m=>`<button data-go="${m.id}">${ic(m.i)}<span>${m.n}<small style="display:block;color:var(--ink2);font-size:var(--fs-1)">${m.t.join(' · ')}</small></span></button>`).join(''):'<div style="padding:.5rem .6rem;font-size:var(--fs-1);color:var(--ink2)">Nada encontrado neste módulo para o seu cadastro.</div>';a.style.display='block'};
@@ -1963,6 +2012,117 @@ window.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  const hf=t.closest('[data-hfil]');if(hf){e.preventDefault();e.stopImmediatePropagation();HFIL=hf.dataset.hfil;return rerender()}
  if(t.closest('[data-himp]')){e.preventDefault();e.stopImmediatePropagation();return hImprimir()}},true);
 window.addEventListener('input',e=>{if(e.target.id=='hbq'){HBQ=e.target.value;const pos=e.target.selectionStart;rerender();const n=$('#hbq');if(n){n.focus();n.setSelectionRange(pos,pos)}}});
+
+/* ---------- fase 9: demonstração enxuta + Ajustes da Diretoria ---------- */
+var AJ;
+var DEMO=['prv','rec','enf','med'];
+/* Diretor da demonstração: entra em todos os módulos */
+PF.prv[0]='Diretor';PF.prv[2]=Object.assign({},PF.adm[2]);PF.prv[3]=[];
+$('#pf').innerHTML=DEMO.map(k=>`<option value="${k}">${PF[k][1]} · ${PF[k][0]}</option>`).join('');$('#pf').value=pf;
+/* atendimentos de exemplo reduzidos para a apresentação */
+{const fica=['013101','004906','010812','002404','012004','011902','002911','012873','013040'];
+ for(let i=ATS.length-1;i>=0;i--)if(!fica.includes(ATS[i].pc.p))ATS.splice(i,1);
+ const nomes=ATS.map(a=>a.pc.n);
+ for(let i=NOTI.length-1;i>=0;i--){const n=NOTI[i].txt;if(/Renato P\. Sales/.test(n))NOTI.splice(i,1)}
+ for(let i=CHAM.length-1;i>=0;i--)if(!nomes.includes(CHAM[i][1]))CHAM.splice(i,1)}
+I.ajs='<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>';
+
+const AJK='grc-ajustes';
+function ajNovo(){return {menus:{},mods:{},extras:{},log:[]}}
+AJ=ajNovo();try{const x=JSON.parse(localStorage.getItem(AJK)||'null');if(x&&x.menus)AJ=Object.assign(ajNovo(),x)}catch(e){}
+function ajGrava(){try{localStorage.setItem(AJK,JSON.stringify(AJ))}catch(e){}}
+function ajModOn(g){return !AJ||g=='ge'||!AJ.mods[g]||AJ.mods[g].on!==false}
+function ajAc(o){if(!AJ)return o;const r={};for(const k in o)if(ajModOn(k))r[k]=o[k];return r}
+function ajPode(id,base){if(!AJ||id=='ajustes'||pf=='adm')return base;const m=M.find(x=>x.id==id);if(!m)return false;
+ if(m.g!='*'&&!ajModOn(m.g))return false;if(m.alias&&!ajModOn(M.find(x=>x.id==m.alias).g))return false;
+ const c=AJ.menus[id];if(c&&c.on===false)return false;
+ if(m.alias)return !!(c&&c.pfs&&c.pfs.includes(pf)&&m.g in ac());
+ if(c&&c.pfs)return c.pfs.includes(pf)&&(m.g=='*'||m.g in ac());return base}
+/* quem tem o módulo no cadastro e quem usa o menu sem ajuste */
+const ajTem=(k,g)=>g in PF[k][2];
+const ajPerfis=g=>Object.keys(PF).filter(k=>k!='adm'&&ajTem(k,g)&&!PF[k][0].startsWith('Prefeitura')).sort((a,b)=>(DEMO.includes(b)-DEMO.includes(a))||(DEMO.indexOf(a)-DEMO.indexOf(b)));
+function ajBase(k,m){const a=PF[k][2];return m.g in a&&(!a[m.g]||a[m.g].includes(m.id))}
+function ajQuem(id){const m=M.find(x=>x.id==id),c=AJ.menus[id];if(c&&c.pfs)return c.pfs.filter(k=>PF[k]);if(m.alias)return [];return ajPerfis(m.g).filter(k=>ajBase(k,m))}
+const ajOn=id=>!(AJ.menus[id]&&AJ.menus[id].on===false);
+const ajNome=k=>PF[k][0];
+const ajAuthTx={senha:'Usuário e senha',cpf:'Só usuário ou CPF, sem senha',codigo:'Senha e código por e-mail'};
+const ajAuth=g=>(AJ.mods[g]&&AJ.mods[g].auth)||'senha';
+function ajReg(txt){AJ.log.unshift({quem:PF[pf][1],cargo:PF[pf][0],t:new Date().toLocaleDateString('pt-BR')+' '+hm(NOW()),txt});AJ.log=AJ.log.slice(0,200);ajGrava()}
+
+/* menus de outro módulo liberados num módulo (atalho) */
+function ajAlias(g,orig){const aid='ax-'+g+'-'+orig;if(M.find(x=>x.id==aid))return aid;const o=M.find(x=>x.id==orig);if(!o)return null;
+ M.push(Object.assign({},o,{id:aid,g,alias:orig}));
+ for(const T of [V,CF,FM])for(const k of Object.keys(T))if(k==orig||k.startsWith(orig+':'))T[aid+k.slice(orig.length)]=T[k];
+ return aid}
+function ajNav(){for(const g in NG){NG[g]=NG[g].filter(x=>x[0]!='Liberados pela Diretoria')}
+ for(const g in AJ.extras){const l=(AJ.extras[g]||[]).map(o=>ajAlias(g,o)).filter(Boolean);if(l.length&&NG[g])NG[g].push(['Liberados pela Diretoria',l])}}
+function ajLogin(){document.querySelectorAll('[data-lm]').forEach(b=>{b.hidden=!ajModOn(b.dataset.lm)})}
+function ajEntrada(a){let n=$('#lajm');if(!n){n=document.createElement('div');n.id='lajm';n.setAttribute('role','note');$('#lgx').after(n)}
+ const md=a=='*'?'senha':ajAuth(a),ls=$('#ls').closest('label');ls.hidden=md=='cpf';
+ n.hidden=md=='senha';n.className='lajm'+(md=='cpf'?' al':'');
+ n.textContent=md=='cpf'?'Neste módulo a Diretoria liberou a entrada só com o usuário ou CPF, sem senha. Use apenas nos computadores fixos do hospital.':md=='codigo'?'Neste módulo, depois da senha, é pedido um código de 6 números enviado por e-mail.':''}
+
+/* tela Ajustes */
+let AJSEL='at';
+M.push({id:'ajustes',n:'Ajustes dos módulos',g:'ge',i:'ajs',e:1,b:['Menus e acessos'],k:[['Módulos ativos',()=>G.filter(g=>ajModOn(g[0])).length+' de '+G.length],['Menus desativados',()=>Object.keys(AJ.menus).filter(id=>AJ.menus[id].on===false&&M.find(m=>m.id==id)).length],['Menus liberados a mais',()=>Object.values(AJ.extras).reduce((s,l)=>s+l.length,0)],['Alterações registradas',()=>AJ.log.length]],t:['Módulos e menus','Histórico de ajustes'],a:'Adicionar menu',f:['Ligar e desligar menus','Quem usa cada menu','Modo de entrada de cada módulo']});
+NG.ge.forEach(s=>{if(s[0]=='Sistema')s[1].unshift('ajustes')});
+const ajMenus=g=>{const ids=[];(NG[g]||[]).forEach(([t,l])=>{if(t!='Liberados pela Diretoria')l.forEach(i=>{if(!ids.includes(i)&&i!='ajustes'&&M.find(m=>m.id==i&&m.g==g))ids.push(i)})});return ids};
+function ajLinha(id){const m=M.find(x=>x.id==id),on=ajOn(id),q=ajQuem(id),o=m.alias&&M.find(x=>x.id==m.alias),og=o&&G.find(g=>g[0]==o.g);
+ return `<div class="ajrow ${on?'':'desl'}"><div class="nm">${ic(m.i)}<div>${m.n}${og?`<small>do módulo ${og[1]}</small>`:''}</div></div><div>${on?'<span class="ajon sim">Ativo</span>':'<span class="ajon nao">Desativado</span>'}</div><div class="qm">${!on?'<em>Ninguém vê este menu</em>':q.length?q.map(k=>`<span>${ajNome(k)}</span>`).join(''):'<em>Ninguém marcado</em>'}</div><div style="display:flex;gap:.35rem"><button class="btn s" data-ajm="${id}" aria-label="Ajustar ${m.n}">Ajustar</button>${m.alias?`<button class="btn s" data-ajrm="${id}" aria-label="Tirar ${m.n} deste módulo">Tirar</button>`:''}</div></div>`}
+V.ajustes=()=>{if(!G.find(g=>g[0]==AJSEL))AJSEL=G[0][0];const g=G.find(x=>x[0]==AJSEL),on=ajModOn(g[0]),ids=ajMenus(g[0]),ex=(AJ.extras[g[0]]||[]).map(o=>'ax-'+g[0]+'-'+o).filter(i=>M.find(m=>m.id==i)),pfs=ajPerfis(g[0]);
+ return `<div class="ajx"><nav class="ajl" aria-label="Módulos">${G.map(x=>{const o=ajModOn(x[0]),n=ajMenus(x[0]).filter(ajOn).length;return `<button data-ajg="${x[0]}" class="${x[0]==AJSEL?'on':''}" aria-current="${x[0]==AJSEL}"><span class="swi">${ic(x[3])}</span><span><b>${x[1]}</b><small class="${o?'':'off'}">${o?n+(n==1?' menu ativo':' menus ativos')+(ajAuth(x[0])=='senha'?'':' · '+(ajAuth(x[0])=='cpf'?'sem senha':'com código')):'Módulo desativado'}</small></span></button>`}).join('')}</nav>
+ <section class="box ajp"><div class="ajh"><span class="qd">${ic(g[3])}</span><div><h2>${g[1]}</h2><p>${g[4]}</p></div><div class="dir"><button class="btn s" data-ajmod="${g[0]}">Ajustar módulo</button><button class="btn" data-ajadd="${g[0]}">${ic('mais')}Adicionar menu</button></div></div>
+ <div class="ajmd"><div><small>Disponibilidade</small><b>${on?'<span class="ajon sim">Módulo ativo</span>':'<span class="ajon nao">Módulo desativado</span>'}</b></div><div><small>Entrada no módulo</small><b>${ajAuthTx[ajAuth(g[0])]}</b></div><div><small>Quem tem este módulo</small><b>${pfs.map(ajNome).join(', ')||'Ninguém'}</b></div></div>
+ <div class="ajs">Menus do módulo</div><div class="ajrow cab2"><div>Menu</div><div>Situação</div><div>Quem usa</div><div></div></div>${ids.map(ajLinha).join('')||'<p class="ajvz">Este módulo não tem menus próprios.</p>'}
+ <div class="ajs">Menus de outros módulos liberados aqui</div>${ex.length?ex.map(ajLinha).join(''):`<p class="ajvz">Nenhum. Use <b>Adicionar menu</b> para mostrar aqui um menu de outro módulo, por exemplo o Histórico do paciente na Recepção.</p>`}
+ <div class="nt">Vale na hora para todos os usuários. Desativar um menu só o esconde: os registros feitos nele continuam guardados. No sistema definitivo, o servidor confere cada permissão; aqui no modelo os ajustes ficam guardados neste navegador.</div></section></div>`};
+V['ajustes:1']=()=>`<section class="box" style="flex:1"><h2>Histórico de ajustes</h2><div class="ajrow cab2" style="grid-template-columns:9rem 1fr 2.2fr"><div>Quando</div><div>Quem</div><div>O que mudou</div></div><div class="rol">${AJ.log.map(l=>`<div class="ajrow" style="grid-template-columns:9rem 1fr 2.2fr"><div>${l.t}</div><div>${l.quem}<small style="display:block;color:var(--ink2);font-size:var(--fs-1)">${l.cargo}</small></div><div>${l.txt}</div></div>`).join('')||'<p class="ajvz">Nenhum ajuste feito ainda.</p>'}</div><div class="nt">Cada mudança fica registrada com quem fez, data e hora. <button class="btn s" data-ajrst="1" style="margin-left:.5rem">Voltar tudo ao padrão</button></div></section>`;
+CF.ajustes=['Adicionar menu',()=>ajAddFicha(AJSEL)];CF['ajustes:1']=['Voltar ao padrão',()=>ajRstFicha()];
+
+const ajRadio=(nm,v,l,cur,sm)=>`<label class="ajo"><input type="radio" name="${nm}" value="${v}" ${cur==v?'checked':''}><span>${l}${sm?`<small>${sm}</small>`:''}</span></label>`;
+const ajPfsBox=(g,marc)=>ajPerfis(g).map(k=>`<label class="ajo"><input type="checkbox" data-ajpf="${k}" ${marc.includes(k)?'checked':''}><span>${PF[k][0]}<small>${PF[k][1]}</small></span></label>`).join('');
+function ajMenuFicha(id){const m=M.find(x=>x.id==id),g=G.find(x=>x[0]==m.g),o=m.alias&&M.find(x=>x.id==m.alias);
+ ficha(m.n+' · '+g[1],`<div class="ajf"><h3>Disponibilidade</h3><p class="ajq">Ativo: <i>*</i></p>${ajRadio('ajon','1','Sim',ajOn(id)?'1':'0')}${ajRadio('ajon','0','Não',ajOn(id)?'1':'0')}<p class="ajd">Com <b>Não</b>, o menu some na hora para todos neste módulo. Nada do que foi registrado nele é apagado.</p>
+ <h3>Modos de acesso</h3><p class="ajq">Quem usa este menu: <i>*</i></p>${ajPfsBox(m.g,ajQuem(id))||'<p class="ajd">Ninguém tem o módulo '+g[1]+' no cadastro.</p>'}
+ ${o?`<p class="ajd">Atalho liberado pela Diretoria. O menu original fica no módulo ${G.find(x=>x[0]==o.g)[1]}.</p>`:`<p class="ajd">Aparecem aqui as funções que têm o módulo ${g[1]} no cadastro. Para dar este menu a outra função, entre no módulo dela e use <b>Adicionar menu</b>.</p>`}<p class="ferr2" id="ajer" hidden></p></div>`,
+ `<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-ajsv="${id}">Salvar</button>`,'md')}
+function ajModFicha(gk){const g=G.find(x=>x[0]==gk),dir=gk=='ge',at=ajAuth(gk);
+ ficha('Módulo '+g[1],`<div class="ajf"><h3>Disponibilidade</h3><p class="ajq">Ativo: <i>*</i></p>${dir?'<p class="ajd">A Diretoria fica sempre ativa, porque os ajustes ficam nela.</p>':ajRadio('ajmon','1','Sim',ajModOn(gk)?'1':'0')+ajRadio('ajmon','0','Não',ajModOn(gk)?'1':'0')+'<p class="ajd">Com <b>Não</b>, o módulo sai da tela de escolha e do menu de todos. Os dados continuam guardados.</p>'}
+ <h3>Modos de acesso</h3><p class="ajq">Entrada no módulo: <i>*</i></p>${ajRadio('ajau','senha','Usuário e senha',at,'Recomendado')}${ajRadio('ajau','cpf','Somente usuário ou CPF, sem senha',at,'Para computador fixo dentro do hospital')}${ajRadio('ajau','codigo','Usuário, senha e código enviado por e-mail',at,'Mais proteção para acesso de fora do hospital')}
+ <p class="ajd al" id="ajal" ${at=='cpf'?'':'hidden'}>Sem senha, qualquer pessoa que souber o usuário ou o CPF entra neste módulo. Use só em computador que fica dentro do hospital.</p></div>`,
+ `<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-ajmsv="${gk}">Salvar</button>`,'md')}
+function ajAddFicha(gk){const g=G.find(x=>x[0]==gk),ja=AJ.extras[gk]||[],op=G.filter(x=>x[0]!=gk).map(x=>{const l=ajMenus(x[0]).filter(i=>!ja.includes(i));return l.length?`<optgroup label="${x[1]}">${l.map(i=>`<option value="${i}">${M.find(m=>m.id==i).n}</option>`).join('')}</optgroup>`:''}).join('');
+ ficha('Adicionar menu em '+g[1],`<div class="ajf"><h3>Qual menu</h3><p class="ajq">Menu de outro módulo: <i>*</i></p><select id="ajsel" aria-label="Menu de outro módulo"><option value="">Escolha o menu…</option>${op}</select><p class="ajd">O menu aparece no módulo ${g[1]}, na seção <b>Liberados pela Diretoria</b>. É o mesmo menu do módulo de origem, com os mesmos dados.</p>
+ <h3>Modos de acesso</h3><p class="ajq">Quem vai ver este menu em ${g[1]}: <i>*</i></p>${ajPfsBox(gk,[])}<p class="ferr2" id="ajer" hidden></p></div>`,
+ `<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-ajasv="${gk}">Adicionar</button>`,'md')}
+function ajRstFicha(){ficha('Voltar tudo ao padrão',`<div class="ajf"><p class="ajq">Todos os módulos e menus voltam a ficar ativos, com os acessos do cadastro de cada função, e os menus liberados a mais são retirados.</p><p class="ajd">O histórico de ajustes continua guardado.</p></div>`,`<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-ajrok="1">Voltar ao padrão</button>`,'md')}
+const ajMarc=()=>[...document.querySelectorAll('#fxc [data-ajpf]')].filter(x=>x.checked).map(x=>x.dataset.ajpf);
+const ajErro=t=>{const e=$('#ajer');e.textContent=t;e.hidden=false;aviso(t,1)};
+function ajTiraAlias(aid){const i=M.findIndex(m=>m.id==aid);if(i>=0)M.splice(i,1);for(const T of [V,CF,FM])for(const k of Object.keys(T))if(k==aid||k.startsWith(aid+':'))delete T[k];delete AJ.menus[aid]}
+function ajApos(){ajNav();ajLogin();if(!(cur in V)&&cur!='inicio'&&!M.find(m=>m.id==cur))cur='inicio';rerender()}
+document.addEventListener('change',e=>{const t=e.target;if(t.name=='ajau'){const a=$('#ajal');if(a)a.hidden=t.value!='cpf'}},true);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ajg],[data-ajm],[data-ajmod],[data-ajadd],[data-ajsv],[data-ajmsv],[data-ajasv],[data-ajrm],[data-ajrst],[data-ajrok]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+ if(d.ajg){AJSEL=d.ajg;return rerender()}
+ if(d.ajm)return ajMenuFicha(d.ajm);
+ if(d.ajmod)return ajModFicha(d.ajmod);
+ if(d.ajadd)return ajAddFicha(d.ajadd);
+ if(d.ajrst)return ajRstFicha();
+ if(d.ajsv){const id=d.ajsv,m=M.find(x=>x.id==id),on=$('#fxc input[name="ajon"]:checked').value=='1',q=ajMarc();
+  if(on&&!q.length)return ajErro('Marque ao menos uma função ou escolha Não em Ativo.');
+  const antes=[ajOn(id),ajQuem(id).join(',')];AJ.menus[id]={on,pfs:q};
+  const mud=[];if(antes[0]!=on)mud.push(on?'ativou':'desativou');if(antes[1]!=q.join(','))mud.push('quem usa: '+(q.map(ajNome).join(', ')||'ninguém'));
+  if(mud.length)ajReg(`Menu ${m.n} (${G.find(g=>g[0]==m.g)[1]}): ${mud.join('; ')}`);ajGrava();fecha();ajApos();return aviso(mud.length?`${m.n}: ajuste salvo. Já vale para todos.`:'Nada foi alterado.')}
+ if(d.ajmsv){const gk=d.ajmsv,g=G.find(x=>x[0]==gk),r=$('#fxc input[name="ajmon"]:checked'),on=gk=='ge'?true:r.value=='1',au=$('#fxc input[name="ajau"]:checked').value;
+  const mud=[];if(on!=ajModOn(gk))mud.push(on?'módulo ativado':'módulo desativado');if(au!=ajAuth(gk))mud.push('entrada: '+ajAuthTx[au]);
+  AJ.mods[gk]={on,auth:au};if(mud.length)ajReg(`Módulo ${g[1]}: ${mud.join('; ')}`);ajGrava();fecha();
+  if(!(app in ac()))app=Object.keys(ac())[0];ajApos();return aviso(mud.length?`Módulo ${g[1]}: ajuste salvo.`:'Nada foi alterado.')}
+ if(d.ajasv){const gk=d.ajasv,g=G.find(x=>x[0]==gk),o=$('#ajsel').value,q=ajMarc();if(!o)return ajErro('Escolha qual menu vai aparecer.');if(!q.length)return ajErro('Marque quem vai ver o menu.');
+  (AJ.extras[gk]=AJ.extras[gk]||[]).push(o);const aid=ajAlias(gk,o);AJ.menus[aid]={on:true,pfs:q};
+  ajReg(`Menu ${M.find(m=>m.id==o).n} liberado no módulo ${g[1]} para: ${q.map(ajNome).join(', ')}`);ajGrava();fecha();ajApos();return aviso(`${M.find(m=>m.id==o).n} agora aparece em ${g[1]}.`)}
+ if(d.ajrm){const m=M.find(x=>x.id==d.ajrm),gk=m.g;AJ.extras[gk]=(AJ.extras[gk]||[]).filter(x=>x!=m.alias);ajTiraAlias(m.id);ajReg(`Menu ${m.n} retirado do módulo ${G.find(g=>g[0]==gk)[1]}`);ajGrava();ajApos();return aviso(m.n+' retirado deste módulo.')}
+ if(d.ajrok){for(const g in AJ.extras)(AJ.extras[g]||[]).forEach(o=>ajTiraAlias('ax-'+g+'-'+o));const lg=AJ.log;AJ=ajNovo();AJ.log=lg;ajReg('Todos os ajustes voltaram ao padrão');ajGrava();fecha();ajApos();return aviso('Ajustes voltaram ao padrão.')}
+},true);
+ajNav();ajLogin();
 </script>
 </body>
 </html>
