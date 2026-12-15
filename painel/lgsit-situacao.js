@@ -152,6 +152,8 @@
     v.dataset.lgsit = '1';
     const sub = v.querySelector('.letterhead .date'); if (sub) sub.textContent = 'Todas as proposições protocoladas: projetos, requerimentos, indicações e moções. Clique na matéria para ver a tramitação.';
     const inp = document.getElementById('search-input'); if (inp) inp.placeholder = 'Número, ementa, autor ou comissão';
+    const tb0 = document.getElementById('cam-materias-docket');
+    if (tb0 && !tb0.parentElement.classList.contains('lgsit-rolagem')) { const w = document.createElement('div'); w.className = 'lgsit-rolagem'; tb0.parentNode.insertBefore(w, tb0); w.appendChild(tb0); }
     const row = v.querySelector('.search-row'); if (row && !document.getElementById('lgsit-cont')) row.insertAdjacentHTML('afterend', '<p class="lgsit-contagem" id="lgsit-cont" aria-live="polite"></p>');
   }
   function instalarMaterias() {

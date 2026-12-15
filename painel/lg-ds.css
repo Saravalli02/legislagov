@@ -116,7 +116,6 @@ table.lgsit-tab small { display: block; margin-top: 3px; font-size: var(--ds-fs-
 .lgsit-contagem { margin: 6px 0 10px; font-size: var(--ds-fs-2); color: var(--ds-texto-2); }
 .lgsit-rolagem { overflow-x: auto; border: 1px solid var(--ds-borda); border-radius: var(--ds-raio-g); background: var(--ds-superficie); container-type: inline-size; }
 .lgsit-rolagem table.lgsit-tab tbody tr:last-child td { border-bottom: 0; }
-#view-cam-materias table.lgsit-tab { border: 1px solid var(--ds-borda); border-radius: var(--ds-raio-g); overflow: hidden; background: var(--ds-superficie); }
 /* tabela estreita (painel do vereador, celular): vira lista de cartões */
 @container (max-width: 760px) {
   table.lgsit-tab thead { display: none; }
