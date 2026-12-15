@@ -394,7 +394,7 @@ function cartaoSist(x){
     ${ac?`<ul class="acessos">${ac}</ul>`:''}
     ${acoes?`<div class="c-acoes">${acoes}</div>`:''}</section>`}
 function gruposSist(){
-  const G=[['camaras','LegislaGov · Câmaras'],['comercio','GR Software · Comércio'],['clinicas','GR Clínicas'],['personalizados','GR personalizados'],['sites','Sites']];
+  const G=[['camaras','LegislaGov · Câmaras'],['comercio','GR Software · Comércio'],['clinicas','GR Saúde'],['personalizados','GR personalizados'],['sites','Sites']];
   return G.map(([g,t])=>{const l=P.sistemas.filter(x=>(x.grupo||'comercio')===g);if(!l.length)return'';
     if(g==='sites')return `<h2 class="g-tit">${t}</h2><div class="sites">${l.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`;
     return `<h2 class="g-tit">${t}</h2><div class="sist">${l.map(cartaoSist).join('')}</div>`}).join('')}
@@ -657,7 +657,7 @@ const svg=(k,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="n
 const MENU=[['inicio','Início',svg('inicio'),'Resumo do dia: avisos, conectados, mensagens e o que fazer'],
   ['legislagov','LegislaGov','<img src="em-camara.png" alt="">','Sistema das Câmaras Municipais'],
   ['gr','GR Comércio','<img src="gr-emblema.webp" alt="">','Restaurantes, açougues, mercearias e papelarias'],
-  ['clinicas','GR Clínicas','<img src="gr-clinicas.svg" alt="">','Hospitais, Santa Casas e clínicas: módulos e quem acessa'],
+  ['clinicas','GR Saúde','<img src="gr-clinicas.svg" alt="">','Hospitais, Santa Casas e clínicas: módulos e quem acessa'],
   ['personalizados','Personalizados',svg('personalizados'),'Sistemas sob medida: Rural e Barbearia'],
   ['ferramentas','Ferramentas',svg('ferramentas'),'Venda rápida, chaves, demonstrações, robô do WhatsApp e mais'],
   ['usuarios','Clientes e usuários',svg('usuarios'),'Todas as contas de todos os sistemas, separadas por sistema'],
@@ -755,7 +755,7 @@ function painelInicio(){const s=P.sessao,h=new Date().getHours(),sd=h<12?'Bom di
   <h2 class="g-tit">Sistemas</h2><div class="sisatal">
     <button class="sa" data-ir="legislagov" style="--cor:#22b8e6"><img src="em-camara.png" alt=""><b>LegislaGov</b><small>Câmaras Municipais</small></button>
     <button class="sa" data-ir="gr" style="--cor:#d32f2f"><img src="em-restaurante.png" alt=""><b>GR Comércio</b><small>Restaurante, açougue, papelaria</small></button>
-    <button class="sa" data-ir="clinicas" style="--cor:#6d4fd8"><img src="gr-clinicas.svg" alt=""><b>GR Clínicas</b><small>Hospital, Santa Casa e clínica</small></button>
+    <button class="sa" data-ir="clinicas" style="--cor:#6d4fd8"><img src="gr-clinicas.svg" alt=""><b>GR Saúde</b><small>Hospital, Santa Casa e clínica</small></button>
     <button class="sa" data-ir="personalizados" style="--cor:#3fae4f"><img src="em-rural.png" alt=""><b>Personalizados</b><small>Rural e Barbearia</small></button></div>`}
 async function carregarInicio(){
   api('conectados').then(r=>{const e=$('#kCon');if(e)e.textContent=r.total.pessoas}).catch(()=>{const e=$('#kCon');if(e)e.textContent='—'});
@@ -773,7 +773,7 @@ const CLF_MOD={medico:['medicos'],pediatra:['pediatria'],samu:['transporte'],mot
 const URL_CL='https://clinica.grsoftware.com.br/modelo/';
 let CL=null,CLH='';
 function painelClinicas(){setTimeout(carregarClinicas,0);
-  return `<div class="clhero"><img src="gr-clinicas.svg" alt=""><div><h2>GR Clínicas</h2><p class="sub">Hospital, Santa Casa e clínica em 10 módulos. Cada módulo tem o seu endereço e cada pessoa entra só nos módulos marcados aqui.</p></div></div>
+  return `<div class="clhero"><img src="gr-clinicas.svg" alt=""><div><h2>GR Saúde</h2><p class="sub">Hospital, Santa Casa e clínica em 10 módulos. Cada módulo tem o seu endereço e cada pessoa entra só nos módulos marcados aqui.</p></div></div>
   <div class="tiles" style="--cor:#6d4fd8">
     <a class="tile" href="${URL_CL}" target="_blank" rel="noopener"><span class="ti">🏥</span><span class="tt"><b>Abrir o modelo</b><small>Sistema navegável com dados fictícios</small></span></a>
     <a class="tile" href="${URL_CL}#tv" target="_blank" rel="noopener"><span class="ti">📺</span><span class="tt"><b>Painel da TV</b><small>A tela de chamada de senhas</small></span></a>

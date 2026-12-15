@@ -42,6 +42,10 @@ DEMO_DIAS = 3
 _estado = {"pronto": False, "lidas": 0.0, "empresas": set(), "limpeza": 0.0}
 
 
+# hash da senha de teste do modelo GR Saúde (a senha não fica no código)
+_MODELO_SENHA_H = "38350a7842a28b669b1ec2f69b0a38785d878f72bf3ca9f1a21cfa6c37247022"
+
+
 def _db():
     c = lgapi._db()
     if not _estado["pronto"]:
@@ -453,6 +457,27 @@ def rota(h, metodo):
         except Exception:
             return _resp(h, 400, {"ok": False, "erro": "Pedido inválido."})
     try:
+        if acao == "modelo-estado":
+            # teste do GR Saúde (modelo): guarda o que foi lançado para quem testa com a senha de teste
+            if hashlib.sha256((h.headers.get("X-Teste") or "").encode("utf-8")).hexdigest() != _MODELO_SENHA_H:
+                return _resp(h, 401, {"ok": False, "erro": "Senha de teste incorreta."})
+            with lgapi._trava:
+                c = _db()
+                c.execute("CREATE TABLE IF NOT EXISTS cl_modelo_estado(id TEXT PRIMARY KEY, json TEXT, quando REAL, ip TEXT)")
+                if metodo == "GET":
+                    r = c.execute("SELECT json, quando FROM cl_modelo_estado WHERE id='saude'").fetchone()
+                    return _resp(h, 200, {"ok": True, "estado": json.loads(r[0]) if r else None, "quando": r[1] if r else None})
+                if corpo.get("limpar"):
+                    c.execute("DELETE FROM cl_modelo_estado WHERE id='saude'")
+                    c.commit()
+                    return _resp(h, 200, {"ok": True})
+                est = corpo.get("estado")
+                if not isinstance(est, dict):
+                    return _resp(h, 400, {"ok": False, "erro": "Estado inválido."})
+                c.execute("INSERT OR REPLACE INTO cl_modelo_estado(id, json, quando, ip) VALUES('saude', ?, ?, ?)",
+                          (json.dumps(est, ensure_ascii=False), time.time(), _ip(h)))
+                c.commit()
+                return _resp(h, 200, {"ok": True, "quando": time.time()})
         if acao == "demo" and metodo == "POST":
             hist = [t for t in _estado.setdefault("demos_ip", {}).get(_ip(h), []) if time.time() - t < 3600]
             if len(hist) >= 6:
