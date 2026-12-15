@@ -952,6 +952,36 @@ pre.cnab{font:11px/1.35 ui-monospace,Consolas,monospace;background:var(--sf2);bo
 .anx{display:inline-flex;align-items:center;gap:.35rem;font-weight:700;color:var(--pri);text-decoration:underline;background:none;padding:0}
 .svst{display:inline-flex;align-items:center;gap:.3rem;font-size:var(--fs-1);color:var(--ink2);white-space:nowrap}
 @media (max-width:1250px){.svst{display:none}}
+
+/* ---------- fase 15: ficha de atendimento A4 deitada ---------- */
+@page fichaA4{size:A4 landscape;margin:7mm}
+.fa4{page:fichaA4;background:#fff;color:#111;font:10.2px/1.38 Arial,Helvetica,sans-serif;width:283mm;min-height:194mm;margin:0 auto;padding:4mm;border:1px solid #cbd5e1;box-sizing:border-box}
+.fa4 *{color:#111;box-sizing:border-box}
+.fa4 .fa-fh{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border-bottom:2px solid #0f3b6e;padding-bottom:4px;margin-bottom:4px}
+.fa4 .fa-fh svg{width:34px;height:34px}
+.fa4 .fa-fh b{font-size:12px;color:#0f3b6e;display:block}.fa4 .fa-fh small{font-size:8.6px;color:#333}
+.fa4 .fa-fh .fa-tt{font-size:13px;font-weight:700;color:#0f3b6e}
+.fa4 .fa-fh .fa-sn{border:2px solid #0f3b6e;border-radius:4px;padding:2px 8px;text-align:center;font-weight:700}.fa4 .fa-fh .fa-sn em{display:block;font-style:normal;font-size:18px;letter-spacing:1px}
+.fa4 .fa-cols{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:5px}
+.fa4 .fa-bx{border:1px solid #475569;border-radius:3px;padding:3px 5px 4px}
+.fa4 .fa-bx>h4{margin:-3px -5px 3px;padding:2px 5px;background:#0f3b6e;color:#fff;font-size:9.6px;letter-spacing:.04em;text-transform:uppercase;border-radius:2px 2px 0 0}
+.fa4 .fa-bx>h4 *{color:#fff}
+.fa4 .fa-l{display:flex;gap:4px;align-items:flex-end;min-height:13px;margin:1.5px 0}
+.fa4 .fa-l>span{white-space:nowrap;font-weight:700}
+.fa4 .fa-l>i{flex:1;border-bottom:1px solid #64748b;font-style:normal;min-height:11px;padding:0 2px;font-family:"Courier New",monospace;font-size:9.4px;overflow:hidden;white-space:nowrap}
+.fa4 .fa-ck{display:inline-flex;align-items:center;gap:2px;margin-right:4px;white-space:nowrap}
+.fa4 .fa-ck::before{content:"";width:8px;height:8px;border:1px solid #111;display:inline-block}
+.fa4 .fa-ck.x::before{content:"X";font:bold 8px/8px Arial;text-align:center}
+.fa4 .fa-vt{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 6px}
+.fa4 .fa-ln{border-bottom:1px solid #94a3b8;height:12px;font-family:"Courier New",monospace;font-size:9.2px;overflow:hidden;white-space:nowrap}
+.fa4 table{width:100%;border-collapse:collapse;font-size:9px}.fa4 th,.fa4 td{border:1px solid #64748b;padding:1px 3px;height:13px;text-align:left}.fa4 th{background:#e5ecf4;font-size:8.4px}
+.fa4 .fa-rk{display:flex;gap:3px;flex-wrap:wrap}.fa4 .fa-rk span{padding:0 2px}
+.fa4 .fa-ass{margin-top:5px;border-top:1px solid #111;text-align:center;font-size:8.2px;padding-top:1px}
+.fa4 .fa-bt{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:5px;margin-top:5px}
+.fa4 .fa-rod{display:flex;justify-content:space-between;font-size:8px;color:#444;margin-top:3px}
+.fa4 .fa-dor .fa-ck{margin-right:1px;font-size:9px}.fa4 .fa-dor{gap:2px}
+.fa4 .fa-cols>*,.fa4 .fa-bt>*{min-width:0;overflow:hidden}
+@media print{.fa4{border:0;padding:0;width:auto;min-height:0}}
 </style>
 </head>
 <body>
@@ -2991,6 +3021,55 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-estz
  if(t.dataset.estzera)return ficha('Recomeçar a demonstração',`<div class="ajf"><p class="ajq">Apaga tudo o que foi lançado no teste (pacientes novos, atendimentos, folha, compras, ajustes) e volta aos dados de exemplo, para todos que usam o teste.</p></div>`,`<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-estzerok="1">Recomeçar do zero</button>`,'md');
  ESTPRONTO=false;await estServidor('POST',{limpar:1});try{localStorage.removeItem(ESTK);localStorage.removeItem('grc-ajustes')}catch(x){}location.reload()},true);
 estCarrega();
+
+/* ---------- fase 15: ficha de atendimento em papel ---------- */
+const fL=(r,v)=>`<div class="fa-l"><span>${r}</span><i>${v==null?'':v}</i></div>`,fC=(t,on)=>`<span class="fa-ck ${on?'x':''}">${t}</span>`,fN=n=>Array.from({length:n},()=>'<div class="fa-ln"></div>').join('');
+function fichaA4(a){const p=a.pc,t=a.tri,c=a.cons,cnv=p.c,id=idade(p.d),cond=t&&t.cond||[],rv=a.risco,ex=a.exa||[],pr=a.presc||[];
+ const tv=(k,u)=>t&&t[k]!=null&&t[k]!==''?t[k]+(u||''):'';const CK=['Hipertenso','Diabético','Cardiopata','Asma ou bronquite','Gestante','Fumante','Usa anticoagulante'];
+ const EXA=['Hemograma','Glicemia','Eletrocardiograma','Raio-X','Urina tipo 1','Troponina','PCR','Gasometria'];
+ return `<div class="fa4" id="reldoc">
+ <div class="fa-fh">${LOGOR}<div><b>${INST.nome}</b><small>CNPJ ${INST.cnpj} · ${INST.end} · ${INST.tel}</small><div class="fa-tt">FICHA DE ATENDIMENTO · PRONTO-ATENDIMENTO</div></div><div class="fa-sn">SENHA<em>${a.senha||'____'}</em>Pront. ${p.p}</div></div>
+ <div class="fa-cols">
+ <div class="fa-bx"><h4>1. Recepção</h4>${fL('Data',hojeS())}${fL('Chegada',a.cheg!=null?hm(a.cheg):'')}
+ ${fL('Nome',p.n)}${p.ns?fL('Nome social',p.ns):''}${fL('Nascimento',p.d+' · '+id+' anos')}<div class="fa-l"><span>Sexo</span>${fC('F',p.sx=='F')}${fC('M',p.sx=='M')}</div>
+ ${fL('CPF',p.cpf&&!String(p.cpf).includes('não')?p.cpf:'')}${fL('RG',p.rg||'')}${fL('Cartão SUS',p.cns&&!String(p.cns).includes('•')&&!String(p.cns).includes('não')?p.cns:'')}${fL('Telefone',p.tel&&p.tel!='—'?p.tel:'')}${fL('Endereço',p.end&&p.end!='—'?p.end:'')}${fL('Mãe',p.mae||'')}${fL('Responsável / acompanhante',p.resp||a.acomp||'')}
+ <div class="fa-l"><span>Atendimento</span>${fC('SUS',cnv=='SUS')}${fC('Convênio',cnv=='Convênio')}${fC('Particular',cnv=='Particular')}</div>${cnv=='Convênio'?fL('Convênio',p.op||''):''}
+ <div class="fa-l"><span>Consultório</span>${fC('Clínico geral',a.dest!='Pediatria')}${fC('Pediatria',a.dest=='Pediatria')}</div><div class="fa-l"><span>Prioridade</span>${fC('Normal',a.prio=='Normal')}${fC('Preferencial',a.prio!='Normal')}</div>
+ ${fL('O que relata',a.qrec||'')}<div class="fa-ln"></div>
+ <div class="fa-l"><span>Atestado</span>${fC('Não quer',a.atest=='Não quer')}${fC('Quer',a.atest=='Quer atestado')}${fC('Ver c/ médico',a.atest=='Ver com o médico')}</div>
+ <div class="fa-ass">${(a.hist[0]||[])[2]?String(a.hist[0][2]).split(' · ')[0]:''}<br>Recepção · assinatura</div></div>
+ <div class="fa-bx"><h4>2. Triagem · classificação de risco</h4>${fL('Hora',t?hm(t.t):'')}
+ <div class="fa-vt">${fL('PA',t&&t.pas?t.pas+'x'+t.pad:'')}${fL('FC',tv('fc'))}${fL('FR',tv('fr'))}${fL('Temp.',tv('tp','°'))}${fL('Sat O₂',tv('sat','%'))}${fL('Glicemia',tv('gl'))}${fL('Peso',tv('peso','kg'))}${fL('Dor',tv('dor','/10'))}</div>
+ <div class="fa-l fa-dor"><span>Dor 0–10</span>${[0,1,2,3,4,5,6,7,8,9,10].map(n=>fC(n,t&&+t.dor===n)).join('')}</div>
+ ${fL('Queixa',t?t.queixa:'')}<div class="fa-ln"></div><div class="fa-l"><span>Começou</span>${fC('Hoje',t&&t.ini=='Hoje')}${fC('1 a 3 dias',t&&t.ini=='1 a 3 dias')}${fC('+ de 3 dias',t&&/Mais/.test(t.ini||''))}</div>
+ <div class="fa-l" style="flex-wrap:wrap"><span>Condições</span>${CK.map(k=>fC(k,cond.includes(k))).join('')}</div>
+ <div class="fa-l"><span>Alergia</span>${fC('Não',t&&!t.alg&&!p.alg)}${fC('Sim:',!!(t&&t.alg||p.alg))}<i>${(t&&t.alg)||p.alg||''}</i></div>${fL('Remédios em uso',t?t.uso||'':'')}
+ <div class="fa-l"><span>Risco</span></div><div class="fa-rk">${RC.map((r,i)=>`<span>${fC(r[0],rv===i)}</span>`).join('')}</div>
+ <div class="fa-ass">${t?String(t.quem).split(' · ')[0]:''}<br>Enfermagem · COREN · assinatura</div></div>
+ <div class="fa-bx"><h4>3. Atendimento médico</h4>${fL('Hora',c&&c.ini!=null?hm(c.ini):'')}${fL('Médico',c?String(c.quem).split(' · ')[0]:a.prof||'')}
+ ${fL('Anamnese',c?c.anam:'')}${fN(3)}${fL('Exame físico',c?c.exf:'')}${fN(2)}${fL('Hipótese / CID',c?c.cid:'')}
+ <div class="fa-l" style="flex-wrap:wrap"><span>Exames</span>${EXA.map(x=>fC(x,ex.some(e=>String(e.n||e).startsWith(x)))).join('')}${fC('Outro:',false)}</div>
+ <table><tr><th style="width:42%">Prescrição (medicamento)</th><th>Dose</th><th>Via</th><th>Quando</th></tr>${[0,1,2,3,4].map(i=>{const x=pr[i],m=x&&medQ(x.m);return `<tr><td>${m?m.n.split(' · ')[0]:''}</td><td>${x?br(x.dose)+' '+x.un:''}</td><td>${x?x.via:''}</td><td>${x?x.freq:''}</td></tr>`}).join('')}</table>
+ <div class="fa-l"><span>Conduta</span>${fC('Medicar',pr.length>0)}${fC('Exames',ex.length>0)}${fC('Reavaliar',c&&c.reav)}${fC('Alta',a.st=='alta')}${fC('Internar',a.st=='internado')}${fC('Transferir',a.st=='transferido')}</div>
+ <div class="fa-l"><span>Atestado</span>${fC('Não',false)}${fC('Sim',a.atest=='Quer atestado')}<span style="font-weight:400">____ dias</span>${fC('Comparecimento',false)}</div>
+ <div class="fa-ass">${c?String(c.quem).split(' · ')[0]:''}<br>Médico · CRM · assinatura e carimbo</div></div>
+ </div>
+ <div class="fa-bt"><div class="fa-bx"><h4>4. Enfermagem · sala de medicação</h4><table><tr><th style="width:38%">Medicamento</th><th>Dose / via</th><th>Horário</th><th>Lote</th><th>Quem aplicou</th></tr>${[0,1,2,3,4,5].map(i=>{const x=pr[i],m=x&&medQ(x.m);return `<tr><td>${m?m.n.split(' · ')[0]:''}</td><td>${x?br(x.dose)+' '+x.un+' '+x.via:''}</td><td>${x&&x.ap?hm(x.apt):''}</td><td>${x&&x.lote||''}</td><td>${x&&x.apq?String(x.apq).split(' · ')[0]:''}</td></tr>`}).join('')}</table>${fL('Observações',' ')}${fN(1)}</div>
+ <div class="fa-bx"><h4>5. Reavaliação</h4>${fL('Hora','')}<div class="fa-vt" style="grid-template-columns:repeat(3,1fr)">${fL('PA','')}${fL('FC','')}${fL('Temp.','')}${fL('Sat O₂','')}${fL('Dor','')}</div>${fL('Evolução','')}${fN(4)}<div class="fa-ass">Assinatura</div></div>
+ <div class="fa-bx"><h4>6. Saída</h4>${fL('Hora',a.saida!=null?hm(a.saida):'')}<div class="fa-l" style="flex-wrap:wrap"><span>Destino</span>${fC('Alta para casa',a.st=='alta')}${fC('Internação',a.st=='internado')}${fC('Transferência',a.st=='transferido')}${fC('Saiu sem atendimento',a.st=='evadiu')}</div>${fL('Orientações entregues','')}${fN(1)}${fL('Acompanhante','')}<div class="fa-l"><span>Receita</span>${fC('Sim',false)}${fC('Não',false)}</div><div class="fa-ass">Paciente ou responsável · assinatura</div></div></div>
+ <div class="fa-rod"><span>Esta ficha acompanha o paciente. O certo é registrar também no sistema; se não der na hora, lance depois a partir dela.</span><span>Impresso por ${PF[pf][1]} em ${hojeS()} às ${hm(NOW())} · GR Saúde</span></div></div>`}
+function fichaA4Abre(id){const a=ATS.find(x=>x.id==id);if(!a)return;ficha('Ficha de atendimento · '+a.pc.n,`<div style="overflow:auto">${fichaA4(a)}</div>`,`<button class="btn s" data-fp="1">Fechar</button><button class="btn" data-relpdf="1">Imprimir ficha (A4 deitada)</button>`,'xl');logAc('Consulta','Imprimiu a ficha de atendimento de '+a.pc.n)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fa4]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();fichaA4Abre(+t.dataset.fa4)},true);
+/* botão na senha gerada e na ficha do atendimento */
+{const _f=ficha;ficha=function(tit){const r=_f.apply(this,arguments);try{const f=$('#fxf');let id=null;const c=f.querySelector('[data-cha]');if(tit=='Senha gerada'&&c)id=c.dataset.cha;else if(f&&!f.querySelector('[data-fa4]')){const x=document.querySelector('#fxc [data-at],#fxf [data-at]');}
+  if(id)f.insertAdjacentHTML('afterbegin',`<button class="btn s" data-fa4="${id}">${ic('doc')}Imprimir ficha</button>`)}catch(x){}return r}}
+{const _a=fichaAt;fichaAt=function(id){const r=_a.apply(this,arguments);try{const f=$('#fxf');if(f&&!f.querySelector('[data-fa4]'))f.insertAdjacentHTML('afterbegin',`<button class="btn s" data-fa4="${id}">${ic('doc')}Imprimir ficha</button>`)}catch(x){}return r}}
+/* recepção: o que o paciente relata e se quer atestado */
+{const _p=passo2;passo2=function(){const r=_p.apply(this,arguments);try{const x=[...document.querySelectorAll('#fxc details.sec')].find(d=>d.querySelector('summary h3').textContent.trim()=='Atendimento');const h=sec('O que relata e atestado',campos(['^O que o paciente relata~','Atestado|Não perguntado;Não quer;Quer atestado;Ver com o médico'])+nt('Opcional. Vai impresso na ficha e aparece para o médico.'),'doc');x?x.insertAdjacentHTML('afterend',h):null}catch(x){}return r}}
+{const _c=criarAt;criarAt=function(v){const a=_c.apply(this,arguments);try{a.qrec=v['O que o paciente relata']||'';a.atest=v['Atestado']||'Não perguntado';a.acomp=v['Acompanhante']||''}catch(x){}return a}}
+{const _m=fichaMed;fichaMed=function(id){const r=_m.apply(this,arguments);try{const a=ATS.find(x=>x.id==id);if(a&&(a.qrec||/Quer|Ver/.test(a.atest||''))){const c=[...document.querySelectorAll('#fxc details.sec')].find(d=>d.querySelector('summary h3').textContent.trim()=='Consulta');if(c)c.querySelector('summary').insertAdjacentHTML('afterend',`<p class="ajd" style="margin:0 0 .6rem">${a.qrec?'Na recepção o paciente relatou: <b>'+a.qrec+'</b>. ':''}${/Quer|Ver/.test(a.atest||'')?'Atestado: <b>'+(a.atest=='Quer atestado'?'o paciente quer atestado':'ver com o médico')+'</b>.':''}</p>`)}
+  const f=$('#fxf');if(f&&a&&!f.querySelector('[data-fa4]'))f.insertAdjacentHTML('afterbegin',`<button class="btn s" data-fa4="${a.id}">Imprimir ficha</button>`)}catch(x){}return r}}
+TOUR.recepcao.push(TG('#view tbody tr','Ficha em papel','Abra o atendimento e toque em "Imprimir ficha": sai em A4 deitado, já com o que a recepção lançou e espaço para triagem, médico, enfermagem e saída. Ela também aparece logo depois de gerar a senha.'));
 </script>
 </body>
 </html>
