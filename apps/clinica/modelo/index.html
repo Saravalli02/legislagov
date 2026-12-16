@@ -982,6 +982,27 @@ pre.cnab{font:11px/1.35 ui-monospace,Consolas,monospace;background:var(--sf2);bo
 .fa4 .fa-dor .fa-ck{margin-right:1px;font-size:9px}.fa4 .fa-dor{gap:2px}
 .fa4 .fa-cols>*,.fa4 .fa-bt>*{min-width:0;overflow:hidden}
 @media print{.fa4{border:0;padding:0;width:auto;min-height:0}}
+
+/* ---------- fase 16 ---------- */
+.fa4{display:flex;flex-direction:column;height:196mm;font-size:10.6px}
+.fa4 .fa-cols{flex:0 0 auto}
+.fa4 .fa-bt{flex:1 1 auto;min-height:0}
+.fa4,.rel{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fa4 .fa-bx{display:flex;flex-direction:column}
+.fa4 .fa-fill{flex:1 1 auto;min-height:17px;background:repeating-linear-gradient(to bottom,transparent 0 17px,#94a3b8 17px 18px)}
+.fa4 .fa-lbl{font-weight:700;margin-top:3px}
+.fa4 th,.fa4 td{height:19px}
+.fa4 .fa-ln{height:17px}
+.fa4 .fa-l{min-height:16px}
+.fa4 .fa-leg{font-size:8.4px;color:#333;margin-top:2px}
+.fa4 .fa-tb{flex:1 1 auto;display:flex;flex-direction:column;margin-bottom:2px}.fa4 .fa-cols .fa-tb td{height:23px}
+@media print{.fa4{height:196mm}}
+/* legenda das senhas */
+.snleg{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;font-size:var(--fs-1);color:var(--ink2);padding:.45rem .7rem;border:1px solid var(--ln);border-radius:var(--r-md);background:var(--sf);box-shadow:var(--sh-1)}
+.snleg b{font-family:var(--fd)}
+.snleg .sn{font-size:var(--fs-1)}
+.snlegc{display:inline-flex;align-items:center;gap:.3rem;font-size:var(--fs-1);color:var(--ink2);margin-left:.4rem;white-space:nowrap}.snlegc .sn{padding:.05rem .35rem}
+.sgsig{display:block;margin-top:.3rem;font-size:var(--fs-1);color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -3070,6 +3091,58 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-fa4]');if(
 {const _m=fichaMed;fichaMed=function(id){const r=_m.apply(this,arguments);try{const a=ATS.find(x=>x.id==id);if(a&&(a.qrec||/Quer|Ver/.test(a.atest||''))){const c=[...document.querySelectorAll('#fxc details.sec')].find(d=>d.querySelector('summary h3').textContent.trim()=='Consulta');if(c)c.querySelector('summary').insertAdjacentHTML('afterend',`<p class="ajd" style="margin:0 0 .6rem">${a.qrec?'Na recepção o paciente relatou: <b>'+a.qrec+'</b>. ':''}${/Quer|Ver/.test(a.atest||'')?'Atestado: <b>'+(a.atest=='Quer atestado'?'o paciente quer atestado':'ver com o médico')+'</b>.':''}</p>`)}
   const f=$('#fxf');if(f&&a&&!f.querySelector('[data-fa4]'))f.insertAdjacentHTML('afterbegin',`<button class="btn s" data-fa4="${a.id}">Imprimir ficha</button>`)}catch(x){}return r}}
 TOUR.recepcao.push(TG('#view tbody tr','Ficha em papel','Abra o atendimento e toque em "Imprimir ficha": sai em A4 deitado, já com o que a recepção lançou e espaço para triagem, médico, enfermagem e saída. Ela também aparece logo depois de gerar a senha.'));
+
+/* ---------- fase 16 ---------- */
+const SNSIG={N:'Normal: entra na fila pela ordem de chegada e pela cor do risco',P:'Preferencial: idoso, gestante, pessoa com deficiência ou com criança de colo',E:'Emergência ou muito urgente: vai direto para o médico, sem esperar a triagem'};
+const snLegC=()=>`<span class="snlegc" title="${SNSIG.N}. ${SNSIG.P}. ${SNSIG.E}."><b>Senhas:</b> <span class="sn">N</span> normal <span class="sn">P</span> preferencial <span class="sn">E</span> emergência</span>`;
+const snLeg=()=>`<div class="snleg" role="note"><b>Senhas:</b><span><span class="sn">N-000</span> Normal</span><span><span class="sn">P-000</span> Preferencial (idoso, gestante, deficiência)</span><span><span class="sn">E-000</span> Emergência · vai direto ao médico</span></div>`;
+{const _r=V.recepcao;V.recepcao=()=>{let h=_r();h=h.replace(/(<div class="fch fbar">[\s\S]*?<\/select>)/,'$1'+snLegC());h=h.replace(/<button class="btn s bt-plib" data-plib="(\d+)"/g,'<button class="btn s" data-fa4="$1" title="Imprimir a ficha de atendimento">Imprimir ficha</button><button class="btn s bt-plib" data-plib="$1"');return h}}
+if(V.senhas){const _s=V.senhas;V.senhas=()=>snLeg()+_s()}
+/* senha gerada: diz o que a letra quer dizer */
+{const _f=ficha;ficha=function(tit,h){if(tit=='Senha gerada'&&typeof h=='string'){h=h.replace(/(<div class="sgs">([NPE])-[^<]*<\/div>)/,(m,a,l)=>a+`<small class="sgsig">${SNSIG[l]||''}</small>`);arguments[1]=h}return _f.apply(this,arguments)}}
+/* ficha em qualquer etapa: ao localizar o paciente (antes da senha), na triagem e no médico */
+function fichaDoForm(){const v=vobj(),p=NV.p;if(!p)return null;const rv=v['Risco na chegada'],r=rv===''||rv==null?null:+rv;return {pc:p,senha:'',cheg:NOW(),hist:[['aguarda_triagem',NOW(),PF[pf][1]]],tri:null,cons:null,presc:[],exa:[],dest:v['Consultório']=='Pediatria'?'Pediatria':'Clínica médica',prio:(v['Prioridade']||'').startsWith('Pref')?'Preferencial':'Normal',risco:r,qrec:v['O que o paciente relata']||'',atest:v['Atestado']||'',acomp:v['Acompanhante']||'',st:'aguarda_triagem',_prev:1}}
+{const _p=passo2;passo2=function(){const r=_p.apply(this,arguments);try{const f=$('#fxf');if(f&&!f.querySelector('[data-fa4p]'))f.insertAdjacentHTML('afterbegin','<button class="btn s" data-fa4p="1" title="Imprime a ficha já com os dados do paciente, antes de gerar a senha">Imprimir ficha</button>')}catch(x){}return r}}
+{const _t=fichaTri;fichaTri=function(id){const r=_t.apply(this,arguments);try{const f=$('#fxf');if(f&&!f.querySelector('[data-fa4]'))f.insertAdjacentHTML('afterbegin',`<button class="btn s" data-fa4="${id}" title="Salve a triagem antes para ela sair impressa">Imprimir ficha</button>`)}catch(x){}return r}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fa4p]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const a=fichaDoForm();if(!a)return;const vt=document.createElement('div');vt.innerHTML=`<div style="overflow:auto">${fichaA4(a)}</div>`;
+ const back=NV.p.p;ficha('Ficha de atendimento · '+a.pc.n,vt.innerHTML,`<button class="btn s" data-selp="${back}">Voltar ao atendimento</button><button class="btn" data-relpdf="1">Imprimir ficha (A4 deitada)</button>`,'xl');logAc('Consulta','Imprimiu a ficha de '+a.pc.n+' antes da senha')},true);
+/* ficha ocupando a folha inteira */
+fichaA4=function(a){const p=a.pc,t=a.tri,c=a.cons,cnv=p.c,id=idade(p.d),cond=t&&t.cond||[],rv=a.risco,ex=a.exa||[],pr=a.presc||[];
+ const tv=(k,u)=>t&&t[k]!=null&&t[k]!==''?t[k]+(u||''):'';const CK=['Hipertenso','Diabético','Cardiopata','Asma ou bronquite','Gestante','Fumante','Usa anticoagulante'];const EXA=['Hemograma','Glicemia','Eletrocardiograma','Raio-X','Urina tipo 1','Troponina','PCR','Gasometria'];
+ const sn=(a.senha||'')[0],situ=a._prev?'Aguardando senha e triagem':ST[a.st]?ST[a.st][0]:'';
+ return `<div class="fa4" id="reldoc">
+ <div class="fa-fh">${LOGOR}<div><b>${INST.nome}</b><small>CNPJ ${INST.cnpj} · ${INST.end} · ${INST.tel}</small><div class="fa-tt">FICHA DE ATENDIMENTO · PRONTO-ATENDIMENTO</div><div class="fa-leg">Senha: N normal · P preferencial · E emergência (direto ao médico)${situ?' · Situação ao imprimir: '+situ:''}</div></div><div class="fa-sn">SENHA<em>${a.senha||'______'}</em>Pront. ${p.p}</div></div>
+ <div class="fa-cols">
+ <div class="fa-bx"><h4>1. Recepção</h4>${fL('Data',hojeS())}${fL('Chegada',a.cheg!=null?hm(a.cheg):'')}
+ ${fL('Nome',p.n)}${p.ns?fL('Nome social',p.ns):''}${fL('Nascimento',p.d+' · '+id+' anos')}<div class="fa-l"><span>Sexo</span>${fC('F',p.sx=='F')}${fC('M',p.sx=='M')}</div>
+ ${fL('CPF',p.cpf&&!String(p.cpf).includes('não')?p.cpf:'')}${fL('RG',p.rg||'')}${fL('Cartão SUS',p.cns&&!String(p.cns).includes('•')&&!String(p.cns).includes('não')?p.cns:'')}${fL('Telefone',p.tel&&p.tel!='—'?p.tel:'')}${fL('Endereço',p.end&&p.end!='—'?p.end:'')}${fL('Mãe',p.mae||'')}${fL('Responsável / acompanhante',p.resp||a.acomp||'')}
+ <div class="fa-l"><span>Atendimento</span>${fC('SUS',cnv=='SUS')}${fC('Convênio',cnv=='Convênio')}${fC('Particular',cnv=='Particular')}</div>${cnv=='Convênio'?fL('Convênio',p.op||''):''}
+ <div class="fa-l"><span>Consultório</span>${fC('Clínico geral',a.dest!='Pediatria')}${fC('Pediatria',a.dest=='Pediatria')}</div><div class="fa-l"><span>Prioridade</span>${fC('Normal',a.prio=='Normal')}${fC('Preferencial',a.prio!='Normal')}</div>
+ ${fL('O que relata',a.qrec||'')}<div class="fa-l"><span>Atestado</span>${fC('Não quer',a.atest=='Não quer')}${fC('Quer',a.atest=='Quer atestado')}${fC('Ver c/ médico',a.atest=='Ver com o médico')}</div>
+ <div class="fa-lbl">Observações</div><div class="fa-fill"></div>
+ <div class="fa-ass">${a._prev?PF[pf][1]:(a.hist[0]||[])[2]?String(a.hist[0][2]).split(' · ')[0]:''}<br>Recepção · assinatura</div></div>
+ <div class="fa-bx"><h4>2. Triagem · classificação de risco</h4>${fL('Hora',t?hm(t.t):'')}
+ <div class="fa-vt">${fL('PA',t&&t.pas?t.pas+'x'+t.pad:'')}${fL('FC',tv('fc'))}${fL('FR',tv('fr'))}${fL('Temp.',tv('tp','°'))}${fL('Sat O₂',tv('sat','%'))}${fL('Glicemia',tv('gl'))}${fL('Peso',tv('peso','kg'))}${fL('Dor',tv('dor','/10'))}</div>
+ <div class="fa-l fa-dor"><span>Dor 0–10</span>${[0,1,2,3,4,5,6,7,8,9,10].map(n=>fC(n,t&&+t.dor===n)).join('')}</div>
+ ${fL('Queixa',t?t.queixa:'')}<div class="fa-ln"></div><div class="fa-ln"></div><div class="fa-l"><span>Começou</span>${fC('Hoje',t&&t.ini=='Hoje')}${fC('1 a 3 dias',t&&t.ini=='1 a 3 dias')}${fC('+ de 3 dias',t&&/Mais/.test(t.ini||''))}</div>
+ <div class="fa-l" style="flex-wrap:wrap"><span>Condições</span>${CK.map(k=>fC(k,cond.includes(k))).join('')}</div>
+ <div class="fa-l"><span>Alergia</span>${fC('Não',t&&!t.alg&&!p.alg)}${fC('Sim:',!!(t&&t.alg||p.alg))}<i>${(t&&t.alg)||p.alg||''}</i></div>${fL('Remédios em uso',t?t.uso||'':'')}
+ <div class="fa-l"><span>Risco</span></div><div class="fa-rk">${RC.map((r,i)=>`<span>${fC(r[0],rv===i)}</span>`).join('')}</div>
+ <div class="fa-lbl">Observações da triagem</div><div class="fa-fill"></div>
+ <div class="fa-ass">${t?String(t.quem).split(' · ')[0]:''}<br>Enfermagem · COREN · assinatura</div></div>
+ <div class="fa-bx"><h4>3. Atendimento médico</h4><div class="fa-vt" style="grid-template-columns:1fr 2fr">${fL('Hora',c&&c.ini!=null?hm(c.ini):'')}${fL('Médico',c?String(c.quem).split(' · ')[0]:a.prof||'')}</div>
+ ${fL('Anamnese',c?c.anam:'')}<div class="fa-ln"></div><div class="fa-ln"></div>${fL('Exame físico',c?c.exf:'')}<div class="fa-ln"></div>${fL('Hipótese / CID',c?c.cid:'')}
+ <div class="fa-l" style="flex-wrap:wrap"><span>Exames</span>${EXA.map(x=>fC(x,ex.some(e=>String(e.n||e).startsWith(x)))).join('')}${fC('Outro:',false)}</div>
+ <div class="fa-tb"><table><tr><th style="width:44%">Prescrição · medicamento</th><th style="width:16%">Dose</th><th style="width:12%">Via</th><th>Quando</th></tr>${[0,1,2,3,4].map(i=>{const x=pr[i],m=x&&medQ(x.m);return `<tr><td>${m?m.n.split(' · ')[0]:''}</td><td>${x?br(x.dose)+' '+x.un:''}</td><td>${x?x.via:''}</td><td>${x?x.freq:''}</td></tr>`}).join('')}</table></div>
+ <div class="fa-l" style="flex-wrap:wrap"><span>Conduta</span>${fC('Medicar',pr.length>0)}${fC('Exames',ex.length>0)}${fC('Reavaliar',c&&c.reav)}${fC('Alta',a.st=='alta')}${fC('Internar',a.st=='internado')}${fC('Transferir',a.st=='transferido')}</div>
+ <div class="fa-l"><span>Atestado</span>${fC('Não',false)}${fC('Sim',a.atest=='Quer atestado')}<span style="font-weight:400">____ dias</span>${fC('Comparecimento',false)}</div>
+ <div class="fa-ass">${c?String(c.quem).split(' · ')[0]:''}<br>Médico · CRM · assinatura e carimbo</div></div>
+ </div>
+ <div class="fa-bt"><div class="fa-bx"><h4>4. Enfermagem · sala de medicação</h4><div class="fa-tb"><table><tr><th style="width:34%">Medicamento</th><th style="width:16%">Dose / via</th><th style="width:11%">Horário</th><th style="width:12%">Lote</th><th>Quem aplicou</th></tr>${[0,1,2,3,4,5].map(i=>{const x=pr[i],m=x&&medQ(x.m);return `<tr><td>${m?m.n.split(' · ')[0]:''}</td><td>${x?br(x.dose)+' '+x.un+' '+x.via:''}</td><td>${x&&x.ap?hm(x.apt):''}</td><td>${x&&x.lote||''}</td><td>${x&&x.apq?String(x.apq).split(' · ')[0]:''}</td></tr>`}).join('')}</table></div>${fL('Observações',' ')}</div>
+ <div class="fa-bx"><h4>5. Reavaliação</h4>${fL('Hora','')}<div class="fa-vt" style="grid-template-columns:repeat(3,1fr)">${fL('PA','')}${fL('FC','')}${fL('Temp.','')}${fL('Sat O₂','')}${fL('Dor','')}</div><div class="fa-lbl">Evolução</div><div class="fa-fill"></div><div class="fa-ass">Assinatura</div></div>
+ <div class="fa-bx"><h4>6. Saída</h4>${fL('Hora',a.saida!=null?hm(a.saida):'')}<div class="fa-l" style="flex-wrap:wrap"><span>Destino</span>${fC('Alta para casa',a.st=='alta')}${fC('Internação',a.st=='internado')}${fC('Transferência',a.st=='transferido')}${fC('Saiu sem atendimento',a.st=='evadiu')}</div><div class="fa-l"><span>Receita</span>${fC('Sim',false)}${fC('Não',false)}</div>${fL('Acompanhante','')}<div class="fa-lbl">Orientações entregues</div><div class="fa-fill"></div><div class="fa-ass">Paciente ou responsável · assinatura</div></div></div>
+ <div class="fa-rod"><span>Esta ficha acompanha o paciente. O certo é registrar também no sistema; se não der na hora, lance depois a partir dela.</span><span>Impresso por ${PF[pf][1]} em ${hojeS()} às ${hm(NOW())} · GR Saúde</span></div></div>`};
+TOUR.recepcao.push(TG('#view .snlegc','Letras das senhas','N é normal, P é preferencial e E é emergência, que vai direto para o médico. A letra sai na senha impressa e na TV.'));
 </script>
 </body>
 </html>
