@@ -1003,6 +1003,36 @@ pre.cnab{font:11px/1.35 ui-monospace,Consolas,monospace;background:var(--sf2);bo
 .snleg .sn{font-size:var(--fs-1)}
 .snlegc{display:inline-flex;align-items:center;gap:.3rem;font-size:var(--fs-1);color:var(--ink2);margin-left:.4rem;white-space:nowrap}.snlegc .sn{padding:.05rem .35rem}
 .sgsig{display:block;margin-top:.3rem;font-size:var(--fs-1);color:var(--ink2)}
+
+/* ---------- fase 17: sem rolagem lateral ---------- */
+.area.emp{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(min-content,auto);overflow-y:auto;align-content:start}
+.area.emp>.box{overflow:visible}.area.emp>.box>.rol{overflow:visible}
+.ap1 th{white-space:normal;letter-spacing:.02em;padding:.4rem .5rem;vertical-align:bottom}
+.ap1 td{padding-left:.5rem;padding-right:.5rem}
+.ap2 table{font-size:var(--fs-1)}
+.ap2 th{font-size:10.5px;padding:.35rem .35rem;letter-spacing:0}
+.ap2 td{padding:.4rem .35rem;white-space:normal}
+.ap2 .btn.s{padding:.25rem .5rem;font-size:var(--fs-1);min-height:2rem}
+.ap2 .chip,.ap2 .stp{white-space:normal}
+.ap3 table{font-size:11px}
+.ap3 th{font-size:9.5px;padding:.3rem .25rem}
+.ap3 td{padding:.32rem .25rem;overflow-wrap:anywhere}
+.ap3 td small{font-size:10px}
+.ap3 .btn.s{padding:.2rem .4rem;font-size:11px}
+.ap3 .apz td,.ap3 .apz th{padding:.25rem .15rem}
+.kan{grid-auto-columns:minmax(9rem,1fr)}
+.rol .li .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right}
+.rol .li>div{min-width:0}
+.rol .li>.f{flex:0 0 auto;max-width:55%}.rol .li>.f:has(>.sw){min-width:2.6rem}
+.col .stp,.card .stp{white-space:normal}
+.sw{display:inline-block;vertical-align:middle}
+.rol .li .f .p{white-space:normal;text-align:center}
+.rol .li>.f{text-align:right}
+.ap4 th{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;vertical-align:bottom;max-height:9rem;padding:.4rem .15rem;white-space:nowrap}
+.ap4 th:first-child{writing-mode:horizontal-tb;transform:none}
+.ap4 td .stp,.ap4 td .chip{font-size:10px;padding:.05rem .3rem}
+.pcd,.pcd>span{min-width:0}.pcd small{overflow-wrap:anywhere}
+.apz .stp{padding:.1rem .4rem}
 </style>
 </head>
 <body>
@@ -2707,7 +2737,7 @@ V['dp:2']=()=>box('Holerites de '+FOLHA.comp,`<div class="pcl">${funcAt().map(f=
 V['dp:3']=()=>{const L=funcAt();const av=f=>{const [d,mm,a]=f.adm.split('/').map(Number);return a<2026?12:Math.max(0,12-mm+(d<=15?1:0))};
  const ad=f=>{const [d,mm,a]=f.adm.split('/').map(Number),now=new Date(2026,11,15);let ini=new Date(a,mm-1,d);while(new Date(ini.getFullYear()+1,ini.getMonth(),ini.getDate())<=now)ini=new Date(ini.getFullYear()+1,ini.getMonth(),ini.getDate());const fim=new Date(ini.getFullYear()+1,ini.getMonth(),ini.getDate()-1),lim=new Date(fim.getFullYear()+1,fim.getMonth(),fim.getDate());return [ini.toLocaleDateString('pt-BR')+' a '+fim.toLocaleDateString('pt-BR'),lim.toLocaleDateString('pt-BR')]};
  return two(box('Férias',tb(['Funcionário','Período aquisitivo atual','Tirar até','Dias de direito',''],L.map(f=>{const p=ad(f);return [`<b>${f.n}</b>`,p[0],p[1],'30',`<button class="btn s" data-fer="${f.id}">Programar</button>`]}))+nt('Férias: salário dos dias + 1/3 constitucional, pagos até 2 dias antes do início. Pode vender até 10 dias (abono pecuniário) e dividir em até 3 períodos (um com pelo menos 14 dias).')),
- box('13º salário de 2026',tb(['Funcionário','Avos','13º integral','1ª parcela (paga até 30/11)','INSS','IRRF','2ª parcela (até 20/12)'],L.map(f=>{const a=av(f),ins=f.ins?SM26*f.ins:0,tot=rd2((f.sal+ins)*a/12),p1=rd2(tot/2),inss=inssDe(tot),ir=irrfDe(tot,inss,f.dep,false).ir;return [`<b>${f.n}</b>`,a+'/12',n2(tot),n2(p1),n2(inss),n2(ir),`<b>${n2(tot-p1-inss-ir)}</b>`]}))+nt('INSS e IRRF do 13º são calculados à parte, sobre o valor integral, e descontados na 2ª parcela. Médias de extras e adicional noturno entram no cálculo final: confira com o contador.')),'1fr 1.25fr')};
+ box('13º salário de 2026',tb(['Funcionário','Avos','13º integral','1ª parcela (paga até 30/11)','INSS','IRRF','2ª parcela (até 20/12)'],L.map(f=>{const a=av(f),ins=f.ins?SM26*f.ins:0,tot=rd2((f.sal+ins)*a/12),p1=rd2(tot/2),inss=inssDe(tot),ir=irrfDe(tot,inss,f.dep,false).ir;return [`<b>${f.n}</b>`,a+'/12',n2(tot),n2(p1),n2(inss),n2(ir),`<b>${n2(tot-p1-inss-ir)}</b>`]}))+nt('INSS e IRRF do 13º são calculados à parte, sobre o valor integral, e descontados na 2ª parcela. Médias de extras e adicional noturno entram no cálculo final: confira com o contador.')),'1fr').replace('class="area"','class="area emp"')};
 V['dp:7']=()=>two(box('INSS 2026 (empregado)',tb(['Salário de contribuição','Alíquota'],[['Até R$ 1.621,00','7,5%'],['De R$ 1.621,01 a R$ 2.902,84','9%'],['De R$ 2.902,85 a R$ 4.354,27','12%'],['De R$ 4.354,28 a R$ 8.475,55','14%']])+nt('Progressivo: cada alíquota vale só para a parte do salário dentro da faixa. Teto de R$ 8.475,55.'))+box('Outros valores',tb(['Item','Valor'],[['Salário mínimo 2026 (Decreto 12.797/2025)','R$ 1.621,00'],['Dedução por dependente no IRRF','R$ 189,59'],['Desconto simplificado mensal','R$ 607,20'],['FGTS','8% da remuneração'],['Vale-transporte','até 6% do salário base'],['Adicional noturno (CLT art. 73)','20% da hora, das 22h às 5h']])),
  box('IRRF 2026',tb(['Base de cálculo','Alíquota','Parcela a deduzir'],[['Até R$ 2.428,80','isento','—'],['De R$ 2.428,81 a R$ 2.826,65','7,5%','R$ 182,16'],['De R$ 2.826,66 a R$ 3.751,05','15%','R$ 394,16'],['De R$ 3.751,06 a R$ 4.664,68','22,5%','R$ 675,49'],['Acima de R$ 4.664,68','27,5%','R$ 908,73']])+nt('Redução da Lei 15.270/2025, calculada depois do imposto: rendimento tributável até R$ 5.000 fica isento (redução de até R$ 312,89); de R$ 5.000,01 a R$ 7.350 a redução é R$ 978,62 − 0,133145 × rendimento; acima de R$ 7.350 não há redução.')+box('Rubricas da folha',tb(['Código','Rubrica','Tipo'],[['001','Salário base','Provento'],['010','Adicional de insalubridade','Provento'],['020','Adicional noturno 20%','Provento'],['030','Horas extras 50%','Provento'],['031','Horas extras 100%','Provento'],['040','DSR sobre extras e noturno','Provento'],['101','INSS','Desconto'],['102','IRRF','Desconto'],['110','Vale-transporte 6%','Desconto'],['120','Faltas','Desconto'],['130','Outros descontos','Desconto']]))),'1fr 1fr');
 {const adm=()=>admFicha();for(let i=0;i<8;i++)CF['dp'+(i?':'+i:'')]=['Admitir funcionário',adm];CF['dp:1']=['Calcular folha',()=>fCalc()]}
@@ -3143,6 +3173,17 @@ fichaA4=function(a){const p=a.pc,t=a.tri,c=a.cons,cnv=p.c,id=idade(p.d),cond=t&&
  <div class="fa-bx"><h4>6. Saída</h4>${fL('Hora',a.saida!=null?hm(a.saida):'')}<div class="fa-l" style="flex-wrap:wrap"><span>Destino</span>${fC('Alta para casa',a.st=='alta')}${fC('Internação',a.st=='internado')}${fC('Transferência',a.st=='transferido')}${fC('Saiu sem atendimento',a.st=='evadiu')}</div><div class="fa-l"><span>Receita</span>${fC('Sim',false)}${fC('Não',false)}</div>${fL('Acompanhante','')}<div class="fa-lbl">Orientações entregues</div><div class="fa-fill"></div><div class="fa-ass">Paciente ou responsável · assinatura</div></div></div>
  <div class="fa-rod"><span>Esta ficha acompanha o paciente. O certo é registrar também no sistema; se não der na hora, lance depois a partir dela.</span><span>Impresso por ${PF[pf][1]} em ${hojeS()} às ${hm(NOW())} · GR Saúde</span></div></div>`};
 TOUR.recepcao.push(TG('#view .snlegc','Letras das senhas','N é normal, P é preferencial e E é emergência, que vai direto para o médico. A letra sai na senha impressa e na TV.'));
+
+/* ---------- fase 17: encaixa as tabelas na largura da tela ---------- */
+function encaixa(){document.querySelectorAll('#view .rol,#view .area.emp>.box,#fxb').forEach(el=>{if(!el.querySelector('table'))return;el.classList.remove('ap1','ap2','ap3','ap4');
+ const sobra=()=>{const t=el.querySelectorAll('table');let w=el.clientWidth;for(const x of t)if(x.scrollWidth>w+2||x.getBoundingClientRect().right>el.getBoundingClientRect().right+2)return true;return el.scrollWidth>el.clientWidth+2};
+ for(const c of ['ap1','ap2','ap3','ap4']){if(!sobra())break;el.classList.add(c)}})}
+const encaixaJa=()=>requestAnimationFrame(encaixa);
+{const _d=desenha;desenha=function(){const r=_d.apply(this,arguments);encaixaJa();return r}}
+{const _r=rerender;rerender=function(){const r=_r.apply(this,arguments);encaixaJa();return r}}
+{const _f=ficha;ficha=function(){const r=_f.apply(this,arguments);encaixaJa();return r}}
+if(V.seguranca){const _sg=V.seguranca;V.seguranca=()=>{let h=_sg();if(!h.includes('class="apz"'))return h;h=h.replace('class="area"','class="area emp"').replace(/>Pode mexer</g,'>Mexe<').replace(/>Só consulta</g,'>Vê<');return h.replace('Dentro de cada módulo','<b>Mexe</b> = pode lançar e alterar; <b>Vê</b> = só consulta. Dentro de cada módulo')}}
+{let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(encaixa,150)})}
 </script>
 </body>
 </html>
