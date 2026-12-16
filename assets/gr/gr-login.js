@@ -4,7 +4,7 @@
    - selo: onde colocar o selo "Conexão segura" (pode ser recriado pela página: o selo volta sozinho).
    Cada sistema ajusta o próprio formulário com html.grl-on (o banner ocupa a largura var(--grl-w) à direita). */
 (function () {
-  const SIS = [['LegislaGov', '#22b8e6'], ['GR Restaurante', '#e53935'], ['GR Açougue', '#f0b000'], ['GR Rural', '#3fae4f'], ['GR Clínica', '#7a4fd6'], ['GR Central', '#19e3d0']];
+  const SIS = [['LegislaGov', '#22b8e6'], ['GR Restaurante', '#e53935'], ['GR Açougue', '#f0b000'], ['GR Rural', '#3fae4f'], ['GR Saúde', '#7a4fd6'], ['GR Central', '#19e3d0']];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CADEADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
 
