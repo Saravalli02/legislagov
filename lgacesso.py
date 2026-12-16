@@ -506,8 +506,8 @@ def master_hash(login):
 
 # ------------------------------------------------------------------ aparelhos autorizados (pedido de 20/11/2026)
 # Cada computador/celular recebe uma marca (cookie lg_dev ou id do app) na primeira vez. Cada usuário pode ter
-# até LIMITE_APARELHOS liberados; os primeiros entram sozinhos, o seguinte fica "pendente" esperando a GR liberar
-# na Central (Segurança › Aparelhos). Todo acesso fica registrado com IP, aparelho e horário.
+# 16/12/2026: sem limite (LIMITE_APARELHOS fica só como informação antiga); todo aparelho entra e fica registrado;
+# a GR ainda pode recusar um aparelho na Central (Segurança › Aparelhos). Todo acesso fica registrado com IP, aparelho e horário.
 # O usuário master (Ricardo) não tem limite.
 LIMITE_APARELHOS = 3
 _ap = {"ok": False}
@@ -552,38 +552,19 @@ def porta(c, sistema, conta, rotulo, dev, ip, ua, trocar_antigo=False):
         return None
     r = c.execute("SELECT * FROM ct_aparelhos WHERE sistema=? AND conta=? AND dev=?", (sistema, conta, dev)).fetchone()
     res, bloq = "entrou", None
-    if r and r["status"] == "ok":
-        c.execute("UPDATE ct_aparelhos SET ultimo=?, ip=?, ua=?, nome=?, rotulo=? WHERE sistema=? AND conta=? AND dev=?",
-                  (agora, ip, str(ua)[:300], nome, rotulo, sistema, conta, dev))
-    elif r and r["status"] == "recusado":
+    # 16/12/2026 (pedido do Ricardo): sem limite de aparelhos — entra de qualquer lugar só com usuário e senha.
+    # Só continua barrado o aparelho que a GR recusou de propósito na Central (Segurança › Aparelhos).
+    if r and r["status"] == "recusado":
         res, bloq = "recusado", "Este aparelho foi recusado para este usuário. Fale com a GR Software."
         c.execute("UPDATE ct_aparelhos SET ultimo=?, ip=? WHERE sistema=? AND conta=? AND dev=?", (agora, ip, sistema, conta, dev))
+    elif r:
+        if r["status"] != "ok":
+            res = "entrou (aparelho liberado: sem limite de aparelhos)"
+        c.execute("UPDATE ct_aparelhos SET status='ok', ultimo=?, ip=?, ua=?, nome=?, rotulo=? WHERE sistema=? AND conta=? AND dev=?",
+                  (agora, ip, str(ua)[:300], nome, rotulo, sistema, conta, dev))
     else:
-        n = c.execute("SELECT COUNT(*) FROM ct_aparelhos WHERE sistema=? AND conta=? AND status='ok'", (sistema, conta)).fetchone()[0]
-        if trocar_antigo and n >= LIMITE_APARELHOS:
-            velho = c.execute("SELECT dev, nome FROM ct_aparelhos WHERE sistema=? AND conta=? AND status='ok' ORDER BY ultimo ASC LIMIT 1",
-                              (sistema, conta)).fetchone()
-            if velho:
-                c.execute("DELETE FROM ct_aparelhos WHERE sistema=? AND conta=? AND dev=?", (sistema, conta, velho["dev"]))
-                c.execute("INSERT INTO ct_acessos(sistema, conta, rotulo, dev, nome, ip, quando, resultado) VALUES(?,?,?,?,?,?,?,?)",
-                          (sistema, conta, rotulo, velho["dev"], velho["nome"], ip, agora, "saiu (trocado por um aparelho novo do dono)"))
-                n -= 1
-        if n < LIMITE_APARELHOS and (not r or trocar_antigo):
-            if r:   # estava esperando liberação (app de dono único): libera
-                c.execute("UPDATE ct_aparelhos SET status='ok', ultimo=?, ip=?, ua=?, nome=?, rotulo=? WHERE sistema=? AND conta=? AND dev=?",
-                          (agora, ip, str(ua)[:300], nome, rotulo, sistema, conta, dev))
-            else:
-                c.execute("INSERT INTO ct_aparelhos VALUES(?,?,?,?,?,?,?,?,?,'ok')", (sistema, conta, dev, rotulo, nome, ip, str(ua)[:300], agora, agora))
-            res = f"entrou (aparelho novo liberado, {n + 1} de {LIMITE_APARELHOS})"
-        else:
-            if r:
-                c.execute("UPDATE ct_aparelhos SET ultimo=?, ip=?, ua=?, nome=?, rotulo=? WHERE sistema=? AND conta=? AND dev=?",
-                          (agora, ip, str(ua)[:300], nome, rotulo, sistema, conta, dev))
-            else:
-                c.execute("INSERT INTO ct_aparelhos VALUES(?,?,?,?,?,?,?,?,?,'pendente')", (sistema, conta, dev, rotulo, nome, ip, str(ua)[:300], agora, agora))
-            res = "barrado (aparelho novo esperando liberação)"
-            bloq = (f"Este aparelho ainda não está liberado. Seu usuário já tem {LIMITE_APARELHOS} aparelhos liberados. "
-                    "Peça para a GR Software liberar este aparelho e tente de novo.")
+        c.execute("INSERT INTO ct_aparelhos VALUES(?,?,?,?,?,?,?,?,?,'ok')", (sistema, conta, dev, rotulo, nome, ip, str(ua)[:300], agora, agora))
+        res = "entrou (aparelho novo)"
     c.execute("INSERT INTO ct_acessos(sistema, conta, rotulo, dev, nome, ip, quando, resultado) VALUES(?,?,?,?,?,?,?,?)",
               (sistema, conta, rotulo, dev, nome, ip, agora, res))
     c.execute("DELETE FROM ct_acessos WHERE quando < ?", (agora - 190 * 86400,))   # Marco Civil, art. 15: guardar 6 meses
@@ -599,7 +580,7 @@ def aparelho_ok(c, sistema, conta, dev):
     if not dev:
         return True
     r = c.execute("SELECT status FROM ct_aparelhos WHERE sistema=? AND conta=? AND dev=?", (sistema, conta, dev)).fetchone()
-    return not r or r["status"] == "ok"
+    return not r or r["status"] != "recusado"
 
 
 def aparelhos_lista(c):
