@@ -46,6 +46,19 @@ const sessao=async(t,base)=>{if(!t)return{v:0};const c=SES.get(t),n=Date.now();i
 // ---- cardápio digital (público, sem login): lê só o que o restaurante marcou para o cardápio
 const pubM=new Map(),ipM=new Map();
 const doc=async(st,c,i)=>{const x=await st.get(c,i);return x&&!x.del?x:null};
+// ---- adicionais e complementos (grupos em config.geral.adGrupos; produto liga em adGrupos). Preço sempre calculado aqui, nunca o que vem do aparelho.
+const adR2=n=>Math.round(n*100)/100;
+const adPub=(c,p)=>{if(!(c.adicionais&&c.adicionais.on)||p.porKg)return [];const G=c.adGrupos||{};
+  return (p.adGrupos||[]).map(id=>G[id]).filter(g=>g&&g.on!==false).map(g=>{const un=g.tipo==='unica',mn=un?(g.obrig?1:0):Math.max(g.obrig?1:0,+g.min||0),mx=un?1:(+g.max>0?+g.max:99);
+    return {id:String(g.id),nome:String(g.nome||''),tipo:un?'unica':'multipla',min:mn,max:mx,maior:!un&&!!g.maior,opcoes:(g.opcoes||[]).filter(o=>o&&o.on!==false&&o.nome).map(o=>({id:String(o.id),nome:String(o.nome),preco:Math.max(0,adR2(+o.preco||0)),tira:!!o.tira}))}}).filter(g=>g.opcoes.length)};
+// valida a escolha do cliente: devolve {ad,adx,obs} ou {erro}
+const adValida=(p,sel)=>{const gs=p.ad||[];if(!gs.length)return{ad:[],adx:0,obs:''};sel=sel&&typeof sel==='object'?sel:{};const ad=[];let ex=0;
+  for(const g of gs){const ids=[...new Set((Array.isArray(sel[g.id])?sel[g.id]:[]).map(String))],ops=ids.map(id=>g.opcoes.find(o=>o.id===id));
+    if(ops.some(o=>!o))return{erro:'Uma opção de "'+g.nome+'" acabou de mudar. Atualize a página e escolha de novo.'};
+    if(ops.length<g.min||ops.length>g.max)return{erro:'Escolha as opções de "'+g.nome+'" de '+p.nome+'.'};
+    const mx=g.maior?Math.max(0,...ops.map(o=>o.preco)):null;let usou=false;
+    for(const o of ops){let pr=o.preco;if(mx!=null){pr=!usou&&pr===mx?(usou=true,pr):0}ex+=pr;ad.push({g:g.nome,n:o.nome,p:pr})}}
+  return{ad,adx:adR2(ex),obs:ad.map(x=>x.n).join(', ')}};
 const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Date.now()-pub.t<20000)return pub.v;
   const g=await doc(st,'config','geral'),c=(g&&g.data)||{},cd=c.cardapio||{};
   const ids=(cd.ids||[]).slice(0,300);
@@ -55,7 +68,7 @@ const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Dat
   const v={loja:{nome:c.razao||'Restaurante',logo:c.logo||'',fone:c.fone||'',endereco:c.endereco||'',whatsapp:cd.whatsapp||''},ativo,aberto,genericas:cd.genericas!==false,
     tipos:cd.tipos||{retirada:true,local:true,entrega:false},taxa:+cd.taxa||0,pagamentos:cd.pagamentos||['Pix','Crédito','Débito','Dinheiro'],aviso:cd.aviso||'',horario:cd.horario||'',fecha:cd.fecha||'',min:+cd.min||0,visual:{cor:(cd.visual&&cd.visual.cor)||'vermelho',tema:(cd.visual&&cd.visual.tema)||'auto'},
     produtos:ps.map(p=>({id:p.id,nome:p.nome,unidade:p.unidade||'',cat:p.cat||'Outros',preco:+p.preco||0,custo:+p.custo||0,desc:p.desc||'',img:p.img||'',
-      esgotado:!(p.estoque===''||p.estoque==null)&&+p.estoque<=0}))};
+      esgotado:!(p.estoque===''||p.estoque==null)&&+p.estoque<=0,ad:adPub(c,p)}))};
   if(pubM.size>200)pubM.clear();pubM.set(st.cli,{t:Date.now(),v});return v};
 const pedido=async(st,e,b)=>{
   const ip=(e.requestContext.http&&e.requestContext.http.sourceIp)||'?',now=Date.now(),l=(ipM.get(ip)||[]).filter(t=>now-t<600000);
@@ -72,7 +85,8 @@ const pedido=async(st,e,b)=>{
   const mp=new Map(v.produtos.map(p=>[p.id,p])),its=[];
   for(const x of (Array.isArray(b.itens)?b.itens:[]).slice(0,40)){const p=mp.get(String(x.id)),q=Math.floor(+x.qtd);
     if(!p||p.esgotado||!(q>=1&&q<=50))return J(400,{erro:'Algum item acabou de sair do cardápio. Atualize a página e tente de novo.'});
-    const it=its.find(i=>i.pid===p.id);if(it)it.qtd+=q;else its.push({pid:p.id,nome:p.nome+(p.unidade?' '+p.unidade:''),preco:p.preco,custo:p.custo,qtd:q})}
+    const a=adValida(p,x.ad);if(a.erro)return J(400,{erro:a.erro});const pr=adR2(p.preco+a.adx);
+    const it=its.find(i=>i.pid===p.id&&(i.obs||'')===a.obs&&i.preco===pr);if(it)it.qtd+=q;else its.push({pid:p.id,nome:p.nome+(p.unidade?' '+p.unidade:''),preco:pr,custo:p.custo,qtd:q,...(a.ad.length?{obs:a.obs,ad:a.ad,adx:a.adx,pb:p.preco}:{})})}
   if(!its.length)return J(400,{erro:'Escolha pelo menos um item.'});
   {const sub=its.reduce((a,i)=>a+(+i.preco||0)*(+i.qtd||0),0);if(v.min>0&&sub+1e-9<v.min)return J(400,{erro:'O pedido mínimo é de R$ '+v.min.toFixed(2).replace('.',',')+'.'})}
   if(tipo==='entrega'&&v.taxa>0)its.push({pid:'taxa-entrega',nome:'Taxa de entrega',preco:v.taxa,custo:0,qtd:1});
