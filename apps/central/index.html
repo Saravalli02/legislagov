@@ -227,6 +227,7 @@ input,select{height:46px;border:1px solid var(--linha);border-radius:10px;paddin
 .modocu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.modocu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border-radius:14px;border:2px solid var(--linha,#e3e6ea);background:var(--card,#fff);color:inherit;font:700 1.05rem inherit;cursor:pointer;text-align:left}
 .modocu button small{font-weight:500;font-size:.8rem;opacity:.7}.modocu button.act{border-color:var(--pri,#0f9d8a);box-shadow:0 0 0 3px #0f9d8a22}
 .cli.pisca{animation:pisca 1.6s}@keyframes pisca{0%,60%{box-shadow:0 0 0 4px #f5b301}100%{box-shadow:none}}
+.cad-l{display:flex;flex-direction:column;gap:10px}.cad-i{display:grid;grid-template-columns:minmax(220px,1.4fr) minmax(180px,1fr) auto auto;gap:12px;align-items:end;padding:12px;border:1px solid var(--linha);border-radius:12px}.cad-q small{display:block;color:var(--sub)}.cad-pf{border:0;margin:0;padding:0;display:flex;gap:12px;flex-wrap:wrap}.cad-pf legend{font-weight:600;font-size:13px;padding:0;margin-bottom:4px}.cad-pf label{flex-direction:row;align-items:center;gap:6px;font-weight:500}.cad-bt{display:flex;gap:8px}.cad-h{margin:8px 0 0;padding-left:18px;color:var(--sub)}@media(max-width:900px){.cad-i{grid-template-columns:1fr}}
 </style>
 <style>/* sem tracinho piscando fora dos campos (modo "cursor de texto" do navegador) */html,body{caret-color:transparent}input,textarea,select,[contenteditable],[contenteditable] *{caret-color:auto}</style>
 <style>.lbl{font-weight:600;font-size:13.5px;margin:14px 0 6px;color:var(--tinta,inherit)}
@@ -715,7 +716,27 @@ async function tela(){
   document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir));
   const pos=POS_MENU[ABA];if(pos)setTimeout(pos,0);
 }
-const POS_MENU={inicio:()=>carregarInicio(),usuarios:()=>{carregarSistemas();carregarSocios()},gastos:()=>carregarGastos(),admin:()=>carregarAdmin(),
+/* ===== Contas novas do GR Comércio ("Crie uma conta", 16/12/2026): a pessoa cria; a GR liga ao comércio e escolhe a função ===== */
+async function carregarCadastros(){const el=document.getElementById('cadBox');if(!el)return;let d,cs;
+  try{d=await api('admin/rest/cadastros');cs=((await api('admin/sistemas')).restaurante||[])}catch(e){el.innerHTML='';return}
+  const esp=d.contas.filter(x=>x.status==='esperando'),fe=d.contas.filter(x=>x.status!=='esperando').slice(0,8);
+  const link=location.origin+'/criar-conta/';
+  el.innerHTML=`<section class="bloco"><div class="bloco-c"><div><h3>🆕 Contas novas do GR Comércio ${esp.length?`<span class="tag" style="background:#fdecea;color:#b42318">${esp.length} esperando</span>`:''}</h3>
+    <small>Quem criou a conta em <b>Crie a sua conta</b> (nome, CPF, usuário e senha). Escolha o comércio e a função e toque em <b>Liberar</b>: a pessoa já entra com o usuário e a senha que escolheu.</small></div>
+    <button class="btn" id="cadLink" title="Copia o endereço para mandar para a pessoa">Copiar link de cadastro</button></div>
+    ${esp.length?`<div class="cad-l">${esp.map(x=>`<div class="cad-i"><div class="cad-q"><b>${esc(x.nome)}</b><small>usuário <code>${esc(x.usuario)}</code> · CPF ${esc(x.cpf)}${x.email?' · '+esc(x.email):''} · criada ${new Date(x.criado*1000).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></div>
+      <label>Comércio<select data-cli="${x.id}"><option value="">Escolha…</option>${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select></label>
+      <fieldset class="cad-pf"><legend>Função</legend>${Object.entries(d.perfis).map(([k,t])=>`<label><input type="radio" name="pf-${x.id}" value="${k}" ${k==='caixa'?'checked':''}> ${esc(t)}</label>`).join('')}</fieldset>
+      <div class="cad-bt"><button class="btn pri" data-lib="${x.id}">Liberar</button><button class="btn" data-rec="${x.id}">Recusar</button></div></div>`).join('')}</div>`
+      :`<div class="vazio">Nenhuma conta esperando. Para alguém criar a conta, mande o link: <code>${esc(link)}</code></div>`}
+    ${fe.length?`<details style="margin-top:10px"><summary>Resolvidas nos últimos 30 dias (${fe.length})</summary><ul class="cad-h">${fe.map(x=>`<li>${x.status==='vinculado'?'✅':'⛔'} <b>${esc(x.nome)}</b> (${esc(x.usuario)}) ${x.status==='vinculado'?'→ '+esc(x.clienteNome):'recusada'} · ${esc(x.por||'')}</li>`).join('')}</ul></details>`:''}</section>`;
+  $('#cadLink').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#cadLink').textContent='✅ Link copiado'}catch(e){prompt('Copie o link:',link)}};
+  el.querySelectorAll('[data-lib]').forEach(b=>b.onclick=async()=>{const id=b.dataset.lib,cli=el.querySelector(`[data-cli="${id}"]`).value,pf=(el.querySelector(`[name="pf-${id}"]:checked`)||{}).value;
+    if(!cli)return alert('Escolha o comércio.');b.disabled=true;
+    try{const r=await api('admin/rest/cadastro/vincular',{metodo:'POST',corpo:{id,cliente:cli,perfil:pf}});alert(`✅ ${r.nome} liberado(a) em ${r.clienteNome} como ${r.perfil}. Já pode entrar com o usuário ${r.usuario}.`);carregarCadastros();carregarSistemas()}catch(e){alert(e.message);b.disabled=false}});
+  el.querySelectorAll('[data-rec]').forEach(b=>b.onclick=async()=>{if(!confirm('Recusar esta conta? A pessoa não vai conseguir entrar.'))return;
+    try{await api('admin/rest/cadastro/recusar',{metodo:'POST',corpo:{id:b.dataset.rec}});carregarCadastros()}catch(e){alert(e.message)}})}
+const POS_MENU={inicio:()=>carregarInicio(),usuarios:()=>{carregarSistemas();carregarSocios();carregarCadastros()},gastos:()=>carregarGastos(),admin:()=>carregarAdmin(),
   conectados:()=>{CX_ABA==='hist'?carregarHistorico():carregarConectados()},mensagens:()=>{ligarMensagens()},ferramentas:()=>{}};
 function painelDoMenu(k){
   if(k==='inicio')return painelInicio();
@@ -723,7 +744,7 @@ function painelDoMenu(k){
   if(k==='gr')return painelGR();
   if(k==='clinicas')return painelClinicas();
   if(k==='ferramentas')return painelFerramentas();
-  if(k==='usuarios')return `<section class="bloco"><div class="bloco-c"><div><h3>🔐 Contas da GR Central</h3><small>Quem entra nesta área restrita (os sócios). Só o usuário master cria contas e troca senhas. A sua própria senha você troca no botão <b>Senha</b>, lá em cima.</small></div></div><div id="socBox"><div class="vazio">Carregando…</div></div></section>
+  if(k==='usuarios')return `<div id="cadBox"></div><section class="bloco"><div class="bloco-c"><div><h3>🔐 Contas da GR Central</h3><small>Quem entra nesta área restrita (os sócios). Só o usuário master cria contas e troca senhas. A sua própria senha você troca no botão <b>Senha</b>, lá em cima.</small></div></div><div id="socBox"><div class="vazio">Carregando…</div></div></section>
     <p class="dica" style="margin:18px 0 0">As senhas ficam guardadas de forma criptografada: ninguém (nem a GR) consegue ver a senha atual de alguém. Para passar o acesso, use <b>Senha nova</b>: o sistema cria uma senha e mostra uma única vez.</p>
     <div id="admc"><div class="vazio">Carregando os sistemas…</div></div>`;
   if(k==='conectados')return painelConectados();

@@ -618,6 +618,12 @@ def rota(h, metodo):
             import lgacesso
             with lgapi._trava:
                 rc = lgacesso._db()
+                if acao == "rest/cadastro":   # "Crie uma conta" do GR Comércio (fica esperando a GR ligar a um comércio)
+                    corpo["ua"] = h.headers.get("User-Agent", "")
+                    cod, r = lgacesso.rest_cadastro(rc, corpo, ip)
+                    if cod == 200:
+                        _log(_db(), "cadastro", "Comércio: conta criada", f"{str(corpo.get('nome'))[:60]} ({str(corpo.get('usuario'))[:30]})", ip)
+                    return _resp(h, cod, r)
                 if acao == "rest/entrar":
                     import lgseg
                     rip = str(corpo.get("ip") or "")[:64]
@@ -981,6 +987,22 @@ def rota(h, metodo):
                 if cod == 200:
                     _log(c, s["usuario"], {"admin/camara/usuario": "Câmara: usuário criado", "admin/camara/editar": "Câmara: cargo alterado",
                                            "admin/camara/senha": "Câmara: senha nova"}[acao], str(corpo.get("usuario") or corpo.get("id")), ip)
+                return _resp(h, cod, r)
+            if acao in ("admin/rest/cadastros", "admin/rest/cadastro/vincular", "admin/rest/cadastro/recusar"):
+                import lgacesso
+                ac = lgacesso._db()
+                if acao == "admin/rest/cadastros":
+                    return _resp(h, *lgacesso.rest_cad_lista(ac))
+                if metodo != "POST":
+                    return _resp(h, 405, {"ok": False})
+                if acao == "admin/rest/cadastro/vincular":
+                    cod, r = lgacesso.rest_cad_vincular(ac, corpo, s["usuario"])
+                    if cod == 200:
+                        _log(c, s["usuario"], "Comércio: conta nova liberada", f"{r['nome']} ({r['usuario']}) → {r['clienteNome']} · {r['perfil']}", ip)
+                    return _resp(h, cod, r)
+                cod, r = lgacesso.rest_cad_recusar(ac, corpo, s["usuario"])
+                if cod == 200:
+                    _log(c, s["usuario"], "Comércio: conta nova recusada", r["nome"], ip)
                 return _resp(h, cod, r)
             if acao in ("admin/rest/usuario", "admin/rest/senha", "admin/rest/excluir") and metodo == "POST":
                 import lgacesso

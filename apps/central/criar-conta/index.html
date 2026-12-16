@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crie a sua conta — GR Comércio</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../gr-emblema.webp">
+<style>
+:root{--fundo:#eef2f7;--papel:#fff;--tinta:#111827;--sub:#4b5563;--linha:#d6dce5;--pri:#c62828;--pri-t:#fff;--ok:#15803d;--erro:#b42318;--foco:#2563eb}
+@media (prefers-color-scheme:dark){:root{--fundo:#0b0f16;--papel:#121823;--tinta:#e8edf5;--sub:#a3adbd;--linha:#273142;--pri:#ef4444;--ok:#4ade80;--erro:#fca5a5;--foco:#60a5fa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.entrar{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:14px}
+@media (min-width:901px){html.grl-on .entrar{padding-right:calc(var(--grl-w) + 20px)}}
+form,.ok-box{background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:28px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:13px;box-shadow:0 12px 32px rgba(15,23,42,.1)}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.marca img{width:44px;height:auto}.marca b{color:var(--pri)}
+h1{margin:0;font-size:22px;line-height:1.25}
+.dica{margin:0;color:var(--sub);font-size:14px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--sub)}
+input[type=text],input[type=password],input[type=email],input:not([type]){height:46px;padding:0 13px;border:1px solid var(--linha);border-radius:10px;background:var(--papel);color:var(--tinta);font:inherit;font-size:16px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:480px){.dois{grid-template-columns:1fr}}
+.senha{position:relative;display:block}.senha input{width:100%;padding-right:86px}
+.ver{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--sub);font:600 13px/1 inherit;cursor:pointer}
+.chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+.chk a{color:var(--foco)}
+.btn{height:50px;border:0;border-radius:12px;background:var(--pri);color:var(--pri-t);font:700 16px/1 inherit;cursor:pointer}
+.btn[disabled]{opacity:.6;cursor:wait}
+.msg{margin:0;min-height:1.4em;color:var(--erro);font-size:14px;font-weight:600}
+.ok-box{text-align:center;align-items:center}.ok-box .ico{font-size:44px}.ok-box p{margin:0}
+.ok-box a.btn{display:inline-flex;align-items:center;justify-content:center;padding:0 22px;text-decoration:none;width:100%}
+.ja{font-size:14px;color:var(--sub);text-align:center}.ja a{color:var(--foco);font-weight:600}
+.oc{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main class="entrar" id="tela">
+<form id="f" autocomplete="on" novalidate>
+  <span class="marca"><img src="../gr-emblema.webp" alt=""><span>GR <b>Comércio</b></span></span>
+  <h1>Crie a sua conta</h1>
+  <p class="dica">Preencha uma vez só. Depois a GR Software libera o acesso ao seu comércio e você entra com o usuário e a senha que escolher aqui.</p>
+  <label>Nome completo<input id="nome" autocomplete="name" required maxlength="60"></label>
+  <div class="dois">
+    <label>CPF<input id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required></label>
+    <label>E-mail <small>(opcional)</small><input id="email" type="email" autocomplete="email" maxlength="120"></label>
+  </div>
+  <label>Usuário <small>para entrar no sistema (ex.: maria.silva)</small><input id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required></label>
+  <label>Senha <small>pelo menos 8 caracteres</small><span class="senha"><input id="senha" type="password" autocomplete="new-password" required><button type="button" class="ver" data-ver="senha">Mostrar</button></span></label>
+  <label>Repita a senha<span class="senha"><input id="senha2" type="password" autocomplete="new-password" required><button type="button" class="ver" data-ver="senha2">Mostrar</button></span></label>
+  <label class="chk"><input id="aceite" type="checkbox"><span>Li e aceito os <a href="https://grsoftware.com.br/termos/" target="_blank" rel="noopener">Termos de uso</a> e a <a href="https://grsoftware.com.br/privacidade/" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
+  <p class="msg" id="msg" role="alert"></p>
+  <button class="btn" id="bt" type="submit">Criar conta</button>
+  <p class="ja">Já tem conta? <a href="https://restaurante.grsoftware.com.br/">Entrar no restaurante</a> · <a href="https://acougue.grsoftware.com.br/">no comércio</a></p>
+</form>
+<p class="dica">GR Software · grsoftware.com.br · Instagram @grsoftwarebr · Facebook GR Software</p>
+</main>
+<script src="/_gr/gr-login.js"></script>
+<script>GRLogin({alvo:"#tela",sistema:"GR Restaurante",frase:"Caixa, mesas, delivery e estoque do seu comércio num só lugar.",selo:"#f"})</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#cpf').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2')});
+$('#usuario').addEventListener('input',e=>{const v=e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'');if(v!==e.target.value)e.target.value=v});
+$('#nome').addEventListener('blur',()=>{const u=$('#usuario');if(u.value)return;const p=$('#nome').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\s+/).filter(Boolean);if(p.length>1)u.value=(p[0]+'.'+p[p.length-1]).replace(/[^a-z0-9._-]/g,'')});
+document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.ver);const v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Esconder':'Mostrar'});
+function cpfOk(c){c=c.replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(const n of[9,10]){let s=0;for(let i=0;i<n;i++)s+=+c[i]*(n+1-i);if((s*10%11)%10!==+c[n])return false}return true}
+$('#f').onsubmit=async e=>{e.preventDefault();const m=$('#msg'),b=$('#bt');m.textContent='';
+  const d={nome:$('#nome').value.trim(),cpf:$('#cpf').value,email:$('#email').value.trim(),usuario:$('#usuario').value.trim(),senha:$('#senha').value,aceite:$('#aceite').checked};
+  const erro=(t,id)=>{m.textContent=t;if(id)$(id).focus()};
+  if(d.nome.split(/\s+/).length<2)return erro('Escreva o nome completo (nome e sobrenome).','#nome');
+  if(!cpfOk(d.cpf))return erro('CPF inválido. Confira os números.','#cpf');
+  if(d.usuario.length<3)return erro('Escolha um usuário com pelo menos 3 letras.','#usuario');
+  if(d.senha.length<8)return erro('A senha precisa ter pelo menos 8 caracteres.','#senha');
+  if(d.senha!==$('#senha2').value)return erro('As duas senhas não são iguais.','#senha2');
+  if(!d.aceite)return erro('Marque que leu e aceita os Termos de uso e a Privacidade.','#aceite');
+  b.disabled=true;b.textContent='Criando…';
+  try{const r=await fetch('/api/central/rest/cadastro',{method:'POST',headers:{'Content-Type':'application/json','X-LG':'1'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok){erro(j.erro||'Não foi possível criar a conta agora. Tente de novo.');return}
+    $('#f').outerHTML=`<div class="ok-box"><div class="ico">${j.liberado?'✅':'🕒'}</div><h1>${j.liberado?'Conta pronta!':'Conta criada!'}</h1><p>${esc(j.msg)}</p>
+      <p class="dica">Seu usuário: <b>${esc(d.usuario)}</b></p><a class="btn" href="https://restaurante.grsoftware.com.br/">Ir para a entrada</a></div>`;
+  }catch(x){erro('Sem conexão. Confira a internet e tente de novo.')}finally{const bb=$('#bt');if(bb){bb.disabled=false;bb.textContent='Criar conta'}}};
+</script>
+</body>
+</html>

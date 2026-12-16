@@ -317,6 +317,8 @@ def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None,
         c.execute("INSERT INTO ct_rest_sess VALUES(?,?,?,?,?)", (_resumo(t), "master:" + login, cli, agora + REST_DIAS * 86400, agora))
         return 200, {"ok": True, "token": t, "nome": nome_m + " (LegislaGov)", "cliente": cli, "tipo": tipo_cliente(c, cli)}
     if not u:
+        if pin_cli is None and rest_cad_esperando(c, login, senha):
+            return 403, {"ok": False, "esperando": True, "erro": "Sua conta foi criada e está esperando a GR Software liberar o acesso ao seu comércio. Tente de novo mais tarde."}
         lgapi.hash_senha("x")
         return 401, {"ok": False, "erro": "Usuário ou senha incorretos."}
     if u["bloqueio"] > agora:
@@ -996,3 +998,151 @@ def camara_link(c, d, por):
     lgapi.registrar(cam, por, "Link de senha nova enviado pela GR Central", u["usuario"])
     dom = email.split("@")
     return 200, {"ok": True, "para": dom[0][:2] + "***@" + dom[-1]}
+
+
+# ------------------------------------------------------------------ "Crie uma conta" do GR Comércio (16/12/2026)
+# A pessoa cria a própria conta (nome, CPF, usuário e senha). A conta fica esperando; a GR liga a conta a um comércio
+# na Central (Clientes e usuários › Contas novas) e escolhe a função. Só depois disso a pessoa entra.
+_cad = {"ok": False}
+
+
+def _caddb(c):
+    if not _cad["ok"]:
+        c.executescript("""
+        CREATE TABLE IF NOT EXISTS ct_rest_cad(id TEXT PRIMARY KEY, nome TEXT NOT NULL, cpf TEXT NOT NULL, email TEXT, usuario TEXT NOT NULL,
+            senha TEXT NOT NULL, criado REAL NOT NULL, ip TEXT, status TEXT NOT NULL DEFAULT 'esperando', cliente TEXT, uid TEXT, por TEXT, quando REAL);
+        CREATE INDEX IF NOT EXISTS ct_rest_cad_u ON ct_rest_cad(usuario);
+        """)
+        _cad["ok"] = True
+    return c
+
+
+def mascara_cpf(cpf):
+    d = re.sub(r"\D", "", str(cpf or ""))
+    return f"{d[:3]}.•••.•••-{d[-2:]}" if len(d) == 11 else ""
+
+
+def _vinculos_auto():
+    """Pedidos de vínculo deixados pela GR em ferramentas/central/vinculos.json: a próxima conta criada com aquele nome
+    (dentro do prazo) já entra ligada ao comércio. Ex.: [{"nome": "marina", "cliente": "restaurante-1", "perfil": "adm", "ate": "2026-12-18T23:59:00-03:00"}]"""
+    try:
+        from datetime import datetime
+        arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ferramentas", "central", "vinculos.json")
+        with open(arq, encoding="utf-8") as f:
+            lista = json.load(f)
+        out = []
+        for v in lista if isinstance(lista, list) else []:
+            try:
+                ate = datetime.fromisoformat(str(v.get("ate"))).timestamp()
+            except Exception:
+                continue
+            if time.time() <= ate and v.get("nome") and v.get("cliente"):
+                out.append({**v, "_ate": ate})
+        return out
+    except Exception:
+        return []
+
+
+def rest_cadastro(c, d, ip=""):
+    _caddb(c)
+    nome = re.sub(r"\s+", " ", str(d.get("nome") or "")).strip()[:60]
+    cpf = re.sub(r"\D", "", str(d.get("cpf") or ""))
+    login = str(d.get("usuario") or "").strip().lower()
+    senha = str(d.get("senha") or "")
+    email = str(d.get("email") or "").strip().lower()
+    if len(nome) < 3 or " " not in nome:
+        return 400, {"ok": False, "erro": "Escreva o nome completo (nome e sobrenome)."}
+    if len(cpf) != 11 or not lgapi._cpf_valido(cpf):
+        return 400, {"ok": False, "erro": "CPF inválido. Confira os números."}
+    if not re.fullmatch(r"[a-z0-9._-]{3,30}", login) or login in MASTERS:
+        return 400, {"ok": False, "erro": "Usuário: de 3 a 30 letras ou números, sem espaço (pode usar ponto). Ex.: maria.silva"}
+    if len(senha) < SENHA_MIN:
+        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if senha.lower() == login or senha in ("12345678", "123456789", "87654321", "00000000", "11111111"):
+        return 400, {"ok": False, "erro": "Escolha uma senha mais difícil de adivinhar."}
+    if email and not email_ok(email):
+        return 400, {"ok": False, "erro": "E-mail inválido."}
+    if not d.get("aceite"):
+        return 400, {"ok": False, "erro": "Para criar a conta, marque que leu e aceita os Termos de uso e a Privacidade."}
+    agora = time.time()
+    if c.execute("SELECT COUNT(*) FROM ct_rest_cad WHERE ip=? AND criado>?", (ip, agora - 3600)).fetchone()[0] >= 5:
+        return 429, {"ok": False, "erro": "Muitos cadastros a partir desta internet. Tente de novo em 1 hora."}
+    if c.execute("SELECT 1 FROM ct_rest_usuarios WHERE usuario=?", (login,)).fetchone() or \
+            c.execute("SELECT 1 FROM ct_rest_cad WHERE usuario=? AND status='esperando'", (login,)).fetchone():
+        return 409, {"ok": False, "erro": "Este usuário já existe. Escolha outro (ex.: com o sobrenome)."}
+    if c.execute("SELECT 1 FROM ct_rest_cad WHERE cpf=? AND status='esperando'", (cpf,)).fetchone():
+        return 409, {"ok": False, "erro": "Já existe uma conta com este CPF esperando liberação. Fale com a GR Software."}
+    cid = "c" + uuid.uuid4().hex[:12]
+    c.execute("INSERT INTO ct_rest_cad(id, nome, cpf, email, usuario, senha, criado, ip) VALUES(?,?,?,?,?,?,?,?)",
+              (cid, nome, cpf, email, login, lgapi.hash_senha(senha), agora, str(ip)[:64]))
+    import lgseg
+    try:
+        lgseg.termos_porta("restaurante", "cadastro:" + cid, lgseg.TERMOS_VERSAO, ip, str(d.get("ua") or "")[:300], nome)
+    except Exception:
+        pass
+    ligado = None
+    for v in _vinculos_auto():   # pedido da GR: a próxima conta com este nome já entra ligada ao comércio
+        chave = f"vinculo:{v['nome']}:{v['cliente']}:{v['_ate']}"
+        if nome.lower().startswith(str(v["nome"]).lower()) and not c.execute("SELECT 1 FROM ct_migr WHERE id=?", (chave,)).fetchone():
+            cod, r = rest_cad_vincular(c, {"id": cid, "cliente": v["cliente"], "perfil": v.get("perfil") or "adm"}, "GR (pedido automático)")
+            if cod == 200:
+                c.execute("INSERT INTO ct_migr VALUES(?, ?)", (chave, agora))
+                ligado = r.get("clienteNome")
+            break
+    if ligado:
+        return 200, {"ok": True, "liberado": True, "msg": f"Conta criada e já liberada para {ligado}. Entre com o seu usuário e a sua senha."}
+    return 200, {"ok": True, "liberado": False, "msg": "Conta criada! A GR Software vai liberar o acesso ao seu comércio. Depois é só entrar com o seu usuário e a sua senha."}
+
+
+def rest_cad_lista(c):
+    _caddb(c)
+    rs = c.execute("SELECT id, nome, cpf, email, usuario, criado, status, cliente, por, quando FROM ct_rest_cad "
+                   "WHERE status='esperando' OR quando > ? ORDER BY criado DESC LIMIT 200", (time.time() - 30 * 86400,)).fetchall()
+    nomes = {r["id"]: r["nome"] for r in c.execute("SELECT id, nome FROM ct_clientes WHERE sistema='restaurante'")}
+    return 200, {"ok": True, "perfis": PERFIS_REST, "contas": [{**{k: r[k] for k in ("id", "nome", "usuario", "criado", "status", "por", "quando")},
+                 "cpf": mascara_cpf(r["cpf"]), "email": mascara_email(r["email"]) if r["email"] else "",
+                 "cliente": r["cliente"] or "", "clienteNome": nomes.get(r["cliente"] or "", "")} for r in rs]}
+
+
+def rest_cad_vincular(c, d, por):
+    _caddb(c)
+    r = c.execute("SELECT * FROM ct_rest_cad WHERE id=?", (str(d.get("id") or ""),)).fetchone()
+    if not r or r["status"] != "esperando":
+        return 404, {"ok": False, "erro": "Conta não encontrada ou já resolvida."}
+    cli = str(d.get("cliente") or "")
+    cl = c.execute("SELECT nome FROM ct_clientes WHERE sistema='restaurante' AND id=?", (cli,)).fetchone()
+    if not cl:
+        return 404, {"ok": False, "erro": "Escolha o comércio."}
+    perfil = d.get("perfil") if d.get("perfil") in PERFIS_REST else "caixa"
+    if c.execute("SELECT 1 FROM ct_rest_usuarios WHERE usuario=?", (r["usuario"],)).fetchone():
+        return 409, {"ok": False, "erro": "Já existe um usuário com este login. Peça para a pessoa criar a conta com outro usuário."}
+    uid = "r" + uuid.uuid4().hex[:10]
+    agora = time.time()
+    c.execute("INSERT INTO ct_rest_usuarios(id, cliente, usuario, nome, perfil, senha, criado) VALUES(?,?,?,?,?,?,?)",
+              (uid, cli, r["usuario"], r["nome"], perfil, r["senha"], agora))
+    c.execute("UPDATE ct_rest_cad SET status='vinculado', cliente=?, uid=?, por=?, quando=? WHERE id=?", (cli, uid, str(por)[:60], agora, r["id"]))
+    return 200, {"ok": True, "uid": uid, "nome": r["nome"], "usuario": r["usuario"], "clienteNome": cl["nome"], "perfil": PERFIS_REST[perfil]}
+
+
+def rest_cad_recusar(c, d, por):
+    _caddb(c)
+    r = c.execute("SELECT * FROM ct_rest_cad WHERE id=? AND status='esperando'", (str(d.get("id") or ""),)).fetchone()
+    if not r:
+        return 404, {"ok": False, "erro": "Conta não encontrada ou já resolvida."}
+    c.execute("UPDATE ct_rest_cad SET status='recusado', senha='', por=?, quando=? WHERE id=?", (str(por)[:60], time.time(), r["id"]))
+    return 200, {"ok": True, "nome": r["nome"]}
+
+
+def rest_cad_esperando(c, login, senha):
+    """No login: a conta existe mas ainda não foi ligada a um comércio?"""
+    _caddb(c)
+    r = c.execute("SELECT senha FROM ct_rest_cad WHERE usuario=? AND status='esperando'", (login,)).fetchone()
+    return bool(r and lgapi.confere_senha(str(senha or ""), r["senha"]))
+
+
+def rest_cad_n(c):
+    try:
+        _caddb(c)
+        return c.execute("SELECT COUNT(*) FROM ct_rest_cad WHERE status='esperando'").fetchone()[0]
+    except Exception:
+        return 0
