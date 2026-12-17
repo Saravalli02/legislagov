@@ -216,8 +216,8 @@ def central_usuarios(c, emp):
 
 
 def central_senha(c, uid, senha):
-    if len(str(senha or "")) < SENHA_MIN:
-        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if not str(senha or "").strip():
+        return 400, {"ok": False, "erro": "Escreva a senha."}   # definida pela GR na Central: qualquer senha (17/12/2026)
     u = c.execute("SELECT * FROM rural_usuarios WHERE id=?", (uid,)).fetchone()
     if not u:
         return 404, {"ok": False, "erro": "Usuário não encontrado."}

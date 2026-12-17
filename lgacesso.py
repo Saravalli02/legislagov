@@ -432,8 +432,8 @@ def rest_criar(c, d):
     nome, login, senha = str(d.get("nome") or "").strip()[:60], str(d.get("usuario") or "").strip().lower(), str(d.get("senha") or "")
     if not nome or not re.fullmatch(r"[a-z0-9._@-]{2,40}", login):
         return 400, {"ok": False, "erro": "Preencha o nome e um usuário sem espaços (letras, números, ponto)."}
-    if len(senha) < SENHA_MIN:
-        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if not str(senha or "").strip():
+        return 400, {"ok": False, "erro": "Escreva a senha."}   # criada pela GR na Central: qualquer senha (pedido do Ricardo, 17/12/2026)
     if c.execute("SELECT 1 FROM ct_rest_usuarios WHERE usuario=?", (login,)).fetchone():
         return 409, {"ok": False, "erro": "Este usuário já existe. Escolha outro."}
     perfil = d.get("perfil") if d.get("perfil") in PERFIS_REST else "adm"
@@ -493,8 +493,8 @@ def rest_perfil(c, uid, perfil):
 
 
 def rest_senha(c, uid, senha):
-    if len(str(senha or "")) < SENHA_MIN:
-        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if not str(senha or "").strip():
+        return 400, {"ok": False, "erro": "Escreva a senha."}   # criada pela GR na Central: qualquer senha (pedido do Ricardo, 17/12/2026)
     u = c.execute("SELECT * FROM ct_rest_usuarios WHERE id=?", (str(uid),)).fetchone()
     if not u:
         return 404, {"ok": False, "erro": "Usuário não encontrado."}
@@ -734,8 +734,8 @@ def camara_criar(c, d, por):
     cc = lgapi._cam(cam)
     if not nome or not re.fullmatch(r"[\w.\-]{3,30}", login):
         return 400, {"ok": False, "erro": "Preencha o nome e um usuário de 3 a 30 letras ou números, sem espaços."}
-    if len(senha) < SENHA_MIN:
-        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if not str(senha or "").strip():
+        return 400, {"ok": False, "erro": "Escreva a senha."}   # criada pela GR na Central: qualquer senha (pedido do Ricardo, 17/12/2026)
     if not cg and not adm:
         return 400, {"ok": False, "erro": "Escolha o cargo (ou marque que é administrador)."}
     if cc.execute("SELECT 1 FROM usuarios WHERE camara=? AND lower(usuario)=lower(?)", (cam, login)).fetchone():
@@ -779,8 +779,8 @@ def camara_editar(c, d, por):
 
 def camara_senha(c, d, por):
     uid, cam, senha = str(d.get("id") or ""), str(d.get("camara") or ""), str(d.get("senha") or "")
-    if len(senha) < SENHA_MIN:
-        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if not str(senha or "").strip():
+        return 400, {"ok": False, "erro": "Escreva a senha."}   # criada pela GR na Central: qualquer senha (pedido do Ricardo, 17/12/2026)
     u = next((x for x in lgapi.usuarios(cam) if x["id"] == uid), None)
     if not u:
         return 404, {"ok": False, "erro": "Usuário não encontrado."}
