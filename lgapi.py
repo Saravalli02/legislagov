@@ -1852,13 +1852,75 @@ def _difs(a, b, caminho=()):
         yield caminho
 
 
+def _no_caminho(obj, caminho):
+    for k in caminho:
+        try:
+            obj = obj[k]
+        except Exception:
+            return None
+    return obj
+
+
 def _so_proprio_voto(antigo, novo, vid):
-    """Vereador (sem ser Presidente nem da Mesa) só mexe na própria presença e no próprio voto."""
+    """Vereador (sem ser Presidente nem da Mesa) só mexe na própria presença, no próprio voto e na própria inscrição na tribuna.
+    Voto de item em votação secreta só pelo servidor (/api/plenario/voto-secreto), nunca pelo registro nominal."""
     for c in _difs(antigo, novo):
-        ok = any(c[i] in ("votos", "presenca", "porMesa") and len(c) > i + 1 and c[i + 1] == vid for i in range(len(c)))
+        ok = False
+        for i in range(len(c)):
+            if c[i] in ("votos", "presenca", "porMesa", "inscritos") and len(c) > i + 1 and c[i + 1] == vid:
+                if c[i] == "votos":
+                    it = _no_caminho(novo, c[:i]) or _no_caminho(antigo, c[:i]) or {}
+                    if isinstance(it, dict) and it.get("tipoVot") in ("secreta", "simbolica"):
+                        return False
+                ok = True
+                break
         if not ok:
             return False
     return True
+
+
+def voto_secreto(camara, u, d):
+    """Registra o voto secreto: guarda só quem votou e a contagem (sem ligar o voto à pessoa)."""
+    voto = d.get("voto")
+    if voto not in ("Sim", "Não", "Abstenção"):
+        return "Voto inválido.", None
+    q = Quem(camara, u)
+    v = q.vereador
+    if not v or not q.edita("vereador"):
+        return "Só vereadores votam.", None
+    vid = v.get("id")
+    c = _cam(camara)
+    with _trava:
+        r = c.execute("SELECT valor FROM dados WHERE camara=? AND chave='lgpl_v1'", (camara,)).fetchone()
+        try:
+            dd = json.loads(r["valor"]) if r else {}
+        except Exception:
+            dd = {}
+        s = next((x for x in dd.get("sessoes") or [] if isinstance(x, dict) and x.get("id") == d.get("sessao")), None)
+        if not s or s.get("status") != "aberta":
+            return "A sessão não está aberta.", None
+        itens = s.get("itens") or []
+        try:
+            it = itens[int(d.get("item"))]
+        except Exception:
+            return "Item não encontrado.", None
+        if it.get("status") != "votacao" or it.get("tipoVot") != "secreta":
+            return "Não há votação secreta aberta neste item.", None
+        if vid not in (s.get("presenca") or {}):
+            return "Registre sua presença antes de votar.", None
+        comp = q.comp
+        if vid == comp.get("presidente") and it.get("quorum") == "simples":
+            return "Nesta votação o Presidente só vota em caso de empate.", None
+        votaram = it.setdefault("votaram", {})
+        if vid in votaram:
+            return "Você já votou. Na votação secreta o voto não pode ser mudado.", None
+        votaram[vid] = True
+        urna = it.setdefault("urna", {})
+        urna[voto] = int(urna.get(voto, 0)) + 1
+        txt = json.dumps(dd, ensure_ascii=False)
+    ok, valor, versao = gravar(camara, "lgpl_v1", txt, None, u.get("usuario") or "")
+    registrar(camara, u.get("usuario", ""), "Voto secreto registrado", f"sessão {d.get('sessao')} item {d.get('item')}", "")
+    return "", valor
 
 
 def _so_automaticos(antigo, novo):

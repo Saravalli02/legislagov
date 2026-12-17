@@ -103,22 +103,25 @@ footer button:hover{color:var(--tx);border-color:var(--mut)}
     if (mostra) {
       const p = P(mostra.pid) || {}; const vot = mostra.votos || {};
       const conta = v => Object.values(vot).filter(x => x === v).length;
-      const n = (mostra.placar || { sim: conta('Sim'), nao: conta('Não'), abst: conta('Abstenção') });
-      const kick = mostra.status === 'votacao' ? '<i class="vivo"></i> Em votação' : mostra.status === 'discussao' ? 'Em discussão' : 'Resultado';
+      const sec = mostra.tipoVot === 'secreta', simb = mostra.tipoVot === 'simbolica';
+      const n = (mostra.placar || (simb ? { sim: +(mostra.simbolica || {}).sim || 0, nao: +(mostra.simbolica || {}).nao || 0, abst: +(mostra.simbolica || {}).abst || 0 } : { sim: conta('Sim'), nao: conta('Não'), abst: conta('Abstenção') }));
+      const ocultar = sec && mostra.status === 'votacao';
+      const kick = (mostra.status === 'votacao' ? '<i class="vivo"></i> Em votação' : mostra.status === 'discussao' ? 'Em discussão' : 'Resultado') + (sec ? ' secreta' : simb ? ' simbólica' : '');
       const ok = /Aprovado|derrubado/i.test(mostra.resultado || '');
       esquerda = `<section class="painel"><div class="kicker">${kick} · ${esc(QN[mostra.quorum] || '')}</div><h1>${esc(p.numero || '')}</h1><p class="ementa">${esc(p.ementa || '')}</p><p class="autor">${esc(p.tipoNome || '')} · ${esc(p.autor || '')}</p>
-        ${mostra.status !== 'discussao' ? `<div class="placar"><div class="s"><b>${n.sim}</b><span>${mostra.quorum === 'veto' ? 'Derrubar veto' : 'Sim'}</span></div><div class="n"><b>${n.nao}</b><span>${mostra.quorum === 'veto' ? 'Manter veto' : 'Não'}</span></div><div class="a"><b>${n.abst}</b><span>Abstenção</span></div></div>` : ''}
+        ${ocultar ? `<div class="placar"><div class="a"><b>${Object.keys(mostra.votaram || {}).length}</b><span>Já votaram</span></div></div>` : mostra.status !== 'discussao' ? `<div class="placar"><div class="s"><b>${n.sim}</b><span>${mostra.quorum === 'veto' ? 'Derrubar veto' : 'Sim'}</span></div><div class="n"><b>${n.nao}</b><span>${mostra.quorum === 'veto' ? 'Manter veto' : 'Não'}</span></div><div class="a"><b>${n.abst}</b><span>Abstenção</span></div></div>` : ''}
         ${mostra.status === 'votado' ? `<div class="resultado ${ok ? 'ok' : 'er'}">${esc((mostra.resultado || '').toUpperCase())}</div>` : ''}</section>`;
     } else {
-      esquerda = `<section class="painel"><div class="kicker">${s.status === 'aberta' ? '<i class="vivo"></i> Sessão em andamento' : 'Pauta da sessão'}</div><h1>${esc(s.titulo)}</h1>
+      const trib = s.tribuna || {}; const ordemT = ['expediente', 'explicacoes'].map(k => (trib[k] || {}).ordem && trib[k].ordem.length ? `<h2 style="margin-top:18px">${k === 'expediente' ? 'Oradores do Expediente' : 'Explicações Pessoais'}</h2><ol class="pauta">${trib[k].ordem.map((v, i) => `<li><b>${i + 1}.</b> <span>${esc((c.vereadores.find(x => x.id === v) || {}).nome || '')}</span></li>`).join('')}</ol>` : '').join('');
+      esquerda = `<section class="painel"><div class="kicker">${s.status === 'aberta' ? '<i class="vivo"></i> Sessão em andamento' : 'Pauta da sessão'}</div><h1>${esc(s.titulo)}</h1>${ordemT}
         <ol class="pauta">${s.itens.map((i, k) => { const p = P(i.pid) || {}; return `<li><b>${k + 1}. ${esc(p.numero || '')}</b><span>${esc((p.ementa || '').slice(0, 110))}${(p.ementa || '').length > 110 ? '…' : ''}</span>${i.status === 'votado' ? `<em class="${/Aprovado|derrubado/i.test(i.resultado) ? 'ok' : 'er'}">${esc(i.resultado)}</em>` : ''}</li>`; }).join('') || '<li>Pauta ainda não publicada.</li>'}</ol></section>`;
     }
     const total = c.vereadores.length; const np = c.vereadores.filter(v => pres[v.id]).length;
     const lista = c.vereadores.map(v => {
-      const voto = mostra && mostra.votos ? mostra.votos[v.id] : '';
+      const voto = mostra && mostra.votos && mostra.tipoVot !== 'secreta' ? mostra.votos[v.id] : '';
       const cls = voto === 'Sim' ? 'sim' : voto === 'Não' ? 'nao' : voto === 'Abstenção' ? 'abs' : '';
       const f = foto(v.id);
-      const tx = mostra && mostra.status !== 'discussao' ? (voto ? rot(mostra, voto) : !pres[v.id] ? 'AUSENTE' : (v.id === presId && mostra.quorum === 'simples') ? 'PRES.' : '—') : (pres[v.id] ? 'PRESENTE' : 'AUSENTE');
+      const tx = mostra && mostra.tipoVot === 'secreta' && mostra.status !== 'discussao' ? (!pres[v.id] ? 'AUSENTE' : (mostra.votaram || {})[v.id] ? 'VOTOU' : '—') : mostra && mostra.tipoVot === 'simbolica' && mostra.status !== 'discussao' ? (pres[v.id] ? 'PRESENTE' : 'AUSENTE') : mostra && mostra.status !== 'discussao' ? (voto ? rot(mostra, voto) : !pres[v.id] ? 'AUSENTE' : (v.id === presId && mostra.quorum === 'simples') ? 'PRES.' : '—') : (pres[v.id] ? 'PRESENTE' : 'AUSENTE');
       return `<li class="${pres[v.id] ? 'p' : ''}"><span class="f">${f ? `<img src="${esc(f)}" alt="" onerror="this.parentNode.textContent='${ini(v.nome)}'">` : ini(v.nome)}</span><span class="nm"><b>${esc(v.nome)}</b><small>${esc(v.partido || '')}${v.id === presId ? ' · Presidente' : ''}</small></span><span class="v ${cls}">${tx}</span></li>`;
     }).join('');
     main.innerHTML = esquerda + `<section class="painel lado"><h2>Vereadores <small>${np} de ${total} presentes</small></h2><ul class="ver">${lista}</ul></section>`;

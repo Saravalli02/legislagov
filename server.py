@@ -828,6 +828,9 @@ class Handler(SimpleHTTPRequestHandler):
                     d = self._corpo(5_000)
                     erro = lgassina.registrar_externa(con, camara, u, d, ip)
                     return self._json(400 if erro else 200, {"ok": not erro, "erro": erro})
+            if caminho == "/api/plenario/voto-secreto" and metodo == "POST":
+                erro, valor = lgapi.voto_secreto(camara, u, self._corpo(2_000))
+                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, "valor": valor})
             if caminho == "/api/conferir-senha" and metodo == "POST":   # tela bloqueada por inatividade
                 d = self._corpo(2_000)
                 with lgapi._trava:
