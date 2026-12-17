@@ -1,5 +1,5 @@
 """
-GR Clínica — servidor do sistema de clínicas (agenda, pacientes, prontuário, financeiro).
+GR Saúde — servidor do sistema de clínicas (agenda, pacientes, prontuário, financeiro).
 
 Mesmo banco SQLite do servidor (LG_BANCO=1), tabelas próprias cl_*. Cada clínica é uma "empresa"
 (código em cl_empresas ou em ferramentas/aws/clinica.txt). Demonstrações: cada visitante ganha uma

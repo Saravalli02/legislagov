@@ -787,7 +787,7 @@ async function carregarInicio(){
   if(FALE&&FALE.novas)it.push({ic:'💬',t:FALE.novas+' mensagem(ns) nova(s)',s:'Fale com o desenvolvedor',ir:'mensagens'});
   box.innerHTML=it.length?`<div class="fazer">${it.slice(0,8).map(x=>`<button class="fz" ${x.ir?`data-ir="${x.ir}"`:'data-fz="ap"'}><span>${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="ac-seta">›</span></button>`).join('')}</div>`:'<div class="vazio">Nada pendente. 🎉</div>';
   box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir));box.querySelectorAll('[data-fz]').forEach(b=>b.onclick=()=>telaAparelhos())}
-/* ---------- GR Clínicas: hospitais, módulos contratados e quem acessa cada módulo ---------- */
+/* ---------- GR Saúde: hospitais, módulos contratados e quem acessa cada módulo ---------- */
 const CLM={recepcao:'Recepção',enfermagem:'Enfermagem',medicos:'Clínico Geral',pediatria:'Pediatria',transporte:'SAMU e Transporte',farmacia:'Farmácia',patrimonio:'Patrimônio e Almoxarifado',financeiro:'Financeiro',dp:'Departamento Pessoal',diretoria:'Diretoria'};
 const CLF={medico:'Médico (clínico geral)',pediatra:'Pediatra',samu:'Equipe do SAMU',motorista:'Motorista',transporte:'Coordenação de transporte',recepcao:'Recepção / secretária',triagem:'Faz triagem',medicacao:'Aplica medicação',enfermagem:'Enfermagem',farmacia:'Farmácia',financeiro:'Tesouraria / financeiro',contabilidade:'Contabilidade',dp:'Departamento pessoal',compras:'Compras',patrimonio:'Patrimônio e almoxarifado',diretoria:'Diretoria / provedoria',administrador:'Administrador do hospital',prefeitura:'Prefeitura (só o que ela vê)'};
 const CLF_MOD={medico:['medicos'],pediatra:['pediatria'],samu:['transporte'],motorista:['transporte'],transporte:['transporte'],recepcao:['recepcao'],triagem:['enfermagem'],medicacao:['enfermagem'],enfermagem:['enfermagem'],farmacia:['farmacia'],financeiro:['financeiro'],contabilidade:['financeiro'],dp:['dp'],compras:['farmacia'],patrimonio:['patrimonio'],diretoria:['diretoria','financeiro'],prefeitura:['financeiro']};
@@ -798,7 +798,7 @@ function painelClinicas(){setTimeout(carregarClinicas,0);
   <div class="tiles" style="--cor:#6d4fd8">
     <a class="tile" href="${URL_CL}" target="_blank" rel="noopener"><span class="ti">🏥</span><span class="tt"><b>Abrir o modelo</b><small>Sistema navegável com dados fictícios</small></span></a>
     <a class="tile" href="${URL_CL}#tv" target="_blank" rel="noopener"><span class="ti">📺</span><span class="tt"><b>Painel da TV</b><small>A tela de chamada de senhas</small></span></a>
-    <a class="tile" href="https://clinica.grsoftware.com.br/" target="_blank" rel="noopener"><span class="ti">🩺</span><span class="tt"><b>GR Clínica atual</b><small>O consultório que já funciona</small></span></a>
+    <a class="tile" href="https://clinica.grsoftware.com.br/" target="_blank" rel="noopener"><span class="ti">🩺</span><span class="tt"><b>GR Saúde atual</b><small>O consultório que já funciona</small></span></a>
     <button class="tile" id="clNovoH"><span class="ti">➕</span><span class="tt"><b>Novo hospital</b><small>Cadastra e marca os módulos contratados</small></span></button>
   </div>
   <div class="g-hd"><h2 class="g-tit">Hospitais e clínicas</h2></div><div id="clLista" class="cams"><div class="vazio">Carregando…</div></div>

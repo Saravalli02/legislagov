@@ -1033,6 +1033,94 @@ pre.cnab{font:11px/1.35 ui-monospace,Consolas,monospace;background:var(--sf2);bo
 .ap4 td .stp,.ap4 td .chip{font-size:10px;padding:.05rem .3rem}
 .pcd,.pcd>span{min-width:0}.pcd small{overflow-wrap:anywhere}
 .apz .stp{padding:.1rem .4rem}
+
+/* ---------- fase 18 ---------- */
+#view .pbar select{min-height:2.5rem;border:1px solid var(--campo-borda,var(--ln));border-radius:var(--r-md);background:var(--sf);color:var(--ink);padding:0 .6rem;font:inherit;font-size:var(--fs-2)}
+.prn{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.prn select{flex:1 1 18rem;max-width:36rem;min-height:2.6rem;border:1px solid var(--campo-borda,var(--ln));border-radius:var(--r-md);background:var(--sf);color:var(--ink);padding:0 .7rem;font:inherit;font-weight:700;font-size:var(--fs-2);box-shadow:var(--sh-1)}
+.prn .prv{width:2.6rem;min-height:2.6rem;padding:0;display:inline-grid;place-items:center}
+.prn .prv:disabled{opacity:.4;cursor:default}
+.prn small{color:var(--ink2);font-size:var(--fs-1)}
+.prn .dica{margin-left:auto}
+.rkp{display:inline-flex;align-items:center;gap:.35rem;font-size:var(--fs-1);font-weight:700;padding:.15rem .6rem;border-radius:999px;border:1.5px solid var(--c);color:var(--ink);background:var(--sf);white-space:nowrap}
+.rkp::before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:var(--c)}
+.prg{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.prg>.box{min-height:0}
+.prwrap{display:flex;flex-direction:column;gap:.7rem;min-height:0;height:100%;grid-column:1/-1}
+.prwrap>.prn,.prwrap>.pac{flex:0 0 auto}
+.prbody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.prbody>*{flex:1 1 auto;min-height:0}
+#view>.prn,#view>.pac{flex:0 0 auto}
+.pcol{display:flex;flex-direction:column;gap:.8rem;min-height:0;overflow:auto}
+.pcol>.box{flex:0 0 auto}
+.ptf{display:flex;gap:.35rem;flex-wrap:wrap;padding:.55rem .9rem;border-bottom:1px solid var(--ln)}
+.chf{border:1px solid var(--ln);background:var(--sf);color:var(--ink2);border-radius:999px;padding:.3rem .8rem;font:inherit;font-size:var(--fs-1);font-weight:700;cursor:pointer;min-height:2.1rem}
+.chf:hover{border-color:var(--pri);color:var(--ink)}
+.chf.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chf:focus-visible,.prn select:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.ptl{list-style:none;margin:0;padding:.4rem .9rem 1rem}
+.ptl>li{display:grid;grid-template-columns:3.4rem 1.8rem minmax(0,1fr);column-gap:.45rem;position:relative}
+.ptl>li.pdia{display:block;padding:.75rem 0 .25rem 3.85rem}
+.ptl>li.pdia:first-child{padding-top:.3rem}
+.ptl>li.pdia span{font-size:var(--fs-1);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.ptl .qd{text-align:right;padding-top:.7rem;font-family:var(--fd);font-weight:800;font-size:var(--fs-2);color:var(--ink);font-variant-numeric:tabular-nums}
+.ptl .ln{position:relative;display:flex;justify-content:center}
+.ptl .ln::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--ln)}
+.ptl .dt{position:relative;z-index:1;width:1.75rem;height:1.75rem;border-radius:50%;margin-top:.45rem;display:grid;place-items:center;background:var(--sf);border:2px solid var(--c);color:var(--c)}
+.ptl .dt svg{width:.95rem;height:.95rem}
+.ptl .cd{margin:.3rem 0 .45rem;padding:.6rem .8rem .65rem;border:1px solid var(--ln);border-left:4px solid var(--c);border-radius:var(--r-md);background:var(--sf);box-shadow:var(--sh-1);min-width:0}
+.ptl .cd h3{margin:0;font-size:var(--fs-2);font-weight:800;color:var(--ink);display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;line-height:1.3}
+.ptl .tg{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:.08rem .45rem;border-radius:999px;border:1px solid var(--c);color:color-mix(in srgb,var(--c) 65%,var(--ink))}
+.ptl .qm{font-size:var(--fs-1);color:var(--ink2);margin-top:.1rem}
+.ptl .cd p{margin:.35rem 0 0;font-size:var(--fs-2);line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.ptl .ex{margin-top:.45rem;display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.ptl .pvz{display:block;padding:1.2rem;color:var(--ink2);text-align:center}
+.vts{display:flex;flex-wrap:wrap;gap:.3rem}
+.vts span{font-size:var(--fs-1);padding:.12rem .5rem;border-radius:999px;background:var(--sf2);border:1px solid var(--ln);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.h2s{font-size:var(--fs-1);font-weight:600;color:var(--ink2);margin-left:.4rem}
+.ausr{display:flex;flex-wrap:wrap;gap:.5rem;padding:.7rem .9rem 0}
+.ausr span{padding:.4rem .75rem;border:1px solid var(--ln);border-radius:var(--r-md);background:var(--sf2);font-size:var(--fs-1);color:var(--ink2)}
+.ausr b{font-size:var(--fs-3);font-family:var(--fd);color:var(--ink);margin-right:.25rem}
+.ausr .crit b{color:var(--crit)}
+.fnacs{display:flex;gap:.3rem;flex-wrap:wrap}
+
+/* ---------- fase 19: importação ---------- */
+.impg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.8rem;min-height:0;flex:1}
+.impg>.box,.impcol>.box{min-height:0}
+.impcol{display:flex;flex-direction:column;gap:.8rem;min-height:0;overflow:auto}
+.impf{padding:.8rem .9rem;display:grid;gap:.7rem;overflow:auto}
+.impf label{display:grid;gap:.3rem;font-weight:700;font-size:var(--fs-2);color:var(--ink)}
+.impf small{font-weight:400;color:var(--ink2);font-size:var(--fs-1)}
+.impf input[type=text],.impf select,.impm select{min-height:2.6rem;border:1px solid var(--campo-borda,var(--ln));border-radius:var(--r-md);background:var(--sf);color:var(--ink);padding:0 .7rem;font:inherit;font-weight:400}
+.impf input[type=file]{padding:.6rem;border:1.5px dashed var(--ln);border-radius:var(--r-md);background:var(--sf2);font:inherit;font-weight:400}
+.impf .ck{display:flex;gap:.55rem;align-items:flex-start;font-weight:600;padding:.6rem .7rem;border:1px solid var(--warn);border-radius:var(--r-md);background:var(--warn2)}
+.impf .ck input{margin-top:.2rem;width:1.1rem;height:1.1rem;flex:0 0 auto}
+.impbt{display:flex;gap:.5rem;flex-wrap:wrap;padding:.7rem .9rem;border-top:1px solid var(--ln);background:var(--sf)}
+.impst{display:flex;gap:.5rem;flex-wrap:wrap;padding:.7rem .9rem 0}
+.impst button{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;padding:.5rem .8rem;min-width:8.5rem;border:1px solid var(--ln);border-radius:var(--r-md);background:var(--sf);color:var(--ink2);font:inherit;font-size:var(--fs-1);cursor:pointer;text-align:left}
+.impst button b{font-size:var(--fs-4);font-family:var(--fd);color:var(--ink)}
+.impst button.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
+.impst .ok b{color:var(--ok)}.impst .crit b{color:var(--crit)}.impst .info b{color:var(--pri)}
+.impm td select{width:100%}
+.impm .ex{color:var(--ink2);font-size:var(--fs-1);overflow-wrap:anywhere}
+.imppas{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;font-size:var(--fs-1);color:var(--ink2);padding:.55rem .9rem;border-bottom:1px solid var(--ln)}
+.imppas span{padding:.15rem .6rem;border-radius:999px;border:1px solid var(--ln)}
+.imppas span.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+.impul{margin:0;padding:.7rem .9rem .8rem 2rem;display:grid;gap:.45rem;font-size:var(--fs-2);color:var(--ink);line-height:1.45}
+
+/* ---------- fase 20: usuário já cadastrado ---------- */
+#jcad{position:fixed;inset:0;z-index:2147483000;background:rgba(10,21,36,.6);display:none;align-items:center;justify-content:center;padding:1rem}
+#jcad.on{display:flex}
+#jcad .jcb{width:min(34rem,100%);max-height:calc(100vh - 2rem);overflow:auto;background:var(--sf);color:var(--ink);border-radius:var(--r-lg);box-shadow:var(--sh-3);border-top:5px solid var(--warn)}
+#jcad h2{display:flex;align-items:center;gap:.55rem;margin:0;padding:1rem 1.1rem .3rem;font-size:var(--fs-4);font-family:var(--fd)}
+#jcad h2 svg{width:1.4rem;height:1.4rem;color:var(--warn)}
+#jcad p{margin:0;padding:0 1.1rem .7rem;color:var(--ink2);font-size:var(--fs-2);line-height:1.45}
+#jcad .jcp{display:flex;gap:.75rem;align-items:center;margin:0 1.1rem .6rem;padding:.7rem .8rem;border:1px solid var(--ln);border-radius:var(--r-md);background:var(--sf2)}
+#jcad .jcp>div:nth-child(2){flex:1;min-width:0;display:grid;gap:.12rem}
+#jcad .jcp b{font-size:var(--fs-3)}
+#jcad .jcp small{color:var(--ink2);font-size:var(--fs-1);overflow-wrap:anywhere}
+#jcad .jcf{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;padding:.8rem 1.1rem 1rem;border-top:1px solid var(--ln)}
+#jcad .jcf .btn{min-width:7rem}
 </style>
 </head>
 <body>
@@ -1252,7 +1340,7 @@ Object.assign(V,{
 'administracao:2':()=>box('Documentos da instituição',tb(['Documento','Órgão','Número','Validade','Situação'],[['Alvará sanitário','Vigilância sanitária','000/2026','30/06/2027',P('Em dia','ok')],['Auto de vistoria dos bombeiros','Corpo de Bombeiros','000000','14/01/2027',P('Vence em 37 dias','warn')],['Cadastro CNES','Ministério da Saúde','0000001','Atualizado em 11/2026',P('Em dia','ok')],['Certificado CEBAS','Ministério da Saúde','Processo 000','31/12/2027',P('Em dia','ok')],['Contrato com o gestor do SUS','Secretaria de Saúde','000/2025','30/09/2027',P('Em dia','ok')],['Certidão negativa federal','Receita Federal','—','22/12/2026',P('Vence em 14 dias','warn')],['Licença do raio-X','Vigilância sanitária','000/2025','05/12/2026',P('Vencida','crit')]])+nt('Certidão vencida trava novos convênios e repasses. O aviso começa 60 dias antes.'),'style="flex:1"'),
 'seguranca:1':()=>box('Auditoria '+P('filtros por usuário, paciente, módulo e período'),tb(['Data e hora','Usuário','Perfil','O que fez','Onde','Aparelho','Resultado'],[['08/12 14h10','Dr. Caio Mendes','Médico','Abriu prontuário 004182','Prontuário','Computador da Enfermaria B',P('Permitido','ok')],['08/12 13h48','Otávio Reis','Farmacêutico','Dispensou morfina · lote MF220','Farmácia','Farmácia central',P('Permitido','ok')],['08/12 11h30','Suporte GR','Suporte','Acesso temporário de 2 h','Financeiro','Remoto',P('Autorizado pela direção','warn')],['08/12 10h52','Sandra Vilar','Financeiro','Exportou contas a pagar','Financeiro','Tesouraria',P('Permitido','ok')],['08/12 09h17','Bruna Teles','Recepção','Tentou abrir prontuário 004182','Prontuário','Recepção 1',P('Negado','crit')],['08/12 08h02','Marcos Antunes','Contador','Estornou lançamento 18431','Contabilidade','Remoto',P('Permitido','ok')],['07/12 23h41','Nilo Fontes','Enfermagem','3 senhas erradas','Entrada','Celular novo',P('Bloqueado 30 min','crit')]])+nt('O registro não pode ser apagado nem alterado, nem pela GR. Leitura de prontuário também fica gravada.'),'style="flex:1"'),
 'seguranca:2':()=>two(box('Cópias de segurança',tb(['Data','Tipo','Tamanho','Onde fica','Restauração testada'],[['08/12 03h00','Completa','18,4 GB','Nuvem · 2 regiões',P('Sim · 03h22','ok')],['07/12 03h00','Completa','18,3 GB','Nuvem · 2 regiões',P('Sim','ok')],['06/12 03h00','Completa','18,3 GB','Nuvem · 2 regiões',P('Sim','ok')],['01/12 03h00','Mensal · guardada 5 anos','18,1 GB','Nuvem · arquivo',P('Sim','ok')]])),box('Se o sistema parar',li('Modo de contingência','Lista de pacientes, prescrições e leitos para imprimir',P('Atualizada 14h00','ok'))+li('Tempo máximo para voltar','Combinado em contrato',P('4 horas'))+li('Último teste completo','Simulação de queda em 15/11',P('Voltou em 38 min','ok'))+li('Exportação dos dados','Arquivo completo para o hospital, a pedido',P('Disponível','info'))),'1.4fr 1fr'),
-'seguranca:3':()=>box('Integrações',tb(['Com o quê','Para quê','Como','Situação'],[['Tabela SIGTAP','Procedimentos e valores do SUS','Importação mensal do arquivo',P('Planejada · etapa 4','warn')],['CNES','Profissionais e serviços habilitados','Importação do arquivo',P('Planejada · etapa 4','warn')],['SISAIH01, BPA e APAC','Envio do faturamento SUS','Arquivo no leiaute oficial',P('Planejada · etapa 4','warn')],['Padrão TISS','Convênios','Arquivo XML',P('Planejada · etapa 4','warn')],['Audesp · TCE-SP','Prestação de contas dos repasses','Arquivo JSON',P('Planejada · etapa 5','warn')],['Banco','Extrato para conciliação','Arquivo do banco',P('Planejada · etapa 4','warn')],['WhatsApp','Confirmação de consulta e avisos','Robô GR',P('Já existe no GR Clínica','ok')],['Laboratório e imagem','Resultados e laudos','Depende do equipamento',P('Sob consulta')],['RNDS','Rede nacional de dados em saúde','Depende de credenciamento',P('Etapa 6')]])+nt('Nenhuma integração oficial será dada como pronta antes de testada com o órgão de destino.'),'style="flex:1"')
+'seguranca:3':()=>box('Integrações',tb(['Com o quê','Para quê','Como','Situação'],[['Tabela SIGTAP','Procedimentos e valores do SUS','Importação mensal do arquivo',P('Planejada · etapa 4','warn')],['CNES','Profissionais e serviços habilitados','Importação do arquivo',P('Planejada · etapa 4','warn')],['SISAIH01, BPA e APAC','Envio do faturamento SUS','Arquivo no leiaute oficial',P('Planejada · etapa 4','warn')],['Padrão TISS','Convênios','Arquivo XML',P('Planejada · etapa 4','warn')],['Audesp · TCE-SP','Prestação de contas dos repasses','Arquivo JSON',P('Planejada · etapa 5','warn')],['Banco','Extrato para conciliação','Arquivo do banco',P('Planejada · etapa 4','warn')],['WhatsApp','Confirmação de consulta e avisos','Robô GR',P('Já existe no GR Saúde','ok')],['Laboratório e imagem','Resultados e laudos','Depende do equipamento',P('Sob consulta')],['RNDS','Rede nacional de dados em saúde','Depende de credenciamento',P('Etapa 6')]])+nt('Nenhuma integração oficial será dada como pronta antes de testada com o órgão de destino.'),'style="flex:1"')
 });
 
 /* ---------- caminho do paciente: um registro só, que todos os setores enxergam ---------- */
@@ -2008,7 +2096,7 @@ $('#k4').innerHTML=ROLS.map(r=>`<button type="button" data-rol="${r[0]}">${r[1]}
 $('#pf').innerHTML=Object.entries(PF).map(([k,v])=>`<option value="${k}">${v[1]} · ${v[0]}</option>`).join('');
 $('#lms').innerHTML='<button data-lm="*">'+ic('grade')+'Entrada geral</button>'+G.map(g=>`<button data-lm="${g[0]}">${ic(g[3])}${g[1]}</button>`).join('');
 $('#pf').value=pf;$('#pf').onchange=e=>{pf=e.target.value;tab=0;desenha();if($('#esc').classList.contains('on'))escolha()};
-document.addEventListener('input',e=>{if(e.target.id=='nb')buscaP(e.target.value);if(e.target.dataset.f=='Nome completo'&&$('#dup')){const v=sem(e.target.value),h=v.length>3&&PAC.find(p=>sem(p.n).split(' ')[0]==v.split(' ')[0]);$('#dup').hidden=!h;if(h)$('#dup').innerHTML='Já existe um cadastro parecido: <b>'+h.n+'</b>, nascimento '+h.d+', prontuário '+h.p+'. Confira antes de criar outro.'}});
+document.addEventListener('input',e=>{if(e.target.id=='nb')buscaP(e.target.value);if(false&&e.target.dataset.f=='Nome completo'&&$('#dup')){const v=sem(e.target.value),h=v.length>3&&PAC.find(p=>sem(p.n).split(' ')[0]==v.split(' ')[0]);$('#dup').hidden=!h;if(h)$('#dup').innerHTML='Já existe um cadastro parecido: <b>'+h.n+'</b>, nascimento '+h.d+', prontuário '+h.p+'. Confira antes de criar outro.'}});
 $('#bq').oninput=e=>{const q=e.target.value.trim().toLowerCase(),a=$('#ach'),n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();if(!q){a.style.display='none';return}
  const r=vis().filter(m=>n(m.n+' '+m.t.join(' ')).includes(n(q))).slice(0,6);a.innerHTML=r.length?r.map(m=>`<button data-go="${m.id}">${ic(m.i)}<span>${m.n}<small style="display:block;color:var(--ink2);font-size:var(--fs-1)">${m.t.join(' · ')}</small></span></button>`).join(''):'<div style="padding:.5rem .6rem;font-size:var(--fs-1);color:var(--ink2)">Nada encontrado neste módulo para o seu cadastro.</div>';a.style.display='block'};
 document.addEventListener('click',e=>{if(!e.target.closest('#sw')&&$('#swm'))$('#swm').classList.remove('on');if(!e.target.closest('.busca')||e.target.closest('#ach button')){$('#ach').style.display='none';if(e.target.closest('#ach button'))$('#bq').value=''}});
@@ -3184,6 +3272,346 @@ const encaixaJa=()=>requestAnimationFrame(encaixa);
 {const _f=ficha;ficha=function(){const r=_f.apply(this,arguments);encaixaJa();return r}}
 if(V.seguranca){const _sg=V.seguranca;V.seguranca=()=>{let h=_sg();if(!h.includes('class="apz"'))return h;h=h.replace('class="area"','class="area emp"').replace(/>Pode mexer</g,'>Mexe<').replace(/>Só consulta</g,'>Vê<');return h.replace('Dentro de cada módulo','<b>Mexe</b> = pode lançar e alterar; <b>Vê</b> = só consulta. Dentro de cada módulo')}}
 {let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(encaixa,150)})}
+
+/* ---------- fase 18 ---------- */
+const dS=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('pt-BR')};
+const dP=x=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(x||'').trim());if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getDate()==+m[1]&&d.getMonth()==+m[2]-1?d:null};
+const dHoje=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const MESN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const compDe=d=>MESN[d.getMonth()]+'/'+d.getFullYear();
+function cnpjOk(v){const c=String(v).replace(/\D/g,'');if(c.length!=14||/^(\d)\1+$/.test(c))return false;const dv=n=>{const w=n==12?[5,4,3,2,9,8,7,6,5,4,3,2]:[6,5,4,3,2,9,8,7,6,5,4,3,2];let t=0;for(let i=0;i<n;i++)t+=+c[i]*w[i];const r=t%11;return r<2?0:11-r};return dv(12)==+c[12]&&dv(13)==+c[13]}
+
+/* ===== Fornecedores: um cadastro só para a farmácia e para compras ===== */
+const FRAMO=['Medicamentos','Materiais hospitalares','OPME','Limpeza e higiene','Alimentação','Papelaria e escritório','Equipamentos','Manutenção e serviços','Rouparia','Órgão público ou doação'];
+const FPRAZO='À vista;15 dias;28 dias;30 dias;45 dias;60 dias';
+let NFNC=10;
+const FNC=[
+ {id:1,nome:'Distribuidora Hospitalar Paulista',fant:'DHP',cnpj:'11.223.344/0001-86',ramo:'Medicamentos',contato:'Renata (vendas)',tel:'(17) 3200-1000',email:'vendas@dhp.exemplo',end:'Av. Bady Bassitt, 1500',cid:'São José do Rio Preto/SP',pag:'Boleto',prazo:'28 dias',cfed:dS(120),fgts:dS(22),ctrab:dS(150)},
+ {id:2,nome:'Cristália (exemplo)',cnpj:'55.778.899/0001-60',ramo:'Medicamentos',contato:'Atendimento hospitalar',tel:'(19) 3800-0000',cid:'Itapira/SP',pag:'Empenho / nota de empenho',prazo:'30 dias',cfed:dS(90),fgts:dS(25),ctrab:dS(100)},
+ {id:3,nome:'Medfarma Rio Preto',cnpj:'33.445.566/0001-86',ramo:'Medicamentos',contato:'Júlio',tel:'(17) 3233-4400',cid:'São José do Rio Preto/SP',pag:'PIX',prazo:'15 dias',cfed:dS(60),fgts:dS(6),ctrab:dS(80)},
+ {id:4,nome:'Ministério da Saúde · Componente Básico',ramo:'Órgão público ou doação',pag:'Recebido do Ministério da Saúde',obs:'Medicamentos recebidos pelo Componente Básico da Assistência Farmacêutica.'},
+ {id:5,nome:'SES-SP · Dose Certa',ramo:'Órgão público ou doação',pag:'Recebido da SES-SP'},
+ {id:6,nome:'Papelaria Neves',cnpj:'77.889.911/0001-46',ramo:'Papelaria e escritório',tel:'(17) 3271-1500',cid:'Neves Paulista/SP',pag:'PIX',prazo:'À vista',cfed:dS(45),fgts:dS(18),ctrab:dS(45)},
+ {id:7,nome:'Têxtil Rio Preto',cnpj:'22.113.355/0001-20',ramo:'Rouparia',tel:'(17) 3222-8800',cid:'São José do Rio Preto/SP',pag:'Boleto',prazo:'30 dias',cfed:dS(70),fgts:dS(12),ctrab:dS(70)},
+ {id:8,nome:'MedMais Hospitalar (exemplo)',cnpj:'99.887.766/0001-05',ramo:'Materiais hospitalares',tel:'(17) 3211-0000',cid:'Catanduva/SP',pag:'Boleto',prazo:'30 dias',cfed:dS(40),fgts:dS(9),ctrab:dS(40)},
+ {id:9,nome:'Limpa Fácil (exemplo)',cnpj:'44.556.677/0001-86',ramo:'Limpeza e higiene',tel:'(17) 3255-0000',cid:'Mirassol/SP',pag:'Boleto',prazo:'28 dias',cfed:dS(-4),fgts:dS(20),ctrab:dS(30)}
+].map(f=>Object.assign({fant:'',cnpj:'',ie:'',contato:'',tel:'',email:'',end:'',cid:'',pag:'',prazo:'',banco:'',pix:'',cfed:'',fgts:'',ctrab:'',obs:'',st:'Ativo',quem:'Implantação do sistema',dt:'01/12/2026'},f));
+function fnSync(){FORN.splice(0,FORN.length,...FNC.filter(f=>f.st=='Ativo').map(f=>[f.nome,f.cnpj||'—',f.tel||'—']))}
+fnSync();
+function fnCert(f){if(f.ramo=='Órgão público ou doação')return [P('Não se aplica'),0];const hj=dHoje(),msg=[];let pior=0;
+ [['Federal',f.cfed],['FGTS',f.fgts],['Trabalhista',f.ctrab]].forEach(([n,d])=>{const x=dP(d);if(!x){msg.push(n+' sem data');pior=Math.max(pior,1);return}const dd=Math.round((x-hj)/864e5);if(dd<0){msg.push(n+' vencida');pior=2}else if(dd<=15){msg.push(n+' vence em '+dd+(dd==1?' dia':' dias'));pior=Math.max(pior,1)}});
+ return [P(pior==2?msg.filter(m=>/vencida/.test(m)).join(' · '):pior?msg.join(' · '):'Em dia',pior==2?'crit':pior?'warn':'ok'),pior]}
+/* notas da farmácia (entradas de medicamento) */
+const NFREG=[
+ {dt:'14/12/2026',forn:'Distribuidora Hospitalar Paulista',nf:'18.442',itens:'Dipirona 500 mg/mL (200)',val:1240,pag:'Boleto',orig:'Recursos próprios',quem:'Otávio Reis'},
+ {dt:'09/12/2026',forn:'Medfarma Rio Preto',nf:'7.315',itens:'Omeprazol 40 mg (120), Cetoprofeno 100 mg (80)',val:2864,pag:'PIX',orig:'Municipal · termo de colaboração',quem:'Otávio Reis'},
+ {dt:'02/12/2026',forn:'Cristália (exemplo)',nf:'55.902',itens:'Soro fisiológico 0,9% 500 mL (400)',val:3120,pag:'Empenho / nota de empenho',orig:'Federal · MAC / emenda',quem:'Otávio Reis'},
+ {dt:'21/11/2026',forn:'Distribuidora Hospitalar Paulista',nf:'18.101',itens:'Ceftriaxona 1 g (150)',val:2685,pag:'Boleto',orig:'Recursos próprios',quem:'Otávio Reis'},
+ {dt:'05/11/2026',forn:'SES-SP · Dose Certa',nf:'Guia 4471',itens:'Medicamentos da atenção básica (remessa mensal)',val:0,pag:'Recebido da SES-SP',orig:'Estadual · SES-SP',quem:'Otávio Reis'}];
+function fnMov(nome){const n=sem(nome),o=[];
+ COMP.filter(c=>c.forn&&sem(c.forn)==n).forEach(c=>o.push({dt:c.rec&&c.rec.dt||c.prev||'',ori:'Compras',doc:c.nf?'NF '+c.nf.num:'Pedido nº '+c.id,desc:c.item+' ('+c.q+' '+(c.un||'un.')+')',val:c.nf?c.nf.val:(c.val||0),rec:!!c.nf,st:c.st,orig:c.orig||''}));
+ NFREG.filter(x=>sem(x.forn)==n).forEach(x=>o.push({dt:x.dt,ori:'Farmácia',doc:'NF '+x.nf,desc:x.itens,val:x.val,rec:true,st:'Recebido',orig:x.orig}));
+ return o.sort((a,b)=>(dP(b.dt)||dHoje())-(dP(a.dt)||dHoje()))}
+let RFP='ano',FNQ='',FNR='';
+const RFPN={mes:'Este mês','90':'Últimos 90 dias',ano:'Este ano',tudo:'Todo o período'};
+function inPer(dt){const d=dP(dt);if(!d||RFP=='tudo')return true;const h=dHoje();if(RFP=='mes')return d.getMonth()==h.getMonth()&&d.getFullYear()==h.getFullYear();if(RFP=='ano')return d.getFullYear()==h.getFullYear();return (h-d)/864e5<=90}
+function relFornecedor(id){const L=(id?FNC.filter(f=>f.id==id):FNC).map(f=>({f,m:fnMov(f.nome).filter(x=>inPer(x.dt))})).filter(x=>id||x.m.length);
+ const tot=x=>x.m.filter(y=>y.rec).reduce((t,y)=>t+y.val,0),ab=x=>x.m.filter(y=>!y.rec).reduce((t,y)=>t+y.val,0);L.sort((a,b)=>tot(b)-tot(a));
+ const res=`<table><tr><th>Fornecedor</th><th>CNPJ</th><th>Ramo</th><th class="n">Lançamentos</th><th class="n">Recebido (R$)</th><th class="n">Em aberto (R$)</th><th>Última</th></tr>${L.map(x=>`<tr><td>${x.f.nome}</td><td>${x.f.cnpj||'—'}</td><td>${x.f.ramo}</td><td class="n">${x.m.length}</td><td class="n">${n2(tot(x))}</td><td class="n">${n2(ab(x))}</td><td>${x.m[0]&&x.m[0].dt||'—'}</td></tr>`).join('')}<tr class="t"><td colspan="4">Total</td><td class="n">${n2(L.reduce((t,x)=>t+tot(x),0))}</td><td class="n">${n2(L.reduce((t,x)=>t+ab(x),0))}</td><td></td></tr></table>`;
+ const det=L.filter(x=>x.m.length).map(x=>`<h2>${x.f.nome}</h2><table><tr><th>Data</th><th>Setor</th><th>Documento</th><th>O que</th><th>Recurso</th><th>Situação</th><th class="n">Valor</th></tr>${x.m.map(y=>`<tr><td>${y.dt||'—'}</td><td>${y.ori}</td><td>${y.doc}</td><td>${y.desc}</td><td>${y.orig||'—'}</td><td>${y.st}</td><td class="n">${n2(y.val)}</td></tr>`).join('')}</table>`).join('');
+ const um=id&&L[0];relAbre(um?'Compras · '+um.f.nome:'Compras por fornecedor',relDoc(um?'Compras do fornecedor':'Compras por fornecedor',`${RFPN[RFP]} · posição em ${hojeS()} · farmácia e setor de compras`,um&&!um.m.length?'<p>Nenhuma compra deste fornecedor no período escolhido.</p>':res+det,['Responsável pelas compras','Diretoria']))}
+RELS.push(['cfn','Compras por fornecedor','Quanto foi comprado de cada fornecedor pela farmácia e pelo setor de compras, com notas, recurso usado e o que ainda está em aberto.','Compras']);
+function fnLinhas(){const q=sem(FNQ),L=FNC.filter(f=>(!FNR||f.ramo==FNR)&&(!q||sem([f.nome,f.fant,f.cnpj,f.ramo,f.cid].join(' ')).includes(q)));
+ if(!L.length)return '<p class="ajvz" style="padding:1rem">Nenhum fornecedor com esse filtro.</p>';const ano=dHoje().getFullYear();
+ return tb(['Fornecedor','CNPJ','Ramo','Contato','Certidões','Compras no ano',''],L.map(f=>{const m=fnMov(f.nome),v=m.filter(x=>x.rec&&(dP(x.dt)||dHoje()).getFullYear()==ano).reduce((t,x)=>t+x.val,0);
+  return [`<b>${f.nome}</b>${f.st!='Ativo'?' '+P('Inativo'):''}<br><small>${[f.fant,f.cid].filter(Boolean).join(' · ')||'—'}</small>`,f.cnpj||'—',f.ramo,`${f.tel||'—'}<br><small>${f.email||f.contato||''}</small>`,fnCert(f)[0],`<b>${brl(v)}</b><br><small>${m.length} lançamento(s)</small>`,`<span class="fnacs"><button class="btn s" data-fned="${f.id}">Abrir</button><button class="btn s" data-fnrel="${f.id}">Compras</button></span>`]}))}
+function fornTela(farm){const at=FNC.filter(f=>f.st=='Ativo'),al=at.filter(f=>fnCert(f)[1]).length;
+ return `<section class="box" style="flex:1"><h2>Fornecedores ${P(at.length+' ativos')} ${al?P(al+' com certidão para conferir','warn'):''}</h2><div class="pbar"><input type="search" id="fnq" placeholder="Procurar por nome, CNPJ, ramo ou cidade" value="${FNQ.replace(/"/g,'&quot;')}" aria-label="Procurar fornecedor"><select id="fnr" aria-label="Filtrar por ramo"><option value="">Todos os ramos</option>${FRAMO.map(r=>`<option ${r==FNR?'selected':''}>${r}</option>`).join('')}</select><select id="rfp" aria-label="Período do relatório">${Object.entries(RFPN).map(([k,n])=>`<option value="${k}" ${k==RFP?'selected':''}>${n}</option>`).join('')}</select><button class="btn s" data-rel="cfn">Relatório por fornecedor</button><button class="btn" data-fned="novo">${ic('mais')}Cadastrar fornecedor</button></div><div class="rol" id="fntb">${fnLinhas()}</div><div class="nt">${farm?'A farmácia e o setor de compras usam o mesmo cadastro. ':''}Certidão federal, FGTS e trabalhista em dia são exigidas para pagar com dinheiro público (termo, emenda, SUS). Fornecedor que não atende mais fica inativo: o histórico de compras continua guardado.</div></section>`}
+const FMAP={nome:'Razão social',fant:'Nome fantasia',cnpj:'CNPJ',ie:'Inscrição estadual',ramo:'Ramo',contato:'Pessoa de contato',tel:'Telefone',email:'E-mail',end:'Endereço',cid:'Cidade e UF',pag:'Forma de pagamento',prazo:'Prazo de pagamento',banco:'Banco, agência e conta',pix:'Chave PIX',cfed:'Certidão federal válida até',fgts:'FGTS (CRF) válido até',ctrab:'Certidão trabalhista válida até',obs:'Observação'};
+function fnFicha(id){const f=id=='novo'?null:FNC.find(x=>x.id==+id),k=f||{};const vv=x=>k[x]?'='+String(k[x]):'',vs=x=>k[x]?'='+String(k[x]).replace(/[;|=]/g,' '):'';
+ const h=sec('Empresa',campos(['^Razão social*'+vv('nome'),'Nome fantasia'+vv('fant'),'CNPJ'+vv('cnpj'),'Inscrição estadual'+vv('ie'),'Ramo*|;'+FRAMO.join(';')+vs('ramo')])+'<p class="ajd">Órgão público ou doação (Ministério da Saúde, SES-SP) pode ficar sem CNPJ.</p>','doc')
+  +sec('Contato e endereço',campos(['Pessoa de contato'+vv('contato'),'Telefone'+vv('tel'),'E-mail'+vv('email'),'Cidade e UF'+vv('cid'),'^Endereço'+vv('end')]),'doc')
+  +sec('Pagamento',campos(['Forma de pagamento|;'+PAGF+vs('pag'),'Prazo de pagamento|;'+FPRAZO+vs('prazo'),'Banco, agência e conta'+vv('banco'),'Chave PIX'+vv('pix')]),'doc')
+  +sec('Certidões',campos(['Certidão federal válida até@'+vv('cfed'),'FGTS (CRF) válido até@'+vv('fgts'),'Certidão trabalhista válida até@'+vv('ctrab')])+'<p class="ajd">O sistema avisa 15 dias antes de vencer. Com certidão vencida, o pedido pago com verba pública sai com alerta.</p>','doc')
+  +sec('Observação',campos(['^Observação~'+vv('obs')]),'doc')
+  +(f?`<p class="ajd">Cadastrado por ${f.quem} em ${f.dt}${f.alt?' · última alteração: '+f.alt:''}. Situação: <b>${f.st}</b>.</p>`:'');
+ ficha(f?'Fornecedor · '+f.nome:'Cadastrar fornecedor',h,`<button class="btn s" data-fp="1">Cancelar</button>${f?`<button class="btn s" data-fnst="${f.id}">${f.st=='Ativo'?'Inativar':'Reativar'}</button><button class="btn s" data-fnrel="${f.id}">Ver compras</button>`:''}<button class="btn" data-fnok="${f?f.id:'novo'}">${f?'Salvar alterações':'Cadastrar'}</button>`,'md')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fned],[data-fnok],[data-fnst],[data-fnrel]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+ if(d.fned)return fnFicha(d.fned);
+ if(d.fnrel)return relFornecedor(+d.fnrel);
+ if(d.fnst){const f=FNC.find(x=>x.id==+d.fnst);f.st=f.st=='Ativo'?'Inativo':'Ativo';f.alt=PF[pf][1]+' em '+hojeS();fnSync();logAc('Compras',(f.st=='Ativo'?'Reativou':'Inativou')+' o fornecedor '+f.nome);fecha();rerender();return aviso(f.nome+(f.st=='Ativo'?' voltou a ficar ativo.':' ficou inativo. O histórico de compras continua guardado.'))}
+ if(d.fnok){const f=d.fnok=='novo'?null:FNC.find(x=>x.id==+d.fnok),v=vobj(),o={};Object.entries(FMAP).forEach(([k,l])=>o[k]=String(v[l]||'').trim());
+  if(!o.nome)return aviso('Informe a razão social.',1);if(!o.ramo)return aviso('Escolha o ramo do fornecedor.',1);
+  const pub=o.ramo=='Órgão público ou doação';if(!pub&&!o.cnpj)return aviso('Informe o CNPJ.',1);if(o.cnpj&&!cnpjOk(o.cnpj))return aviso('CNPJ inválido. Confira os números.',1);
+  const so=x=>String(x||'').replace(/\D/g,'');if(o.cnpj&&FNC.some(x=>x!==f&&x.cnpj&&so(x.cnpj)==so(o.cnpj)))return aviso('Já existe um fornecedor com esse CNPJ.',1);
+  if(FNC.some(x=>x!==f&&sem(x.nome)==sem(o.nome)))return aviso('Já existe um fornecedor com esse nome.',1);
+  if(o.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email))return aviso('E-mail inválido.',1);
+  for(const k of ['cfed','fgts','ctrab'])if(o[k]&&!dP(o[k]))return aviso('Data inválida em "'+FMAP[k]+'". Use dd/mm/aaaa.',1);
+  if(f){const ant=f.nome;Object.assign(f,o,{alt:PF[pf][1]+' em '+hojeS()});if(ant!=o.nome){COMP.forEach(c=>{if(c.forn==ant)c.forn=o.nome});MEDS.forEach(m=>{if(m.forn==ant)m.forn=o.nome});NFREG.forEach(x=>{if(x.forn==ant)x.forn=o.nome})}}
+  else FNC.push(Object.assign({id:NFNC++,st:'Ativo',quem:PF[pf][1],dt:hojeS()},o));
+  fnSync();logAc('Compras',(f?'Alterou':'Cadastrou')+' o fornecedor '+o.nome);fecha();rerender();return aviso(f?'Fornecedor atualizado.':o.nome+' cadastrado. Já aparece na entrada de nota da farmácia e nos pedidos de compra.')}},true);
+document.addEventListener('input',e=>{if(e.target.id!='fnq')return;FNQ=e.target.value;const t=$('#fntb');if(t){t.innerHTML=fnLinhas();try{encaixa()}catch(x){}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='fnr'){FNR=t.value;const b=$('#fntb');if(b){b.innerHTML=fnLinhas();try{encaixa()}catch(x){}}}if(t.id=='rfp')RFP=t.value});
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rel="cfn"]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();relFornecedor()},true);
+{const m=M.find(x=>x.id=='compras'),i=m.t.indexOf('Fornecedores');if(i>=0){V['compras:'+i]=()=>fornTela();CF['compras:'+i]=['Cadastrar fornecedor',()=>fnFicha('novo')]}}
+{const m=M.find(x=>x.id=='farmacia'),i=m.t.indexOf('Fornecedores');if(i>=0){V['farmacia:'+i]=()=>fornTela(1);CF['farmacia:'+i]=['Cadastrar fornecedor',()=>fnFicha('novo')]}}
+/* pedido de compra: escolhe o fornecedor do cadastro */
+{const _cp=compPed;compPed=function(){const r=_cp.apply(this,arguments);try{const i=$('#fxc [data-f="Fornecedor"]');if(i){i.setAttribute('list','fnlist');i.placeholder='Comece a digitar o nome';i.insertAdjacentHTML('afterend',`<datalist id="fnlist">${FNC.filter(f=>f.st=='Ativo'&&f.ramo!='Órgão público ou doação').map(f=>`<option value="${f.nome.replace(/"/g,'&quot;')}">${f.cnpj} · ${f.ramo}</option>`).join('')}</datalist>`);i.closest('.cp').insertAdjacentHTML('beforeend','<small class="ajd" style="display:block;margin-top:.2rem">Só fornecedor cadastrado. Novo? Cadastre em Compras › Fornecedores.</small>')}}catch(x){}return r}}
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('#fxc [list="fnlist"]'))return;const f=FNC.find(x=>sem(x.nome)==sem(t.value)),c=$('#fxc [data-f="CNPJ do fornecedor"]'),g=$('#fxc [data-f="Forma de pagamento"]');if(!f)return;if(c)c.value=f.cnpj||'';if(g&&f.pag&&[...g.options].some(o=>o.text==f.pag))g.value=f.pag});
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cppedok]');if(!t)return;const v=vobj(),f=FNC.find(x=>sem(x.nome)==sem(v['Fornecedor']||''));
+ if(!f||f.st!='Ativo'){e.preventDefault();e.stopImmediatePropagation();return aviso(f?f.nome+' está inativo. Reative no cadastro ou escolha outro.':'Escolha um fornecedor cadastrado. Se for novo, cadastre antes em Compras › Fornecedores.',1)}
+ const i=$('#fxc [data-f="Fornecedor"]'),c=$('#fxc [data-f="CNPJ do fornecedor"]');if(i)i.value=f.nome;if(c&&!c.value)c.value=f.cnpj||'';
+ const pub=!/próprios|Doação/i.test(v['Origem do recurso']||'Recursos próprios');if(pub&&fnCert(f)[1]==2){const id=+t.dataset.cppedok;setTimeout(()=>{const k=COMP.find(x=>x.id==id);if(k&&k.st=='Pedido ao fornecedor'){try{cEv(k,'Alerta: '+f.nome+' com certidão vencida e pagamento com verba pública')}catch(x){}aviso('Pedido registrado, mas '+f.nome+' está com certidão vencida. Com verba pública, peça a certidão nova antes de pagar.',1)}},80)}},true);
+/* guarda cada nota que a farmácia lança, para o relatório por fornecedor */
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-nfok]');if(!t)return;const v=vobj(),n0=MOVS.length;setTimeout(()=>{const k=MOVS.length-n0;if(k<=0)return;const nv=MOVS.slice(0,k).filter(m=>!Array.isArray(m)),val=nv.reduce((a,m)=>a+Math.abs(m.q)*(medQ(m.id).vu||0),0);
+ NFREG.unshift({dt:v['Data da entrada']||hojeS(),forn:v['Fornecedor'],nf:v['Número da nota'],itens:nv.map(m=>medQ(m.id).n.split(' · ')[0]+' ('+m.q+')').join(', '),val:Math.round(val*100)/100,pag:v['Forma de pagamento']||'',orig:v['Origem do recurso']||'',quem:PF[pf][1]})},0)},true);
+
+/* ===== Atestados e faltas (Departamento pessoal) ===== */
+const AUST=['Atestado médico','Falta justificada','Falta não justificada'];
+const AUSM=[['Falecimento de familiar (cônjuge, pais, filhos, irmãos ou dependente)',2],['Casamento',3],['Licença-paternidade',0],['Doação voluntária de sangue',1],['Alistamento eleitoral',2],['Serviço militar',0],['Prova de vestibular',0],['Comparecimento em juízo',0],['Consultas e exames da esposa ou companheira gestante',6],['Consulta médica de filho de até 6 anos',1],['Exames preventivos de câncer',3],['Outro motivo abonado pela chefia',0]];
+let NAUS=10;
+const AUS=[
+ {id:1,f:'f1',tipo:'Atestado médico',mot:'',ini:'08/12/2026',dias:2,prof:'Dr. Paulo Arantes (exemplo)',reg:'CRM-SP 000000',obs:'',arq:null,quem:'Cíntia Moraes',dt:'09/12/2026',st:'Lançado',comp:'Dezembro/2026',dsr:0,nafolha:false},
+ {id:2,f:'f2',tipo:'Falta justificada',mot:'Doação voluntária de sangue',ini:'11/12/2026',dias:1,prof:'',reg:'',obs:'Declaração do hemocentro entregue.',arq:null,quem:'Cíntia Moraes',dt:'11/12/2026',st:'Lançado',comp:'Dezembro/2026',dsr:0,nafolha:false},
+ {id:3,f:'f5',tipo:'Falta não justificada',mot:'',ini:'03/12/2026',dias:1,prof:'',reg:'',obs:'',arq:null,quem:'Cíntia Moraes',dt:'04/12/2026',st:'Lançado',comp:'Dezembro/2026',dsr:1,nafolha:true},
+ {id:4,f:'f6',tipo:'Atestado médico',mot:'',ini:'27/11/2026',dias:1,prof:'Dra. Lúcia Prates (exemplo)',reg:'CRM-SP 000000',obs:'',arq:null,quem:'Cíntia Moraes',dt:'28/11/2026',st:'Lançado',comp:'Novembro/2026',dsr:0,nafolha:false}];
+if(EV.f5&&EV.f5.dsr==null)EV.f5.dsr=1;
+const fnF=id=>FUNC.find(f=>f.id==id)||{n:'—',cargo:''};
+const ausFim=a=>{const d=dP(a.ini);return d?new Date(+d+(a.dias-1)*864e5).toLocaleDateString('pt-BR'):''};
+function semanas(d0,n){const w=new Set();for(let i=0;i<n;i++){const d=new Date(+d0+i*864e5);d.setDate(d.getDate()-d.getDay());w.add(d.toDateString())}return w.size}
+function txtFolha(a){if(a.st=='Cancelado')return 'Cancelado';if(a.tipo=='Falta não justificada')return a.nafolha?'Desconta '+a.dias+' dia(s)'+(a.dsr?' + '+a.dsr+' DSR':'')+' na folha de '+a.comp:'Desconto na próxima folha';return 'Abonado'+(a.tipo=='Atestado médico'&&a.dias>15?' · do 16º dia em diante, INSS':'')}
+function ausFolha(a){if(a.st=='Cancelado')return P('Cancelado');if(a.tipo=='Falta não justificada')return a.nafolha?P('Desconta '+a.dias+' dia(s)'+(a.dsr?' + '+a.dsr+' DSR':''),'crit'):P('Desconto na próxima folha','warn');return P('Abonado','ok')+(a.tipo=='Atestado médico'&&a.dias>15?' '+P('Do 16º dia: INSS','warn'):'')}
+let AUSF='',AUSTF='';
+function ausTela(){const L=AUS.filter(a=>(!AUSF||a.f==AUSF)&&(!AUSTF||a.tipo==AUSTF)),mes=AUS.filter(a=>a.st!='Cancelado'&&a.comp==FOLHA.comp),sd=t=>mes.filter(a=>a.tipo==t).reduce((x,a)=>x+a.dias,0),cor={'Atestado médico':'info','Falta justificada':'ok','Falta não justificada':'crit'};
+ const tab=L.length?tb(['Funcionário','Tipo','Motivo ou quem assinou','Período','Na folha','Lançado por',''],L.map(a=>{const f=fnF(a.f);return [`<b>${f.n}</b><br><small>${f.cargo||''}</small>`,P(a.tipo,cor[a.tipo]),a.mot||[a.prof,a.reg].filter(Boolean).join(' · ')||'—',`${a.ini}${a.dias>1?' a '+ausFim(a):''}<br><small>${a.dias} dia(s)</small>`,ausFolha(a),`${a.quem}<br><small>${a.dt}</small>`,`<span class="fnacs">${a.arq?`<button class="btn s" data-ausanx="${a.id}">Ver anexo</button>`:''}${a.st!='Cancelado'?`<button class="btn s" data-auscan="${a.id}">Cancelar</button>`:''}</span>`]})):'<p class="ajvz" style="padding:1rem">Nenhum lançamento com esse filtro.</p>';
+ return `<section class="box" style="flex:1"><h2>Atestados e faltas ${P(FOLHA.comp)} ${FOLHA.st=='Fechada'?P('Folha fechada: novos descontos vão para a próxima','warn'):''}</h2><div class="ausr"><span><b>${sd('Atestado médico')}</b>dia(s) de atestado</span><span><b>${sd('Falta justificada')}</b>dia(s) de falta justificada</span><span class="crit"><b>${sd('Falta não justificada')}</b>dia(s) de falta descontada</span></div><div class="pbar"><select id="ausf" aria-label="Filtrar por funcionário"><option value="">Todos os funcionários</option>${FUNC.map(f=>`<option value="${f.id}" ${f.id==AUSF?'selected':''}>${f.n}</option>`).join('')}</select><select id="aust" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option>${AUST.map(t=>`<option ${t==AUSTF?'selected':''}>${t}</option>`).join('')}</select><button class="btn s" data-rel="aus">Relatório em PDF</button><button class="btn" data-ausnovo="1">${ic('mais')}Lançar atestado ou falta</button></div><div class="rol">${tab}</div><div class="nt">Atestado e falta justificada são abonados. Falta não justificada desconta o dia e o descanso semanal (DSR) da semana, e entra sozinha na folha do mês. Não anote CID nem diagnóstico: o atestado original fica guardado no DP. Lançamento errado se cancela com motivo, nunca se apaga.</div></section>`}
+function ausFicha(k){k=k||{};const tp=k['Tipo']||'',q=x=>k[x]?'='+String(k[x]).replace(/[;|]/g,' '):'',arq='<label class="cp w2" for="ausarq">Anexar o comprovante (foto ou PDF, até 700 KB)<input id="ausarq" type="file" accept="application/pdf,image/*"></label>';
+ let s2='<p class="ajd">Escolha o tipo para ver o que mais precisa preencher.</p>';
+ if(tp=='Atestado médico')s2=sec('Atestado',campos(['Médico ou dentista*'+q('Médico ou dentista'),'CRM ou CRO'+q('CRM ou CRO'),'^Observação~'+q('Observação')])+arq+nt('Não anote CID nem diagnóstico. Mais de 15 dias seguidos pela mesma doença: do 16º dia em diante quem paga é o INSS, e o funcionário vai para Afastamentos.'),'doc');
+ if(tp=='Falta justificada')s2=sec('Motivo previsto em lei (CLT, art. 473)',campos(['^Motivo*|;'+AUSM.map(m=>m[0]).join(';')+q('Motivo'),'^Observação~'+q('Observação')])+arq+`<p class="ajd">Limites da lei: ${AUSM.filter(m=>m[1]).map(m=>m[0].split(' (')[0]+', até '+m[1]+(m[1]>1?' dias':' dia')).join(' · ')}. Licença-paternidade: os dias da lei em vigor; confira com o contador.</p>`+nt('Falta justificada não desconta salário nem descanso. Peça o comprovante (certidão, declaração, atestado de comparecimento).'),'doc');
+ if(tp=='Falta não justificada')s2=sec('Desconto na folha',campos(['Descontar o DSR da semana!='+(k['Descontar o DSR da semana']||'Sim'),'^Observação~'+q('Observação')])+nt('Desconta o dia de salário e, pela lei, o descanso semanal remunerado da semana da falta. Se a folha de '+FOLHA.comp+' já estiver fechada, o desconto vai para a próxima.'),'doc');
+ ficha('Lançar atestado ou falta',sec('Quem e quando',campos(['^Funcionário*|;'+funcAt().map(f=>f.n).join(';')+q('Funcionário'),'Tipo*|;'+AUST.join(';')+q('Tipo'),'Primeiro dia*@'+(k['Primeiro dia']?'='+k['Primeiro dia']:''),'Quantidade de dias*#'+(k['Quantidade de dias']?'='+k['Quantidade de dias']:'')]),'doc')+s2,`<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-ausok="1">Lançar</button>`,'md')}
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='ausf'){AUSF=t.value;return rerender()}if(t.id=='aust'){AUSTF=t.value;return rerender()}
+ if(t.matches&&t.matches('#fxc select[data-f="Tipo"]')&&$('#fxt').textContent=='Lançar atestado ou falta')ausFicha(vobj())},true);
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-ausnovo],[data-ausok],[data-auscan],[data-auscanok],[data-ausanx]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+ if(d.ausnovo)return ausFicha();
+ if(d.ausanx){const a=AUS.find(x=>x.id==+d.ausanx);try{const b=await (await fetch(a.arq.dados)).blob();window.open(URL_.createObjectURL(b),'_blank')}catch(x){aviso('Não foi possível abrir o anexo aqui.',1)}return}
+ if(d.auscan){const a=AUS.find(x=>x.id==+d.auscan),f=fnF(a.f);return ficha('Cancelar lançamento · '+f.n,`<p class="ajd">${a.tipo} · ${a.ini}${a.dias>1?' a '+ausFim(a):''} (${a.dias} dia(s)). O lançamento fica no histórico como cancelado${a.nafolha?' e o desconto sai da folha de '+a.comp:''}.</p><div class="ajf"><label class="cp" for="ausmot">Por que está cancelando<textarea id="ausmot" rows="3"></textarea></label></div>`,`<button class="btn s" data-fp="1">Voltar</button><button class="btn" data-auscanok="${a.id}">Cancelar o lançamento</button>`,'md')}
+ if(d.auscanok){const a=AUS.find(x=>x.id==+d.auscanok),m=$('#ausmot').value.trim();if(!m)return aviso('Escreva o motivo do cancelamento.',1);
+  let msg='Lançamento cancelado.';if(a.nafolha){if(a.comp==FOLHA.comp&&FOLHA.st!='Fechada'){const ev=EV[a.f];if(ev){ev.fal=Math.max(0,(+ev.fal||0)-a.dias);ev.dsr=Math.max(0,(+ev.dsr||0)-(a.dsr||0))}if(FOLHA.st=='Calculada')FOLHA.st='Aberta';msg='Lançamento cancelado e o desconto saiu da folha. Calcule a folha de novo.'}else msg='Lançamento cancelado. A folha de '+a.comp+' já fechou: devolva o valor na próxima folha.'}
+  a.st='Cancelado';a.canc=PF[pf][1]+' em '+hojeS()+': '+m;logAc('Pessoal','Cancelou '+a.tipo.toLowerCase()+' de '+fnF(a.f).n+': '+m);fecha();rerender();return aviso(msg)}
+ if(d.ausok){const v=vobj(),fu=funcAt().find(f=>f.n==v['Funcionário']),tipo=v['Tipo'],a0=dP(v['Primeiro dia']),dias=Math.round(num(v['Quantidade de dias'])||0);
+  if(!fu||!tipo)return aviso('Escolha o funcionário e o tipo.',1);if(!a0)return aviso('Informe o primeiro dia (dd/mm/aaaa).',1);if(!(dias>=1&&dias<=180))return aviso('A quantidade de dias vai de 1 a 180.',1);
+  if((a0-dHoje())/864e5>60)return aviso('O primeiro dia está muito no futuro. Confira a data.',1);
+  if(tipo=='Atestado médico'&&!v['Médico ou dentista'])return aviso('Informe quem assinou o atestado.',1);
+  if(tipo=='Falta justificada'){if(!v['Motivo'])return aviso('Escolha o motivo da falta justificada.',1);const mx=(AUSM.find(m=>m[0]==v['Motivo'])||[])[1];if(mx&&dias>mx)return aviso('Para "'+v['Motivo']+'" a lei abona até '+mx+(mx>1?' dias':' dia')+'. Lance o que passar como falta não justificada.',1)}
+  const a1=+a0+(dias-1)*864e5;if(AUS.some(x=>x.f==fu.id&&x.st!='Cancelado'&&(()=>{const b0=dP(x.ini);if(!b0)return false;const b1=+b0+(x.dias-1)*864e5;return +a0<=b1&&a1>=+b0})()))return aviso('Já existe lançamento para '+fu.n+' em algum desses dias.',1);
+  let arq=null;try{arq=await lerArq($('#ausarq')&&$('#ausarq').files[0])}catch(er){return aviso(String(er),1)}
+  const a={id:NAUS++,f:fu.id,tipo,mot:v['Motivo']||'',ini:a0.toLocaleDateString('pt-BR'),dias,prof:v['Médico ou dentista']||'',reg:v['CRM ou CRO']||'',obs:v['Observação']||'',arq,quem:PF[pf][1],dt:hojeS(),st:'Lançado',comp:compDe(a0),dsr:0,nafolha:false};
+  let msg=tipo+' de '+fu.n+' lançado: abonado.';
+  if(tipo=='Falta não justificada'){a.dsr=v['Descontar o DSR da semana']=='Não'?0:semanas(a0,dias);
+   if(a.comp==FOLHA.comp&&FOLHA.st!='Fechada'){const ev=EV[fu.id]||(EV[fu.id]={he50:0,he100:0,not:0,fal:0,out:0});ev.fal=(+ev.fal||0)+dias;ev.dsr=(+ev.dsr||0)+a.dsr;a.nafolha=true;if(FOLHA.st=='Calculada')FOLHA.st='Aberta';msg='Falta lançada: desconta '+dias+' dia(s)'+(a.dsr?' e '+a.dsr+' DSR':'')+' na folha de '+a.comp+'.'}
+   else msg='Falta lançada. Ela é de '+a.comp+', fora da folha aberta: o desconto vai para a próxima folha.'}
+  if(tipo=='Atestado médico'&&dias>15){notif('dp','Atestado de '+fu.n+' passa de 15 dias: encaminhar ao INSS a partir do 16º dia.');msg+=' Passa de 15 dias: encaminhe ao INSS a partir do 16º dia.'}
+  AUS.unshift(a);logAc('Pessoal','Lançou '+tipo.toLowerCase()+' de '+fu.n+' ('+dias+' dia(s))');fecha();rerender();return aviso(msg)}},true);
+/* folha: o DSR perdido entra junto com as faltas */
+{const _c=calcF;calcF=function(f){const e=EV[f.id],d=e&&+e.dsr||0;if(!d)return _c(f);const f0=+e.fal||0;e.fal=f0+d;try{const r=_c(f),l=r.R.find(x=>x.c=='120');if(l)l.ref=f0+' dia(s) + '+d+' DSR';return r}finally{e.fal=f0}}}
+function relAus(){const L=AUS.filter(a=>a.st!='Cancelado');relAbre('Relatório de atestados e faltas',relDoc('Atestados e faltas',`Posição em ${hojeS()} · ${L.length} lançamento(s)`,`<table><tr><th>Funcionário</th><th>Cargo</th><th>Tipo</th><th>Motivo ou quem assinou</th><th>Período</th><th class="n">Dias</th><th>Na folha</th></tr>${L.map(a=>{const f=fnF(a.f);return `<tr><td>${f.n}</td><td>${f.cargo||''}</td><td>${a.tipo}</td><td>${a.mot||[a.prof,a.reg].filter(Boolean).join(' · ')||'—'}</td><td>${a.ini}${a.dias>1?' a '+ausFim(a):''}</td><td class="n">${a.dias}</td><td>${txtFolha(a)}</td></tr>`}).join('')}</table><p style="font-size:9pt;color:#555">Documento interno do Departamento Pessoal. Não traz diagnóstico nem CID.</p>`,['Departamento pessoal','Diretoria']))}
+RELS.push(['aus','Atestados e faltas','Atestados, faltas justificadas e não justificadas de cada funcionário, com o que foi abonado e o que foi descontado.','Pessoal']);
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rel="aus"]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();relAus()},true);
+{const m=M.find(x=>x.id=='dp'),i=m.t.length;m.t.push('Atestados e faltas');V['dp:'+i]=ausTela;CF['dp:'+i]=['Lançar atestado ou falta',()=>ausFicha()]}
+
+/* ===== Prontuário: troca de paciente e linha do tempo nova ===== */
+let PRK='',PRF='';
+const TLC={rec:['Recepção','#64748b','doc'],tri:['Triagem','#b45309','enf'],med:['Médico','#2563eb','pro'],presc:['Prescrição','#ea580c','medi'],enf:['Enfermagem','#0d9488','enf'],exa:['Exame','#7c3aed','exa'],sai:['Saída','#15803d','home']};
+const CHV=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6'}"/></svg>`;
+function prLista(){const L=[],m=PAC.find(p=>p.p=='004182');if(m)L.push({p:m,ats:[],int:1});
+ ATS.filter(a=>a.st!='agendado'&&a.pc).slice().sort((a,b)=>(b.cheg||0)-(a.cheg||0)).forEach(a=>{const x=L.find(y=>y.p.p==a.pc.p);if(x)x.ats.push(a);else L.push({p:a.pc,ats:[a],int:0})});return L}
+function prAtual(){const L=prLista();let i=L.findIndex(x=>x.p.p==PRK);if(i<0){i=0;PRK=L[0]?L[0].p.p:''}return {L,i,x:L[i]}}
+function prSit(x){if(x.int)return 'Internada · Enfermaria B, leito 12';const a=x.ats[0];return (ST[a.st]?ST[a.st][0]:a.st)+' · '+(a.dest||'')}
+const prVt=t=>{if(!t)return '';const o=[];if(t.pas)o.push('PA '+t.pas+'×'+t.pad);if(t.fc)o.push('FC '+t.fc);if(t.fr)o.push('FR '+t.fr);if(t.tp)o.push('Temp. '+String(t.tp).replace('.',',')+' °C');if(t.sat)o.push('Sat '+t.sat+'%');if(t.gl)o.push('Glicemia '+t.gl);if(t.peso)o.push(t.peso+' kg');if(t.dor!=null&&t.dor!=='')o.push('Dor '+t.dor+'/10');return o.length?`<span class="vts">${o.map(x=>`<span>${x}</span>`).join('')}</span>`:''};
+const rkP=r=>r!=null&&RC[r]?`<span class="rkp" style="--c:${RC[r][1]}">${RC[r][0]}</span>`:'';
+const nmM=p=>{const n=medQ(p.m).n.split(' · ')[0],d=br(p.dose)+' '+p.un;return n.replace(/\s+/g,' ').includes(d)?n:n+' '+d};
+function prEventos(x){const E=[],add=(dia,t,tp,tit,quem,txt,ex)=>E.push({dia,t,tp,tit,quem:quem?String(quem).split(' · ')[0]:'',txt:txt||'',ex:ex||''});
+ if(x.int){const r=m=>{let t=NOW()-m,d=0;if(t<0){t+=1440;d=-1}return [d,t]};
+  add(...r(35),'med','Evolução médica','Dr. Caio Mendes','Paciente estável, sem febre, aceitando a dieta. Manter o antibiótico por mais 48 horas.',P('Assinado','ok'));
+  add(...r(140),'enf','Sinais vitais e curativo','Enf. Lívia Rocha','Curativo trocado.',prVt({pas:130,pad:80,fc:78,sat:96,gl:142}));
+  add(...r(260),'exa','Resultado de exame','Laboratório','Hemograma e PCR liberados. PCR em queda.',P('Ver laudo','info'));
+  add(-1,1000,'presc','Prescrição','Dr. Caio Mendes','<b>Ceftriaxona 1 g</b> EV de 12 em 12 horas<br><b>Insulina regular</b> SC conforme glicemia<br><b>Omeprazol 40 mg</b> VO em jejum',P('Versão 2 · retificada'));
+  add(-3,620,'rec','Admissão na internação','Recepção e enfermagem','Internação por pneumonia na Enfermaria B, leito 12. Termo de consentimento assinado.')}
+ x.ats.forEach(a=>{const h0=(a.hist||[])[0],ci=a.cons&&a.cons.ini!=null?a.cons.ini:a.cheg;
+  add(0,a.cheg,'rec','Chegada'+(a.senha?' · senha '+a.senha:''),h0&&h0[2],[a.tipo,a.dest,a.prio=='Preferencial'?'preferencial':''].filter(Boolean).join(' · ')+(a.qrec?'<br>Relata: '+a.qrec:''));
+  if(a.tri){const t=a.tri;add(0,t.t!=null?t.t:a.cheg,'tri','Triagem',t.quem,[t.queixa,t.ini?'Começou: '+t.ini.toLowerCase():'',t.uso?'Usa: '+t.uso:''].filter(Boolean).join('<br>'),rkP(a.risco)+prVt(t)+(t.cond||[]).map(c=>P(c)).join(''))}
+  if(a.cons){const c=a.cons;add(0,ci,'med','Consulta',c.quem,[c.anam,c.exf?'<b>Exame físico:</b> '+c.exf:'',c.cond?'<b>Conduta:</b> '+c.cond:''].filter(Boolean).join('<br>'),c.cid?P(c.cid,'info'):'')}
+  if((a.presc||[]).length)add(0,ci+1,'presc','Prescrição',a.cons&&a.cons.quem,a.presc.map(p=>`<b>${nmM(p)}</b> · ${p.via} · ${p.freq}${p.obs?' · '+p.obs:''}`).join('<br>'));
+  (a.exa||[]).forEach(e=>add(0,ci+2,'exa','Exame pedido',a.cons&&a.cons.quem,e.n||e.e||String(e),P(e.res?'Resultado liberado':'Aguardando resultado',e.res?'ok':'warn')));
+  (a.presc||[]).filter(p=>p.ap&&p.apt!=null).forEach(p=>add(0,p.apt,'enf','Medicação aplicada',p.apq,`${nmM(p)} · ${p.via}${p.lote?' · lote '+p.lote:''}`));
+  if(a.saida!=null){const u=(a.hist||[]).slice(-1)[0];add(0,a.saida,'sai',ST[a.st]?ST[a.st][0]:'Saída',u&&u[2],'')}});
+ return E.sort((a,b)=>b.dia-a.dia||b.t-a.t)}
+const dLab=d=>{const x=new Date();x.setDate(x.getDate()+d);const s=x.toLocaleDateString('pt-BR').slice(0,5);return d==0?'Hoje · '+s:d==-1?'Ontem · '+s:s};
+function prCab(){const {L,i,x}=prAtual();if(!x)return '';const p=x.p,a=x.ats[0],alg=[...new Set([p.alg,...x.ats.map(y=>y.tri&&y.tri.alg)].filter(Boolean).map(z=>String(z).toLowerCase()))],cond=[...new Set([...(x.int?['Diabetes tipo 2']:[]),...x.ats.flatMap(y=>y.tri&&y.tri.cond||[])])];
+ return `<div class="prn" role="group" aria-label="Escolher o paciente"><button class="btn s prv" data-prv="-1" ${i?'':'disabled'} aria-label="Paciente anterior" title="Paciente anterior">${CHV(-1)}</button><select id="prsel" aria-label="Paciente aberto no prontuário">${L.map((y,j)=>`<option value="${y.p.p}" ${j==i?'selected':''}>${y.p.n} · ${prSit(y)}</option>`).join('')}</select><button class="btn s prv" data-prv="1" ${i<L.length-1?'':'disabled'} aria-label="Próximo paciente" title="Próximo paciente">${CHV(1)}</button><small>${i+1} de ${L.length} pacientes</small></div>
+ <div class="pac"><div class="av">${iniN(p.n)}</div><div><b>${p.n}</b> · ${idade(p.d)} anos · Prontuário ${p.p}<br><small style="color:var(--ink2)">${prSit(x)} · ${p.c||'SUS'} · ${x.int?'Dr. Caio Mendes':a&&a.prof||'aguardando médico'}</small></div>${alg.map(z=>P('Alergia: '+z,'crit')).join('')}${x.int?P('Risco de queda','warn'):''}${cond.map(c=>P(c)).join('')}${a?rkP(a.risco):''}</div>`}
+function prTl(x){const F=[['','Tudo'],['med','Médico'],['tri','Triagem'],['enf','Enfermagem'],['presc','Prescrições'],['exa','Exames']],E=prEventos(x).filter(e=>!PRF||e.tp==PRF);let dia=null;
+ const lis=E.map(e=>{let h='';if(e.dia!==dia){dia=e.dia;h=`<li class="pdia"><span>${dLab(e.dia)}</span></li>`}const c=TLC[e.tp];return h+`<li style="--c:${c[1]}"><div class="qd">${hm(e.t)}</div><div class="ln"><span class="dt">${ic(c[2])}</span></div><div class="cd"><h3>${e.tit}<span class="tg">${c[0]}</span></h3>${e.quem?`<div class="qm">${e.quem}</div>`:''}${e.txt?`<p>${e.txt}</p>`:''}${e.ex?`<div class="ex">${e.ex}</div>`:''}</div></li>`}).join('');
+ return `<section class="box"><h2>Linha do tempo<span class="h2s">${E.length} registro${E.length==1?'':'s'} · mais recente em cima</span></h2><div class="ptf" role="group" aria-label="Filtrar a linha do tempo">${F.map(f=>`<button class="chf ${f[0]==PRF?'on':''}" data-prf="${f[0]}" aria-pressed="${f[0]==PRF}">${f[1]}</button>`).join('')}</div><div class="rol"><ol class="ptl">${lis||'<li class="pvz">Nada registrado com esse filtro.</li>'}</ol></div></section>`}
+function prDir(x){if(x.int)return box('Prescrição em vigor',li('Ceftriaxona 1 g','EV · 12/12 h · dia 3 de 7',P('Dispensado','ok'))+li('Insulina regular','SC · conforme glicemia',P('Em uso','sau'))+li('Omeprazol 40 mg','VO · em jejum',P('Dispensado','ok'))+li('Dieta para diabético','Nutrição avisada',P('Hotelaria','info'))+li('Fisioterapia respiratória','2× ao dia',P('Pedido','warn')));
+ const ps=x.ats.flatMap(a=>(a.presc||[]).map(p=>p)),ex=x.ats.flatMap(a=>a.exa||[]),a=x.ats[0];
+ return box('Prescrição deste atendimento',ps.length?ps.map(p=>li(nmM(p),p.via+' · '+p.freq,p.ap?P('Aplicado'+(p.apt!=null?' às '+hm(p.apt):''),'ok'):P('Aguardando aplicação','warn'))).join(''):li('Ainda sem prescrição','O médico prescreve no Consultório',''))
+  +box('Exames',ex.length?ex.map(e=>li(e.n||e.e||String(e),'',P(e.res?'Resultado liberado':'Aguardando',e.res?'ok':'warn'))).join(''):li('Nenhum exame pedido','',''))
+  +box('Documentos',li('Ficha de atendimento','A4 deitada, com o que já foi registrado',`<button class="btn s" data-fa4="${a.id}">Imprimir</button>`)+(a.atest?li('Atestado','Na recepção: '+a.atest.toLowerCase(),''):''))}
+function prAba(i,x){const ps=x.ats.flatMap(a=>(a.presc||[]).map(p=>[a,p])),ex=x.ats.flatMap(a=>(a.exa||[]).map(e=>[a,e]));
+ if(i==1)return box('Prescrições',ps.length?tb(['Quando','Medicamento','Via','Frequência','Prescrito por','Situação'],ps.map(([a,p])=>[hm(a.cons&&a.cons.ini!=null?a.cons.ini:a.cheg),`<b>${nmM(p)}</b>${p.obs?'<br><small>'+p.obs+'</small>':''}`,p.via,p.freq,String(a.cons&&a.cons.quem||'—').split(' · ')[0],p.ap?P('Aplicado'+(p.apt!=null?' às '+hm(p.apt):'')+(p.apq?' · '+String(p.apq).split(' · ')[0]:''),'ok'):P('Aguardando aplicação','warn')])):'<p class="ajvz" style="padding:1rem">Ainda sem prescrição neste atendimento.</p>','style="flex:1"');
+ if(i==2)return box('Exames',ex.length?tb(['Exame','Pedido por','Situação'],ex.map(([a,e])=>[e.n||e.e||String(e),String(a.cons&&a.cons.quem||'—').split(' · ')[0],P(e.res?'Resultado liberado':'Aguardando resultado',e.res?'ok':'warn')])):'<p class="ajvz" style="padding:1rem">Nenhum exame pedido neste atendimento.</p>','style="flex:1"');
+ return box('Documentos',x.ats.map(a=>li('Ficha de atendimento · senha '+(a.senha||'—'),'Chegada às '+hm(a.cheg)+' · '+(ST[a.st]?ST[a.st][0]:''),`<button class="btn s" data-fa4="${a.id}">Imprimir</button>`)).join('')+nt('Receita e atestado são feitos pelo médico no Consultório e aparecem aqui assinados.'),'style="flex:1"')}
+{const _p=V.prontuario;V.prontuario=()=>{if(pf=='adm')return _p();const {x}=prAtual();return prCab()+`<div class="area prg">${prTl(x)}<div class="pcol">${prDir(x)}</div></div>`}}
+[1,2,3].forEach(i=>{const o=V['prontuario:'+i];if(!o)return;V['prontuario:'+i]=()=>{if(pf=='adm')return o();const {x}=prAtual();const c=x.int?(()=>{const h=o(),b=prot(()=>'')();return h.startsWith(b)?h.slice(b.length):h})():prAba(i,x);return `<div class="prwrap">${prCab()}<div class="prbody">${c}</div></div>`}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-prv],[data-prf]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+ if(t.dataset.prf!=null){PRF=t.dataset.prf;rerender();return requestAnimationFrame(()=>{const b=$(`#view [data-prf="${PRF}"]`);if(b)b.focus()})}
+ const {L,i}=prAtual(),d=+t.dataset.prv,j=Math.max(0,Math.min(L.length-1,i+d));PRK=L[j].p.p;rerender();requestAnimationFrame(()=>{const b=$(`#view [data-prv="${d}"]`);if(b&&!b.disabled)b.focus();else{const s=$('#prsel');if(s)s.focus()}})},true);
+document.addEventListener('change',e=>{if(e.target.id!='prsel')return;PRK=e.target.value;rerender();requestAnimationFrame(()=>{const s=$('#prsel');if(s)s.focus()})});
+try{(TOUR.prontuario=TOUR.prontuario||[]).unshift(TG('#prsel','Trocar de paciente','Use as setas dos lados ou escolha o paciente na lista. A linha do tempo, a prescrição e os exames mudam junto.'),TG('#view .ptf','Filtrar a linha do tempo','Mostre só o que o médico escreveu, a triagem, a enfermagem, as prescrições ou os exames.'))}catch(x){}
+
+/* ===== guarda tudo isso no teste salvo ===== */
+{const _c=estColeta;estColeta=function(){const o=_c();o.FNC=FNC;o.NFREG=NFREG;o.AUS=AUS;o.cnt=Object.assign(o.cnt||{},{NFNC,NAUS});return o}
+ const _a=estAplica;estAplica=function(e){const r=_a(e);if(r){const rp=(a,b)=>{if(Array.isArray(b))a.splice(0,a.length,...b)};rp(FNC,e.FNC);rp(NFREG,e.NFREG);
+  if(Array.isArray(e.AUS))rp(AUS,e.AUS);else AUS.filter(a=>a.nafolha&&a.st!='Cancelado'&&a.comp==FOLHA.comp).forEach(a=>{const ev=EV[a.f];if(ev&&ev.dsr==null)ev.dsr=a.dsr||0});
+  const c=e.cnt||{};if(c.NFNC)NFNC=c.NFNC;if(c.NAUS)NAUS=c.NAUS;fnSync()}return r}}
+
+/* ---------- fase 19: TI › Importação de dados ---------- */
+const IMPMAX=3000;
+function cnsOk(v){const c=String(v).replace(/\D/g,'');if(c.length!=15)return false;if(/^[12]/.test(c)){const pis=c.slice(0,11);let t=0;for(let i=0;i<11;i++)t+=+pis[i]*(15-i);let dv=11-t%11;if(dv==11)dv=0;let r;if(dv==10){t+=2;dv=11-t%11;r=pis+'001'+dv}else r=pis+'000'+dv;return r==c}if(/^[789]/.test(c)){let t=0;for(let i=0;i<15;i++)t+=+c[i]*(15-i);return t%11==0}return false}
+const IMPC=[['n','Nome completo',1],['cpf','CPF'],['cns','Cartão SUS (CNS)'],['d','Data de nascimento'],['sx','Sexo'],['mae','Nome da mãe'],['tel','Telefone'],['rua','Endereço (rua)'],['num','Número'],['bai','Bairro'],['cid','Cidade'],['cep','CEP']];
+let IMP={passo:0,f:''},NLOTE=1;const LOTES=[];
+function impMapaAuto(cab){const h=cab.map(x=>sem(String(x||''))),usa=new Set(),m={};
+ const R={mae:x=>/\bmae\b/.test(x),cpf:x=>/\bcpf\b/.test(x),cns:x=>/\bcns\b|cartao.*sus|cartao nacional|\bsus\b/.test(x),d:x=>/nasc/.test(x),sx:x=>/\bsexo\b|genero/.test(x),tel:x=>/tel|fone|celular|whats/.test(x),cep:x=>/\bcep\b/.test(x),bai:x=>/bairro/.test(x),cid:x=>/cidade|municipio/.test(x),num:x=>/^(n|no|num|numero|n°|nº)$/.test(x.replace(/[^a-z°º]/g,''))||/^numero/.test(x),rua:x=>/endereco|logradouro|\brua\b/.test(x),n:x=>(/\bnome\b/.test(x)&&!/mae|pai|social|resp/.test(x))||/^(paciente|cidadao)$/.test(x)};
+ for(const k of ['mae','cpf','cns','d','sx','tel','cep','bai','cid','num','rua','n']){const i=h.findIndex((x,j)=>!usa.has(j)&&R[k](x));if(i>=0){m[k]=i;usa.add(i)}}return m}
+function csvLer(t){t=t.replace(/^\uFEFF/,'');const l1=t.split(/\r?\n/)[0]||'',dl=[';',',','\t'].map(c=>[c,l1.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const L=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==dl){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))L.push(r);r=[]}else c+=ch}
+ r.push(c);if(r.some(x=>x.trim()))L.push(r);return L}
+const carregaXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,er)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>er('Não foi possível abrir planilha do Excel aqui. Salve como CSV (separado por ponto e vírgula) e tente de novo.');document.head.appendChild(sc)});
+async function lerPlanilha(f){const nm=f.name.toLowerCase(),buf=await f.arrayBuffer();
+ if(/\.xlsx?$/.test(nm)){await carregaXLSX();const wb=XLSX.read(buf,{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,dateNF:'dd/mm/yyyy',defval:''}).filter(r=>r.some(x=>String(x).trim()))}
+ let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\uFFFD'))t=new TextDecoder('windows-1252').decode(buf);return csvLer(t)}
+function impData(v){v=String(v||'').trim();if(!v)return '';let d=null,m;
+ if((m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(v)))d=new Date(+m[3],+m[2]-1,+m[1]);else if((m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v)))d=new Date(+m[1],+m[2]-1,+m[3]);else if(/^\d{4,5}$/.test(v))d=new Date(Date.UTC(1899,11,30)+(+v)*864e5+12*36e5);
+ if(!d||isNaN(d))return null;const h=new Date(),y=d.getFullYear();if(d>h||y<h.getFullYear()-120)return null;return d.toLocaleDateString('pt-BR')}
+const fmtCPF=c=>c.slice(0,3)+'.'+c.slice(3,6)+'.'+c.slice(6,9)+'-'+c.slice(9),fmtCNS=c=>c.slice(0,3)+' '+c.slice(3,7)+' '+c.slice(7,11)+' '+c.slice(11),vaz=x=>!x||/^(—|-|não informado)$/i.test(String(x).trim())||/•/.test(String(x));
+function impAnalisa(){const {L,mapa}=IMP,cab=L[0],rows=L.slice(1),cpfs=new Map(),cnss=new Map(),out=[];const g=(r,k)=>mapa[k]!=null?String(r[mapa[k]]==null?'':r[mapa[k]]).replace(/\s+/g,' ').trim():'';
+ rows.forEach((r,i)=>{const o={i:i+2,st:'novo',mot:'',x:{}},x=o.x,err=[];x.n=g(r,'n');if(!x.n||x.n.length<3)err.push('sem nome');
+  let c=g(r,'cpf').replace(/\D/g,'');if(c){if(c.length>=9&&c.length<11)c=c.padStart(11,'0');if(!cpfOk(c))err.push('CPF inválido');else x.cpf=fmtCPF(c)}
+  let s=g(r,'cns').replace(/\D/g,'');if(s){if(!cnsOk(s))err.push('Cartão SUS inválido');else x.cns=fmtCNS(s)}
+  const d=impData(g(r,'d'));if(d===null)err.push('data de nascimento inválida');else if(d)x.d=d;
+  const sx=sem(g(r,'sx'));x.sx=/^(f|fem)/.test(sx)?'F':/^(m|masc)/.test(sx)?'M':'';
+  x.mae=g(r,'mae');let t=g(r,'tel').replace(/\D/g,'');if(t.length>=10&&t.length<=11)x.tel=MASK.tel(t);else if(t.length==8||t.length==9)x.tel=MASK.tel('17'+t);
+  const rua=[g(r,'rua'),g(r,'num')].filter(Boolean).join(', '),loc=[g(r,'bai'),g(r,'cid')].filter(Boolean).join(' · ');if(rua||loc)x.end=[rua,loc].filter(Boolean).join(' · ');
+  let cp=g(r,'cep').replace(/\D/g,'');if(cp){if(cp.length==7)cp='0'+cp;if(cp.length==8)x.cep=cp.slice(0,5)+'-'+cp.slice(5)}
+  if(!x.cpf&&!x.cns&&!err.length)err.push('sem CPF e sem Cartão SUS');
+  if(x.cpf){if(cpfs.has(x.cpf))err.push('CPF repetido na linha '+cpfs.get(x.cpf));else cpfs.set(x.cpf,o.i)}
+  if(x.cns){if(cnss.has(x.cns))err.push('Cartão SUS repetido na linha '+cnss.get(x.cns));else cnss.set(x.cns,o.i)}
+  if(err.length){o.st='erro';o.mot=err.join(', ');return out.push(o)}
+  const so=v=>String(v||'').replace(/\D/g,''),p=PAC.find(p=>(x.cpf&&so(p.cpf)==so(x.cpf))||(x.cns&&!/•/.test(p.cns||'')&&so(p.cns)==so(x.cns))||(x.d&&p.d==x.d&&sem(p.n)==sem(x.n)));
+  if(p){if(x.cpf&&!vaz(p.cpf)&&so(p.cpf)!=so(x.cpf)){o.st='erro';o.mot='mesmo nome e nascimento do prontuário '+p.p+', mas com outro CPF';return out.push(o)}
+   o.p=p.p;o.camp=['cpf','cns','d','sx','mae','tel','end','cep'].filter(k=>x[k]&&vaz(p[k]));o.st=o.camp.length?'completar':'igual';o.mot=o.camp.length?'prontuário '+p.p+': completa '+o.camp.map(k=>({cpf:'CPF',cns:'Cartão SUS',d:'nascimento',sx:'sexo',mae:'mãe',tel:'telefone',end:'endereço',cep:'CEP'})[k]).join(', '):'prontuário '+p.p+', nada a completar'}
+  out.push(o)});IMP.res=out}
+const IMPS={novo:['Novos','ok','Novo'],completar:['Completar cadastro','info','Completar'],igual:['Já cadastrados','sau','Já cadastrado'],erro:['Com erro','crit','Erro']};
+function impPassos(){return `<div class="imppas" aria-label="Etapas">${['1. Arquivo','2. Colunas','3. Conferir e importar'].map((t,i)=>`<span class="${i==IMP.passo?'on':''}" ${i==IMP.passo?'aria-current="step"':''}>${t}</span>`).join('<span aria-hidden="true" style="border:0;padding:0">›</span>')}</div>`}
+function impTela(){const so=!['ti','adm'].includes(pf);
+ if(IMP.passo==1){const ex=IMP.L[1]||[];return `<section class="box" style="flex:1"><h2>Que coluna é cada informação? <span class="h2s">${IMP.arq} · ${IMP.L.length-1} linha(s)</span></h2>${impPassos()}<div class="rol impm">${tb(['Informação no sistema','Coluna da planilha','Exemplo da 1ª linha'],IMPC.map(([k,n,rq])=>[`<b>${n}</b>${rq?' <span class="req">*</span>':''}`,`<select data-impcol="${k}" aria-label="Coluna para ${n}"><option value="">— não importar —</option>${IMP.L[0].map((h,j)=>`<option value="${j}" ${IMP.mapa[k]===j?'selected':''}>${String(h||'(coluna '+(j+1)+')')}</option>`).join('')}</select>`,`<span class="ex">${IMP.mapa[k]!=null?String(ex[IMP.mapa[k]]||'').replace(/</g,'&lt;')||'(vazio)':'—'}</span>`]))}</div><div class="nt">O sistema já ligou as colunas pelo título. Confira e corrija o que estiver errado. Nome e CPF ou Cartão SUS são obrigatórios. Coluna que não está aqui não entra no sistema.</div><div class="impbt"><button class="btn s" data-impvolta="0">Voltar</button><button class="btn" data-impconf="1">Conferir as linhas</button></div></section>`}
+ if(IMP.passo==2){const R=IMP.res,cnt=k=>R.filter(o=>o.st==k).length,F=IMP.f,L=R.filter(o=>!F||o.st==F).slice(0,200);
+  return `<section class="box" style="flex:1"><h2>Conferência antes de gravar <span class="h2s">${IMP.arq} · nada foi gravado ainda</span></h2>${impPassos()}<div class="impst">${Object.entries(IMPS).map(([k,v])=>`<button class="${v[1]} ${F==k?'on':''}" data-impf="${F==k?'':k}" aria-pressed="${F==k}"><b>${cnt(k)}</b>${v[0]}</button>`).join('')}</div><div class="rol">${L.length?tb(['Linha','Nome','CPF','Cartão SUS','Nascimento','Endereço','Situação'],L.map(o=>[o.i,`<b>${(o.x.n||'(sem nome)').replace(/</g,'&lt;')}</b>`,`<span style="white-space:nowrap">${o.x.cpf||'—'}</span>`,`<span style="white-space:nowrap">${o.x.cns||'—'}</span>`,o.x.d||'—',(o.x.end||'—').replace(/</g,'&lt;'),P(IMPS[o.st][2],IMPS[o.st][1])+(o.mot?`<br><small>${o.mot}</small>`:'')])):'<p class="ajvz" style="padding:1rem">Nenhuma linha nesse grupo.</p>'}${R.filter(o=>!F||o.st==F).length>200?'<p class="ajd" style="padding:.5rem .9rem">Mostrando as 200 primeiras linhas deste grupo.</p>':''}</div><div class="nt">Novos viram cadastro com prontuário. Já cadastrados só recebem o que falta: o sistema nunca apaga nem troca o que a recepção já registrou. Linhas com erro ficam de fora; baixe a lista, corrija na planilha e importe só elas depois.</div><div class="impbt"><button class="btn s" data-impvolta="1">Voltar às colunas</button>${cnt('erro')?`<button class="btn s" data-imperr="1">Baixar as linhas com erro</button>`:''}<button class="btn" data-impok="1" ${so||!(cnt('novo')+cnt('completar'))?'disabled':''}>Importar ${cnt('novo')} novo(s) e completar ${cnt('completar')}</button></div></section>`}
+ return `<div class="impg"><section class="box"><h2>Importar cadastro de pacientes</h2>${impPassos()}<div class="impf">
+  <label>De onde vem a lista<select id="imporig"><option value="">Selecione</option>${['Sistema antigo da Santa Casa','e-SUS APS da Secretaria Municipal de Saúde','CADSUS (arquivo do gestor municipal)','Outro cadastro'].map(o=>`<option ${IMP.orig==o?'selected':''}>${o}</option>`).join('')}</select></label>
+  <label>Documento que autoriza o uso<input type="text" id="impbase" value="${(IMP.base||'').replace(/"/g,'&quot;')}" placeholder="Ex.: termo de colaboração nº 014/2026, cláusula de compartilhamento de dados"><small>Fica gravado no lote, para a auditoria e a LGPD.</small></label>
+  <label>Planilha<input type="file" id="impfile" accept=".csv,.txt,.xlsx,.xls"><small>Excel (.xlsx) ou CSV. A primeira linha precisa ter os títulos das colunas. No modelo, até ${IMPMAX.toLocaleString('pt-BR')} linhas por vez.</small></label>
+  <label class="ck"><input type="checkbox" id="impfic" ${IMP.fic?'checked':''}><span>Confirmo que este arquivo tem só dados fictícios.<br><small>Este é o modelo de demonstração: a senha de entrada é de teste e o endereço é aberto. Lista real de cidadãos só no sistema definitivo, com contrato e segurança de produção.</small></span></label>
+ </div><div class="impbt"><button class="btn s" data-impteste="1" ${so?'disabled':''}>Testar com 200 pessoas fictícias</button><button class="btn" data-impler="1" ${so?'disabled':''}>Ler a planilha</button></div>${so?'<div class="nt">Só o TI importa dados. Aqui você pode consultar.</div>':''}</section>
+ <div class="impcol">${box('Antes de importar uma lista real',`<ul class="impul"><li>A lista precisa vir com <b>base legal</b>: dado de cidadão que está com a Prefeitura só pode ir para a Santa Casa com previsão em contrato, convênio ou termo, e esse instrumento é comunicado à ANPD.</li><li>Use só o necessário: nome, CPF ou Cartão SUS, nascimento, mãe, telefone e endereço. Nada de dado de saúde vindo de fora.</li><li>A melhor fonte é a <b>Secretaria Municipal de Saúde</b> (e-SUS APS), que já tem o Cartão SUS de quem é atendido no município.</li><li>Com o acesso ao <b>CADSUS</b> liberado pelo DATASUS, a recepção busca a pessoa pelo CPF na hora e nem precisa de importação em massa.</li></ul>`)}${impLotesBox()}</div></div>`}
+function impLotesBox(){return box('Importações feitas',LOTES.length?LOTES.map(l=>li(`Lote ${l.id} · ${l.arq}`,`${l.dt} · ${l.quem} · ${l.novos.length} novo(s), ${l.comp.length} completado(s), ${l.erros} com erro<br>${l.orig}${l.base?' · '+l.base.replace(/</g,'&lt;'):''}`,l.st=='Desfeito'?P('Desfeito'):`<button class="btn s" data-impdesf="${l.id}">Desfazer</button>`)).join(''):li('Nenhuma importação ainda','Cada lote fica registrado aqui, com quem importou e de onde veio.',''))}
+function impGera(){const N=['Ana','Antônio','Benedita','Carlos','Cláudia','Daniel','Elaine','Francisco','Gabriela','Helena','Isabel','João','José','Juliana','Luís','Márcia','Maria','Paulo','Rafael','Sebastião','Sônia','Tereza','Vanessa','Valdir'],S=['Alves','Barbosa','Campos','Dias','Esteves','Ferraz','Garcia','Lopes','Mendes','Nogueira','Oliveira','Pires','Ramos','Santos','Teixeira','Vieira'],R=['Rua São Paulo','Rua Floriano Peixoto','Av. Brasil','Rua Tiradentes','Rua Sete de Setembro','Rua das Flores (exemplo)'],B=['Centro','Jardim Santa Luzia (exemplo)','Vila Nova (exemplo)','Jardim Primavera (exemplo)'];
+ let sd=7;const rn=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648},pk=a=>a[Math.floor(rn()*a.length)];
+ const cpf=()=>{const c=Array.from({length:9},()=>Math.floor(rn()*10));for(const n of [9,10]){let t=0;for(let i=0;i<n;i++)t+=c[i]*(n+1-i);const r=t*10%11;c.push(r==10?0:r)}return c.join('')};
+ const L=[['NOME','CPF','DATA NASCIMENTO','SEXO','NOME DA MAE','TELEFONE','ENDERECO','NUMERO','BAIRRO','CIDADE','CEP']];
+ for(let i=0;i<200;i++){const f=rn()<.5,n=(f?pk(N.filter(x=>/a$|ia$|el$|ra$|na$/.test(x))):pk(N.filter(x=>!/a$|ia$|el$|ra$|na$/.test(x))))+' '+pk(S)+' '+pk(S),d=new Date(1940+Math.floor(rn()*84),Math.floor(rn()*12),1+Math.floor(rn()*28));
+  L.push([n.toUpperCase(),cpf(),d.toLocaleDateString('pt-BR'),f?'Feminino':'Masculino',(pk(N.filter(x=>/a$|ia$|el$|ra$|na$/.test(x)))+' '+pk(S)+' '+pk(S)).toUpperCase(),'(17) 9'+String(8000+Math.floor(rn()*1999))+'-'+String(1000+Math.floor(rn()*8999)),pk(R),String(10+Math.floor(rn()*990)),pk(B),'Neves Paulista','15120-000'])}
+ L[7][1]='123.456.789-00';L[19][0]='';L[33][1]=L[34][1];L[51][2]='31/02/1980';
+ const cns=()=>{for(;;){const c=[7,...Array.from({length:13},()=>Math.floor(rn()*10))];let s=0;c.forEach((x,i)=>s+=x*(15-i));const l=(11-s%11)%11;if(l<10)return c.join('')+l}};
+ L[0].splice(2,0,'CARTAO SUS');L.slice(1).forEach(r=>r.splice(2,0,''));
+ PAC.filter(p=>p.d&&p.n&&!p.lote).slice(0,3).forEach((m,j)=>{L[60+j]=[m.n.toUpperCase(),'',cns(),m.d,m.sx=='F'?'Feminino':'Masculino',(m.mae||'').toUpperCase(),'','Rua das Acácias','120','Centro','Neves Paulista','15120-000']});return L}
+function impCSVErros(){const c=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',E=IMP.res.filter(o=>o.st=='erro'),cab=IMP.L[0];const csv='\uFEFF'+[['LINHA','MOTIVO'].concat(cab)].concat(E.map(o=>[o.i,o.mot].concat(IMP.L[o.i-1]))).map(r=>r.map(c).join(';')).join('\r\n');
+ try{const a=document.createElement('a');a.href=URL_.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='linhas-com-erro.csv';document.body.appendChild(a);a.click();a.remove()}catch(e){}aviso(E.length+' linha(s) com erro na planilha baixada.')}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.impcol!=null){const k=t.dataset.impcol;if(t.value==='')delete IMP.mapa[k];else{for(const j in IMP.mapa)if(IMP.mapa[j]===+t.value&&j!=k)delete IMP.mapa[j];IMP.mapa[k]=+t.value}rerender()}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-impler],[data-impteste],[data-impvolta],[data-impconf],[data-impf],[data-impok],[data-imperr],[data-impdesf],[data-impdesfok]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const d=t.dataset;
+ const ehTI=['ti','adm'].includes(pf);
+ if(d.impf!=null){IMP.f=d.impf;return rerender()}
+ if(d.impvolta!=null){IMP.passo=+d.impvolta;return rerender()}
+ if(d.imperr)return impCSVErros();
+ if(d.impler||d.impteste){if(!ehTI)return aviso('Só o TI importa dados.',1);const orig=$('#imporig').value,base=$('#impbase').value.trim(),fic=$('#impfic').checked;Object.assign(IMP,{orig,base,fic});
+  if(!orig)return aviso('Diga de onde vem a lista.',1);if(!base)return aviso('Informe o documento que autoriza o uso dos dados.',1);if(!fic)return aviso('No modelo, só arquivo com dados fictícios. Marque a confirmação.',1);
+  let L,arq;if(d.impteste){L=impGera();arq='teste-200-pessoas-ficticias.csv'}else{const f=$('#impfile').files[0];if(!f)return aviso('Escolha a planilha.',1);if(f.size>15e6)return aviso('Arquivo grande demais para o modelo (até 15 MB).',1);
+   try{L=await lerPlanilha(f)}catch(er){return aviso(String(er.message||er),1)}arq=f.name}
+  if(!L||L.length<2)return aviso('A planilha está vazia ou só tem a linha de títulos.',1);if(L.length-1>IMPMAX)return aviso('A planilha tem '+(L.length-1).toLocaleString('pt-BR')+' linhas. No modelo, divida em partes de até '+IMPMAX.toLocaleString('pt-BR')+'.',1);
+  Object.assign(IMP,{L,arq,mapa:impMapaAuto(L[0]),passo:1,f:''});return rerender()}
+ if(d.impconf){if(IMP.mapa.n==null)return aviso('Escolha a coluna do nome.',1);if(IMP.mapa.cpf==null&&IMP.mapa.cns==null)return aviso('Escolha a coluna do CPF ou do Cartão SUS.',1);impAnalisa();IMP.passo=2;IMP.f='';return rerender()}
+ if(d.impok){if(!ehTI)return aviso('Só o TI importa dados.',1);const R=IMP.res,lote={id:NLOTE++,dt:hojeS()+' '+hm(NOW()),quem:PF[pf][1],arq:IMP.arq,orig:IMP.orig,base:IMP.base,novos:[],comp:[],erros:R.filter(o=>o.st=='erro').length,st:'Feito'};
+  R.filter(o=>o.st=='novo').forEach(o=>{const x=o.x,p={n:x.n,ns:'',d:x.d||'',sx:x.sx||'',mae:x.mae||'',cpf:x.cpf||'não informado',cns:x.cns||'não informado',tel:x.tel||'—',end:x.end||'—',cep:x.cep||'',c:'SUS',op:'',alg:'',rg:'',resp:'',p:String(NP++).padStart(6,'0'),lote:lote.id};PAC.push(p);lote.novos.push(p.p)});
+  R.filter(o=>o.st=='completar').forEach(o=>{const p=PAC.find(y=>y.p==o.p);if(!p)return;const ant={};o.camp.forEach(k=>{ant[k]=p[k]==null?'':p[k];p[k]=o.x[k]});lote.comp.push({p:p.p,ant})});
+  LOTES.unshift(lote);logAc('Pessoal','Importou o lote '+lote.id+' ('+IMP.arq+'): '+lote.novos.length+' pacientes novos e '+lote.comp.length+' cadastros completados. Origem: '+IMP.orig);
+  IMP={passo:0,f:''};rerender();return aviso('Lote '+lote.id+' importado: '+lote.novos.length+' paciente(s) novo(s) e '+lote.comp.length+' cadastro(s) completado(s). Já aparecem na busca da recepção.')}
+ if(d.impdesf){if(!ehTI)return aviso('Só o TI desfaz importações.',1);const l=LOTES.find(x=>x.id==+d.impdesf),uso=l.novos.filter(p=>ATS.some(a=>a.pc&&a.pc.p==p)).length;
+  return ficha('Desfazer o lote '+l.id,`<p class="ajd">Saem do cadastro os <b>${l.novos.length-uso}</b> paciente(s) criados por este lote que ainda não foram atendidos, e os ${l.comp.length} cadastro(s) completados voltam a ser como eram.${uso?` <b>${uso}</b> paciente(s) já tiveram atendimento e ficam no cadastro.`:''} O lote continua no histórico como desfeito.</p>`,`<button class="btn s" data-fp="1">Voltar</button><button class="btn" data-impdesfok="${l.id}">Desfazer o lote</button>`,'md')}
+ if(d.impdesfok){const l=LOTES.find(x=>x.id==+d.impdesfok);let sai=0;l.novos.forEach(pp=>{if(ATS.some(a=>a.pc&&a.pc.p==pp))return;const i=PAC.findIndex(y=>y.p==pp&&y.lote==l.id);if(i>=0){PAC.splice(i,1);sai++}});
+  l.comp.forEach(c=>{const p=PAC.find(y=>y.p==c.p);if(p)Object.entries(c.ant).forEach(([k,v])=>p[k]=v)});l.st='Desfeito';l.desf=PF[pf][1]+' em '+hojeS();logAc('Pessoal','Desfez o lote de importação '+l.id+' ('+sai+' cadastros retirados)');fecha();rerender();return aviso('Lote '+l.id+' desfeito: '+sai+' cadastro(s) retirado(s).')}},true);
+M.push({id:'importacao',n:'Importação de dados',g:'ti',i:'doc',e:1,b:[()=>LOTES.filter(l=>l.st!='Desfeito').length+' lote(s)'],k:[['Pacientes no cadastro',()=>PAC.length.toLocaleString('pt-BR')],['Vieram de importação',()=>PAC.filter(p=>p.lote).length.toLocaleString('pt-BR'),'info'],['Lotes importados',()=>LOTES.filter(l=>l.st!='Desfeito').length],['Erros no último lote',()=>LOTES[0]?LOTES[0].erros:0,'warn']],t:['Importar pacientes','Importações feitas'],a:'Recomeçar',f:['Importação do cadastro de pacientes por planilha']});
+NG.ti.forEach(x=>{if(x[0]=='Configuração'&&!x[1].includes('importacao'))x[1].push('importacao')});
+V.importacao=impTela;V['importacao:1']=()=>`<div class="impcol" style="flex:1">${impLotesBox()}</div>`;CF.importacao=CF['importacao:1']=['Recomeçar',()=>{IMP={passo:0,f:''};tab=0;rerender()}];
+try{TOUR.importacao=[TG('#imporig','De onde vem a lista','Escolha a origem e escreva o documento que autoriza o uso dos dados. Isso fica gravado no lote.'),TG('#impfile','A planilha','Excel ou CSV, com os títulos na primeira linha. O sistema reconhece as colunas sozinho e você confere antes de gravar.'),TG('#view [data-impteste]','Teste sem risco','Gera 200 pessoas fictícias, com alguns erros de propósito, para ver como a conferência funciona.')]}catch(x){}
+{const _c=estColeta;estColeta=function(){const o=_c();o.LOTES=LOTES;o.cnt=Object.assign(o.cnt||{},{NLOTE,NP});return o}
+ const _a=estAplica;estAplica=function(e){const r=_a(e);if(r){if(Array.isArray(e.LOTES))LOTES.splice(0,LOTES.length,...e.LOTES);const c=e.cnt||{};if(c.NLOTE)NLOTE=c.NLOTE;if(c.NP&&c.NP>NP)NP=c.NP}return r}}
+
+/* ---------- fase 20: usuário já cadastrado + transporte ligado ao cadastro ---------- */
+const so11=v=>String(v||'').replace(/\D/g,''),vz2=v=>vaz(v)?'não informado':v;
+let JC=null;const JCIGN=new Set();
+function jcAcha(o){const c=so11(o.cpf);if(c.length==11){const p=PAC.find(p=>so11(p.cpf)==c);if(p)return {por:'cpf',L:[p]}}
+ const n=sem(o.nome||'').replace(/\s+/g,' ').trim();if(n.split(' ').length>=2&&!JCIGN.has(n)){let L=PAC.filter(p=>sem(p.n).replace(/\s+/g,' ').trim()==n);if(o.nasc&&L.some(p=>p.d==o.nasc))L=L.filter(p=>p.d==o.nasc);if(L.length)return {por:'nome',L,n}}return null}
+function jcMostra(r,ctx){JC={r,ctx};let el=$('#jcad');if(!el){el=document.createElement('div');el.id='jcad';document.body.appendChild(el)}
+ const ult=p=>{const a=ATS.filter(a=>a.pc&&a.pc.p==p.p);return a.length?'Já passou na Santa Casa hoje, às '+hm(a[a.length-1].cheg):p.lote?'Veio da lista importada':p.orig?'Cadastrado pelo '+p.orig.toLowerCase():''};
+ el.innerHTML=`<div class="jcb" role="alertdialog" aria-modal="true" aria-labelledby="jct" aria-describedby="jcd"><h2 id="jct">${ic('pro')}Usuário já cadastrado</h2><p id="jcd">${r.por=='cpf'?'Este CPF já está no cadastro. Toque em OK para usar os dados que já estão salvos.':r.L.length>1?'Já existem '+r.L.length+' pacientes com este nome. Veja se é um deles.':'Já existe um paciente com este nome. Confira o nascimento e o CPF: se for a mesma pessoa, toque em OK.'}</p>${r.L.map(p=>`<div class="jcp"><div class="av">${iniN(p.n)}</div><div><b>${p.n}</b><small>Prontuário ${p.p} · nascimento ${p.d||'não informado'}${p.d&&dataOk(p.d)?' · '+idade(p.d)+' anos':''}</small><small>CPF ${vz2(p.cpf)} · Cartão SUS ${vz2(p.cns)}</small><small>${vz2(p.tel)} · ${vz2(p.end)}</small>${ult(p)?`<small>${ult(p)}</small>`:''}</div>${r.L.length>1?`<button class="btn" data-jcok="${p.p}">É esta</button>`:''}</div>`).join('')}<div class="jcf"><button class="btn s" data-jcno="1">${r.por=='cpf'?'Voltar e corrigir o CPF':'É outra pessoa'}</button>${r.L.length==1?`<button class="btn" data-jcok="${r.L[0].p}">OK</button>`:''}</div></div>`;
+ el.classList.add('on');setTimeout(()=>{const b=el.querySelector('[data-jcok]')||el.querySelector('[data-jcno]');if(b)b.focus()},30)}
+const jcFecha=()=>{const el=$('#jcad');if(el)el.classList.remove('on')};
+const emCad=()=>$('#fx.on')&&/^Cadastro (de paciente|de criança)/.test($('#fxt').textContent),emViag=()=>$('#fx.on')&&$('#fxt').textContent=='Agendar viagem';
+function vgPreenche(p){const set=(k,v)=>{const f=$(`#fxc [data-f="${k}"]`);if(f){f.value=v&&!vaz(v)?v:'';f.dispatchEvent(new Event('input',{bubbles:true}))}};
+ const i=$('#fxc [data-f="Paciente"]');if(i){i.value=p.n;const l=i.closest('label').querySelector('.pbl');if(l)l.remove()}set('CPF do paciente',p.cpf);set('Telefone do paciente',p.tel);set('Endereço do paciente',p.end);set('Cartão SUS (CNS)',p.cns);set('Nascimento',p.d)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-jcok],[data-jcno]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const {r,ctx}=JC||{};jcFecha();if(!r)return;
+ if(t.dataset.jcno){if(r.por=='nome')JCIGN.add(r.n);const f=$(`#fxc [data-f="${ctx.tipo=='viag'?'CPF do paciente':'CPF'}"]`);if(r.por=='cpf'&&f){f.focus();f.select()}return}
+ const p=PAC.find(x=>x.p==t.dataset.jcok);if(!p)return;
+ if(ctx.tipo=='viag'){vgPreenche(p);return aviso('Dados de '+p.n+' preenchidos do cadastro.')}
+ const seguir=(($('#fxf [data-salvp]')||{}).dataset||{}).salvp=='1';fecha();if(seguir){if(typeof NV=='object'&&NV)NV.p=p;passo2(p.p)}else fichaPac(p.p);aviso('Dados de '+p.n+' carregados do cadastro.')},true);
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#jcad.on')){e.preventDefault();e.stopImmediatePropagation();jcFecha()}},true);
+/* cadastro da recepção: avisa ao terminar de digitar o CPF ou o nome */
+document.addEventListener('input',e=>{const f=e.target;if(!f.dataset||$('#jcad.on'))return;
+ if(f.dataset.f=='CPF'&&emCad()&&so11(f.value).length==11){const r=jcAcha({cpf:f.value});if(r)jcMostra(r,{tipo:'cad'})}
+ if(f.dataset.f=='CPF do paciente'&&emViag()&&so11(f.value).length==11){const r=jcAcha({cpf:f.value}),n=($('#fxc [data-f="Paciente"]')||{}).value||'';if(r&&sem(r.L[0].n)!=sem(n))jcMostra(r,{tipo:'viag'})}});
+document.addEventListener('focusout',e=>{const f=e.target;if(!f.dataset||$('#jcad.on'))return;
+ if(f.dataset.f=='Nome completo'&&emCad()){const r=jcAcha({nome:f.value});if(r&&r.por=='nome')jcMostra(r,{tipo:'cad'})}});
+/* antes de salvar um cadastro novo: confere de novo e valida o CPF */
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-salvp]');if(!t||String(t.dataset.salvp).startsWith('e:'))return;const v=vobj();
+ if(v['CPF']&&!cpfOk(so11(v['CPF']))){e.preventDefault();e.stopImmediatePropagation();return aviso('CPF inválido. Confira os números ou deixe em branco.',1)}
+ const r=jcAcha({cpf:v['CPF'],nome:v['Nome completo'],nasc:v['Nascimento']});if(r){e.preventDefault();e.stopImmediatePropagation();jcMostra(r,{tipo:'cad'})}},true);
+/* agendamento de transporte: mesmo cadastro da recepção, nos dois sentidos */
+viagFicha=function(){ficha('Agendar viagem',sec('Paciente',campos(['^Paciente*','CPF do paciente','Nascimento@','Cartão SUS (CNS)','Telefone do paciente','^Endereço do paciente','Precisa de cadeira de rodas ou maca?','^Acompanhante (nome)'])+nt('Digite o nome ou o CPF: quem já passou pela recepção ou já viajou vem com os dados do cadastro. Paciente novo fica cadastrado para a recepção também.'),'rec')
+ +sec('Viagem',campos(['Data*@','Saída*','^Destino (cidade e serviço)*','Motivo|Consulta especializada;Hemodiálise;Exame;Tratamento contínuo;Alta para casa;Transferência','Veículo|'+VEIC.map(v=>v[0]+' · '+v[1]).join(';'),'Motorista|'+MOTS.map(m=>m[0]).join(';'),'^Observação~']),'amb'),`<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-vgok="1">Agendar viagem</button>`,'xl');pbAtiva('Paciente')};
+CF.transporte=['Agendar viagem',viagFicha];
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-vgok]');if(!t)return;const v=vobj(),nome=(v['Paciente']||'').replace(/\s+/g,' ').trim(),cpf=v['CPF do paciente']||'';
+ if(cpf&&!cpfOk(so11(cpf))){e.preventDefault();e.stopImmediatePropagation();return aviso('CPF do paciente inválido. Confira os números ou deixe em branco.',1)}
+ if(v['Nascimento']&&!dataOk(v['Nascimento'])){e.preventDefault();e.stopImmediatePropagation();return aviso('Confira a data de nascimento.',1)}
+ const r=jcAcha({cpf});if(r&&sem(r.L[0].n)!=sem(nome)){e.preventDefault();e.stopImmediatePropagation();return jcMostra(r,{tipo:'viag'})}
+ const p=r?r.L[0]:PAC.find(x=>sem(x.n).replace(/\s+/g,' ')==sem(nome)&&(!v['Nascimento']||!x.d||x.d==v['Nascimento'])),n0=VIAG.length;
+ setTimeout(()=>{if(VIAG.length<=n0||!nome)return;let q=p;
+  if(!q){q={n:nome,ns:'',d:v['Nascimento']||'',sx:'',mae:'',cpf:cpf||'não informado',cns:v['Cartão SUS (CNS)']||'não informado',tel:v['Telefone do paciente']||'—',end:v['Endereço do paciente']||'—',c:'SUS',op:'',alg:'',rg:'',resp:'',p:String(NP++).padStart(6,'0'),orig:'Agendamento de transporte',novo:1};PAC.unshift(q);
+   logAc('Atendimento','Cadastrou '+q.n+' (prontuário '+q.p+') pelo agendamento de transporte');aviso('Viagem agendada e '+q.n+' cadastrado(a), prontuário '+q.p+'. Já aparece na busca da recepção.')}
+  else{const up={};if(vaz(q.tel)&&v['Telefone do paciente'])up.tel=v['Telefone do paciente'];if(vaz(q.end)&&v['Endereço do paciente'])up.end=v['Endereço do paciente'];if(vaz(q.cns)&&v['Cartão SUS (CNS)'])up.cns=v['Cartão SUS (CNS)'];if(vaz(q.cpf)&&cpf)up.cpf=cpf;if(!q.d&&v['Nascimento'])up.d=v['Nascimento'];Object.assign(q,up)}
+  VIAG[0][10]=q.p;rerender()},60)},true);
 </script>
 </body>
 </html>

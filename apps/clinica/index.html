@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GR Clínica</title>
+<title>GR Saúde</title>
 <meta name="theme-color" content="#6d4fd8">
 <link rel="icon" href="icone.svg">
 <link rel="manifest" href="manifest.json">
@@ -88,7 +88,7 @@ table.t td{padding:10px 8px;border-bottom:1px solid var(--line)}table.t tr.cl{cu
 </style>
 <style>@media (min-width:901px){html.grl-on #login{grid-template-columns:1fr;padding-right:var(--grl-w)}html.grl-on #login .l{display:none}}</style>
 <script src="/_gr/gr-login.js?v=2"></script>
-<script>GRLogin({alvo:"#login",sistema:"GR Clínica",frase:"Agenda, pacientes, prontuário e financeiro da clínica num só lugar.",selo:"#fl"})</script>
+<script>GRLogin({alvo:"#login",sistema:"GR Saúde",frase:"Agenda, pacientes, prontuário e financeiro da clínica num só lugar.",selo:"#fl"})</script>
 </head>
 <body>
 <div id="login" class="hidden"></div>
@@ -137,7 +137,7 @@ async function puxar(){if(!TOK||!SESS||fila.length)return;try{const d=await api(
 setInterval(puxar,12000);
 /* ---------- login ---------- */
 async function telaLogin(){$('#app').classList.add('hidden');const el=$('#login');el.classList.remove('hidden');let ent={};try{ent=await api('entrada'+(EMP?'?e='+encodeURIComponent(EMP):''))}catch(e){ent={erro:e.message}}
-  el.innerHTML=`<div class="l"><div class="row" style="gap:12px;margin-bottom:30px">${LOGO}<b style="font-size:1.3rem">GR Clínica</b></div><h1>Sua clínica,<br><span>toda a gestão em um só lugar.</span></h1>
+  el.innerHTML=`<div class="l"><div class="row" style="gap:12px;margin-bottom:30px">${LOGO}<b style="font-size:1.3rem">GR Saúde</b></div><h1>Sua clínica,<br><span>toda a gestão em um só lugar.</span></h1>
     <p>Agenda, pacientes, prontuário, financeiro e confirmação pelo WhatsApp — no computador e no celular.</p>
     <ul><li>📅 Agenda por profissional com confirmação em um toque</li><li>🗂️ Prontuário e histórico de cada paciente</li><li>💰 Recebimentos, despesas e faturamento do mês</li><li>🎂 Aniversariantes e lembretes automáticos</li></ul></div>
   <div class="r"><form id="fl" onsubmit="return false"><h2 style="font-size:1.4rem">${ent.primeiroAcesso?'Criar o administrador':'Entrar'}${ent.nome?' · '+esc(ent.nome):''}</h2>
@@ -162,7 +162,7 @@ async function iniciar(){if(!TOK)return telaLogin();try{await carregar()}catch(e
 /* ---------- navegação ---------- */
 const MENU=[['inicio','🏠','Início'],['agenda','📅','Agenda'],['pacientes','👥','Pacientes'],['financeiro','💰','Financeiro','financeiro'],['cadastros','🗂️','Cadastros'],['relatorios','📊','Relatórios','financeiro'],['ajustes','⚙️','Ajustes']];
 function ir(v){view=MENU.some(m=>m[0]===v)||v==='paciente'?v:'inicio';if(view!=='paciente')history.replaceState(null,'','#'+view);$('#side').classList.remove('on');render();scrollTo(0,0)}
-function menu(){$('#side').innerHTML=`<div class="marca">${LOGO}<div><b>${esc(cfg().nome||'GR Clínica')}</b><small>GR Clínica</small></div></div>`+
+function menu(){$('#side').innerHTML=`<div class="marca">${LOGO}<div><b>${esc(cfg().nome||'GR Saúde')}</b><small>GR Saúde</small></div></div>`+
   MENU.filter(m=>!m[3]||pode(m[3])).map(([k,i,n])=>`<button class="m ${view===k||(k==='pacientes'&&view==='paciente')?'on':''}" onclick="ir('${k}')"><i>${i}</i>${n}</button>`).join('')+
   `<div class="rodape">${esc(SESS.nome)} · ${PERFIS[SESS.perfil]||''}<br><a href="#" onclick="sair();return false">Sair</a></div>`}
 function render(){if(!SESS)return;menu();const V={inicio:vInicio,agenda:vAgenda,pacientes:vPacientes,paciente:vPaciente,financeiro:vFin,cadastros:vCad,relatorios:vRel,ajustes:vAjustes};
