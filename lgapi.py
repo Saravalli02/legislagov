@@ -48,7 +48,7 @@ LOCAIS = re.compile(r"^(site_(tema|fonte|cookies|contraste)|lg_contraste|lgv31_.
                     r"lg_camara_session_v3|lg_camara_lembrar|lgsync_.*)$")
 # o site (sem login) pode ler
 PUBLICAS = re.compile(r"^(lg_seed_perfis_v2|lgv_camara_v1|lgv11_agenda_v1|lgt_site_noticias_v1|lgt_transp_v1|lgt_publicadores_v1|lgt_site_cfg_v1|"
-                      r"lgs_site_[a-z]+_v1|lgpl_v1|lgll_v1|legislagov_protocolos_v2_.*|lgo_v1|lgo_votos_v1)$")
+                      r"lgs_site_[a-z]+_v1|lgpl_v1|lgll_v1|legislagov_protocolos_v2_.*|lgo_v1|lgo_votos_v1|lgei_v1)$")
 # o site pode acrescentar itens (não pode ler o conteúdo completo)
 ENVIO_PUBLICO = {"lgo_v1", "site_mensagens", "site_inscricoes", "lgc_inscricoes_v1", "lgtl_v1", "lgo_votos_v1"}
 # só administrador / Procuradoria gravam
@@ -1831,6 +1831,8 @@ def _regra(chave, q):
         return q.edita("legislativo") or q.presidente
     if chave == "lgpl_v1":
         return True if (q.edita("legislativo") or q.presidente) else ("votos" if q.vereador and q.edita("vereador") else False)
+    if chave == "lgei_v1":   # emendas impositivas: Secretaria/Presidente tudo; vereador só as emendas de que é autor
+        return True if (q.edita("legislativo") or q.presidente) else ("emendas" if q.vereador and q.edita("vereador") else False)
     if chave == "lgs_manuais_v1":
         return "manuais" if q.edita_algo else False
     return q.edita_algo
@@ -1875,6 +1877,27 @@ def _so_proprio_voto(antigo, novo, vid):
                 ok = True
                 break
         if not ok:
+            return False
+    return True
+
+
+def _so_minhas_emendas(antigo, novo, vid):
+    """Vereador: só cria, altera ou remove emendas impositivas em que é autor; não mexe em tipos nem nas definições."""
+    a, b = (antigo if isinstance(antigo, dict) else {}), (novo if isinstance(novo, dict) else {})
+    for k in set(a) | set(b):
+        if k not in ("emendas", "removidas") and a.get(k) != b.get(k):
+            return False
+    ea = {x.get("id"): x for x in a.get("emendas") or [] if isinstance(x, dict)}
+    eb = {x.get("id"): x for x in b.get("emendas") or [] if isinstance(x, dict)}
+    for i in set(ea) | set(eb):
+        x, y = ea.get(i), eb.get(i)
+        if x == y:
+            continue
+        if (x and vid not in (x.get("autores") or [])) or (y and vid not in (y.get("autores") or [])):
+            return False
+        if y and x and y.get("publica") != x.get("publica"):
+            return False
+        if y and not x and y.get("publica"):
             return False
     return True
 
@@ -1979,6 +2002,8 @@ def pode_gravar_valor(camara, chave, u, valor_txt):
     antigo = q._ler(chave)
     if r == "votos":
         return (_so_proprio_voto(antigo, novo, q.vereador["id"]), "o vereador só registra a própria presença e o próprio voto")
+    if r == "emendas":
+        return (_so_minhas_emendas(antigo, novo, q.vereador["id"]), "o vereador só cadastra e altera as emendas impositivas de que é autor")
     if r == "auditoria":
         return (isinstance(novo, list), "valor inválido")
     if r == "transp_leg":
@@ -2252,6 +2277,11 @@ def _publico(chave, valor_txt, camara=None, vereador=False):
             return out
         v = {"itens": [_cons(i) for i in v.get("itens", []) if isinstance(i, dict)], "cfg": {"assuntos": [a.get("nome") for a in ((v.get("cfg") or {}).get("assuntos") or []) if isinstance(a, dict)],
                                                                                             "regioes": (v.get("cfg") or {}).get("regioes") or []}}
+    elif chave == "lgei_v1" and isinstance(v, dict):   # emendas impositivas: só as liberadas pelo gestor, sem anexos
+        v = {"tipos": [{k: t.get(k) for k in ("id", "titulo", "cor", "ativo")} for t in v.get("tipos") or [] if isinstance(t, dict)],
+             "config": [{k: c.get(k) for k in ("ano", "titulo", "total", "porVereador")} for c in v.get("config") or [] if isinstance(c, dict)],
+             "emendas": [{k: e.get(k) for k in ("id", "numero", "ano", "autores", "conjunta", "divisao", "tipo", "valor", "entidade", "cnpj", "objeto", "justificativa", "vinculo")}
+                         for e in v.get("emendas") or [] if isinstance(e, dict) and e.get("publica")]}
     elif chave == "lgo_votos_v1" and isinstance(v, dict):
         v = {p: {"c": x.get("c", 0), "d": x.get("d", 0)} for p, x in v.items() if isinstance(x, dict)}
     elif chave == "lgv_camara_v1" and isinstance(v, dict):
