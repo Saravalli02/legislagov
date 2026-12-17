@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v121">
+<meta name="lg-versao" content="lg-v122">
 <script>(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";document.documentElement.dataset.tema=t})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -2206,7 +2206,7 @@ function vMesa(){
   ${(m.pedidos||[]).length?`<h3 style="margin-top:16px">🧑‍🍳 Pedidos enviados pelos garçons</h3>${m.pedidos.slice().reverse().map(p=>`<div class="pedlog"><b>${hr(p.hora)} · ${esc(p.por)}</b> — ${p.itens.map(i=>i.qtd+'x '+esc(i.nome)+(i.obs?` <span class="obs-it">📝 ${esc(i.obs)}</span>`:'')).join(', ')}${p.obs?`<br><i>📝 ${esc(p.obs)}</i>`:''}</div>`).join('')}`:''}</section>
   <section class="card"><h3>➕ Lançar produto</h3>
   <input data-focus placeholder="🔎 Código, nome ou código de barras (Enter lança)" value="${esc(st.busca)}" oninput="st.busca=this.value;filtrarProds()" onkeydown="if(event.key==='Enter'){event.preventDefault();if(lancarTexto(curMesa,this.value)){st.busca='';this._restore=1;render(true);const f=$('#view [data-focus]');if(f)f.focus()}}">
-  <div class="chips">${['Todas',...(window.L2&&maisVendidos(12).length>=3?[MV]:[]),...CATS].filter(c=>c==='Todas'||c===MV||Object.values(S.produtos||{}).some(p=>p&&p.cat===c)).map(c=>`<button class="chip ${st.cat===c?'act':''}" onclick="st.cat='${c}';render(true)">${c==='Todas'||c===MV?c:CATIC[c]+' '+c}</button>`).join('')}</div>
+  <div class="chips">${['Todas',...(window.L2&&maisVendidos(12).length>=3?[MV]:[]),...CATS].filter(c=>c==='Todas'||c===MV||Object.values(S.produtos||{}).some(p=>p&&p.cat===c)).map(c=>`<button class="chip ${st.cat===c?'act':''}" onclick="st.cat='${c}';render(true)">${c==='Todas'||c===MV?c:(CATIC[c]||'🏷️')+' '+c}</button>`).join('')}</div>
   <div class="prods" id="prods">${gridProds()}</div></section></div>`;
   return h;
 }
@@ -2704,7 +2704,7 @@ function vProdutos(){
   <div class="g-top g-bom">${gIc('subir','ok')}<div><small>Lucro médio por unidade</small><b>${pc.length?brl(lm):'—'}</b></div></div>
   <div class="g-top">${gIc('check','ok')}<div><small>Margem alcançada</small><b>${pc.length?alc+' de '+pc.length:'—'}</b></div></div></div>
   <div class="prod-top"><input data-focus placeholder="🔎 Buscar…" value="${esc(st.pbusca)}" oninput="st.pbusca=this.value;st.pPag=0;clearTimeout(window._pb);window._pb=setTimeout(()=>{const v=$('#view [data-focus]');v._restore=1;render(true);const f=$('#view [data-focus]');f.focus();f.setSelectionRange(f.value.length,f.value.length)},250)">
-  <div class="g-abas g-cats">${['Todas',...CATS].filter(c=>c==='Todas'||todos.some(p=>p.cat===c)).map(c=>`<button class="${st.pcat===c?'act':''}" onclick="st.pcat='${c}';st.pPag=0;render(true)">${c==='Todas'?'Todos':CATIC[c]+' '+c}<em>${c==='Todas'?todos.length:todos.filter(p=>p.cat===c).length}</em></button>`).join('')}</div></div>`;
+  <div class="g-abas g-cats">${['Todas',...CATS].filter(c=>c==='Todas'||todos.some(p=>p.cat===c)).map(c=>`<button class="${st.pcat===c?'act':''}" onclick="st.pcat='${c}';st.pPag=0;render(true)">${c==='Todas'?'Todos':(CATIC[c]||'🏷️')+' '+c}<em>${c==='Todas'?todos.length:todos.filter(p=>p.cat===c).length}</em></button>`).join('')}</div></div>`;
   if(!ps.length)return h+`<div class="card vazio">Nenhum produto ${b||st.pcat!=='Todas'?'encontrado':'ainda'}.<br><br><button class="btn acc" onclick="formProduto()">➕ Cadastrar produto</button></div>`;
   if(pVis()==='tab')return h+produtosTabela(ps);
   const por=st.pPor||12,np=Math.max(1,Math.ceil(ps.length/por)),pg=Math.min(st.pPag||0,np-1);st.pPag=pg;
@@ -4545,6 +4545,7 @@ async function impCriar(){const l=st.imp.itens.filter(x=>x.ok&&x.nome&&x.preco>0
    · Produtos e listas de exemplo para demonstração. */
 const PAP=()=>ACG&&segK()==='papelaria';
 Object.assign(CATIC,{Serviços:window.LG_BARB?'💈':'🖨️',Cadernos:'📓',Mochilas:'🎒'});
+Object.assign(CATIC,{Adicionais:'➕',Brotinhos:'🥟','Esfihas doces':'🍫','Esfihas salgadas':'🥟',Fogazza:'🥙','Fogazza doce':'🍫',Fogazzas:'🥙',Beirutes:'🥙',Combos:'🍱',Kids:'🧒'});
 function lerFaixas(t){return String(t||'').split(/[;\n]+/).map(s=>{const m=s.match(/(\d+)\s*(?:=|:|un\.?|cópias?|unidades?)?\s*(?:->|→|=|:)?\s*R?\$?\s*(\d+(?:[.,]\d+)?)/i);return m?{de:+m[1],preco:num(m[2])}:null})
   .filter(x=>x&&x.de>1&&x.preco>0).sort((a,b)=>a.de-b.de).slice(0,6)}
 const faixasTxt=p=>(p&&p.faixas||[]).map(f=>`${f.de}=${String(f.preco.toFixed(2)).replace('.',',')}`).join('; ');
@@ -5242,7 +5243,7 @@ function vConfig(){const c=S.config||{},l=c.logo,gs=c.garcons||[];
   <button class="btn ok" style="margin-top:12px" onclick="salvarLoja()">💾 Salvar dados</button></div>
   ${ACG?'':cartaoMesas()}`,
     produtos:()=>`<div class="card"><h3>🗂️ Menus (categorias dos produtos)</h3><p style="color:var(--mut);margin:0 0 8px">Marque os menus que o restaurante usa. Eles aparecem no cadastro de produtos, no app do garçom e no cardápio digital.</p>
-  <div class="grid2">${TODAS_CATS.map(x=>`<label class="chk"><input type="checkbox" ${catsEscolhidas().includes(x)?'checked':''} onchange="trocarCat('${x}',this.checked)"><span>${CATIC[x]} ${x}${Object.values(S.produtos||{}).some(p=>p.cat===x)?' <small style="color:var(--mut)">('+Object.values(S.produtos).filter(p=>p.cat===x).length+' produtos)</small>':''}</span></label>`).join('')}</div></div>
+  <div class="grid2">${TODAS_CATS.map(x=>`<label class="chk"><input type="checkbox" ${catsEscolhidas().includes(x)?'checked':''} onchange="trocarCat('${x}',this.checked)"><span>${(CATIC[x]||'🏷️')} ${x}${Object.values(S.produtos||{}).some(p=>p.cat===x)?' <small style="color:var(--mut)">('+Object.values(S.produtos).filter(p=>p.cat===x).length+' produtos)</small>':''}</span></label>`).join('')}</div></div>
   ${cartaoCodigos()}${ACG&&SEG().bal!==0?cartaoBalanca():''}`+cartaoAdicionais(),
     importar:()=>cartaoImportar(),
     licenca:()=>cartaoLicenca(),
@@ -5523,8 +5524,8 @@ function gListaHtml(cats){cats=cats||CATS.filter(c=>prodList().some(p=>p.cat===c
   const b=gNorm(g.busca).trim();
   if(b){const ps=b.split(/\s+/),r=prodList().filter(p=>{const t=gNorm(p.nome+' '+(p.codigo||'')+' '+(p.cat||''));return ps.every(x=>t.includes(x))});
     return `<div class="gpad">${r.length?r.map(gProdHtml).join(''):`<div class="card vazio">Nada encontrado para “${esc(g.busca)}”.</div>`}</div>`}
-  if(!g.cat)return `<div class="gpad"><div class="gcats">${cats.map(c=>`<button onclick="g.cat='${c}';render(true)"><i>${CATIC[c]}</i>${c}<small>${prodList().filter(p=>p.cat===c).length} itens</small></button>`).join('')}</div>${!cats.length?'<div class="card vazio">Nenhum produto cadastrado no caixa.</div>':''}</div>`;
-  return `<div class="gchips"><button onclick="g.cat=null;render(true)">☰ Menus</button>${cats.map(c=>`<button class="${g.cat===c?'act':''}" onclick="g.cat='${c}';render(true);window.scrollTo(0,0)">${CATIC[c]} ${c}</button>`).join('')}</div><div class="gpad">${prodList().filter(p=>p.cat===g.cat).map(gProdHtml).join('')}</div>`}
+  if(!g.cat)return `<div class="gpad"><div class="gcats">${cats.map(c=>`<button onclick="g.cat='${c}';render(true)"><i>${(CATIC[c]||'🏷️')}</i>${c}<small>${prodList().filter(p=>p.cat===c).length} itens</small></button>`).join('')}</div>${!cats.length?'<div class="card vazio">Nenhum produto cadastrado no caixa.</div>':''}</div>`;
+  return `<div class="gchips"><button onclick="g.cat=null;render(true)">☰ Menus</button>${cats.map(c=>`<button class="${g.cat===c?'act':''}" onclick="g.cat='${c}';render(true);window.scrollTo(0,0)">${(CATIC[c]||'🏷️')} ${c}</button>`).join('')}</div><div class="gpad">${prodList().filter(p=>p.cat===g.cat).map(gProdHtml).join('')}</div>`}
 function gBuscar(v){g.busca=v;const x=$('#gBuscaX');if(x)x.hidden=!v;const l=$('#gLista');if(l)l.innerHTML=gListaHtml();else render(true)}
 function gAdd(pid,d){const c=cart(),p=S.produtos[kP(pid)];if(!p)return;
   if(d>0&&pid===p.id&&temAd(p)){abrirAd(p,{tipo:'garcom'});return}if(d>0&&pid===p.id&&adBloqueioAntigo(p))return;
