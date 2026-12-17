@@ -444,6 +444,8 @@ def rest_criar(c, d):
               (uid, cli, login, nome, perfil, lgapi.hash_senha(senha), time.time()))
     if str(d.get("email") or "").strip():
         email_definir(c, "restaurante", "restaurante:" + uid, d.get("email"))
+    if isinstance(d.get("menus"), list) and d.get("menus"):
+        rest_menus(c, uid, d.get("menus"))
     return 200, {"ok": True, "id": uid}
 
 
