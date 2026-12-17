@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v127">
+<meta name="lg-versao" content="lg-v128">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -4397,7 +4397,7 @@ function pdfHtml(){const o=cdpPdf(),c=cdp(),cf=S.config||{},m=PDF_MODELOS[o.mode
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cardápio · ${esc(nome)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=${PDF_FONTES[m]}&display=swap" rel="stylesheet">
   <style>${PDF_CSS.base}${PDF_CSS[m]}</style></head><body data-esc="${+o.letra||1}" data-encher="${o.encher!==false&&pag?1:0}">
-  <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="close()">Fechar</button><small>Na janela de impressão, escolha “Salvar como PDF”, papel A4, e ligue “Gráficos de plano de fundo”.</small></div>
+  <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="window.close()">Fechar</button><small>Na janela de impressão, escolha “Salvar como PDF”, papel A4, e ligue “Gráficos de plano de fundo”.</small></div>
   ${m==='elegante'?'<div class="moldura"></div>':''}${secs.length?(pag?paginas:unica):'<div class="folha"><p>Nenhum produto para mostrar.</p></div>'}
   ${o.qr?`<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script><script>try{var q=qrcode(0,'M');q.addData(${JSON.stringify(linkCardapio())});q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){var z=document.querySelector('.qr');z&&z.remove()}<\/script>`:''}
   <script>(function(){function enc(){var b=document.body;b.classList.add('medir');var mm=document.createElement('div');mm.style.height='291mm';b.appendChild(mm);var lim=mm.getBoundingClientRect().height;mm.remove();
@@ -4437,13 +4437,13 @@ function gerarQrMesas(){const o=cdpQr(),c=cdp(),cf=S.config||{},link=linkCardapi
   .cm{margin:0;font-size:${8.5*z}pt;line-height:1.3;font-weight:600}.ms{background:#fff;color:${cor};font-weight:800;font-size:${14*z}pt;border-radius:${20*z}mm;padding:${.8*z}mm ${6*z}mm}.wa{font-size:${7*z}pt;opacity:.9}
   @media print{body{background:#fff}.barra{display:none}.pg{margin:0;box-shadow:none;break-after:page}}
   @media screen and (max-width:820px){.pg{zoom:.45}}</style></head><body>
-  <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="close()">Fechar</button><small>Papel A4, “Gráficos de plano de fundo” ligado. Recorte na linha tracejada.</small></div>
+  <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="window.close()">Fechar</button><small>Papel A4, “Gráficos de plano de fundo” ligado. Recorte na linha tracejada.</small></div>
   ${pgs.join('')}
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script><script>try{var q=qrcode(0,'M');q.addData(${JSON.stringify(link)});q.make();var s=q.createSvgTag({cellSize:4,margin:0,scalable:true});document.querySelectorAll('.qr').forEach(function(e){e.innerHTML=s})}catch(e){document.querySelectorAll('.qr').forEach(function(e){e.innerHTML='<small style="color:#111">Sem internet para gerar o QR code. Tente de novo.</small>'})}<\/script></body></html>`;
   const w=window.open('','_blank');if(!w)return toast('Libere as janelas (pop-up) deste site para abrir o QR code.');w.document.open();w.document.write(html);w.document.close()}
 function gerarCardapioPdf(){const w=window.open('','_blank');if(!w)return toast('Libere as janelas (pop-up) deste site para abrir o cardápio.');w.document.open();w.document.write(pdfHtml());w.document.close()}
 function cartaoCardapioPdf(){const o=cdpPdf(),cats=pdfTodasCats();
-  const mod=k=>{const x=PDF_MODELOS[k];return `<button class="pdf-mod ${o.modelo===k?'act':''}" onclick="salvarPdfCfg({modelo:'${k}'${['lanchonete','burger','madeira','doceria'].includes(k)?',fotos:true':''})"><i style="background:${x.c[0]};border-color:${x.c[2]}"><s style="background:${x.c[1]}"></s><s style="background:${x.c[2]}"></s><s style="background:${x.c[2]};width:60%"></s></i><b>${x.n}</b><small>${x.d}</small></button>`};
+  const mod=k=>{const x=PDF_MODELOS[k];return `<button class="pdf-mod ${o.modelo===k?'act':''}" onclick="salvarPdfCfg({modelo:'${k}'${['lanchonete','burger','madeira','doceria'].includes(k)?',fotos:true':''}})"><i style="background:${x.c[0]};border-color:${x.c[2]}"><s style="background:${x.c[1]}"></s><s style="background:${x.c[2]}"></s><s style="background:${x.c[2]};width:60%"></s></i><b>${x.n}</b><small>${x.d}</small></button>`};
   const ck=(k,t)=>`<label class="chk"><input type="checkbox" ${o[k]?'checked':''} onchange="salvarPdfCfg({${k}:this.checked})"><span>${t}</span></label>`;
   return `<div class="card" style="margin-top:14px"><div class="row" style="flex-wrap:wrap"><h3 style="margin:0;flex:1">🖨️ Cardápio para imprimir (PDF)</h3><button class="btn pri" onclick="gerarCardapioPdf()">📄 Gerar cardápio em PDF</button></div>
   <p style="color:var(--mut)">Monta o cardápio impresso com os produtos cadastrados, separado por categoria (porções quentes e frias, bebidas por tipo), com preço, medida e descrição. Abre numa janela própria: é só tocar em <b>Imprimir</b> e escolher <b>Salvar como PDF</b>.</p>
