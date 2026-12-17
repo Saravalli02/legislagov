@@ -772,6 +772,13 @@ class Handler(SimpleHTTPRequestHandler):
                 d = self._corpo(2_000)
                 erro, lista = lgapi.ouvidoria_minhas(camara, d.get("cpf", ""), d.get("email", ""), ip)
                 return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, "protocolos": lista})
+            if caminho == "/api/assinatura/conferir" and metodo in ("GET", "POST"):   # página pública: manifesto das assinaturas do documento
+                import lgassina
+                q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+                h = (self._corpo(200).get("hash") if metodo == "POST" else (q.get("h") or [""])[0]) or ""
+                with lgapi._trava:
+                    st, corpo = lgassina.conferir(lgapi._cam(camara), camara, (q.get("c") or [""])[0], str(h).lower() or None)
+                return self._json(st, corpo)
             if caminho == "/api/protocolo/conferir" and metodo == "GET":   # página pública de conferência do recibo
                 q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
                 st, corpo = lgapi.conferir_protocolo(camara, (q.get("c") or [""])[0], ip)
@@ -788,6 +795,32 @@ class Handler(SimpleHTTPRequestHandler):
                 d = self._corpo(20_000)
                 erro = lgapi.trocar_senha(u, d.get("atual", ""), d.get("nova", ""))
                 return self._json(400 if erro else 200, {"ok": not erro, "erro": erro}, cookie=None if erro else "")
+            if caminho.startswith("/api/assinatura/"):   # assinatura feita pelo próprio sistema (lgassina.py)
+                import lgassina
+                con = lgapi._cam(camara)
+                nome_cam = (lgapi.camara_info(camara) or {}).get("nome") or ""
+                if caminho == "/api/assinatura/pin" and metodo == "GET":
+                    return self._json(200, {"ok": True, "pronto": lgassina.PRONTO, **(lgassina.pin_situacao(con, camara, u) if lgassina.PRONTO else {"temPin": False})})
+                if not lgassina.PRONTO:
+                    return self._json(501, {"ok": False, "erro": "A assinatura pelo sistema precisa das bibliotecas cryptography e pypdf no servidor."})
+                if caminho == "/api/assinatura/pin" and metodo == "POST":
+                    d = self._corpo(2_000)
+                    with lgapi._trava:
+                        erro = lgassina.pin_definir(con, camara, u, nome_cam, lgapi._segredo_protocolo(), d.get("atual"), d.get("novo"), ip)
+                        if not erro:
+                            lgapi.registrar(camara, u.get("usuario", ""), "PIN de assinatura definido", "", ip)
+                    return self._json(400 if erro else 200, {"ok": not erro, "erro": erro})
+                if caminho == "/api/assinatura/assinar" and metodo == "POST":
+                    d = self._corpo(18_000_000)
+                    erro, r = lgassina.assinar(con, camara, u, nome_cam, lgapi._segredo_protocolo(), d, ip)
+                    d.clear()
+                    if not erro:
+                        lgapi.registrar(camara, u.get("usuario", ""), "Documento assinado pelo sistema", f"{r['codigo']} · {r['modo']}", ip)
+                    return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, **(r or {})})
+                if caminho == "/api/assinatura/registrar" and metodo == "POST":
+                    d = self._corpo(5_000)
+                    erro = lgassina.registrar_externa(con, camara, u, d, ip)
+                    return self._json(400 if erro else 200, {"ok": not erro, "erro": erro})
             if caminho == "/api/conferir-senha" and metodo == "POST":   # tela bloqueada por inatividade
                 d = self._corpo(2_000)
                 with lgapi._trava:

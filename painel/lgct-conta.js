@@ -95,6 +95,7 @@
       <fieldset><legend>Segurança</legend>
         <div class="lgct-seg"><div><b>Senha</b><small>Troque a senha quando quiser. Depois de 3 senhas erradas seguidas a conta é bloqueada.</small></div><button type="button" class="lgt-btn" onclick="window.lgTrocarSenha && lgTrocarSenha()">Alterar senha</button></div>
         ${window.LG_SYNC && LG_SYNC.google ? `<div class="lgct-seg"><div><b>Entrar com Google</b><small>${(LG_SYNC.eu || {}).googleEmail ? 'Ligada à conta ' + esc(LG_SYNC.eu.googleEmail) + '. Na tela de login, toque em “Conta Google”.' : 'Ligue a sua conta Google para entrar sem digitar a senha. O Google só confirma quem você é; o acesso continua sendo liberado pela Câmara.'}</small></div>${(LG_SYNC.eu || {}).googleEmail ? '<button type="button" class="lgt-btn" onclick="lgctGoogleDesligar()">Desligar</button>' : '<button type="button" class="lgt-btn" onclick="lgcadGoogle(\'vincular\')">Ligar conta Google</button>'}</div>` : ''}
+        <div class="lgct-seg"><div><b>PIN de assinatura</b><small id="lgct-pin-st">Conferindo…</small></div><button type="button" class="lgt-btn" id="lgct-pin-bt" hidden onclick="window.lgsPinModal&&lgsPinModal()">Criar PIN</button></div>
         <div class="lgct-seg"><div><b>Bloquear a tela quando ficar parado</b><small>Depois desse tempo sem uso, o sistema pede a sua senha de novo. O que estava aberto continua na tela. Vale para este computador.</small></div><label class="lgct-chk"><span class="lgpr-sr">Tempo para bloquear</span><select id="lgct-bloq" onchange="window.lgpxBloqueioDefinir&&lgpxBloqueioDefinir(this.value);window.lgtUI&&lgtUI.aviso('Bloqueio: '+this.options[this.selectedIndex].text+'.')">${[5, 10, 15, 30, 60].map(m => `<option value="${m}" ${(window.lgpxBloqueioMin ? lgpxBloqueioMin() : 15) === m ? 'selected' : ''}>${m} minutos</option>`).join('')}</select></label></div>
         <div class="lgct-seg"><div><b>Verificação em duas etapas</b><small>Pede um código enviado ao seu e-mail ao entrar. Fica disponível quando o envio de e-mails do sistema estiver ativado.</small></div><label class="lgct-chk"><input type="checkbox" disabled> Em breve</label></div>
       </fieldset>
@@ -117,6 +118,7 @@
   }
   function ligarConta(u) {
     const f = $('#lgct-f'), er = $('#lgct-erro');
+    if (window.lgsPinSituacao) lgsPinSituacao($('#lgct-pin-st'));
     f.cpf.oninput = () => { f.cpf.value = fmtCPF(f.cpf.value); };
     f.celular.oninput = () => { f.celular.value = fmtCel(f.celular.value); };
     $('#lgct-foto').onchange = async e => { const file = e.target.files[0]; if (!file) return; try { fotoNova = await reduzir(file); desenharPreservando(); } catch (x) { er.textContent = 'Não foi possível ler a imagem.'; } };

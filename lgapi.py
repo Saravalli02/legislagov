@@ -136,6 +136,8 @@ def _cam(camara):
     os.makedirs(PASTA_CAMARAS, exist_ok=True)
     c = _abrir(os.path.join(PASTA_CAMARAS, camara + ".db"))
     c.executescript(ESQUEMA_CAMARA)
+    import lgassina
+    lgassina.preparar(c)
     _cons[camara] = c
     return c
 
