@@ -50,14 +50,14 @@ const doc=async(st,c,i)=>{const x=await st.get(c,i);return x&&!x.del?x:null};
 const adR2=n=>Math.round(n*100)/100;
 const adPub=(c,p)=>{if(!(c.adicionais&&c.adicionais.on)||p.porKg)return [];const G=c.adGrupos||{};
   return (p.adGrupos||[]).map(id=>G[id]).filter(g=>g&&g.on!==false).map(g=>{const un=g.tipo==='unica',mn=un?(g.obrig?1:0):Math.max(g.obrig?1:0,+g.min||0),mx=un?1:(+g.max>0?+g.max:99);
-    return {id:String(g.id),nome:String(g.nome||''),tipo:un?'unica':'multipla',min:mn,max:mx,maior:!un&&!!g.maior,opcoes:(g.opcoes||[]).filter(o=>o&&o.on!==false&&o.nome).map(o=>({id:String(o.id),nome:String(o.nome),preco:Math.max(0,adR2(+o.preco||0)),tira:!!o.tira}))}}).filter(g=>g.opcoes.length)};
+    return {id:String(g.id),nome:String(g.nome||''),tipo:un?'unica':'multipla',min:mn,max:mx,maior:!un&&!!g.maior,metade:!!g.metade,opcoes:(g.opcoes||[]).filter(o=>o&&o.on!==false&&o.nome).map(o=>({id:String(o.id),nome:String(o.nome),preco:Math.max(0,adR2(+o.preco||0)),tira:!!o.tira}))}}).filter(g=>g.opcoes.length)};
 // valida a escolha do cliente: devolve {ad,adx,obs} ou {erro}
 const adValida=(p,sel)=>{const gs=p.ad||[];if(!gs.length)return{ad:[],adx:0,obs:''};sel=sel&&typeof sel==='object'?sel:{};const ad=[];let ex=0;
-  for(const g of gs){const ids=[...new Set((Array.isArray(sel[g.id])?sel[g.id]:[]).map(String))],ops=ids.map(id=>g.opcoes.find(o=>o.id===id));
+  for(const g of gs){const ids=[...new Set((Array.isArray(sel[g.id])?sel[g.id]:[]).map(String))],ops=ids.map(id=>{const me=g.metade&&id.endsWith('~m'),o=g.opcoes.find(x=>x.id===(me?id.slice(0,-2):id));return o&&(me?{...o,nome:o.nome+' (\u00bd metade)',preco:adR2(o.preco/2),m:1}:o)});
     if(ops.some(o=>!o))return{erro:'Uma opção de "'+g.nome+'" acabou de mudar. Atualize a página e escolha de novo.'};
     if(ops.length<g.min||ops.length>g.max)return{erro:'Escolha as opções de "'+g.nome+'" de '+p.nome+'.'};
     const mx=g.maior?Math.max(0,...ops.map(o=>o.preco)):null;let usou=false;
-    for(const o of ops){let pr=o.preco;if(mx!=null){pr=!usou&&pr===mx?(usou=true,pr):0}ex+=pr;ad.push({g:g.nome,n:o.nome,p:pr})}}
+    for(const o of ops){let pr=o.preco;if(mx!=null){pr=!usou&&pr===mx?(usou=true,pr):0}ex+=pr;ad.push({g:g.nome,n:o.nome,p:pr,...(o.m?{m:1}:{})})}}
   return{ad,adx:adR2(ex),obs:ad.map(x=>x.n).join(', ')}};
 const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Date.now()-pub.t<20000)return pub.v;
   const g=await doc(st,'config','geral'),c=(g&&g.data)||{},cd=c.cardapio||{};
