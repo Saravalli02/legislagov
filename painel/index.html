@@ -437,7 +437,7 @@ body.nao-master .so-master,body.nao-master [data-v31="linhaTempo"]{display:none!
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 <script src="../assets/boasvindas.js?v=35397f0022" defer></script>
 <link rel="stylesheet" href="/_gr/gr-login.css?v=1af0539597">
-<script src="/_gr/gr-login.js?v=657ca054a5"></script>
+<script src="/_gr/gr-login.js?v=f93d6b9e3b"></script>
 <style>
 /* login no estilo GR: formulário à esquerda, banner da GR à direita */
 @media (min-width:901px){html.grl-on .auth-screen{padding-right:calc(var(--grl-w) + 20px);box-sizing:border-box}}
@@ -2947,7 +2947,7 @@ const AREAS={
   ]],
   ['Gestão',[
    ['ouvRelatorios','Relatórios','relatorio',()=>window.lgouAbrir&&lgouAbrir('relatorios')],
-   ['ouvConfig','Prazos','prazo',()=>window.lgouAbrir&&lgouAbrir('config')]
+   ['ouvConfig','Prazos, assuntos e regiões','prazo',()=>window.lgouAbrir&&lgouAbrir('config')]
   ]],
   ['Comunicação',[
    ['mensagens','Mensagens','mensagens',()=>lgv10Open('inbox')],
@@ -3307,7 +3307,7 @@ html[data-lgv31-layout] :is(body,#v32) aside.sidebar .brand{padding:0 8px 12px!i
 <div id="lgv32-usermenu" role="menu" aria-label="Conta"></div>
 <script id="lgv32-logic">
 (function(){
-const TITLES={lcInicio:'Licitações e Contratos',lcPca:'Plano de Contratações Anual',lcProcessos:'Processos de contratação',lcContratos:'Contratos',lcAtas:'Atas de registro de preços',lcFornecedores:'Fornecedores',lcRelatorios:'Relatórios de contratações',lcFiscalizar:'Contratos que acompanho',lcPareceres:'Pareceres de licitação',ouvInicio:'Ouvidoria',ouvManif:'Manifestações',ouvEsic:'Pedidos de informação (e-SIC)',ouvPedEnviados:'Pedidos aos setores',ouvOficios:'Ofícios da Ouvidoria',ouvRelatorios:'Relatórios da Ouvidoria',ouvConfig:'Prazos da Ouvidoria',ouvPedidos:'Pedidos da Ouvidoria',tribuna:'Tribuna Livre',procPareceres:'Pareceres jurídicos',procMao:'Assinaturas à mão',relatorios:'Relatórios',linhaTempo:'Linha do tempo',siteVideos:'TV Câmara (YouTube)',livro:'Livro de leis',verLivro:'Livro de leis',oficios:'Ofícios e respostas da Prefeitura',ouvidoria:'Ouvidoria e e-SIC',relatorio:'Relatório mensal',calendario:'Calendário de publicações',pntp:'Nota de transparência (PNTP)',verRespostas:'Respostas da Prefeitura',pendencias:'Minhas pendências',prazos:'Prazos da tramitação',verInicio:'Painel do Vereador',verProposituras:'Minhas proposituras',verAssinar:'Para assinar',treinamento:'Ajuda e treinamento',usuariosProto:'Usuários para protocolos',finMaterias:'Acompanhar matérias',siteNoticias:'Matérias e notícias',siteFotos:'Fotos e destaques da capa',siteVereadores:'Vereadores e Mesa',siteMenus:'Menus do site',siteConfig:'Endereços e responsáveis',verComissoes:'Minhas comissões',verSessoes:'Sessões e pauta',verMaterias:'Acompanhar matérias',presDespacho:'Despachar proposições',presPauta:'Ordem do Dia',presSessao:'Sessão plenária',plenario:'Sessão plenária',presAutografos:'Autógrafos e promulgação',presAtos:'Atos da Presidência',inicio:'Início',materias:'Matérias',sessoes:'Sessões e agenda',comissoes:'Comissões',expedientes:'Expedientes',protocolo:'Protocolo',editor:'Editor de documentos',mensagens:'Mensagens',avisos:'Notificações',ia:'LegislaIA',admin:'Administração',usuarios:'Vereadores, Presidente e usuários',_x:'Usuários e permissões',config:'Configurações',melhorias:'Sugestões e melhorias',transp:'Portal da Transparência',noticiasSite:'Notícias do site',acessos:'Áreas e acessos',finGeral:'Financeiro · Visão geral',finDotacoes:'Dotações orçamentárias',finEmpenhos:'Empenhos',finPagamentos:'Liquidação e pagamento',finContratos:'Contratos',finCredores:'Credores',finParametros:'Parâmetros financeiros'};
+const TITLES={lcInicio:'Licitações e Contratos',lcPca:'Plano de Contratações Anual',lcProcessos:'Processos de contratação',lcContratos:'Contratos',lcAtas:'Atas de registro de preços',lcFornecedores:'Fornecedores',lcRelatorios:'Relatórios de contratações',lcFiscalizar:'Contratos que acompanho',lcPareceres:'Pareceres de licitação',ouvInicio:'Ouvidoria',ouvManif:'Manifestações',ouvEsic:'Pedidos de informação (e-SIC)',ouvPedEnviados:'Pedidos aos setores',ouvOficios:'Ofícios da Ouvidoria',ouvRelatorios:'Relatórios da Ouvidoria',ouvConfig:'Configurações da Ouvidoria',ouvPedidos:'Pedidos da Ouvidoria',tribuna:'Tribuna Livre',procPareceres:'Pareceres jurídicos',procMao:'Assinaturas à mão',relatorios:'Relatórios',linhaTempo:'Linha do tempo',siteVideos:'TV Câmara (YouTube)',livro:'Livro de leis',verLivro:'Livro de leis',oficios:'Ofícios e respostas da Prefeitura',ouvidoria:'Ouvidoria e e-SIC',relatorio:'Relatório mensal',calendario:'Calendário de publicações',pntp:'Nota de transparência (PNTP)',verRespostas:'Respostas da Prefeitura',pendencias:'Minhas pendências',prazos:'Prazos da tramitação',verInicio:'Painel do Vereador',verProposituras:'Minhas proposituras',verAssinar:'Para assinar',treinamento:'Ajuda e treinamento',usuariosProto:'Usuários para protocolos',finMaterias:'Acompanhar matérias',siteNoticias:'Matérias e notícias',siteFotos:'Fotos e destaques da capa',siteVereadores:'Vereadores e Mesa',siteMenus:'Menus do site',siteConfig:'Endereços e responsáveis',verComissoes:'Minhas comissões',verSessoes:'Sessões e pauta',verMaterias:'Acompanhar matérias',presDespacho:'Despachar proposições',presPauta:'Ordem do Dia',presSessao:'Sessão plenária',plenario:'Sessão plenária',presAutografos:'Autógrafos e promulgação',presAtos:'Atos da Presidência',inicio:'Início',materias:'Matérias',sessoes:'Sessões e agenda',comissoes:'Comissões',expedientes:'Expedientes',protocolo:'Protocolo',editor:'Editor de documentos',mensagens:'Mensagens',avisos:'Notificações',ia:'LegislaIA',admin:'Administração',usuarios:'Vereadores, Presidente e usuários',_x:'Usuários e permissões',config:'Configurações',melhorias:'Sugestões e melhorias',transp:'Portal da Transparência',noticiasSite:'Notícias do site',acessos:'Áreas e acessos',finGeral:'Financeiro · Visão geral',finDotacoes:'Dotações orçamentárias',finEmpenhos:'Empenhos',finPagamentos:'Liquidação e pagamento',finContratos:'Contratos',finCredores:'Credores',finParametros:'Parâmetros financeiros'};
 const ic=(n)=>window.lgv31Icon?lgv31Icon(n):'';
 function me(){try{return typeof usuarioAtual!=='undefined'?usuarioAtual:null}catch(e){return null}}
 function ini(n){return String(n||'?').split(' ').filter(Boolean).map(p=>p[0]).slice(0,2).join('').toUpperCase()}
@@ -3399,14 +3399,15 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.blo
 <script src="../assets/tv.js?v=bef262a4d8"></script>
 <script src="lgpl-plenario.js?v=5fe2197aa6"></script>
 <script src="lgfx-funcoes.js?v=c5097c8865"></script>
-<script src="lgou-ouvidoria.js?v=ff00092533"></script>
+<script src="lgou-ouvidoria.js?v=fae91ad39d"></script>
 <script src="lglc-licitacoes.js?v=03dcec8359"></script>
 <script src="lgav-avisos.js?v=10ea11de6d"></script>
 <script src="../assets/qr.js?v=97460c8f46"></script>
-<script src="lgpr-protocolo.js?v=93ae652d08"></script>
+<script src="lgpr-protocolo.js?v=deef1e6c2a"></script>
+<script src="lgpx-produtividade.js?v=24fb1a5cfd"></script>
 <script src="lgrl-relatorios.js?v=54e8e60cea"></script>
 <script src="lglt-linha-tempo.js?v=95889dc214"></script>
-<script src="lgct-conta.js?v=f895bc5a08"></script>
+<script src="lgct-conta.js?v=32399f8a3c"></script>
 <script src="lgsg-seguranca.js?v=b4af348c99"></script>
 <script src="lgsc-site.js?v=7b6fe667a0"></script>
 <script src="lgtr-treinamento.js?v=6612dfa3c0"></script>

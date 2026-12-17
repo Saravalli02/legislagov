@@ -162,6 +162,7 @@
       <div class="lgpr-rodape">
         <button type="button" class="lgt-btn" onclick="lgprReservar()">Reservar um número</button>
         <button type="button" class="lgt-btn" onclick="lgprRelacao()">Imprimir relação</button>
+        <button type="button" class="lgt-btn" onclick="lgprGuia()">Guia de recebimento</button>
         <button type="button" class="lgt-btn" onclick="lgprPlanilha()">Baixar planilha</button>
         <button type="button" class="lgt-btn" onclick="lgprSetores()">Setores</button>
         ${window.lgrlPode && lgrlPode() ? `<button type="button" class="lgt-btn" onclick="window.lgrlAbrir&&lgrlAbrir('protocolos')">Relatórios</button>` : ''}
@@ -208,7 +209,8 @@
           <label class="lgpr-pessoa">Telefone ou e-mail para retorno (opcional)<input name="contato" maxlength="120" autocomplete="off" inputmode="email"></label>
         </fieldset>
         <fieldset><legend>3. Do que se trata?</legend>
-          <label>Assunto<input name="subject" required maxlength="200" value="${res && res.subject !== '(número reservado)' ? esc(res.subject) : ''}" placeholder="Ex.: Pedido de cópia da ata da sessão de 10/11"></label>
+          <label>Assunto<input name="subject" id="lgpr-assunto" required maxlength="200" value="${res && res.subject !== '(número reservado)' ? esc(res.subject) : ''}" placeholder="Ex.: Pedido de cópia da ata da sessão de 10/11"></label>
+          <div class="lgpx-campo-acao"><button type="button" class="lgt-mini" id="lgpr-ementas">Escolher ementa pronta</button></div>
           <label>Detalhes (opcional)<textarea name="description" rows="3" maxlength="4000" placeholder="Informações que ajudam quem vai receber">${res ? esc(res.description || '') : ''}</textarea></label>
         </fieldset>
         <fieldset><legend>4. Anexos</legend>
@@ -221,7 +223,10 @@
         </fieldset>
         ${res ? '' : `<details class="lgpr-mais"><summary>Registrar documento antigo (com número já conhecido)</summary>
           <div class="lgpr-2col"><label>Número<input name="manual" type="number" min="1" inputmode="numeric" placeholder="Ex.: 37"></label><label>Ano<input name="ano" type="number" min="2000" max="2100" value="${new Date().getFullYear()}"></label></div>
-          <p class="lgpr-dica">Use só para documentos que já tinham número antes do sistema. O sistema avisa se o número já existe.</p></details>`}
+          <p class="lgpr-dica">Use só para documentos que já tinham número antes do sistema. O sistema avisa se o número já existe.</p></details>
+        <details class="lgpr-mais"><summary>Protocolar vários iguais de uma vez</summary>
+          <label>Quantidade<input name="qtd" type="number" min="1" max="50" value="1" inputmode="numeric"></label>
+          <p class="lgpr-dica">Cada um recebe o próximo número, com o mesmo assunto, origem, destino e anexos. Use, por exemplo, para várias indicações do mesmo pedido em ruas diferentes e depois ajuste cada uma pelo andamento.</p></details>`}
         <p class="lgpr-erro" id="lgpr-erro" role="alert"></p>
       </div>
       <div class="lgt-modal-rod"><button type="button" class="lgt-btn" onclick="lgtFechar()">Cancelar</button><button type="submit" class="lgt-btn primario lgpr-grande" id="lgpr-ok">${res ? 'Protocolar com este número' : 'Protocolar'}</button></div>
@@ -242,6 +247,9 @@
     $('#lgpr-arq').onchange = e => { anexar([...e.target.files]); e.target.value = ''; };
     $('#lgpr-cam').onchange = e => { anexar([...e.target.files].map((x, i) => new File([x], `foto-documento-${novos.length + i + 1}.jpg`, { type: x.type }))); e.target.value = ''; };
     desenharAnexos();
+    const limparRasc = res ? null : (window.lgpxRascunho ? lgpxRascunho(f, 'protocolo') : null);
+    if (window.lgpxLigarParecidas) lgpxLigarParecidas('#lgpr-assunto', res ? res.id : null);
+    $('#lgpr-ementas').onclick = () => { const t = f.querySelector('input[name=tipo]:checked'); window.lgpxEmentas && lgpxEmentas('#lgpr-assunto', t ? (t.value === 'Outro' ? '' : t.value) : ''); };
     f.onsubmit = async ev => {
       ev.preventDefault();
       const erro = $('#lgpr-erro'); erro.textContent = '';
@@ -253,7 +261,9 @@
       if (!subject) { erro.textContent = 'Escreva o assunto.'; f.subject.focus(); return; }
       let prazo = ''; try { prazo = lerPrazo('lgpr-pz-novo'); } catch (x) { erro.textContent = x.message; return; }
       const ps = lerPessoa('lgpr-ps-novo');
-      const bt = $('#lgpr-ok'); bt.disabled = true; bt.textContent = 'Protocolando…';
+      const qtd = res ? 1 : Math.max(1, Math.min(50, parseInt((f.qtd && f.qtd.value) || '1', 10) || 1));
+      if (qtd > 1 && f.manual && f.manual.value) { erro.textContent = 'Para documento antigo com número conhecido, protocole um de cada vez.'; return; }
+      const bt = $('#lgpr-ok'); bt.disabled = true; bt.textContent = qtd > 1 ? `Protocolando ${qtd}…` : 'Protocolando…';
       try {
         const ano = res ? res.year : (+(f.ano && f.ano.value) || new Date().getFullYear());
         const manual = res ? null : ((f.manual && f.manual.value) || '').trim();
@@ -273,13 +283,17 @@
         if (res) {
           r = atualizar(res.id, x => { Object.assign(x, base, { createdAt: x.createdAt }); x.andamento = (x.andamento || []).concat([{ em: agora, por: meuNome(), acao: 'Protocolado', para: base.to, ...(ps.nome ? { pessoa: ps.nome } : {}), ...(ps.recibo ? { pedeRecibo: true } : {}), ...(prazo ? { prazo } : {}) }]); });
         } else {
-          r = { id: 'n' + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: agora, ...base, andamento: [{ em: agora, por: meuNome(), acao: manual ? 'Registro de documento antigo' : 'Protocolado', para: base.to, ...(ps.nome ? { pessoa: ps.nome } : {}), ...(ps.recibo ? { pedeRecibo: true } : {}), ...(prazo ? { prazo } : {}) }] };
-          const l = registros(); l.push(r); if (!gravar(l)) throw new Error('Não foi possível gravar.');
+          const novo = sq => ({ id: 'n' + Date.now() + Math.random().toString(36).slice(2, 7), createdAt: agora, ...base, sequence: sq, number: String(sq).padStart(4, '0') + '/' + ano, ...(qtd > 1 ? { lote: qtd } : {}), andamento: [{ em: agora, por: meuNome(), acao: manual ? 'Registro de documento antigo' : (qtd > 1 ? 'Protocolado em lote (' + qtd + ')' : 'Protocolado'), para: base.to, ...(ps.nome ? { pessoa: ps.nome } : {}), ...(ps.recibo ? { pedeRecibo: true } : {}), ...(prazo ? { prazo } : {}) }] });
+          r = novo(seq); const l = registros(); l.push(r);
+          for (let k = 1; k < qtd; k++) { bt.textContent = `Protocolando ${k + 1} de ${qtd}…`; const x = novo(await pedirNumero(tipo, ano, null)); l.push(x); try { window.registrarLog && registrarLog('Protocolo', numero(x) + ' — ' + x.subject + ' (lote)'); } catch (e) { } }
+          if (!gravar(l)) throw new Error('Não foi possível gravar.');
+          if (qtd > 1) r.loteAte = l[l.length - 1].number;
         }
         if (!r) throw new Error('Não foi possível gravar.');
         try { window.lgv10Notify && lgv10Notify(r.toLogin || ('setor:' + r.to), 'Novo protocolo para ' + comQuem(r), numero(r) + ' • ' + r.subject + ' • por ' + meuNome() + (r.prazo ? ' • prazo até ' + dBR(r.prazo) : '') + (r.recebimento ? ' • marque Recebido quando chegar' : ''), 'protocolo:' + r.id); } catch (e) { }
         try { window.registrarLog && registrarLog('Protocolo', numero(r) + ' — ' + r.subject); } catch (e) { }
         if (/^projeto de lei$/i.test(r.type)) paraTramitacao(r);
+        if (limparRasc) limparRasc();
         sucesso(r);
         desenhar();
       } catch (e) { erro.textContent = e.message || 'Não foi possível protocolar.'; aviso('Motivo: ' + (e.message || 'erro desconhecido') + ' Nada foi protocolado; confira e tente de novo.', 'erro', 'Protocolo não realizado'); bt.disabled = false; bt.textContent = res ? 'Protocolar com este número' : 'Protocolar'; }
@@ -303,9 +317,9 @@
   function sucesso(r) {
     aviso(`${r.type} nº ${r.number} protocolado e enviado para ${comQuem(r)}.`, 'ok', /^projeto de lei$/i.test(r.type) ? 'Projeto de lei protocolado com sucesso' : 'Protocolo realizado com sucesso');
     UI().abrirModal(`<div class="lgt-form lgpr-feito"><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Protocolado</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
-      <div class="lgpr-selo" role="status"><span>${esc(r.type)}</span><b>${esc(r.number)}</b><small>${esc(quando(r.createdAt))}</small></div>
+      <div class="lgpr-selo" role="status"><span>${esc(r.type)}</span><b>${esc(r.number)}${r.loteAte ? ' a ' + esc(r.loteAte) : ''}</b><small>${esc(quando(r.createdAt))}</small></div>
       <p class="lgt-p" style="text-align:center;padding:0 22px">${esc(r.subject)}<br>Enviado para <b>${esc(comQuem(r))}</b>${r.prazo ? `, com prazo até <b>${esc(dBR(r.prazo))}</b>` : ''}. ${/^projeto de lei$/i.test(r.type) ? 'Também entrou na caixa de matérias da Câmara.' : ''}</p>
-      <div class="lgt-modal-rod lgpr-rod3"><button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprNovo()">Protocolar outro</button><button type="button" class="lgt-btn primario" onclick="lgtFechar();lgprVer('${esc(r.id)}')">Ver protocolo</button></div></div>`);
+      <div class="lgt-modal-rod lgpr-rod3"><button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprEtiqueta('${esc(r.id)}')">Etiqueta</button><button type="button" class="lgt-btn" onclick="lgprNovo()">Protocolar outro</button><button type="button" class="lgt-btn primario" onclick="lgtFechar();lgprVer('${esc(r.id)}')">Ver protocolo</button></div></div>`);
   }
 
   /* ================= detalhe e andamento ================= */
@@ -347,7 +361,7 @@
       <div class="lgt-modal-rod lgpr-rod3">
         ${ro ? '<button type="button" class="lgt-btn primario" onclick="lgtFechar()">Fechar</button>' : reservado ? `<button type="button" class="lgt-btn perigo" onclick="lgprCancelarReserva('${esc(r.id)}')">Cancelar reserva</button><button type="button" class="lgt-btn primario" onclick="lgprNovo('${esc(r.id)}')">Usar este número</button>`
         : r.status === 'concluido' ? `<button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprMover('${esc(r.id)}','reabrir')">Reabrir</button>`
-        : `<button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprMover('${esc(r.id)}','concluir')">Concluir</button><button type="button" class="lgt-btn primario" onclick="lgprMover('${esc(r.id)}','encaminhar')">Encaminhar</button>`}
+        : `<button type="button" class="lgt-btn" onclick="lgprComprovante('${esc(r.id)}')">Recibo (PDF)</button><button type="button" class="lgt-btn" onclick="lgprEtiqueta('${esc(r.id)}')">Etiqueta</button><button type="button" class="lgt-btn" onclick="lgprMover('${esc(r.id)}','concluir')">Concluir</button><button type="button" class="lgt-btn primario" onclick="lgprMover('${esc(r.id)}','encaminhar')">Encaminhar</button>`}
       </div></div>`);
     ligarPrazo('lgpr-pz'); ligarPessoa('lgpr-ps', '#lgpr-para');
     const add = $('#lgpr-add');
@@ -430,6 +444,7 @@
   /* ---------- recibo de protocolo em PDF (2 vias numa folha A4), com código de conferência e QR code ----------
      O código só o servidor calcula (HMAC): quem tiver o recibo confere em <endereço>/conferir.html. */
   const codigoLocal = r => { let h = 2166136261; for (const c of String(r.id) + r.createdAt + r.number) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } const t = (h >>> 0).toString(36).toUpperCase().padStart(7, '0'); return t.slice(0, 4) + '-' + t.slice(4, 8); };
+  window.lgprCodigo = id => codigoDoServidor(id);
   async function codigoDoServidor(id) {
     if (!(window.LG_SYNC && LG_SYNC.ativo)) return { codigo: codigoLocal(registros().find(x => x.id === id) || { id }), demo: true };
     for (let i = 0; i < 10; i++) {   // o protocolo acabou de ser gravado: espera chegar ao servidor

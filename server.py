@@ -768,6 +768,10 @@ class Handler(SimpleHTTPRequestHandler):
                 d = self._corpo(300_000)
                 erro = lgapi.envio_publico(camara, str(d.get("chave", "")), d.get("itens"), ip)
                 return self._json(400 if erro else 200, {"ok": not erro, "erro": erro})
+            if caminho == "/api/ouvidoria/minhas" and metodo == "POST":   # cidadão acompanha pelo CPF e e-mail (os dois precisam bater)
+                d = self._corpo(2_000)
+                erro, lista = lgapi.ouvidoria_minhas(camara, d.get("cpf", ""), d.get("email", ""), ip)
+                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, "protocolos": lista})
             if caminho == "/api/protocolo/conferir" and metodo == "GET":   # página pública de conferência do recibo
                 q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
                 st, corpo = lgapi.conferir_protocolo(camara, (q.get("c") or [""])[0], ip)
@@ -784,6 +788,11 @@ class Handler(SimpleHTTPRequestHandler):
                 d = self._corpo(20_000)
                 erro = lgapi.trocar_senha(u, d.get("atual", ""), d.get("nova", ""))
                 return self._json(400 if erro else 200, {"ok": not erro, "erro": erro}, cookie=None if erro else "")
+            if caminho == "/api/conferir-senha" and metodo == "POST":   # tela bloqueada por inatividade
+                d = self._corpo(2_000)
+                with lgapi._trava:
+                    ok, erro, sair = lgapi.conferir_senha_sessao(camara, u, d.get("senha", ""), token, ip)
+                return self._json(200 if ok else 401, {"ok": ok, "erro": erro, "sair": sair})
             if caminho == "/api/meu-ip" and metodo == "GET":
                 return self._json(200, {"ok": True, "ip": ip})
             if caminho == "/api/meu-email" and metodo == "POST":

@@ -48,9 +48,9 @@ LOCAIS = re.compile(r"^(site_(tema|fonte|cookies|contraste)|lg_contraste|lgv31_.
                     r"lg_camara_session_v3|lg_camara_lembrar|lgsync_.*)$")
 # o site (sem login) pode ler
 PUBLICAS = re.compile(r"^(lg_seed_perfis_v2|lgv_camara_v1|lgv11_agenda_v1|lgt_site_noticias_v1|lgt_transp_v1|lgt_publicadores_v1|lgt_site_cfg_v1|"
-                      r"lgs_site_[a-z]+_v1|lgpl_v1|lgll_v1|legislagov_protocolos_v2_.*|lgo_v1)$")
+                      r"lgs_site_[a-z]+_v1|lgpl_v1|lgll_v1|legislagov_protocolos_v2_.*|lgo_v1|lgo_votos_v1)$")
 # o site pode acrescentar itens (não pode ler o conteúdo completo)
-ENVIO_PUBLICO = {"lgo_v1", "site_mensagens", "site_inscricoes", "lgc_inscricoes_v1", "lgtl_v1"}
+ENVIO_PUBLICO = {"lgo_v1", "site_mensagens", "site_inscricoes", "lgc_inscricoes_v1", "lgtl_v1", "lgo_votos_v1"}
 # só administrador / Procuradoria gravam
 SO_GESTOR = {"lgt_areas_v1", "lg_ips_confiaveis_v1"}
 CAMPOS_PESSOAIS = {"nome", "email", "telefone", "cpf", "endereco", "anexo", "anexos", "arquivo", "contato", "ip", "origemIp"}
@@ -1163,6 +1163,32 @@ def _mascara_email(e):
     return (n[:2] + "•••@" + d) if d else ""
 
 
+_desbloqueio_falhas = {}
+
+
+def conferir_senha_sessao(camara, u, senha, token, ip):
+    """Tela bloqueada por inatividade: confere a senha de quem já está com a sessão aberta, sem abrir outra.
+    5 erros seguidos encerram a sessão (a pessoa entra de novo pela tela de entrada)."""
+    if ip_bloqueado(ip, camara):
+        return False, "Muitas tentativas erradas a partir desta internet. Tente de novo em 1 hora.", True
+    r = _cam(camara).execute("SELECT senha FROM usuarios WHERE id=?", (u["id"],)).fetchone()
+    if not r or not str(r["senha"]).startswith("pbkdf2$"):
+        return False, "Esta conta entra pelo Google ou ainda não tem senha. Saia e entre de novo.", True
+    if confere_senha(str(senha or ""), r["senha"]):
+        _desbloqueio_falhas.pop(token, None)
+        registrar(camara, u.get("usuario", ""), "Tela desbloqueada", "depois de inatividade", ip)
+        return True, "", False
+    n = _desbloqueio_falhas.get(token, 0) + 1
+    _desbloqueio_falhas[token] = n
+    _falha_ip(ip, camara)
+    registrar(camara, u.get("usuario", ""), "Desbloqueio recusado", f"senha errada ({n})", ip)
+    if n >= 5:
+        _desbloqueio_falhas.pop(token, None)
+        encerrar(token, camara)
+        return False, "Senha errada 5 vezes. Por segurança, a sessão foi encerrada.", True
+    return False, f"Senha incorreta. Depois de 5 erros a sessão é encerrada (restam {5 - n}).", False
+
+
 def login(camara, usuario, senha, ip):
     if ip_bloqueado(ip, camara):
         return None, "Muitas tentativas erradas a partir desta internet. Tente de novo em 1 hora."
@@ -1765,8 +1791,8 @@ class Quem:
 
 def _regra(chave, q):
     """True/False: pode gravar a informação inteira. 'votos' / 'manuais': confere o que mudou."""
-    if chave in (ALERTAS, REGISTRO_SRV):
-        return False   # só o servidor escreve
+    if chave in (ALERTAS, REGISTRO_SRV, "lgo_votos_v1"):
+        return False   # só o servidor escreve (lgo_votos_v1: concordo/discordo do site, um voto por internet)
     if chave == AUDITORIA:
         return "auditoria" if q.login else False   # todos acrescentam pela tabela de auditoria; ninguém apaga nem muda
     if eh_chave_protocolo(chave):
@@ -2104,7 +2130,13 @@ def _materias_internas(camara):
     return ids
 
 
-def _publico(chave, valor_txt, camara=None):
+def _ouv_no_site(i):
+    """Manifestação que o cidadão autorizou e a Ouvidoria aprovou para o site (nunca pedido de informação nem anônima)."""
+    return bool(i.get("publicavel")) and i.get("site") == "aprovada" and i.get("canal") != "esic" and not i.get("anonimo") \
+        and i.get("categoria") != "Pedido de informação"
+
+
+def _publico(chave, valor_txt, camara=None, vereador=False):
     """Versão para o site: tira dados pessoais e o que é trâmite interno da Câmara."""
     try:
         v = json.loads(valor_txt)
@@ -2146,8 +2178,18 @@ def _publico(chave, valor_txt, camara=None):
                 out["complementacao"] = {k: i["complementacao"].get(k) for k in ("texto", "data", "prazo")}
             if i.get("recurso"):
                 out["recurso"] = {"data": (i.get("recurso") or {}).get("data")}
+            if _ouv_no_site(i):   # moderação externa: o site mostra o relato, sem dados pessoais
+                out["noSite"] = True
+                out.update({k: i.get(k) for k in ("assunto", "texto", "bairro", "regiao", "tema") if i.get(k)})
+            if vereador and i.get("vereadores"):   # moderação interna: vereadores veem assunto, relato e andamento (nunca a identidade)
+                out["paraVereadores"] = True
+                out.update({k: i.get(k) for k in ("assunto", "texto", "bairro", "regiao", "tema") if i.get(k)})
+                out["historico"] = [{"data": h.get("data"), "texto": h.get("texto")} for h in (i.get("historico") or []) if isinstance(h, dict)]
             return out
-        v = {"itens": [_cons(i) for i in v.get("itens", []) if isinstance(i, dict)]}
+        v = {"itens": [_cons(i) for i in v.get("itens", []) if isinstance(i, dict)], "cfg": {"assuntos": [a.get("nome") for a in ((v.get("cfg") or {}).get("assuntos") or []) if isinstance(a, dict)],
+                                                                                            "regioes": (v.get("cfg") or {}).get("regioes") or []}}
+    elif chave == "lgo_votos_v1" and isinstance(v, dict):
+        v = {p: {"c": x.get("c", 0), "d": x.get("d", 0)} for p, x in v.items() if isinstance(x, dict)}
     elif chave == "lgv_camara_v1" and isinstance(v, dict):
         v = dict(v)
         v["vereadores"] = [{**{k: x for k, x in i.items() if k != "usuario"}, "temUsuario": bool(i.get("usuario"))}
@@ -2167,7 +2209,7 @@ def carregar(camara, u):
             if p is True:
                 out[r["chave"]] = [r["valor"], r["versao"]]
             elif p == "publico":
-                out[r["chave"]] = [_publico(r["chave"], r["valor"], camara), r["versao"]]
+                out[r["chave"]] = [_publico(r["chave"], r["valor"], camara, vereador=bool(q and q.vereador)), r["versao"]]
             elif p == "proprio":
                 out[r["chave"]] = [_so_meus(r["valor"], q.login), r["versao"]]
         elif PUBLICAS.match(r["chave"]):
@@ -2191,7 +2233,7 @@ def mudancas(camara, desde, u):
         if p is True:
             out[r["chave"]] = [r["valor"], r["versao"], r["por"]]
         elif p == "publico":
-            out[r["chave"]] = [_publico(r["chave"], r["valor"], camara), r["versao"], r["por"]]
+            out[r["chave"]] = [_publico(r["chave"], r["valor"], camara, vereador=bool(q and q.vereador)), r["versao"], r["por"]]
         elif p == "proprio":
             out[r["chave"]] = [_so_meus(r["valor"], q.login), r["versao"], r["por"]]
     if u and out.pop(CHAVE_USUARIOS, None) is not None:
@@ -2273,6 +2315,29 @@ def datetime_iso():
     return _dt.datetime.now(_dt.timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+_consultas_ouv = {}
+
+
+def ouvidoria_minhas(camara, cpf, email, ip):
+    """Protocolos da Ouvidoria em que o CPF e o e-mail informados são os mesmos do pedido. Só devolve os números."""
+    cpf = re.sub(r"\D", "", str(cpf or ""))
+    email = str(email or "").strip().lower()
+    if len(cpf) != 11 or "@" not in email:
+        return "Informe o CPF (11 números) e o e-mail usados no pedido.", []
+    hist = [t for t in _consultas_ouv.get(ip, []) if time.time() - t < 3600]
+    if len(hist) >= 10:
+        return "Muitas consultas seguidas. Tente de novo mais tarde.", []
+    _consultas_ouv[ip] = hist + [time.time()]
+    with _trava:
+        r = _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave='lgo_v1'", (camara,)).fetchone()
+    try:
+        itens = (json.loads(r["valor"]).get("itens") or []) if r else []
+    except Exception:
+        itens = []
+    return "", [i.get("protocolo") for i in itens if isinstance(i, dict) and re.sub(r"\D", "", str(i.get("cpf") or "")) == cpf
+                and str(i.get("email") or "").strip().lower() == email and i.get("protocolo")][:50]
+
+
 def envio_publico(camara, chave, itens, ip):
     """Site sem login: acrescenta pedidos (ouvidoria, e-SIC, contato, inscrições). Nunca apaga nem lê."""
     if chave not in ENVIO_PUBLICO or not isinstance(itens, list) or not itens or len(itens) > 5:
@@ -2287,6 +2352,28 @@ def envio_publico(camara, chave, itens, ip):
             atual = json.loads(r["valor"]) if r else None
         except Exception:
             atual = None
+    if chave == "lgo_votos_v1":
+        with _trava:
+            ro = _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave='lgo_v1'", (camara,)).fetchone()
+        try:
+            publicas = {i.get("protocolo") for i in (json.loads(ro["valor"]).get("itens") or []) if isinstance(i, dict) and _ouv_no_site(i)} if ro else set()
+        except Exception:
+            publicas = set()
+        atual = atual if isinstance(atual, dict) else {}
+        quem = hashlib.sha256(f"{camara}|{ip}".encode()).hexdigest()[:16]
+        for it in itens:
+            p, v = str((it or {}).get("protocolo", ""))[:40], (it or {}).get("voto")
+            if p not in publicas or v not in ("c", "d", ""):
+                return "Manifestação não encontrada no site."
+            x = atual.setdefault(p, {"c": 0, "d": 0, "v": {}})
+            if v:
+                x["v"][quem] = v
+            else:
+                x["v"].pop(quem, None)
+            x["c"] = sum(1 for y in x["v"].values() if y == "c")
+            x["d"] = sum(1 for y in x["v"].values() if y == "d")
+        gravar(camara, chave, json.dumps(atual, ensure_ascii=False), None, "site")
+        return ""
     if chave == "lgo_v1":
         atual = atual if isinstance(atual, dict) else {"itens": []}
         lista = atual.setdefault("itens", [])
