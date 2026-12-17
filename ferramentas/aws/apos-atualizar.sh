@@ -48,6 +48,12 @@ chown -R legislagov:legislagov "$D/copias"
 EOS
 chmod 755 /usr/local/bin/legislagov-copia
 
+# assinatura no sistema (PAdES/CAdES), autos completos e conferência: cryptography, pypdf (>= 5) e Pillow (17/12/2026)
+python3 -c 'import cryptography, pypdf, PIL; assert int(pypdf.__version__.split(".")[0]) >= 5' 2>/dev/null || {
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-cryptography python3-pil python3-pip
+  python3 -m pip install -q --break-system-packages 'pypdf>=5,<7'
+} || true
+
 # cópia do banco fora do servidor (depósito Lightsail legislagov-backup-sp, São Paulo), 03:45 todo dia
 python3 -c 'import boto3' 2>/dev/null || { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-boto3; } || true
 cat > /usr/local/bin/legislagov-copia-externa <<'EOS'

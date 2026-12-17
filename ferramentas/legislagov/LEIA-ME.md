@@ -1,6 +1,6 @@
 # LegislaGov: organização técnica
 
-Atualizado em 11/12/2026. **O repositório GitHub (Saravalli02/legislagov) é a fonte oficial.**
+Atualizado em 17/12/2026. **O repositório GitHub (Saravalli02/legislagov) é a fonte oficial.**
 
 A antiga pasta de montagem (build.sh, v31-layer.html, a base `LegislaGov_Demonstracao_Reuniao`) se perdeu numa troca de contêiner. O painel já montado (`painel/index.html` mais os `painel/lg*.js`) passou a ser editado diretamente aqui.
 
@@ -12,6 +12,9 @@ A antiga pasta de montagem (build.sh, v31-layer.html, a base `LegislaGov_Demonst
 | `lgapi.py` | Banco e regras do LegislaGov. Um SQLite por Câmara (`camaras/<id>.db`) mais o banco geral. Define permissões (`_regra`, `pode_ler`, `pode_gravar_valor`), sessões, protocolo e auditoria. |
 | `lgacesso.py`, `lgseg.py`, `lggoogle.py`, `lgenvio.py`, `lgpresenca.py`, `lgmonitor.py` | Acessos e cargos, segurança da entrada e termos, entrada com Google, envio de e-mail, quem está conectado, monitoramento. |
 | `lgwhats.py`, `lgassin.py`, `lgaulas.py`, `lgemail.py`, `lgcentral.py` | WhatsApp, assinaturas, videoaulas, painel de e-mails, GR Central. |
+| `lgassina.py` | Assinatura no próprio sistema (simples, avançada com PIN, qualificada com certificado A1 ICP-Brasil): CMS/CAdES, PDF com PAdES em atualização incremental, registro imutável e conferência pública; **autos completos** com “Folha N de M”. Precisa de `cryptography`, `pypdf` (≥ 5) e, para imagens nos autos, `Pillow`. Sem eles, as rotas respondem 501. |
+| `lgoficio.py` | Ofício eletrônico com rastreio (enviado, entregue, aberto, documento aberto, devolvido, spam). **Desligado** até `LG_OFICIO_EMAIL=1` (Amazon SES, paga por uso). |
+| `lgaovivo.py` | Transmissão própria ao vivo (Amazon IVS). **Desligada** até `LG_IVS=1` (cobrada por hora). |
 | `painel/index.html` | Painel da Câmara: a base (telas, `protocolos`, `renderMaterias`, `abrirDetalheCam`…) e a camada v31 (menu por área `AREAS` → `window.LG_AREAS`, ações `window.LG_ACTIONS`, temas `lgv31SetLayout('simples'\|'moderno')`). |
 | `painel/lg*.js` | Módulos carregados depois da base, nesta ordem (ver o fim do index.html): lgok (confirmações), lgfx (funções), lgav (pendências e prazos), lgt (publicações, áreas e permissões na tela), lgcg (cargos), lgs (assinatura), lgpr (protocolo), lgpl (plenário), lgcm (comissões), lgvr (vereador e presidência), lgou (ouvidoria), lglc (licitações), lgsc (site), lglt (linha do tempo), lgrl (relatórios), lgsg (segurança), lgct (conta), lgcad (cadastro), lgux (menu "Dia a dia"), lgtr (treinamento) e **lgsit** (situação padronizada, onde está agora e mesas de trabalho). |
 | `assets/sincronia.js` | Liga o painel ao servidor: cada chave do `localStorage` vira `/api/dados/<chave>` (exceto as locais de `LOCAIS`, como `lgsync_*`). |
@@ -19,6 +22,8 @@ A antiga pasta de montagem (build.sh, v31-layer.html, a base `LegislaGov_Demonst
 | `apps/central/` | GR Central. |
 | `ferramentas/aws/` | Instalação e atualização do servidor da Amazon. |
 | `ferramentas/legislagov/` | Ambiente local, dados fictícios, auditoria de interface, testes e carimbo de versões (esta pasta). |
+
+Módulos novos do painel (17/12/2026): **lgpx** (etiqueta com código de barras e QR, guia de recebimento, ementas prontas, proposições parecidas, rascunho, bloqueio por inatividade), **lgei** (emendas impositivas), **lgau** (trilha de auditoria e autos completos), **lgsp** (enquetes, formulários, perguntas frequentes, notícias por e-mail e estatísticas do site), **lgof** (ofício por e-mail e transmissão própria). No site: `assets/participe.js` (participe.html, emendas.html, contagem de acessos, player ao vivo).
 
 ### Dependências entre os módulos do painel
 - Todos dependem da base: `protocolos`, `salvarProtocolos`, `gotoV`/`gotoShared`, `usuarioAtual`, `registrarLog`.
@@ -64,3 +69,17 @@ Usuários de teste: presidente, vereadora, vereador2, procuradora, diretora, con
 - **Dados:** há cópia diária dos bancos (cron `legislagov-copia`, ver `instalar.sh`) e cópia externa no S3 (`copia_externa.py`).
 - **Auditoria:** o histórico antigo (`legislagov_audit_v1`) não é apagado nem regravado. Os eventos novos ficam na tabela `auditoria` (só acrescenta, com hash encadeado). `GET /api/auditoria` (só o master) confere o encadeamento.
 - **Contêiner perdido:** clonar o repositório e seguir "Executar localmente". Os scripts desta pasta recriam tudo o que é de teste.
+
+## Serviços pagos: prontos e desligados (17/12/2026)
+Nada disto liga sozinho. Cada um precisa da autorização do Ricardo e das chaves em `/etc/legislagov.env` (nunca no GitHub).
+
+| Serviço | Liga com | Também precisa |
+|---|---|---|
+| Ofício por e-mail com rastreio (Amazon SES) | `LG_OFICIO_EMAIL=1` | `LG_SES_CHAVE`/`LG_SES_SEGREDO` (já usados no envio automático), `LG_OFICIO_REMETENTE` (endereço verificado na SES); para entrega/devolução: `LG_SES_CONFIG_SET` e `LG_SES_TOPICO` (tópico SNS assinado com `https://<servidor>/api/oficio/eventos`). |
+| Transmissão própria (Amazon IVS) | `LG_IVS=1` | `LG_IVS_CHAVE`, `LG_IVS_SEGREDO`, `LG_IVS_REGIAO` (padrão us-east-1) e o pacote boto3. |
+| Conector Zoho Mail (painel de e-mails) | `LG_ZOHO_LIGADO=1` | `LG_ZOHO_CLIENT_ID`, `LG_ZOHO_CLIENT_SECRET`, `LG_ZOHO_REFRESH_TOKEN`, `LG_ZOHO_ORG_ID`, `LG_ZOHO_DOMINIO`. Faz criar caixa e trocar senha; o resto fica manual até testar na conta real. |
+
+## Privacidade (17/12/2026)
+- Estatística de acesso do site: não guarda IP; o visitante vira um código que muda todo dia. Robôs não contam. 400 dias.
+- Enquete: um voto por internet, guardado como código (sem IP). Formulários e cadastro de notícias: só quem edita o site lê; o cadastro guarda a data do aceite.
+- Trilha de auditoria (ações e alterações com antes/depois): tabela `alteracoes` imutável (gatilhos impedem alterar e apagar); dados pessoais aparecem como “(dado pessoal)”. Só o master da GR consulta (mesma regra do registro de ações, 02/12/2026).
