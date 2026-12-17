@@ -18,15 +18,18 @@ def main():
         sys.exit(1)
     s3 = ce.cliente()
     enviados = []
-    for nome in sorted(os.listdir(PASTA)):
+    nomes = sorted(os.listdir(PASTA))
+    if os.path.isdir(os.path.join(PASTA, "fontes")):   # fontes Inter do layout novo (16/12/2026)
+        nomes += ["fontes/" + n for n in sorted(os.listdir(os.path.join(PASTA, "fontes")))]
+    for nome in nomes:
         caminho = os.path.join(PASTA, nome)
         if not os.path.isfile(caminho):
             continue
-        tipo = {".png": "image/png", ".json": "application/json", ".js": "text/javascript", ".html": "text/html; charset=utf-8"}.get(os.path.splitext(nome)[1], "text/html; charset=utf-8" if nome in ("garcom", "cardapio") else "application/octet-stream")
+        tipo = {".png": "image/png", ".woff": "font/woff", ".woff2": "font/woff2", ".json": "application/json", ".js": "text/javascript", ".html": "text/html; charset=utf-8"}.get(os.path.splitext(nome)[1], "text/html; charset=utf-8" if nome in ("garcom", "cardapio") else "application/octet-stream")
         with open(caminho, "rb") as f:
             dados = f.read()
         s3.put_object(Bucket=ce.BUCKET, Key="restaurante-site/" + nome, Body=dados, ContentType=tipo)
-        if nome.endswith(".png"):   # cópia em texto (hex), para a cópia entre regiões feita pela ferramenta da Amazon
+        if nome.endswith((".png", ".woff", ".woff2")):   # cópia em texto (hex), para a cópia entre regiões feita pela ferramenta da Amazon
             s3.put_object(Bucket=ce.BUCKET, Key="restaurante-site/" + nome + ".hex", Body=dados.hex().encode(), ContentType="text/plain")
         enviados.append(nome)
     # código do servidor do restaurante (Lambda), para a atualização pela ferramenta da Amazon

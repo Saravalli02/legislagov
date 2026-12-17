@@ -227,6 +227,9 @@ input,select{height:46px;border:1px solid var(--linha);border-radius:10px;paddin
 .modocu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.modocu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border-radius:14px;border:2px solid var(--linha,#e3e6ea);background:var(--card,#fff);color:inherit;font:700 1.05rem inherit;cursor:pointer;text-align:left}
 .modocu button small{font-weight:500;font-size:.8rem;opacity:.7}.modocu button.act{border-color:var(--pri,#0f9d8a);box-shadow:0 0 0 3px #0f9d8a22}
 .cli.pisca{animation:pisca 1.6s}@keyframes pisca{0%,60%{box-shadow:0 0 0 4px #f5b301}100%{box-shadow:none}}
+.cad-l{display:flex;flex-direction:column;gap:10px}.cad-i{display:grid;grid-template-columns:minmax(220px,1.4fr) minmax(180px,1fr) auto auto;gap:12px;align-items:end;padding:12px;border:1px solid var(--linha);border-radius:12px}.cad-q small{display:block;color:var(--sub)}.cad-pf{border:0;margin:0;padding:0;display:flex;gap:12px;flex-wrap:wrap}.cad-pf legend{font-weight:600;font-size:13px;padding:0;margin-bottom:4px}.cad-pf label{flex-direction:row;align-items:center;gap:6px;font-weight:500}.cad-bt{display:flex;gap:8px}.cad-h{margin:8px 0 0;padding-left:18px;color:var(--sub)}@media(max-width:900px){.cad-i{grid-template-columns:1fr}}
+.tel-pr{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.tel-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.tel-i{display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--linha);border-radius:10px;font-weight:500;cursor:pointer}.tel-i input{width:20px;height:20px;margin:0}.tel-i:has(input:checked){border-color:var(--acento);background:color-mix(in srgb,var(--acento) 8%,transparent)}
+.usr .ln>span{display:flex;flex-wrap:wrap;gap:6px}.usr .ln>span .lkbtn{padding:5px 10px;border:1px solid var(--linha);border-radius:8px;background:var(--papel)}.usr .ln>span .lkbtn:hover{border-color:var(--acento)}
 </style>
 <style>/* sem tracinho piscando fora dos campos (modo "cursor de texto" do navegador) */html,body{caret-color:transparent}input,textarea,select,[contenteditable],[contenteditable] *{caret-color:auto}</style>
 <style>.lbl{font-weight:600;font-size:13.5px;margin:14px 0 6px;color:var(--tinta,inherit)}
@@ -394,7 +397,7 @@ function cartaoSist(x){
     ${ac?`<ul class="acessos">${ac}</ul>`:''}
     ${acoes?`<div class="c-acoes">${acoes}</div>`:''}</section>`}
 function gruposSist(){
-  const G=[['camaras','LegislaGov · Câmaras'],['comercio','GR Software · Comércio'],['clinicas','GR Clínicas'],['personalizados','GR personalizados'],['sites','Sites']];
+  const G=[['camaras','LegislaGov · Câmaras'],['comercio','GR Software · Comércio'],['clinicas','GR Saúde'],['personalizados','GR personalizados'],['sites','Sites']];
   return G.map(([g,t])=>{const l=P.sistemas.filter(x=>(x.grupo||'comercio')===g);if(!l.length)return'';
     if(g==='sites')return `<h2 class="g-tit">${t}</h2><div class="sites">${l.map(x=>`<a class="site-l" href="${esc(x.abrir[1])}" target="_blank" rel="noopener" style="--cor:${esc(x.cor)}"><span class="selo"><img src="${esc(x.icone)}" alt=""></span><span class="ac-tx"><b>${esc(x.nome)}</b><small>${esc(semHttp(x.abrir[1]))} · ${esc(x.desc)}</small></span><span class="ac-seta">${SETA}</span></a>`).join('')}</div>`;
     return `<h2 class="g-tit">${t}</h2><div class="sist">${l.map(cartaoSist).join('')}</div>`}).join('')}
@@ -474,7 +477,7 @@ function painelAdmin(ativas,velhas){return `<h2>Administração</h2>
     ${velhas.length?`<h2>Encerradas</h2><div class="demos">${velhas.map(linhaDemo).join('')}</div>`:''}
     <h2>Segurança</h2>
     <section class="horta" style="margin-bottom:12px"><div class="hl"><div><b>Aparelhos dos usuários e acessos (IP)</b><span class="st ${P.aparelhosPend?'off susp':'on'}">${P.aparelhosPend?P.aparelhosPend+' aparelho(s) esperando liberação':'nenhum esperando'}</span>
-      <small>Cada usuário dos sistemas (Restaurante, Açougue, Rural, E-mails) pode entrar em até 3 aparelhos. Os 3 primeiros entram sozinhos; um aparelho novo fica esperando você liberar aqui. Cada acesso fica registrado com IP, aparelho e horário.</small></div>
+      <small>Sem limite de aparelhos: cada usuário dos sistemas (Restaurante, Açougue, Rural, E-mails) entra de qualquer computador ou celular só com usuário e senha. Você ainda pode recusar um aparelho aqui. Cada acesso fica registrado com IP, aparelho e horário.</small></div>
       <div class="acoes"><button class="btn ${P.aparelhosPend?'demo':''}" id="apBt">Ver aparelhos e acessos</button></div></div></section>
     <section class="horta"><div class="hl"><div><b>Endereços (IP) bloqueados</b><span class="st ${P.bloqueados?'off susp':'on'}">${P.bloqueados?P.bloqueados+' bloqueado(s) agora':'nenhum agora'}</span>
       <small>O servidor bloqueia sozinho quem erra senha muitas vezes ou faz acessos demais: 1 hora na 1ª vez, 24 horas na 2ª e 7 dias da 3ª em diante. Aqui você vê, desbloqueia ou bloqueia para sempre.</small></div>
@@ -657,7 +660,7 @@ const svg=(k,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="n
 const MENU=[['inicio','Início',svg('inicio'),'Resumo do dia: avisos, conectados, mensagens e o que fazer'],
   ['legislagov','LegislaGov','<img src="em-camara.png" alt="">','Sistema das Câmaras Municipais'],
   ['gr','GR Comércio','<img src="gr-emblema.webp" alt="">','Restaurantes, açougues, mercearias e papelarias'],
-  ['clinicas','GR Clínicas','<img src="gr-clinicas.svg" alt="">','Hospitais, Santa Casas e clínicas: módulos e quem acessa'],
+  ['clinicas','GR Saúde','<img src="gr-clinicas.svg" alt="">','Hospitais, Santa Casas e clínicas: módulos e quem acessa'],
   ['personalizados','Personalizados',svg('personalizados'),'Sistemas sob medida: Rural e Barbearia'],
   ['ferramentas','Ferramentas',svg('ferramentas'),'Venda rápida, chaves, demonstrações, robô do WhatsApp e mais'],
   ['usuarios','Clientes e usuários',svg('usuarios'),'Todas as contas de todos os sistemas, separadas por sistema'],
@@ -715,7 +718,27 @@ async function tela(){
   document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir));
   const pos=POS_MENU[ABA];if(pos)setTimeout(pos,0);
 }
-const POS_MENU={inicio:()=>carregarInicio(),usuarios:()=>{carregarSistemas();carregarSocios()},gastos:()=>carregarGastos(),admin:()=>carregarAdmin(),
+/* ===== Contas novas do GR Comércio ("Crie uma conta", 16/12/2026): a pessoa cria; a GR liga ao comércio e escolhe a função ===== */
+async function carregarCadastros(){const el=document.getElementById('cadBox');if(!el)return;let d,cs;
+  try{d=await api('admin/rest/cadastros');cs=((await api('admin/sistemas')).restaurante||[])}catch(e){el.innerHTML='';return}
+  const esp=d.contas.filter(x=>x.status==='esperando'),fe=d.contas.filter(x=>x.status!=='esperando').slice(0,8);
+  const link=location.origin+'/criar-conta/';
+  el.innerHTML=`<section class="bloco"><div class="bloco-c"><div><h3>🆕 Contas novas do GR Comércio ${esp.length?`<span class="tag" style="background:#fdecea;color:#b42318">${esp.length} esperando</span>`:''}</h3>
+    <small>Quem criou a conta em <b>Crie a sua conta</b> (nome, CPF, usuário e senha). Escolha o comércio e a função e toque em <b>Liberar</b>: a pessoa já entra com o usuário e a senha que escolheu.</small></div>
+    <button class="btn" id="cadLink" title="Copia o endereço para mandar para a pessoa">Copiar link de cadastro</button></div>
+    ${esp.length?`<div class="cad-l">${esp.map(x=>`<div class="cad-i"><div class="cad-q"><b>${esc(x.nome)}</b><small>usuário <code>${esc(x.usuario)}</code> · CPF ${esc(x.cpf)}${x.email?' · '+esc(x.email):''} · criada ${new Date(x.criado*1000).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></div>
+      <label>Comércio<select data-cli="${x.id}"><option value="">Escolha…</option>${cs.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select></label>
+      <fieldset class="cad-pf"><legend>Função</legend>${Object.entries(d.perfis).map(([k,t])=>`<label><input type="radio" name="pf-${x.id}" value="${k}" ${k==='caixa'?'checked':''}> ${esc(t)}</label>`).join('')}</fieldset>
+      <div class="cad-bt"><button class="btn pri" data-lib="${x.id}">Liberar</button><button class="btn" data-rec="${x.id}">Recusar</button></div></div>`).join('')}</div>`
+      :`<div class="vazio">Nenhuma conta esperando. Para alguém criar a conta, mande o link: <code>${esc(link)}</code></div>`}
+    ${fe.length?`<details style="margin-top:10px"><summary>Resolvidas nos últimos 30 dias (${fe.length})</summary><ul class="cad-h">${fe.map(x=>`<li>${x.status==='vinculado'?'✅':'⛔'} <b>${esc(x.nome)}</b> (${esc(x.usuario)}) ${x.status==='vinculado'?'→ '+esc(x.clienteNome):'recusada'} · ${esc(x.por||'')}</li>`).join('')}</ul></details>`:''}</section>`;
+  $('#cadLink').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#cadLink').textContent='✅ Link copiado'}catch(e){prompt('Copie o link:',link)}};
+  el.querySelectorAll('[data-lib]').forEach(b=>b.onclick=async()=>{const id=b.dataset.lib,cli=el.querySelector(`[data-cli="${id}"]`).value,pf=(el.querySelector(`[name="pf-${id}"]:checked`)||{}).value;
+    if(!cli)return alert('Escolha o comércio.');b.disabled=true;
+    try{const r=await api('admin/rest/cadastro/vincular',{metodo:'POST',corpo:{id,cliente:cli,perfil:pf}});alert(`✅ ${r.nome} liberado(a) em ${r.clienteNome} como ${r.perfil}. Já pode entrar com o usuário ${r.usuario}.`);carregarCadastros();carregarSistemas()}catch(e){alert(e.message);b.disabled=false}});
+  el.querySelectorAll('[data-rec]').forEach(b=>b.onclick=async()=>{if(!confirm('Recusar esta conta? A pessoa não vai conseguir entrar.'))return;
+    try{await api('admin/rest/cadastro/recusar',{metodo:'POST',corpo:{id:b.dataset.rec}});carregarCadastros()}catch(e){alert(e.message)}})}
+const POS_MENU={inicio:()=>carregarInicio(),usuarios:()=>{carregarSistemas();carregarSocios();carregarCadastros()},gastos:()=>carregarGastos(),admin:()=>carregarAdmin(),
   conectados:()=>{CX_ABA==='hist'?carregarHistorico():carregarConectados()},mensagens:()=>{ligarMensagens()},ferramentas:()=>{}};
 function painelDoMenu(k){
   if(k==='inicio')return painelInicio();
@@ -723,7 +746,7 @@ function painelDoMenu(k){
   if(k==='gr')return painelGR();
   if(k==='clinicas')return painelClinicas();
   if(k==='ferramentas')return painelFerramentas();
-  if(k==='usuarios')return `<section class="bloco"><div class="bloco-c"><div><h3>🔐 Contas da GR Central</h3><small>Quem entra nesta área restrita (os sócios). Só o usuário master cria contas e troca senhas. A sua própria senha você troca no botão <b>Senha</b>, lá em cima.</small></div></div><div id="socBox"><div class="vazio">Carregando…</div></div></section>
+  if(k==='usuarios')return `<div id="cadBox"></div><section class="bloco"><div class="bloco-c"><div><h3>🔐 Contas da GR Central</h3><small>Quem entra nesta área restrita (os sócios). Só o usuário master cria contas e troca senhas. A sua própria senha você troca no botão <b>Senha</b>, lá em cima.</small></div></div><div id="socBox"><div class="vazio">Carregando…</div></div></section>
     <p class="dica" style="margin:18px 0 0">As senhas ficam guardadas de forma criptografada: ninguém (nem a GR) consegue ver a senha atual de alguém. Para passar o acesso, use <b>Senha nova</b>: o sistema cria uma senha e mostra uma única vez.</p>
     <div id="admc"><div class="vazio">Carregando os sistemas…</div></div>`;
   if(k==='conectados')return painelConectados();
@@ -755,7 +778,7 @@ function painelInicio(){const s=P.sessao,h=new Date().getHours(),sd=h<12?'Bom di
   <h2 class="g-tit">Sistemas</h2><div class="sisatal">
     <button class="sa" data-ir="legislagov" style="--cor:#22b8e6"><img src="em-camara.png" alt=""><b>LegislaGov</b><small>Câmaras Municipais</small></button>
     <button class="sa" data-ir="gr" style="--cor:#d32f2f"><img src="em-restaurante.png" alt=""><b>GR Comércio</b><small>Restaurante, açougue, papelaria</small></button>
-    <button class="sa" data-ir="clinicas" style="--cor:#6d4fd8"><img src="gr-clinicas.svg" alt=""><b>GR Clínicas</b><small>Hospital, Santa Casa e clínica</small></button>
+    <button class="sa" data-ir="clinicas" style="--cor:#6d4fd8"><img src="gr-clinicas.svg" alt=""><b>GR Saúde</b><small>Hospital, Santa Casa e clínica</small></button>
     <button class="sa" data-ir="personalizados" style="--cor:#3fae4f"><img src="em-rural.png" alt=""><b>Personalizados</b><small>Rural e Barbearia</small></button></div>`}
 async function carregarInicio(){
   api('conectados').then(r=>{const e=$('#kCon');if(e)e.textContent=r.total.pessoas}).catch(()=>{const e=$('#kCon');if(e)e.textContent='—'});
@@ -766,18 +789,18 @@ async function carregarInicio(){
   if(FALE&&FALE.novas)it.push({ic:'💬',t:FALE.novas+' mensagem(ns) nova(s)',s:'Fale com o desenvolvedor',ir:'mensagens'});
   box.innerHTML=it.length?`<div class="fazer">${it.slice(0,8).map(x=>`<button class="fz" ${x.ir?`data-ir="${x.ir}"`:'data-fz="ap"'}><span>${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="ac-seta">›</span></button>`).join('')}</div>`:'<div class="vazio">Nada pendente. 🎉</div>';
   box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir));box.querySelectorAll('[data-fz]').forEach(b=>b.onclick=()=>telaAparelhos())}
-/* ---------- GR Clínicas: hospitais, módulos contratados e quem acessa cada módulo ---------- */
+/* ---------- GR Saúde: hospitais, módulos contratados e quem acessa cada módulo ---------- */
 const CLM={recepcao:'Recepção',enfermagem:'Enfermagem',medicos:'Clínico Geral',pediatria:'Pediatria',transporte:'SAMU e Transporte',farmacia:'Farmácia',patrimonio:'Patrimônio e Almoxarifado',financeiro:'Financeiro',dp:'Departamento Pessoal',diretoria:'Diretoria'};
 const CLF={medico:'Médico (clínico geral)',pediatra:'Pediatra',samu:'Equipe do SAMU',motorista:'Motorista',transporte:'Coordenação de transporte',recepcao:'Recepção / secretária',triagem:'Faz triagem',medicacao:'Aplica medicação',enfermagem:'Enfermagem',farmacia:'Farmácia',financeiro:'Tesouraria / financeiro',contabilidade:'Contabilidade',dp:'Departamento pessoal',compras:'Compras',patrimonio:'Patrimônio e almoxarifado',diretoria:'Diretoria / provedoria',administrador:'Administrador do hospital',prefeitura:'Prefeitura (só o que ela vê)'};
 const CLF_MOD={medico:['medicos'],pediatra:['pediatria'],samu:['transporte'],motorista:['transporte'],transporte:['transporte'],recepcao:['recepcao'],triagem:['enfermagem'],medicacao:['enfermagem'],enfermagem:['enfermagem'],farmacia:['farmacia'],financeiro:['financeiro'],contabilidade:['financeiro'],dp:['dp'],compras:['farmacia'],patrimonio:['patrimonio'],diretoria:['diretoria','financeiro'],prefeitura:['financeiro']};
 const URL_CL='https://clinica.grsoftware.com.br/modelo/';
 let CL=null,CLH='';
 function painelClinicas(){setTimeout(carregarClinicas,0);
-  return `<div class="clhero"><img src="gr-clinicas.svg" alt=""><div><h2>GR Clínicas</h2><p class="sub">Hospital, Santa Casa e clínica em 10 módulos. Cada módulo tem o seu endereço e cada pessoa entra só nos módulos marcados aqui.</p></div></div>
+  return `<div class="clhero"><img src="gr-clinicas.svg" alt=""><div><h2>GR Saúde</h2><p class="sub">Hospital, Santa Casa e clínica em 10 módulos. Cada módulo tem o seu endereço e cada pessoa entra só nos módulos marcados aqui.</p></div></div>
   <div class="tiles" style="--cor:#6d4fd8">
     <a class="tile" href="${URL_CL}" target="_blank" rel="noopener"><span class="ti">🏥</span><span class="tt"><b>Abrir o modelo</b><small>Sistema navegável com dados fictícios</small></span></a>
     <a class="tile" href="${URL_CL}#tv" target="_blank" rel="noopener"><span class="ti">📺</span><span class="tt"><b>Painel da TV</b><small>A tela de chamada de senhas</small></span></a>
-    <a class="tile" href="https://clinica.grsoftware.com.br/" target="_blank" rel="noopener"><span class="ti">🩺</span><span class="tt"><b>GR Clínica atual</b><small>O consultório que já funciona</small></span></a>
+    <a class="tile" href="https://clinica.grsoftware.com.br/" target="_blank" rel="noopener"><span class="ti">🩺</span><span class="tt"><b>GR Saúde atual</b><small>O consultório que já funciona</small></span></a>
     <button class="tile" id="clNovoH"><span class="ti">➕</span><span class="tt"><b>Novo hospital</b><small>Cadastra e marca os módulos contratados</small></span></button>
   </div>
   <div class="g-hd"><h2 class="g-tit">Hospitais e clínicas</h2></div><div id="clLista" class="cams"><div class="vazio">Carregando…</div></div>
@@ -1134,7 +1157,7 @@ async function telaAdmin(aba){
   await carregarAdmin();
 }
 function abaSeguranca(){return `<section class="horta" style="margin-bottom:12px"><div class="hl"><div><b>Aparelhos dos usuários e acessos (IP)</b><span class="st ${P.aparelhosPend?'off susp':'on'}">${P.aparelhosPend?P.aparelhosPend+' aparelho(s) esperando liberação':'nenhum esperando'}</span>
-      <small>Cada usuário dos sistemas pode entrar em até 3 aparelhos. Os 3 primeiros entram sozinhos; um aparelho novo fica esperando você liberar aqui. Cada acesso fica registrado com IP, aparelho e horário.</small></div>
+      <small>Sem limite de aparelhos: cada usuário dos sistemas entra de qualquer lugar só com usuário e senha. Se quiser, você recusa um aparelho aqui. Cada acesso fica registrado com IP, aparelho e horário.</small></div>
       <div class="acoes"><button class="btn ${P.aparelhosPend?'demo':''}" id="apBt">Ver aparelhos e acessos</button></div></div></section>
     <section class="horta" style="margin-bottom:12px"><div class="hl"><div><b>Endereços (IP) bloqueados</b><span class="st ${P.bloqueados?'off susp':'on'}">${P.bloqueados?P.bloqueados+' bloqueado(s) agora':'nenhum agora'}</span>
       <small>O servidor bloqueia sozinho quem erra senha muitas vezes ou faz acessos demais: 1 hora na 1ª vez, 24 horas na 2ª e 7 dias da 3ª em diante.</small></div>
@@ -1346,7 +1369,7 @@ function desenharSistemas(){
     {const sw=el.querySelector('.cli-c .sw');if(sw)sw.onclick=()=>trocarAcesso(k,x,null)}
     el.querySelectorAll('[data-u]').forEach(u=>{const us=x.usuarios.find(y=>y.id===u.dataset.u);u.querySelector('.sw').onclick=()=>trocarAcesso(k,x,us);
       const sn=u.querySelector('[data-sn]');if(sn)sn.onclick=()=>senhaRest(us);const ex=u.querySelector('[data-ex]');if(ex)ex.onclick=()=>excluirRest(us);
-      const fn=u.querySelector('[data-fn]');if(fn)fn.onclick=()=>funcaoRest(us);const cg=u.querySelector('[data-cg]');if(cg)cg.onclick=()=>usuarioCamara(x,us);
+      const fn=u.querySelector('[data-fn]');if(fn)fn.onclick=()=>funcaoRest(us);const tl=u.querySelector('[data-tel]');if(tl)tl.onclick=()=>telasRest(us);const cg=u.querySelector('[data-cg]');if(cg)cg.onclick=()=>usuarioCamara(x,us);
       const csn=u.querySelector('[data-csn]');if(csn)csn.onclick=()=>senhaCamara(x,us);
       const em=u.querySelector('[data-eml]');if(em)em.onclick=()=>emailUsuario(k,us)});
     const bq=el.querySelector('[data-bqr]');if(bq)bq.onclick=()=>verQR(BARB_URL(x),'Instalar no celular (entra com PIN)',x.nome);const rn2=el.querySelector('[data-ren]');if(rn2)rn2.onclick=()=>renovarPlano(x);const wab=el.querySelector('[data-wa]');if(wab)wab.onclick=()=>pacoteWhats(x);
@@ -1411,8 +1434,8 @@ function cartaoCliente(k,x){
   return `<div class="cli ${on?'':'off'}" data-cli="${k}|${esc(x.id)}"><div class="cli-c"><div><b>${esc(x.nome)}</b>${barb?' <span class="tptag barb">Barbearia</span>':rest?` <span class="tptag ${tp}">${TIPOCOM[tp]}</span>`:''}<small>${sub}${x.bloqueado&&x.desde?' · cortado em '+quando(x.desde):''}${x.motivo?' · '+esc(x.motivo):''}</small></div>
     <div class="cli-d"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${MU?`<button class="btn pri" ${rest?'data-nu':k==='camara'?'data-nc':k==='rural'?'data-rnu':'hidden'}>+ Usuário</button>`:`<button class="btn" data-verus>👤 ${us.length} usuário(s)</button>`}${MU?'':barb?`<a class="btn" href="${esc(BARB_URL(x))}" target="_blank" rel="noopener">Abrir ↗</a><button class="btn" data-bqr title="QR code para instalar no celular">📱 QR</button><button class="btn" data-ren>📅 Plano</button><button class="btn" data-ed>Editar</button>`:rest?`<button class="btn" data-wa title="Pacote WhatsApp com robô (só a GR libera)" style="${x.whatsapp?'background:#e8f8ee;border-color:#25d366;color:#0d7a3c':''}">💬 ${x.whatsapp?'Robô WhatsApp: ligado':'Robô WhatsApp'}</button><button class="btn" data-ren>📅 Plano</button><button class="btn" data-ed>Editar</button>`:''}${!MU&&k==='camara'?'<button class="btn" data-edcam>Editar</button>':''}${!MU&&k==='rural'?'<button class="btn" data-red>Editar</button>':''}${MU?`<span class="dica">${on?'':'cliente bloqueado'}</span>`:chave(on,on?'Cliente ativo':'Cliente bloqueado')}</div>
     ${rest&&!barb&&!MU?`<div class="tpsel" role="group" aria-label="Tipo do comércio"><span>Tipo:</span>${Object.entries(TIPOCOM).map(([t,nm])=>`<button type="button" data-tipo="${t}" class="${tp===t?'act':''}" aria-pressed="${tp===t}">${nm}</button>`).join('')}</div>`:''}</div></div>
-    ${!MU?'':us.length?`<div class="usgrid">${us.map(u=>{const uon=!u.bloqueado;return `<div class="usr ${uon&&on?'':'off'}" data-u="${esc(u.id)}"><div><b>${esc(u.nome)}</b><small>${esc(u.cargo||'')}${u.usuario?' · '+esc(u.usuario):''}</small>${(rest||k==='camara'||k==='rural')?`<small class="emst ${u.email?(u.emailOk?'ok':'esp'):''}">${u.email?(u.emailOk?'✉ '+esc(u.email)+' · confirmado':'✉ '+esc(u.email)+' · aguardando confirmação'):'✉ sem e-mail'}</small>`:''}${u.ativo===false?'<small style="color:var(--erro)">desativado pelo administrador da Câmara</small>':''}${u.bloqueado&&u.motivo?`<small>${esc(u.motivo)}</small>`:''}</div>
-      <div class="ln">${chave(uon,null,'p')}${rest?'<span><button class="lkbtn" data-eml>E-mail</button><button class="lkbtn" data-fn>Função</button><button class="lkbtn" data-sn>Senha nova</button><button class="lkbtn" data-ex style="color:var(--erro)">Excluir</button></span>':''}${k==='camara'?'<span><button class="lkbtn" data-eml>E-mail</button><button class="lkbtn" data-cg>Cargo</button><button class="lkbtn" data-csn>Senha nova</button></span>':''}${k==='rural'?'<span><button class="lkbtn" data-eml>E-mail</button><button class="lkbtn" data-red-u>Editar</button><button class="lkbtn" data-rsn>Senha nova</button><button class="lkbtn" data-rex style="color:var(--erro)">Excluir</button></span>':''}</div></div>`}).join('')}</div>`:k==='rural'?'<p class="dica" style="margin-top:10px">Nenhum usuário. Toque em “+ Usuário” para criar o administrador da horta.</p>':rest?'<p class="dica" style="margin-top:10px">Nenhum usuário. Toque em “+ Usuário” para criar o acesso de quem comprou.</p>':''}</div>`;
+    ${!MU?'':us.length?`<div class="usgrid">${us.map(u=>{const uon=!u.bloqueado;return `<div class="usr ${uon&&on?'':'off'}" data-u="${esc(u.id)}"><div><b>${esc(u.nome)}</b><small>${esc(u.cargo||'')}${u.usuario?' · '+esc(u.usuario):''}${rest?(u.menus&&u.menus.length?` · ${u.menus.length} tela${u.menus.length>1?'s':''}`:' · todas as telas'):''}</small>${(rest||k==='camara'||k==='rural')?`<small class="emst ${u.email?(u.emailOk?'ok':'esp'):''}">${u.email?(u.emailOk?'✉ '+esc(u.email)+' · confirmado':'✉ '+esc(u.email)+' · aguardando confirmação'):'✉ sem e-mail'}</small>`:''}${u.ativo===false?'<small style="color:var(--erro)">desativado pelo administrador da Câmara</small>':''}${u.bloqueado&&u.motivo?`<small>${esc(u.motivo)}</small>`:''}</div>
+      <div class="ln">${chave(uon,null,'p')}${rest?'<span><button class="lkbtn" data-eml>E-mail</button><button class="lkbtn" data-fn>Função</button><button class="lkbtn" data-tel>Telas</button><button class="lkbtn" data-sn>Senha nova</button><button class="lkbtn" data-ex style="color:var(--erro)">Excluir</button></span>':''}${k==='camara'?'<span><button class="lkbtn" data-eml>E-mail</button><button class="lkbtn" data-cg>Cargo</button><button class="lkbtn" data-csn>Senha nova</button></span>':''}${k==='rural'?'<span><button class="lkbtn" data-eml>E-mail</button><button class="lkbtn" data-red-u>Editar</button><button class="lkbtn" data-rsn>Senha nova</button><button class="lkbtn" data-rex style="color:var(--erro)">Excluir</button></span>':''}</div></div>`}).join('')}</div>`:k==='rural'?'<p class="dica" style="margin-top:10px">Nenhum usuário. Toque em “+ Usuário” para criar o administrador da horta.</p>':rest?'<p class="dica" style="margin-top:10px">Nenhum usuário. Toque em “+ Usuário” para criar o acesso de quem comprou.</p>':''}</div>`;
 }
 function pacoteWhats(x){const on=!x.whatsapp;
   modal(`<h2>💬 ${on?'Liberar':'Desligar'} o WhatsApp com robô — ${esc(x.nome)}</h2><p class="dica">${on?'O cliente passa a ver, no caixa (Ajustes › Recursos extras), o botão <b>Conectar WhatsApp</b>, e o robô responde as mensagens no número dele. É o pacote de valor maior.':'O robô para de responder no número deste cliente na hora e o botão some do caixa dele. O WhatsApp Business no celular continua funcionando normalmente.'}</p>
@@ -1440,10 +1463,12 @@ function novoRest(x){
   modal(`<h2>Novo usuário · ${esc(x.nome)}</h2><p class="dica">É o acesso de quem comprou o sistema. Ela entra no caixa com este usuário e senha, uma vez em cada aparelho (no celular do garçom também; depois o garçom escolhe o nome e o PIN).</p>
     <label>Nome<input id="nn" maxlength="60" placeholder="Ex.: Marina"></label><label>Usuário<input id="nu" autocapitalize="none" spellcheck="false" placeholder="Ex.: marina"></label>
     <label>Senha<input id="ns" value="${s}" style="font-family:ui-monospace,monospace"></label>
-    ${seletorFuncao('adm')}<label>E-mail da pessoa <small class="dica" style="font-weight:500">(no primeiro acesso ela confirma com um código de 6 números)</small><input id="eml" type="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="nome@exemplo.com"></label><p class="msg" id="nm"></p>
+    ${seletorFuncao('adm')}${gradeTelas(null)}<label>E-mail da pessoa <small class="dica" style="font-weight:500">(no primeiro acesso ela confirma com um código de 6 números)</small><input id="eml" type="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="nome@exemplo.com"></label><p class="msg" id="nm"></p>
     <div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Criar usuário</button></div>`,f=>{
-    $('#cn',f).onclick=fechar;ligarEscolha(f);
-    $('#ok',f).onclick=async()=>{const corpo={cliente:x.id,nome:$('#nn',f).value.trim(),usuario:$('#nu',f).value.trim(),senha:$('#ns',f).value.trim(),perfil:escolhido(f,'fun'),email:$('#eml',f).value.trim()};
+    $('#cn',f).onclick=fechar;ligarEscolha(f);ligarTelas(f);
+    f.querySelectorAll('.esc[data-grupo="fun"] button').forEach(b=>b.addEventListener('click',()=>{const pr={adm:'tudo',caixa:'caixa'}[b.dataset.v];if(pr)f.querySelector(`[data-pr="${pr}"]`).click()}));
+    $('#ok',f).onclick=async()=>{const ms=telasMarcadas(f);if(!ms.length){$('#nm',f).textContent='Marque pelo menos uma tela.';return}
+      const corpo={cliente:x.id,nome:$('#nn',f).value.trim(),usuario:$('#nu',f).value.trim(),senha:$('#ns',f).value.trim(),perfil:escolhido(f,'fun'),email:$('#eml',f).value.trim(),menus:ms.length===Object.keys(TELAS_REST).length?null:ms};
       try{await api('admin/rest/usuario',{metodo:'POST',corpo});mostrarAcessoRest(corpo.nome,corpo.usuario,corpo.senha,x.tipo);carregarSistemas()}catch(e){if(e.message!=='sessao')$('#nm',f).textContent=e.message}};
   });
 }
@@ -1452,6 +1477,20 @@ function seletorFuncao(atual){return `<div class="lbl">Função</div><div class=
 function ligarEscolha(f){f.querySelectorAll('.esc').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(y=>y.classList.toggle('act',y===b))}));
   f.querySelectorAll('.sw[data-tg]').forEach(b=>b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')==='true'?'false':'true'))}
 const escolhido=(f,g)=>{const b=f.querySelector(`.esc[data-grupo="${g}"] button.act`);return b?b.dataset.v:''};
+/* Telas do caixa liberadas por usuário (17/12/2026): marcar e desmarcar, sem digitar */
+const TELAS_REST={inicio:'Início',mesas:'Caixa e mesas',movimento:'Movimento (abrir e fechar o caixa)',historico:'Histórico de vendas',cozinha:'Cozinha',pedidos:'Pedidos',clientes:'Clientes',agenda:'Agenda',whats:'WhatsApp',produtos:'Produtos',estoque:'Estoque',cardapio:'Cardápio digital',listas:'Listas',relatorios:'Relatórios e financeiro',sorteio:'Sorteio',config:'Ajustes'};
+function gradeTelas(menus){const tem=menus&&menus.length?new Set(menus):new Set(Object.keys(TELAS_REST));
+  return `<div class="lbl">Telas que a pessoa vê no menu</div><div class="tel-pr"><button type="button" class="btn" data-pr="tudo">Tudo (dono)</button><button type="button" class="btn" data-pr="caixa">Só o caixa</button><button type="button" class="btn" data-pr="nada">Desmarcar tudo</button></div>
+    <div class="tel-g">${Object.entries(TELAS_REST).map(([k,n])=>`<label class="tel-i"><input type="checkbox" value="${k}" ${tem.has(k)?'checked':''}> <span>${esc(n)}</span></label>`).join('')}</div>`}
+function ligarTelas(f){const cx=[...f.querySelectorAll('.tel-g input')],PR={tudo:Object.keys(TELAS_REST),caixa:['mesas','movimento','historico'],nada:[]};
+  f.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{const l=PR[b.dataset.pr];cx.forEach(c=>c.checked=l.includes(c.value))})}
+const telasMarcadas=f=>[...f.querySelectorAll('.tel-g input')].filter(c=>c.checked).map(c=>c.value);
+function telasRest(u){
+  modal(`<h2>Telas · ${esc(u.nome)}</h2><p class="dica">Marque o que esta pessoa pode abrir no sistema. As telas desmarcadas somem do menu dela. Ela sai dos aparelhos e entra de novo já com as telas novas.</p>
+    ${gradeTelas(u.menus)}<p class="msg" id="tm"></p><div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Salvar</button></div>`,f=>{$('#cn',f).onclick=fechar;ligarTelas(f);
+    $('#ok',f).onclick=async()=>{const ms=telasMarcadas(f);if(!ms.length){$('#tm',f).textContent='Marque pelo menos uma tela.';return}
+      try{await api('admin/rest/menus',{metodo:'POST',corpo:{id:u.id,menus:ms.length===Object.keys(TELAS_REST).length?null:ms}});fechar();carregarSistemas()}catch(e){if(e.message!=='sessao')$('#tm',f).textContent=e.message}}});
+}
 function funcaoRest(u){
   modal(`<h2>Função · ${esc(u.nome)}</h2><p class="dica">A pessoa sai dos aparelhos e entra de novo já com a função nova.</p>${seletorFuncao(u.perfil||'adm')}<p class="msg" id="fm"></p>
     <div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Salvar</button></div>`,f=>{$('#cn',f).onclick=fechar;ligarEscolha(f);
@@ -1625,10 +1664,10 @@ async function telaAparelhos(){
   const bts=a=>{const d=`data-s="${esc(a.sistema)}" data-c="${esc(a.conta)}" data-d="${esc(a.dev)}"`;
     return `${a.status!=='ok'?`<button class="btn demo" ${d} data-a="liberar">Liberar</button>`:''}${a.status!=='recusado'?`<button class="btn" ${d} data-a="recusar">Recusar</button>`:''}<button class="btn perigo" ${d} data-a="remover">Remover</button>`};
   const linha=a=>`<tr><td><b>${esc(a.nome||'Aparelho')}</b><br><small class="dica">desde ${quando(a.primeiro)}</small></td><td><code>${esc(a.ip||'—')}</code></td><td>${quando(a.ultimo)}</td><td><span class="st ${st[a.status][0]}">${st[a.status][1]}</span></td><td class="dir">${bts(a)}</td></tr>`;
-  const grupo=g=>{const ok=g.lista.filter(a=>a.status==='ok').length;return `<div class="horta" style="margin-bottom:12px"><div class="hl" style="margin-bottom:8px"><div><b>${esc(g.rotulo||g.conta)}</b><small>${esc(SISN[g.sistema]||g.sistema)} · ${ok} de ${r.limite} aparelhos liberados</small></div></div>
+  const grupo=g=>{const ok=g.lista.filter(a=>a.status==='ok').length;return `<div class="horta" style="margin-bottom:12px"><div class="hl" style="margin-bottom:8px"><div><b>${esc(g.rotulo||g.conta)}</b><small>${esc(SISN[g.sistema]||g.sistema)} · ${ok} aparelho(s) liberado(s)</small></div></div>
     <table class="tab"><thead><tr><th>Aparelho</th><th>Último IP</th><th>Último acesso</th><th>Situação</th><th></th></tr></thead><tbody>${g.lista.map(linha).join('')}</tbody></table></div>`};
   $('main').innerHTML=`<button class="tbtn" id="volta" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:18px">${voltar}Sistemas</button>
-    <h1>Aparelhos e acessos</h1><p class="sub">Cada usuário pode ter até <b>${r.limite}</b> aparelhos liberados (ex.: celular, notebook e o computador do caixa). Os primeiros entram sozinhos; o seguinte fica esperando aqui. <b>Recusar</b> ou <b>Remover</b> tira o usuário de todos os aparelhos na hora (os liberados é só entrar de novo). Removido, o aparelho conta como novo se voltar.</p>
+    <h1>Aparelhos e acessos</h1><p class="sub">Sem limite de aparelhos: cada usuário entra de qualquer computador ou celular só com usuário e senha, e cada acesso fica registrado aqui. <b>Recusar</b> ou <b>Remover</b> tira o usuário de todos os aparelhos na hora (os liberados é só entrar de novo). Removido, o aparelho conta como novo se voltar.</p>
     ${pend.length?`<h2>Esperando liberação (${pend.length})</h2><div class="horta" style="border-color:#f0b000"><table class="tab"><thead><tr><th>Usuário</th><th>Aparelho</th><th>IP</th><th>Quando tentou</th><th></th></tr></thead><tbody>${pend.map(a=>`<tr><td><b>${esc(a.rotulo||a.conta)}</b><br><small class="dica">${esc(SISN[a.sistema]||a.sistema)}</small></td><td>${esc(a.nome||'')}</td><td><code>${esc(a.ip||'')}</code></td><td>${quando(a.ultimo)}</td><td class="dir">${bts(a)}</td></tr>`).join('')}</tbody></table></div>`:''}
     <h2>Aparelhos por usuário</h2>
     ${Object.keys(contas).length?Object.values(contas).map(grupo).join(''):'<div class="vazio">Ainda ninguém entrou com a versão nova. Os aparelhos aparecem aqui a partir do próximo login de cada usuário.</div>'}

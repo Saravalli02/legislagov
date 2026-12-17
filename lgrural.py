@@ -216,8 +216,8 @@ def central_usuarios(c, emp):
 
 
 def central_senha(c, uid, senha):
-    if len(str(senha or "")) < SENHA_MIN:
-        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if not str(senha or "").strip():
+        return 400, {"ok": False, "erro": "Escreva a senha."}   # definida pela GR na Central: qualquer senha (17/12/2026)
     u = c.execute("SELECT * FROM rural_usuarios WHERE id=?", (uid,)).fetchone()
     if not u:
         return 404, {"ok": False, "erro": "Usuário não encontrado."}
@@ -476,6 +476,7 @@ def listar_usuarios(c, s):
 def salvar_usuario(c, s, d):
     """Administrador cria ou altera um usuário. Senha vazia na alteração = mantém."""
     emp = s["empresa"]
+    central = s.get("_token") == ""
     uid = str(d.get("id") or "")
     atual = c.execute("SELECT * FROM rural_usuarios WHERE empresa=? AND id=?", (emp, uid)).fetchone() if uid else None
     if uid and not atual:
@@ -493,7 +494,7 @@ def salvar_usuario(c, s, d):
         return 409, {"ok": False, "erro": "Este nome de usuário já existe. Escolha outro."}
     if atual and senha:
         return 403, {"ok": False, "erro": "Para trocar a senha de alguém, fale com a LegislaGov."}
-    if (not atual or senha) and len(senha) < SENHA_MIN:
+    if (not atual or senha) and (not senha.strip() if central else len(senha) < SENHA_MIN):   # pela Central (GR): qualquer senha
         return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
     if perfil == "padrao":
         if not any(v.get("id") == vendedor for v in _docs(c, emp, "vendedores")):

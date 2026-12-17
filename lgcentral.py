@@ -68,10 +68,10 @@ SISTEMAS = [
      "abrir": ["Abrir o caixa da papelaria", "https://papelaria.grsoftware.com.br/"],
      "acessos": [{"nome": "Instalar o app", "tipo": "celular", "url": "https://papelaria.grsoftware.com.br/", "qr": True}],
      "acoes": ["clientes-comercio", "aulas"], "demo": False},
-    {"id": "clinica", "grupo": "clinicas", "nome": "GR Clínicas", "icone": "gr-clinicas.svg", "cor": "#6d4fd8",
+    {"id": "clinica", "grupo": "clinicas", "nome": "GR Saúde", "icone": "gr-clinicas.svg", "cor": "#6d4fd8",
      "desc": "Em construção: gestão de hospital, Santa Casa e clínica, separada por módulos (recepção, triagem, médicos, painel da TV, assistência, farmácia, financeiro, recursos públicos, pessoas e gestão). O botão abre o modelo navegável, com dados fictícios.",
-     "abrir": ["Abrir o modelo do GR Clínicas", "https://clinica.grsoftware.com.br/modelo/"],
-     "acessos": [{"nome": "GR Clínica atual (consultório)", "tipo": "site", "url": "https://clinica.grsoftware.com.br/", "dica": "O sistema que já funciona: agenda, pacientes, prontuário e financeiro"},
+     "abrir": ["Abrir o modelo do GR Saúde", "https://clinica.grsoftware.com.br/modelo/"],
+     "acessos": [{"nome": "GR Saúde atual (consultório)", "tipo": "site", "url": "https://clinica.grsoftware.com.br/", "dica": "O sistema que já funciona: agenda, pacientes, prontuário e financeiro"},
                  {"nome": "Instalar o app da clínica atual", "tipo": "celular", "url": "https://clinica.grsoftware.com.br/", "qr": True}], "demo": False},
     {"id": "barbearia-pedro", "grupo": "personalizados", "nome": "GR Barbearia", "icone": "em-barbearia.svg", "cor": "#8b5e34",
      "desc": "Cliente: Pedro Negueba. Personalizado (base GR Comércio), feito para o celular: serviços e produtos, lançamento rápido do atendimento, clientes e quantas vezes vêm, relatório do dia e do mês. Entra com PIN.",
@@ -89,7 +89,7 @@ SISTEMAS = [
 ]
 
 
-# ---------------- GR Clínicas: hospitais e quem acessa cada módulo ----------------
+# ---------------- GR Saúde: hospitais e quem acessa cada módulo ----------------
 # Por enquanto é o cadastro mestre (a GR decide quem entra em qual módulo de cada hospital).
 # O sistema do hospital vai ler daqui quando sair do modelo; nenhuma senha fica nesta tabela.
 CL_MODULOS = ["recepcao", "enfermagem", "medicos", "pediatria", "transporte", "farmacia", "patrimonio", "financeiro", "dp", "diretoria"]
@@ -618,6 +618,12 @@ def rota(h, metodo):
             import lgacesso
             with lgapi._trava:
                 rc = lgacesso._db()
+                if acao == "rest/cadastro":   # "Crie uma conta" do GR Comércio (fica esperando a GR ligar a um comércio)
+                    corpo["ua"] = h.headers.get("User-Agent", "")
+                    cod, r = lgacesso.rest_cadastro(rc, corpo, ip)
+                    if cod == 200:
+                        _log(_db(), "cadastro", "Comércio: conta criada", f"{str(corpo.get('nome'))[:60]} ({str(corpo.get('usuario'))[:30]})", ip)
+                    return _resp(h, cod, r)
                 if acao == "rest/entrar":
                     import lgseg
                     rip = str(corpo.get("ip") or "")[:64]
@@ -982,6 +988,31 @@ def rota(h, metodo):
                     _log(c, s["usuario"], {"admin/camara/usuario": "Câmara: usuário criado", "admin/camara/editar": "Câmara: cargo alterado",
                                            "admin/camara/senha": "Câmara: senha nova"}[acao], str(corpo.get("usuario") or corpo.get("id")), ip)
                 return _resp(h, cod, r)
+            if acao == "admin/rest/menus" and metodo == "POST":   # telas liberadas por usuário do caixa (17/12/2026)
+                import lgacesso
+                cod, r = lgacesso.rest_menus(lgacesso._db(), corpo.get("id"), corpo.get("menus"))
+                if cod == 200:
+                    _log(c, s["usuario"], "Comércio: telas do usuário", f"{r['nome']}: {', '.join(r['menus']) if r['menus'] else 'todas'}", ip)
+                return _resp(h, cod, r)
+            if acao == "admin/rest/menus/lista":
+                import lgacesso
+                return _resp(h, 200, {"ok": True, "menus": lgacesso.MENUS_REST})
+            if acao in ("admin/rest/cadastros", "admin/rest/cadastro/vincular", "admin/rest/cadastro/recusar"):
+                import lgacesso
+                ac = lgacesso._db()
+                if acao == "admin/rest/cadastros":
+                    return _resp(h, *lgacesso.rest_cad_lista(ac))
+                if metodo != "POST":
+                    return _resp(h, 405, {"ok": False})
+                if acao == "admin/rest/cadastro/vincular":
+                    cod, r = lgacesso.rest_cad_vincular(ac, corpo, s["usuario"])
+                    if cod == 200:
+                        _log(c, s["usuario"], "Comércio: conta nova liberada", f"{r['nome']} ({r['usuario']}) → {r['clienteNome']} · {r['perfil']}", ip)
+                    return _resp(h, cod, r)
+                cod, r = lgacesso.rest_cad_recusar(ac, corpo, s["usuario"])
+                if cod == 200:
+                    _log(c, s["usuario"], "Comércio: conta nova recusada", r["nome"], ip)
+                return _resp(h, cod, r)
             if acao in ("admin/rest/usuario", "admin/rest/senha", "admin/rest/excluir") and metodo == "POST":
                 import lgacesso
                 ac = lgacesso._db()
@@ -1001,7 +1032,7 @@ def rota(h, metodo):
             if acao == "admin/clinicas/impressao" and metodo == "POST":
                 cod, r = cl_impressao(c, corpo, s["usuario"])
                 if cod == 200:
-                    _log(c, s["usuario"], "GR Clínicas: impressoras e etiquetas", str(corpo.get("hosp")), ip)
+                    _log(c, s["usuario"], "GR Saúde: impressoras e etiquetas", str(corpo.get("hosp")), ip)
                 return _resp(h, cod, r)
             if acao in ("admin/clinicas", "admin/clinicas/hospital", "admin/clinicas/usuario"):
                 if acao == "admin/clinicas" and metodo == "GET":
@@ -1010,7 +1041,7 @@ def rota(h, metodo):
                     f = cl_hosp if acao == "admin/clinicas/hospital" else cl_usuario
                     cod, r = f(c, corpo, s["usuario"])
                     if cod == 200:
-                        _log(c, s["usuario"], "GR Clínicas: " + ("hospital salvo" if f is cl_hosp else "acesso salvo"), _txt(corpo.get("nome"), 80), ip)
+                        _log(c, s["usuario"], "GR Saúde: " + ("hospital salvo" if f is cl_hosp else "acesso salvo"), _txt(corpo.get("nome"), 80), ip)
                     return _resp(h, cod, r)
             if acao.startswith("admin/"):
                 import lgmonitor

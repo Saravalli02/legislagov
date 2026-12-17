@@ -117,6 +117,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 @media(prefers-color-scheme:dark){:root{--bg:#0b0c0f;--card:#14161b;--ink:#eef0f3;--mut:#9aa0aa;--line:#262a31;--chip:#1c1f25}
   .campo{background:#0f1115}.pill{background:#0f2a1d;color:#4fd18b}.pill.off{background:#2a1212;color:#ff8a80}.aviso{background:#2a2410;border-color:#4a3e17}
   nav.cats button.act{background:#eef0f3;color:#0b0c0f}.opc button.act{border-color:#eef0f3;box-shadow:inset 0 0 0 1px #eef0f3}.lg{background:#fff}}
+.adg.falta{box-shadow:inset 3px 0 0 #d97706}.adg h4 small{font-weight:500;color:var(--mut)}.adrod{display:flex;gap:10px;align-items:center}.adrod .adenv{flex:1;margin-top:0}.enviar:disabled{opacity:.55}.opc button:disabled{opacity:.5}
+.meia{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;font-size:.9rem}.meia span{font-weight:600}.meia button{padding:8px 12px;border-radius:999px;border:1px solid #d6dce5;background:#fff;font:600 .85rem/1 inherit;cursor:pointer;color:#111}.meia button.act{background:#c62828;border-color:#c62828;color:#fff}
 </style>
 <!--v2-->
 <script>
@@ -259,7 +261,7 @@ function CLI_K(){const c=new URLSearchParams(location.search).get('c');return c&
 const salvarHist=()=>{try{localStorage.setItem('lg-cdp-hist'+CLI_K(),JSON.stringify(HIST.slice(0,10)))}catch(e){}};
 const salvar=()=>{try{localStorage.setItem('lg-cdp-carro',JSON.stringify(carro));localStorage.setItem('lg-cdp-dados',JSON.stringify({nome:PED.nome,fone:PED.fone,endereco:PED.endereco}))}catch(e){}};
 const ORDEM=['Pratos','Porções','Oriental','Lanches','Doces','Sobremesas','Bebidas','Outros'],ICONE={Bebidas:'🥤',Pratos:'🍛','Porções':'🍟',Oriental:'🍣',Lanches:'🍔',Doces:'🍫',Sobremesas:'🍨',Outros:'🍽️'};
-const ordemCat=c=>{const i=ORDEM.indexOf(c);return i<0?99:i};
+const ordemCat=c=>{const oc=(D&&D.ordemCats)||[];if(oc.length){const k=oc.indexOf(c);if(k>=0)return k-1000}const i=ORDEM.indexOf(c);return i<0?99:i};
 function irCat(c){if(c&&!cat)try{history.pushState({cat:c},'')}catch(e){}else if(c)try{history.replaceState({cat:c},'')}catch(e){}
   cat=c;busca='';tela();window.scrollTo(0,0)}
 function irMenus(){if(cat&&history.state&&history.state.cat){history.back();return}cat='';tela();window.scrollTo(0,0)}
@@ -305,12 +307,37 @@ function bonito(t){t=String(t||'').replace(/\s+([,.;:])/g,'$1').replace(/\s+/g,'
   if(le.length>8&&m/le.length>.6)t=t.toLowerCase().replace(/(^|[.!?]\s+)([a-zà-ú])/g,(x,a,b)=>a+b.toUpperCase());return t}
 const foto=p=>p.img||(D.genericas!==false?fotoGenerica(p.nome,p.cat):'');
 const prod=id=>D.produtos.find(p=>p.id===id);
-const itens=()=>Object.entries(carro).map(([id,q])=>({p:prod(id),q})).filter(x=>x.p&&x.q>0);
-const subtotal=()=>itens().reduce((s,x)=>s+x.p.preco*x.q,0);
-function mudar(id,d){carro[id]=Math.max(0,Math.min(50,(carro[id]||0)+d));if(!carro[id])delete carro[id];salvar();tela()}
-function cartaoProd(p){const q=carro[p.id]||0;
+/* adicionais: cada escolha diferente vira uma linha do carrinho (chave produto~escolha). O preço final é conferido no servidor. */
+const kp=k=>String(k).split('~')[0],temAdC=p=>!!(p&&p.ad&&p.ad.length);
+let carad={};try{carad=JSON.parse(localStorage.getItem('lg-cdp-carad')||'{}')||{}}catch(e){}
+const salvarAd=()=>{try{localStorage.setItem('lg-cdp-carad',JSON.stringify(carad))}catch(e){}};
+const unK=(k,p)=>Math.round((p.preco+((carad[k]||{}).ex||0))*100)/100;
+const itens=()=>Object.entries(carro).map(([k,q])=>({k,p:prod(kp(k)),q,a:carad[k]})).filter(x=>x.p&&x.q>0&&(!temAdC(x.p)||(x.a&&String(x.k).includes('~'))));
+const subtotal=()=>itens().reduce((s,x)=>s+unK(x.k,x.p)*x.q,0);
+function mudar(id,d){if(d>0&&!String(id).includes('~')&&temAdC(prod(id)))return escolherAd(id);
+  carro[id]=Math.max(0,Math.min(50,(carro[id]||0)+d));if(!carro[id]){delete carro[id];if(carad[id]){delete carad[id];salvarAd()}}salvar();tela()}
+let AD=null;
+function escolherAd(id){const p=prod(id);if(!p||!temAdC(p))return;AD={id,sel:{},meia:{},q:1};folha=fAd;tela()}
+function adTogC(gi,oi){const p=prod(AD.id),g=p.ad[gi],o=g.opcoes[oi],s=AD.sel[g.id]||(AD.sel[g.id]=[]),k=s.indexOf(o.id);
+  if(g.tipo==='unica'){AD.sel[g.id]=k>=0&&g.min===0?[]:[o.id]}else if(k>=0)s.splice(k,1);else if(s.length<g.max)s.push(o.id);tela()}
+const ehMeia=(g,o)=>!!(g.metade&&((AD.meia||{})[g.id]||{})[o.id]);
+function adMeiaC(gi,oi,v){const p=prod(AD.id),g=p.ad[gi],o=g.opcoes[oi],m=(AD.meia||(AD.meia={}))[g.id]||(AD.meia[g.id]={});if(v)m[o.id]=1;else delete m[o.id];tela()}
+function adCalcC(){const p=prod(AD.id);let ex=0;const nomes=[],falta=[];p.ad.forEach(g=>{const s=AD.sel[g.id]||[];if(s.length<g.min)falta.push(g.nome);const os=s.map(id=>g.opcoes.find(x=>x.id===id)).filter(Boolean);os.forEach(o=>nomes.push(o.nome+(ehMeia(g,o)?' (½ metade)':'')));const pr=o=>ehMeia(g,o)?Math.round(o.preco/2*100)/100:o.preco;ex+=g.maior?Math.max(0,...os.map(pr)):os.reduce((t,o)=>t+pr(o),0)});
+  return {p,ex:Math.round(ex*100)/100,txt:nomes.join(', '),falta}}
+function adOk(){const c=adCalcC();if(c.falta.length)return;const sel={};Object.keys(AD.sel).forEach(g=>{if(AD.sel[g].length)sel[g]=AD.sel[g].map(o=>((AD.meia||{})[g]||{})[o]?o+'~m':o).sort()});
+  const k=AD.id+'~'+btoa(unescape(encodeURIComponent(JSON.stringify(sel)))).replace(/[^a-z0-9]/gi,'').slice(-24);
+  carro[k]=Math.min(50,(carro[k]||0)+AD.q);carad[k]={sel,txt:c.txt,ex:c.ex};salvarAd();salvar();AD=null;folha=null;tela()}
+function fAd(){const c=adCalcC(),p=c.p,un=Math.round((p.preco+c.ex)*100)/100;
+  return `<div class="folha" onclick="if(event.target===this){AD=null;fechar()}"><div class="in" role="dialog" aria-modal="true" aria-label="Escolher opções de ${esc(p.nome)}">
+  <div class="topo"><h3>${esc(p.nome)}</h3><button class="x" onclick="AD=null;fechar()" aria-label="Fechar">×</button></div>
+  ${p.ad.map((g,gi)=>{const s=AD.sel[g.id]||[],ok=s.length>=g.min;return `<div class="bloco adg${ok?'':' falta'}"><h4>${esc(g.nome)} <small>${g.min>0?'Obrigatório · ':''}${g.maior?'cobra o mais caro · ':''}${g.tipo==='unica'?'escolha 1':g.max<99?'até '+g.max:'quantos quiser'}${g.tipo!=='unica'&&g.max<99?' ('+s.length+'/'+g.max+')':''}</small></h4>
+    <div class="opc">${g.opcoes.map((o,oi)=>{const on=s.includes(o.id),cheio=!on&&g.tipo!=='unica'&&s.length>=g.max;return `<button class="${on?'act':''}" ${cheio?'disabled':''} aria-pressed="${on}" onclick="adTogC(${gi},${oi})">${on?'✓ ':''}${esc(o.nome)}<small>${o.preco>0?'+ '+brl(o.preco):o.tira?'':'sem custo'}</small></button>`}).join('')}</div>${g.metade?g.opcoes.map((o,oi)=>{if(!s.includes(o.id))return '';const me=ehMeia(g,o);
+      return `<div class="meia"><span>${esc(o.nome)}:</span><button class="${me?'':'act'}" aria-pressed="${!me}" onclick="adMeiaC(${gi},${oi},0)">Inteira${o.preco>0?' · '+brl(o.preco):''}</button><button class="${me?'act':''}" aria-pressed="${me}" onclick="adMeiaC(${gi},${oi},1)">Só numa metade${o.preco>0?' · '+brl(Math.round(o.preco/2*100)/100):''}</button></div>`}).join(''):''}</div>`}).join('')}
+  <div class="bloco adrod"><div class="qt"><button aria-label="Tirar um" onclick="AD.q=Math.max(1,AD.q-1);tela()">−</button><span>${AD.q}</span><button aria-label="Pôr mais um" onclick="AD.q=Math.min(50,AD.q+1);tela()">+</button></div>
+  <button class="enviar adenv" ${c.falta.length?'disabled':''} onclick="adOk()">${c.falta.length?'Escolha: '+esc(c.falta.join(', ')):'Adicionar · '+brl(un*AD.q)}</button></div></div></div>`}
+function cartaoProd(p){const q=temAdC(p)?Object.entries(carro).filter(([k])=>kp(k)===p.id&&String(k).includes('~')).reduce((s,[,v])=>s+v,0):(carro[p.id]||0);
   return `<div class="prod ${p.esgotado?'esg':''} ${q?'tem':''}"><div class="ft">${foto(p)?`<img src="${foto(p)}" alt="" loading="lazy">${p.img?'':'<span class="ilu">Ilustração</span>'}`:'🍽️'}</div><div class="tx"><b>${esc(p.nome)}</b>${p.desc?`<small>${esc(bonito(p.desc))}</small>`:''}${p.unidade?`<span class="un">${esc(p.unidade)}</span>`:''}
-  <div class="pr"><span>${brl(p.preco)}</span>${p.esgotado?'<em style="color:var(--mut);font-size:.85rem">Esgotado</em>':!D.aberto?'':q?`<div class="qt"><button aria-label="Tirar um" onclick="mudar('${p.id}',-1)">−</button><span>${q}</span><button aria-label="Pôr mais um" onclick="mudar('${p.id}',1)">+</button></div>`:`<button class="add" onclick="mudar('${p.id}',1)">Adicionar</button>`}</div></div></div>`}
+  <div class="pr"><span>${brl(p.preco)}</span>${p.esgotado?'<em style="color:var(--mut);font-size:.85rem">Esgotado</em>':!D.aberto?'':temAdC(p)?`<button class="add" onclick="escolherAd('${p.id}')">${q?'Mais um ('+q+')':'Escolher'}</button>`:q?`<div class="qt"><button aria-label="Tirar um" onclick="mudar('${p.id}',-1)">−</button><span>${q}</span><button aria-label="Pôr mais um" onclick="mudar('${p.id}',1)">+</button></div>`:`<button class="add" onclick="mudar('${p.id}',1)">Adicionar</button>`}</div></div></div>`}
 function tela(){if(!D)return;const L=D.loja,cats=[...new Set(D.produtos.map(p=>p.cat))].sort((a,b)=>ordemCat(a)-ordemCat(b));window.CATS_=cats;
   if(cat&&!cats.includes(cat))cat='';
   const umSo=cats.length<=1,b=busca.trim().toLowerCase(),emCat=cat||umSo;
@@ -339,7 +366,7 @@ function abrir(){fim=null;folha=fFolha;tela()}
 /* “Peça de novo”: itens dos últimos pedidos deste aparelho que ainda estão no cardápio */
 function pecaNovo(){const vis=new Set(),l=[];for(const h of HIST)for(const i of h.itens||[]){const p=prod(i.id);if(p&&!p.esgotado&&!vis.has(p.id)){vis.add(p.id);l.push(p)}}
   if(!l.length)return '';return `<div class="pnov"><h2>🔁 Peça de novo</h2><div class="rl">${l.slice(0,10).map(p=>`<div class="it"><div class="ft">${foto(p)?`<img src="${foto(p)}" alt="" loading="lazy">`:'🍽️'}</div><b>${esc(p.nome)}</b><span>${brl(p.preco)}</span>${D.aberto?`<button onclick="mudar('${p.id}',1)">${carro[p.id]?'No carrinho: '+carro[p.id]:'Adicionar'}</button>`:''}</div>`).join('')}</div></div>`}
-function repetir(k){const h=HIST[k];if(!h)return;let f=0;for(const i of h.itens||[]){const p=prod(i.id);if(p&&!p.esgotado)carro[p.id]=Math.min(50,(carro[p.id]||0)+i.q);else f++}salvar();fim=null;folha=fFolha;tela();
+function repetir(k){const h=HIST[k];if(!h)return;let f=0;for(const i of h.itens||[]){const p=prod(i.id);if(p&&!p.esgotado&&!temAdC(p))carro[p.id]=Math.min(50,(carro[p.id]||0)+i.q);else f++}salvar();fim=null;folha=fFolha;tela();
   if(f)setTimeout(()=>{const e=$('#err');if(e)e.textContent=f+(f>1?' itens não estão disponíveis hoje e ficaram de fora.':' item não está disponível hoje e ficou de fora.')},50)}
 function fHist(){return `<div class="folha" onclick="if(event.target===this)fechar()"><div class="in" role="dialog" aria-modal="true" aria-label="Meus pedidos"><div class="topo"><h3>Meus pedidos</h3><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>
   ${HIST.map((h,k)=>`<div class="hped"><div class="t"><span>Nº ${esc(h.num)}</span><span>${brl(h.total)}</span></div><small>${new Date(h.t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${esc((h.itens||[]).map(i=>i.q+'x '+i.nome).join(', '))}</small>${D.aberto?`<button onclick="repetir(${k})">Pedir de novo</button>`:''}</div>`).join('')}
@@ -359,7 +386,7 @@ function fFolha(){if(fim)return fSucesso();const its=itens(),tps=Object.keys(TIP
   return `<div class="folha" onclick="if(event.target===this)fechar()"><div class="in" role="dialog" aria-modal="true" aria-label="Seu pedido">
   <div class="topo"><h3>Seu carrinho</h3><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>
   <button class="voltar" onclick="fechar()">← Continuar escolhendo</button>
-  <div class="bloco">${its.map(x=>`<div class="li"><div class="nm"><b>${esc(x.p.nome)}</b><small>${brl(x.p.preco)} cada</small></div><div class="qt"><button onclick="mudar('${x.p.id}',-1)" aria-label="Tirar um">−</button><span>${x.q}</span><button onclick="mudar('${x.p.id}',1)" aria-label="Pôr mais um">+</button></div></div>`).join('')||'<p style="color:var(--mut);margin:0">Seu carrinho está vazio. Toque em <b>Adicionar</b> nos produtos do cardápio.</p>'}</div>
+  <div class="bloco">${its.map(x=>`<div class="li"><div class="nm"><b>${esc(x.p.nome)}</b>${x.a&&x.a.txt?`<small>${esc(x.a.txt)}</small>`:''}<small>${brl(unK(x.k,x.p))} cada</small></div><div class="qt"><button onclick="mudar('${x.k}',-1)" aria-label="Tirar um">−</button><span>${x.q}</span><button onclick="mudar('${x.k}',1)" aria-label="Pôr mais um">+</button></div></div>`).join('')||'<p style="color:var(--mut);margin:0">Seu carrinho está vazio. Toque em <b>Adicionar</b> nos produtos do cardápio.</p>'}</div>
   ${its.length&&D.aberto?`<div class="bloco"><h4>Como você quer?</h4><div class="opc">${tps.map(k=>`<button class="${PED.tipo===k?'act':''}" onclick="PED.tipo='${k}';tela()">${TIPOS[k][0]}<small>${k==='entrega'&&D.taxa?'Taxa '+brl(D.taxa):TIPOS[k][1]}</small></button>`).join('')}</div></div>
   <div class="bloco"><h4>Seus dados</h4><label for="fn">Nome</label><input id="fn" class="campo" autocomplete="name" value="${esc(PED.nome)}" oninput="PED.nome=this.value">
   <label for="ff">WhatsApp</label><input id="ff" class="campo" inputmode="tel" autocomplete="tel" placeholder="(17) 99999-9999" value="${esc(PED.fone)}" oninput="PED.fone=this.value">
@@ -377,9 +404,9 @@ async function enviar(){const e=$('#err'),bt=$('#env');e.textContent='';
   if(!PED.pagamento)return e.textContent='Escolha a forma de pagamento.';
   if(D.min>0&&subtotal()<D.min)return e.textContent='O pedido mínimo é de '+brl(D.min)+'.';
   bt.disabled=true;bt.textContent='Enviando…';salvar();
-  try{const r=await fetch('/api/pedido'+CLI_Q,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...PED,itens:itens().map(x=>({id:x.p.id,qtd:x.q}))})});
+  try{const r=await fetch('/api/pedido'+CLI_Q,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...PED,itens:itens().map(x=>({id:x.p.id,qtd:x.q,...(x.a?{ad:x.a.sel}:{})}))})});
     const d=await r.json().catch(()=>({}));
-    if(r.ok&&d.num){HIST.unshift({num:d.num,t:Date.now(),total:d.total,itens:itens().map(x=>({id:x.p.id,q:x.q,nome:x.p.nome}))});salvarHist();fim={...d,itens:itens().map(x=>x.q+'x '+x.p.nome),tipo:PED.tipo,pagamento:PED.pagamento};carro={};salvar();PED.obs='';tela();return}
+    if(r.ok&&d.num){HIST.unshift({num:d.num,t:Date.now(),total:d.total,itens:itens().map(x=>({id:x.p.id,q:x.q,nome:x.p.nome+(x.a&&x.a.txt?' ('+x.a.txt+')':'')}))});salvarHist();fim={...d,itens:itens().map(x=>x.q+'x '+x.p.nome+(x.a&&x.a.txt?' ('+x.a.txt+')':'')),tipo:PED.tipo,pagamento:PED.pagamento};carro={};carad={};salvarAd();salvar();PED.obs='';tela();return}
     e.textContent=d.erro||'Não foi possível enviar o pedido. Tente de novo.';if(r.status===409||r.status===400)carregar()}
   catch(x){e.textContent='Sem internet. Confira a conexão e tente de novo.'}
   bt.disabled=false;bt.textContent='Fazer pedido'}

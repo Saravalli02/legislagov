@@ -56,6 +56,14 @@ def _db():
             c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'casa-saravalli-layout-novo', "
                       "'Casa Saravalli — layout novo (teste)', 'GR (teste)', 'Cópia dos dados da Casa Saravalli (07/12/2026) para testar o layout novo em /novo', ?, 'restaurante')", (time.time(),))
             c.execute("INSERT INTO ct_migr VALUES('casa-layout-novo', ?)", (time.time(),))
+        try:   # menus liberados por usuário (17/12/2026); vazio = todos os do perfil
+            c.execute("ALTER TABLE ct_rest_usuarios ADD COLUMN menus TEXT")
+        except Exception:
+            pass
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='esfiharia-carol'").fetchone():   # cliente novo de 17/12/2026 (pedido do Ricardo)
+            c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'esfiharia-carol', "
+                      "'Esfiharia da Carol', 'Caroline', 'Cliente novo (17/12/2026): sistema limpo, mesma base da Casa Saravalli; esfirra meio a meio pelo sabor mais caro e adicional em meia esfirra', ?, 'restaurante')", (time.time(),))
+            c.execute("INSERT INTO ct_migr VALUES('esfiharia-carol', ?)", (time.time(),))
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='barbearia-pedro'").fetchone():   # venda de 03/12/2026: sistema personalizado
             c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'barbearia-pedro', 'Barbearia do Pedro Negueba', 'Pedro Negueba', 'Personalizado · barbearia.grsoftware.com.br · só celular, entra com PIN', ?, 'acougue')", (time.time(),))
             c.execute("INSERT INTO ct_migr VALUES('barbearia-pedro', ?)", (time.time(),))
@@ -209,7 +217,7 @@ def painel(c):
     # Restaurante (cada instalação é um cliente; o servidor do restaurante consulta /api/central/licenca)
     out["restaurante"] = [{"id": r["id"], "nome": r["nome"], "responsavel": r["responsavel"] or "", "obs": r["obs"] or "", "tipo": _tipo(r), "whatsapp": bool(r["whatsapp"]) if "whatsapp" in r.keys() else False,
                            "usuarios": [{"id": u["id"], "nome": u["nome"], "usuario": u["usuario"],
-                                         "cargo": PERFIS_REST.get(u["perfil"], "Administrador"), "perfil": u["perfil"] if u["perfil"] in PERFIS_REST else "adm",
+                                         "cargo": PERFIS_REST.get(u["perfil"], "Administrador"), "perfil": u["perfil"] if u["perfil"] in PERFIS_REST else "adm", "menus": rest_menus_de(u),
                                          "ativo": True, "ultimo": u["ultimo"],
                                          **_info(c, "restaurante", r["id"], u["id"]), **email_info(c, "restaurante", "restaurante:" + u["id"])}
                                         for u in c.execute("SELECT * FROM ct_rest_usuarios WHERE cliente=? ORDER BY nome", (r["id"],))],
@@ -317,6 +325,8 @@ def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None,
         c.execute("INSERT INTO ct_rest_sess VALUES(?,?,?,?,?)", (_resumo(t), "master:" + login, cli, agora + REST_DIAS * 86400, agora))
         return 200, {"ok": True, "token": t, "nome": nome_m + " (LegislaGov)", "cliente": cli, "tipo": tipo_cliente(c, cli)}
     if not u:
+        if pin_cli is None and rest_cad_esperando(c, login, senha):
+            return 403, {"ok": False, "esperando": True, "erro": "Sua conta foi criada e está esperando a GR Software liberar o acesso ao seu comércio. Tente de novo mais tarde."}
         lgapi.hash_senha("x")
         return 401, {"ok": False, "erro": "Usuário ou senha incorretos."}
     if u["bloqueio"] > agora:
@@ -348,7 +358,7 @@ def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None,
     c.execute("INSERT INTO ct_rest_sess VALUES(?,?,?,?,?)", (_resumo(t), u["id"], u["cliente"], agora + REST_DIAS * 86400, agora))
     c.execute("UPDATE ct_rest_usuarios SET falhas=0, bloqueio=0, ultimo=? WHERE id=?", (agora, u["id"]))
     c.execute("DELETE FROM ct_rest_sess WHERE expira < ?", (agora,))
-    return 200, {"ok": True, "token": t, "nome": u["nome"], "cliente": u["cliente"], "tipo": tipo_cliente(c, u["cliente"]), "perfil": u["perfil"]}
+    return 200, {"ok": True, "token": t, "nome": u["nome"], "cliente": u["cliente"], "tipo": tipo_cliente(c, u["cliente"]), "perfil": u["perfil"], "menus": rest_menus_de(u)}
 
 
 PIN_PADRAO = "1530"
@@ -407,7 +417,7 @@ def rest_sessao(c, token):
     if not u:
         return 200, {"ok": False}
     return 200, {"ok": True, "ativo": not bloqueado("restaurante", r["cliente"], u["id"]), "nome": u["nome"], "cliente": r["cliente"],
-                 "tipo": tipo_cliente(c, r["cliente"]), "perfil": u["perfil"]}
+                 "tipo": tipo_cliente(c, r["cliente"]), "perfil": u["perfil"], "menus": rest_menus_de(u)}
 
 
 def rest_sair(c, token):
@@ -422,8 +432,8 @@ def rest_criar(c, d):
     nome, login, senha = str(d.get("nome") or "").strip()[:60], str(d.get("usuario") or "").strip().lower(), str(d.get("senha") or "")
     if not nome or not re.fullmatch(r"[a-z0-9._@-]{2,40}", login):
         return 400, {"ok": False, "erro": "Preencha o nome e um usuário sem espaços (letras, números, ponto)."}
-    if len(senha) < SENHA_MIN:
-        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if not str(senha or "").strip():
+        return 400, {"ok": False, "erro": "Escreva a senha."}   # criada pela GR na Central: qualquer senha (pedido do Ricardo, 17/12/2026)
     if c.execute("SELECT 1 FROM ct_rest_usuarios WHERE usuario=?", (login,)).fetchone():
         return 409, {"ok": False, "erro": "Este usuário já existe. Escolha outro."}
     perfil = d.get("perfil") if d.get("perfil") in PERFIS_REST else "adm"
@@ -434,10 +444,43 @@ def rest_criar(c, d):
               (uid, cli, login, nome, perfil, lgapi.hash_senha(senha), time.time()))
     if str(d.get("email") or "").strip():
         email_definir(c, "restaurante", "restaurante:" + uid, d.get("email"))
+    if isinstance(d.get("menus"), list) and d.get("menus"):
+        rest_menus(c, uid, d.get("menus"))
     return 200, {"ok": True, "id": uid}
 
 
 PERFIS_REST = {"adm": "Administrador", "caixa": "Caixa", "garcom": "Garçom"}
+# telas do caixa que a GR libera por usuário (Central › Clientes e usuários › Menus). Lista vazia/None = todas.
+MENUS_REST = {"inicio": "Início", "mesas": "Caixa e mesas", "movimento": "Movimento (abrir e fechar o caixa)", "historico": "Histórico de vendas",
+              "cozinha": "Cozinha", "pedidos": "Pedidos", "clientes": "Clientes", "agenda": "Agenda", "whats": "WhatsApp",
+              "produtos": "Produtos", "estoque": "Estoque", "cardapio": "Cardápio digital", "listas": "Listas",
+              "relatorios": "Relatórios e financeiro", "sorteio": "Sorteio", "config": "Ajustes"}
+
+
+def rest_menus_de(u):
+    try:
+        v = json.loads(u["menus"]) if "menus" in u.keys() and u["menus"] else None
+        return [m for m in v if m in MENUS_REST] if isinstance(v, list) else None
+    except Exception:
+        return None
+
+
+def rest_menus(c, uid, menus):
+    u = c.execute("SELECT * FROM ct_rest_usuarios WHERE id=?", (str(uid),)).fetchone()
+    if not u:
+        return 404, {"ok": False, "erro": "Usuário não encontrado."}
+    if menus is None or (isinstance(menus, list) and set(menus) >= set(MENUS_REST)):
+        val = None
+    elif isinstance(menus, list):
+        ms = [m for m in MENUS_REST if m in menus]
+        if not ms:
+            return 400, {"ok": False, "erro": "Marque pelo menos uma tela."}
+        val = json.dumps(ms)
+    else:
+        return 400, {"ok": False, "erro": "Lista de telas inválida."}
+    c.execute("UPDATE ct_rest_usuarios SET menus=? WHERE id=?", (val, u["id"]))
+    c.execute("DELETE FROM ct_rest_sess WHERE uid=?", (u["id"],))   # entra de novo já com as telas novas
+    return 200, {"ok": True, "nome": u["nome"], "menus": json.loads(val) if val else None}
 
 
 def rest_perfil(c, uid, perfil):
@@ -452,8 +495,8 @@ def rest_perfil(c, uid, perfil):
 
 
 def rest_senha(c, uid, senha):
-    if len(str(senha or "")) < SENHA_MIN:
-        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if not str(senha or "").strip():
+        return 400, {"ok": False, "erro": "Escreva a senha."}   # criada pela GR na Central: qualquer senha (pedido do Ricardo, 17/12/2026)
     u = c.execute("SELECT * FROM ct_rest_usuarios WHERE id=?", (str(uid),)).fetchone()
     if not u:
         return 404, {"ok": False, "erro": "Usuário não encontrado."}
@@ -506,8 +549,8 @@ def master_hash(login):
 
 # ------------------------------------------------------------------ aparelhos autorizados (pedido de 20/11/2026)
 # Cada computador/celular recebe uma marca (cookie lg_dev ou id do app) na primeira vez. Cada usuário pode ter
-# até LIMITE_APARELHOS liberados; os primeiros entram sozinhos, o seguinte fica "pendente" esperando a GR liberar
-# na Central (Segurança › Aparelhos). Todo acesso fica registrado com IP, aparelho e horário.
+# 16/12/2026: sem limite (LIMITE_APARELHOS fica só como informação antiga); todo aparelho entra e fica registrado;
+# a GR ainda pode recusar um aparelho na Central (Segurança › Aparelhos). Todo acesso fica registrado com IP, aparelho e horário.
 # O usuário master (Ricardo) não tem limite.
 LIMITE_APARELHOS = 3
 _ap = {"ok": False}
@@ -552,38 +595,19 @@ def porta(c, sistema, conta, rotulo, dev, ip, ua, trocar_antigo=False):
         return None
     r = c.execute("SELECT * FROM ct_aparelhos WHERE sistema=? AND conta=? AND dev=?", (sistema, conta, dev)).fetchone()
     res, bloq = "entrou", None
-    if r and r["status"] == "ok":
-        c.execute("UPDATE ct_aparelhos SET ultimo=?, ip=?, ua=?, nome=?, rotulo=? WHERE sistema=? AND conta=? AND dev=?",
-                  (agora, ip, str(ua)[:300], nome, rotulo, sistema, conta, dev))
-    elif r and r["status"] == "recusado":
+    # 16/12/2026 (pedido do Ricardo): sem limite de aparelhos — entra de qualquer lugar só com usuário e senha.
+    # Só continua barrado o aparelho que a GR recusou de propósito na Central (Segurança › Aparelhos).
+    if r and r["status"] == "recusado":
         res, bloq = "recusado", "Este aparelho foi recusado para este usuário. Fale com a GR Software."
         c.execute("UPDATE ct_aparelhos SET ultimo=?, ip=? WHERE sistema=? AND conta=? AND dev=?", (agora, ip, sistema, conta, dev))
+    elif r:
+        if r["status"] != "ok":
+            res = "entrou (aparelho liberado: sem limite de aparelhos)"
+        c.execute("UPDATE ct_aparelhos SET status='ok', ultimo=?, ip=?, ua=?, nome=?, rotulo=? WHERE sistema=? AND conta=? AND dev=?",
+                  (agora, ip, str(ua)[:300], nome, rotulo, sistema, conta, dev))
     else:
-        n = c.execute("SELECT COUNT(*) FROM ct_aparelhos WHERE sistema=? AND conta=? AND status='ok'", (sistema, conta)).fetchone()[0]
-        if trocar_antigo and n >= LIMITE_APARELHOS:
-            velho = c.execute("SELECT dev, nome FROM ct_aparelhos WHERE sistema=? AND conta=? AND status='ok' ORDER BY ultimo ASC LIMIT 1",
-                              (sistema, conta)).fetchone()
-            if velho:
-                c.execute("DELETE FROM ct_aparelhos WHERE sistema=? AND conta=? AND dev=?", (sistema, conta, velho["dev"]))
-                c.execute("INSERT INTO ct_acessos(sistema, conta, rotulo, dev, nome, ip, quando, resultado) VALUES(?,?,?,?,?,?,?,?)",
-                          (sistema, conta, rotulo, velho["dev"], velho["nome"], ip, agora, "saiu (trocado por um aparelho novo do dono)"))
-                n -= 1
-        if n < LIMITE_APARELHOS and (not r or trocar_antigo):
-            if r:   # estava esperando liberação (app de dono único): libera
-                c.execute("UPDATE ct_aparelhos SET status='ok', ultimo=?, ip=?, ua=?, nome=?, rotulo=? WHERE sistema=? AND conta=? AND dev=?",
-                          (agora, ip, str(ua)[:300], nome, rotulo, sistema, conta, dev))
-            else:
-                c.execute("INSERT INTO ct_aparelhos VALUES(?,?,?,?,?,?,?,?,?,'ok')", (sistema, conta, dev, rotulo, nome, ip, str(ua)[:300], agora, agora))
-            res = f"entrou (aparelho novo liberado, {n + 1} de {LIMITE_APARELHOS})"
-        else:
-            if r:
-                c.execute("UPDATE ct_aparelhos SET ultimo=?, ip=?, ua=?, nome=?, rotulo=? WHERE sistema=? AND conta=? AND dev=?",
-                          (agora, ip, str(ua)[:300], nome, rotulo, sistema, conta, dev))
-            else:
-                c.execute("INSERT INTO ct_aparelhos VALUES(?,?,?,?,?,?,?,?,?,'pendente')", (sistema, conta, dev, rotulo, nome, ip, str(ua)[:300], agora, agora))
-            res = "barrado (aparelho novo esperando liberação)"
-            bloq = (f"Este aparelho ainda não está liberado. Seu usuário já tem {LIMITE_APARELHOS} aparelhos liberados. "
-                    "Peça para a GR Software liberar este aparelho e tente de novo.")
+        c.execute("INSERT INTO ct_aparelhos VALUES(?,?,?,?,?,?,?,?,?,'ok')", (sistema, conta, dev, rotulo, nome, ip, str(ua)[:300], agora, agora))
+        res = "entrou (aparelho novo)"
     c.execute("INSERT INTO ct_acessos(sistema, conta, rotulo, dev, nome, ip, quando, resultado) VALUES(?,?,?,?,?,?,?,?)",
               (sistema, conta, rotulo, dev, nome, ip, agora, res))
     c.execute("DELETE FROM ct_acessos WHERE quando < ?", (agora - 190 * 86400,))   # Marco Civil, art. 15: guardar 6 meses
@@ -599,7 +623,7 @@ def aparelho_ok(c, sistema, conta, dev):
     if not dev:
         return True
     r = c.execute("SELECT status FROM ct_aparelhos WHERE sistema=? AND conta=? AND dev=?", (sistema, conta, dev)).fetchone()
-    return not r or r["status"] == "ok"
+    return not r or r["status"] != "recusado"
 
 
 def aparelhos_lista(c):
@@ -712,8 +736,8 @@ def camara_criar(c, d, por):
     cc = lgapi._cam(cam)
     if not nome or not re.fullmatch(r"[\w.\-]{3,30}", login):
         return 400, {"ok": False, "erro": "Preencha o nome e um usuário de 3 a 30 letras ou números, sem espaços."}
-    if len(senha) < SENHA_MIN:
-        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if not str(senha or "").strip():
+        return 400, {"ok": False, "erro": "Escreva a senha."}   # criada pela GR na Central: qualquer senha (pedido do Ricardo, 17/12/2026)
     if not cg and not adm:
         return 400, {"ok": False, "erro": "Escolha o cargo (ou marque que é administrador)."}
     if cc.execute("SELECT 1 FROM usuarios WHERE camara=? AND lower(usuario)=lower(?)", (cam, login)).fetchone():
@@ -757,8 +781,8 @@ def camara_editar(c, d, por):
 
 def camara_senha(c, d, por):
     uid, cam, senha = str(d.get("id") or ""), str(d.get("camara") or ""), str(d.get("senha") or "")
-    if len(senha) < SENHA_MIN:
-        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if not str(senha or "").strip():
+        return 400, {"ok": False, "erro": "Escreva a senha."}   # criada pela GR na Central: qualquer senha (pedido do Ricardo, 17/12/2026)
     u = next((x for x in lgapi.usuarios(cam) if x["id"] == uid), None)
     if not u:
         return 404, {"ok": False, "erro": "Usuário não encontrado."}
@@ -1015,3 +1039,151 @@ def camara_link(c, d, por):
     lgapi.registrar(cam, por, "Link de senha nova enviado pela GR Central", u["usuario"])
     dom = email.split("@")
     return 200, {"ok": True, "para": dom[0][:2] + "***@" + dom[-1]}
+
+
+# ------------------------------------------------------------------ "Crie uma conta" do GR Comércio (16/12/2026)
+# A pessoa cria a própria conta (nome, CPF, usuário e senha). A conta fica esperando; a GR liga a conta a um comércio
+# na Central (Clientes e usuários › Contas novas) e escolhe a função. Só depois disso a pessoa entra.
+_cad = {"ok": False}
+
+
+def _caddb(c):
+    if not _cad["ok"]:
+        c.executescript("""
+        CREATE TABLE IF NOT EXISTS ct_rest_cad(id TEXT PRIMARY KEY, nome TEXT NOT NULL, cpf TEXT NOT NULL, email TEXT, usuario TEXT NOT NULL,
+            senha TEXT NOT NULL, criado REAL NOT NULL, ip TEXT, status TEXT NOT NULL DEFAULT 'esperando', cliente TEXT, uid TEXT, por TEXT, quando REAL);
+        CREATE INDEX IF NOT EXISTS ct_rest_cad_u ON ct_rest_cad(usuario);
+        """)
+        _cad["ok"] = True
+    return c
+
+
+def mascara_cpf(cpf):
+    d = re.sub(r"\D", "", str(cpf or ""))
+    return f"{d[:3]}.•••.•••-{d[-2:]}" if len(d) == 11 else ""
+
+
+def _vinculos_auto():
+    """Pedidos de vínculo deixados pela GR em ferramentas/central/vinculos.json: a próxima conta criada com aquele nome
+    (dentro do prazo) já entra ligada ao comércio. Ex.: [{"nome": "marina", "cliente": "restaurante-1", "perfil": "adm", "ate": "2026-12-18T23:59:00-03:00"}]"""
+    try:
+        from datetime import datetime
+        arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ferramentas", "central", "vinculos.json")
+        with open(arq, encoding="utf-8") as f:
+            lista = json.load(f)
+        out = []
+        for v in lista if isinstance(lista, list) else []:
+            try:
+                ate = datetime.fromisoformat(str(v.get("ate"))).timestamp()
+            except Exception:
+                continue
+            if time.time() <= ate and v.get("nome") and v.get("cliente"):
+                out.append({**v, "_ate": ate})
+        return out
+    except Exception:
+        return []
+
+
+def rest_cadastro(c, d, ip=""):
+    _caddb(c)
+    nome = re.sub(r"\s+", " ", str(d.get("nome") or "")).strip()[:60]
+    cpf = re.sub(r"\D", "", str(d.get("cpf") or ""))
+    login = str(d.get("usuario") or "").strip().lower()
+    senha = str(d.get("senha") or "")
+    email = str(d.get("email") or "").strip().lower()
+    if len(nome) < 3 or " " not in nome:
+        return 400, {"ok": False, "erro": "Escreva o nome completo (nome e sobrenome)."}
+    if len(cpf) != 11 or not lgapi._cpf_valido(cpf):
+        return 400, {"ok": False, "erro": "CPF inválido. Confira os números."}
+    if not re.fullmatch(r"[a-z0-9._-]{3,30}", login) or login in MASTERS:
+        return 400, {"ok": False, "erro": "Usuário: de 3 a 30 letras ou números, sem espaço (pode usar ponto). Ex.: maria.silva"}
+    if len(senha) < SENHA_MIN:
+        return 400, {"ok": False, "erro": f"A senha precisa ter pelo menos {SENHA_MIN} caracteres."}
+    if senha.lower() == login or senha in ("12345678", "123456789", "87654321", "00000000", "11111111"):
+        return 400, {"ok": False, "erro": "Escolha uma senha mais difícil de adivinhar."}
+    if email and not email_ok(email):
+        return 400, {"ok": False, "erro": "E-mail inválido."}
+    if not d.get("aceite"):
+        return 400, {"ok": False, "erro": "Para criar a conta, marque que leu e aceita os Termos de uso e a Privacidade."}
+    agora = time.time()
+    if c.execute("SELECT COUNT(*) FROM ct_rest_cad WHERE ip=? AND criado>?", (ip, agora - 3600)).fetchone()[0] >= 5:
+        return 429, {"ok": False, "erro": "Muitos cadastros a partir desta internet. Tente de novo em 1 hora."}
+    if c.execute("SELECT 1 FROM ct_rest_usuarios WHERE usuario=?", (login,)).fetchone() or \
+            c.execute("SELECT 1 FROM ct_rest_cad WHERE usuario=? AND status='esperando'", (login,)).fetchone():
+        return 409, {"ok": False, "erro": "Este usuário já existe. Escolha outro (ex.: com o sobrenome)."}
+    if c.execute("SELECT 1 FROM ct_rest_cad WHERE cpf=? AND status='esperando'", (cpf,)).fetchone():
+        return 409, {"ok": False, "erro": "Já existe uma conta com este CPF esperando liberação. Fale com a GR Software."}
+    cid = "c" + uuid.uuid4().hex[:12]
+    c.execute("INSERT INTO ct_rest_cad(id, nome, cpf, email, usuario, senha, criado, ip) VALUES(?,?,?,?,?,?,?,?)",
+              (cid, nome, cpf, email, login, lgapi.hash_senha(senha), agora, str(ip)[:64]))
+    import lgseg
+    try:
+        lgseg.termos_porta("restaurante", "cadastro:" + cid, lgseg.TERMOS_VERSAO, ip, str(d.get("ua") or "")[:300], nome)
+    except Exception:
+        pass
+    ligado = None
+    for v in _vinculos_auto():   # pedido da GR: a próxima conta com este nome já entra ligada ao comércio
+        chave = f"vinculo:{v['nome']}:{v['cliente']}:{v['_ate']}"
+        if nome.lower().startswith(str(v["nome"]).lower()) and not c.execute("SELECT 1 FROM ct_migr WHERE id=?", (chave,)).fetchone():
+            cod, r = rest_cad_vincular(c, {"id": cid, "cliente": v["cliente"], "perfil": v.get("perfil") or "adm"}, "GR (pedido automático)")
+            if cod == 200:
+                c.execute("INSERT INTO ct_migr VALUES(?, ?)", (chave, agora))
+                ligado = r.get("clienteNome")
+            break
+    if ligado:
+        return 200, {"ok": True, "liberado": True, "msg": f"Conta criada e já liberada para {ligado}. Entre com o seu usuário e a sua senha."}
+    return 200, {"ok": True, "liberado": False, "msg": "Conta criada! A GR Software vai liberar o acesso ao seu comércio. Depois é só entrar com o seu usuário e a sua senha."}
+
+
+def rest_cad_lista(c):
+    _caddb(c)
+    rs = c.execute("SELECT id, nome, cpf, email, usuario, criado, status, cliente, por, quando FROM ct_rest_cad "
+                   "WHERE status='esperando' OR quando > ? ORDER BY criado DESC LIMIT 200", (time.time() - 30 * 86400,)).fetchall()
+    nomes = {r["id"]: r["nome"] for r in c.execute("SELECT id, nome FROM ct_clientes WHERE sistema='restaurante'")}
+    return 200, {"ok": True, "perfis": PERFIS_REST, "contas": [{**{k: r[k] for k in ("id", "nome", "usuario", "criado", "status", "por", "quando")},
+                 "cpf": mascara_cpf(r["cpf"]), "email": mascara_email(r["email"]) if r["email"] else "",
+                 "cliente": r["cliente"] or "", "clienteNome": nomes.get(r["cliente"] or "", "")} for r in rs]}
+
+
+def rest_cad_vincular(c, d, por):
+    _caddb(c)
+    r = c.execute("SELECT * FROM ct_rest_cad WHERE id=?", (str(d.get("id") or ""),)).fetchone()
+    if not r or r["status"] != "esperando":
+        return 404, {"ok": False, "erro": "Conta não encontrada ou já resolvida."}
+    cli = str(d.get("cliente") or "")
+    cl = c.execute("SELECT nome FROM ct_clientes WHERE sistema='restaurante' AND id=?", (cli,)).fetchone()
+    if not cl:
+        return 404, {"ok": False, "erro": "Escolha o comércio."}
+    perfil = d.get("perfil") if d.get("perfil") in PERFIS_REST else "caixa"
+    if c.execute("SELECT 1 FROM ct_rest_usuarios WHERE usuario=?", (r["usuario"],)).fetchone():
+        return 409, {"ok": False, "erro": "Já existe um usuário com este login. Peça para a pessoa criar a conta com outro usuário."}
+    uid = "r" + uuid.uuid4().hex[:10]
+    agora = time.time()
+    c.execute("INSERT INTO ct_rest_usuarios(id, cliente, usuario, nome, perfil, senha, criado) VALUES(?,?,?,?,?,?,?)",
+              (uid, cli, r["usuario"], r["nome"], perfil, r["senha"], agora))
+    c.execute("UPDATE ct_rest_cad SET status='vinculado', cliente=?, uid=?, por=?, quando=? WHERE id=?", (cli, uid, str(por)[:60], agora, r["id"]))
+    return 200, {"ok": True, "uid": uid, "nome": r["nome"], "usuario": r["usuario"], "clienteNome": cl["nome"], "perfil": PERFIS_REST[perfil]}
+
+
+def rest_cad_recusar(c, d, por):
+    _caddb(c)
+    r = c.execute("SELECT * FROM ct_rest_cad WHERE id=? AND status='esperando'", (str(d.get("id") or ""),)).fetchone()
+    if not r:
+        return 404, {"ok": False, "erro": "Conta não encontrada ou já resolvida."}
+    c.execute("UPDATE ct_rest_cad SET status='recusado', senha='', por=?, quando=? WHERE id=?", (str(por)[:60], time.time(), r["id"]))
+    return 200, {"ok": True, "nome": r["nome"]}
+
+
+def rest_cad_esperando(c, login, senha):
+    """No login: a conta existe mas ainda não foi ligada a um comércio?"""
+    _caddb(c)
+    r = c.execute("SELECT senha FROM ct_rest_cad WHERE usuario=? AND status='esperando'", (login,)).fetchone()
+    return bool(r and lgapi.confere_senha(str(senha or ""), r["senha"]))
+
+
+def rest_cad_n(c):
+    try:
+        _caddb(c)
+        return c.execute("SELECT COUNT(*) FROM ct_rest_cad WHERE status='esperando'").fetchone()[0]
+    except Exception:
+        return 0

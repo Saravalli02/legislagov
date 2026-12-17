@@ -17,7 +17,7 @@ _ctx = threading.local()
 _trava = threading.Lock()
 _vistos = {}
 
-NOMES_SISTEMA = {"camara": "LegislaGov (Câmaras)", "central": "GR Central", "rural": "GR Rural", "clinica": "GR Clínica",
+NOMES_SISTEMA = {"camara": "LegislaGov (Câmaras)", "central": "GR Central", "rural": "GR Rural", "clinica": "GR Saúde",
                  "email": "Painel de e-mails", "comercio": "GR Comércio (restaurante, açougue e outros)"}
 
 
