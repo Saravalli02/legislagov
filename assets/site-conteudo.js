@@ -29,6 +29,7 @@ const MENU_PADRAO = [
     ['contrato', 'Licitações', 'Editais, dispensas, contratos e aditivos', 'transparencia.html?c=licitacoes'],
     ['moeda', 'Receitas e despesas', 'Duodécimos, empenhos e pagamentos', 'transparencia.html?c=despesas'],
     ['pessoa', 'Pessoal e remuneração', 'Quadro de servidores e folha', 'transparencia.html?c=pessoal'],
+    ['moeda', 'Emendas impositivas', 'Valores indicados por vereador e área', 'emendas.html'],
     ['info', 'Acesso à Informação (e-SIC)', 'Peça informações públicas', CONFIG.esic],
     ['escudo', 'Proteção de dados (LGPD)', 'Como tratamos seus dados', 'pagina.html?p=lgpd'],
   ]],
@@ -40,6 +41,7 @@ const MENU_PADRAO = [
   ['Atendimento', [
     ['email', 'Fale conosco', 'Envie sua mensagem', 'fale-conosco.html'],
     ['ouvido', 'Ouvidoria', 'Sugestões, elogios e reclamações', 'ouvidoria.html'],
+    ['grupo', 'Participe', 'Enquetes, formulários e notícias por e-mail', 'participe.html'],
     ['info', 'Perguntas frequentes', 'Dúvidas mais comuns', 'pagina.html?p=perguntas'],
     ['local', 'Endereço e horário', 'Como chegar', 'pagina.html?p=localizacao'],
     ['mao', 'Acessibilidade', 'Recursos deste portal', 'pagina.html?p=acessibilidade'],

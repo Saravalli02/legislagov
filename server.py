@@ -769,6 +769,13 @@ class Handler(SimpleHTTPRequestHandler):
                 d = self._corpo(300_000)
                 erro = lgapi.envio_publico(camara, str(d.get("chave", "")), d.get("itens"), ip)
                 return self._json(400 if erro else 200, {"ok": not erro, "erro": erro})
+            if caminho == "/api/publico/visita" and metodo == "POST":   # estatística de acesso do site (sem IP guardado)
+                d = self._corpo(2_000)
+                try:
+                    lgapi.visita(camara, d.get("pagina", ""), ip, self.headers.get("User-Agent", ""))
+                except Exception:
+                    pass
+                return self._json(200, {"ok": True})
             if caminho == "/api/ouvidoria/minhas" and metodo == "POST":   # cidadão acompanha pelo CPF e e-mail (os dois precisam bater)
                 d = self._corpo(2_000)
                 erro, lista = lgapi.ouvidoria_minhas(camara, d.get("cpf", ""), d.get("email", ""), ip)
@@ -902,9 +909,15 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception:
                     return self._json(500, {"ok": False, "erro": "Não foi possível gravar o registro de auditoria."})
                 return self._json(200 if not recusados else 422, {"ok": not recusados, "aceitos": aceitos, "repetidos": repetidos, "recusados": recusados})
+            if caminho == "/api/site/estatisticas" and metodo == "GET":
+                qm = lgapi.Quem(camara, u)
+                if not (qm.adm or qm.edita("site", "transparencia")):
+                    return self._json(403, {"ok": False, "erro": "Só quem cuida do site vê as estatísticas de acesso."})
+                q = {k: (v[0] if v else "") for k, v in urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").items()}
+                return self._json(200, {"ok": True, **lgapi.visitas_resumo(camara, q.get("de", "")[:10], q.get("ate", "")[:10])})
             if caminho in ("/api/auditoria/alteracoes", "/api/auditoria/consulta") and metodo == "GET":   # trilha para o administrador da Câmara
-                if not (lgapi.Quem(camara, u).adm or lgapi.pode_ler(camara, lgapi.AUDITORIA, u) is True):
-                    return self._json(403, {"ok": False, "erro": "Só o administrador da Câmara consulta a trilha de auditoria."})
+                if lgapi.pode_ler(camara, lgapi.AUDITORIA, u) is not True:   # mesma regra do registro de ações (02/12/2026): só o master da GR
+                    return self._json(403, {"ok": False, "erro": "Só a GR Software consulta a trilha de auditoria."})
                 q = {k: (v[0] if v else "") for k, v in urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").items()}
                 if caminho.endswith("alteracoes"):
                     itens = lgapi.auditoria_alteracoes(camara, q.get("de", ""), q.get("ate", ""), q.get("por", ""), q.get("chave", ""))
