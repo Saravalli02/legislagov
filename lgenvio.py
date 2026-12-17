@@ -70,3 +70,26 @@ def enviar(para, assunto, texto, remetente=None):
     except Exception as e:
         print("envio de e-mail falhou:", repr(e)[:300], flush=True)
         return False
+
+
+def enviar_html(para, assunto, texto, html, remetente=None, config_set=None, etiquetas=None):
+    """Como enviar(), com versão HTML. Devolve (ok, MessageId). O MessageId só existe no envio direto pela SES
+    (é o que permite casar os eventos de entrega); pelo Lambda sai só o texto e não há MessageId."""
+    if not _ses_direto():
+        return _pelo_lambda(para, assunto, texto, remetente or REMETENTE), ""
+    try:
+        import boto3
+        ses = boto3.client("sesv2", region_name=REGIAO, aws_access_key_id=os.environ["LG_SES_CHAVE"],
+                           aws_secret_access_key=os.environ["LG_SES_SEGREDO"])
+        args = {"FromEmailAddress": remetente or REMETENTE, "Destination": {"ToAddresses": [para]},
+                "Content": {"Simple": {"Subject": {"Data": assunto, "Charset": "UTF-8"},
+                                       "Body": {"Text": {"Data": texto, "Charset": "UTF-8"}, "Html": {"Data": html, "Charset": "UTF-8"}}}}}
+        if config_set:
+            args["ConfigurationSetName"] = config_set
+        if etiquetas:
+            args["EmailTags"] = [{"Name": k, "Value": str(v)} for k, v in etiquetas.items()]
+        r = ses.send_email(**args)
+        return True, r.get("MessageId", "")
+    except Exception as e:
+        print("envio de e-mail (HTML) falhou:", repr(e)[:300], flush=True)
+        return False, ""

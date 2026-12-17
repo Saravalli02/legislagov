@@ -297,7 +297,12 @@ def _aplicar(c, s, org, acao, alvo, fazer, ip):
     if not p:
         _log(c, org, s, acao, alvo, "modo de preparação: registrado, sem provedor conectado", ip)
         return False, "Registrado. O provedor ainda não está conectado: nada mudou na caixa de verdade."
-    fazer(p, o)
+    try:
+        fazer(p, o)
+    except Exception as e:   # o provedor recusou ou a ação é manual: registra e explica, sem derrubar a tela
+        msg = str(e) if isinstance(e, provedores.ProvedorErro) else "O provedor não respondeu. Tente de novo em instantes."
+        _log(c, org, s, acao, alvo, "não aplicado no provedor: " + msg[:200], ip)
+        return False, msg
     _log(c, org, s, acao, alvo, "aplicado no provedor " + provedores.nome(o["provedor"]), ip)
     return True, "Feito no provedor."
 

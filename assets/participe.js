@@ -180,6 +180,22 @@
       <p><a href="emendas.html?vereador=${encodeURIComponent(v.id)}">Ver todas as emendas e o gráfico</a></p></section>`);
   }
 
+  /* ================= transmissão própria ao vivo (Amazon IVS; o servidor só responde "no ar" se estiver ligada) ================= */
+  async function aoVivo() {
+    const pg = location.pathname.split('/').pop() || 'index.html';
+    if (!servidor || !(pg === 'index.html' || pg === 'video.html' || (pg === 'pagina.html' && new URLSearchParams(location.search).get('p') === 'tv'))) return;
+    let d; try { d = await (await fetch('/api/publico/aovivo', { headers: { 'X-LG': '1' } })).json(); } catch (e) { return; }
+    if (!d || !d.aoVivo || !d.player || !/^https:\/\/[\w.-]+\.live-video\.net\//.test(d.player)) return;
+    const main = document.getElementById('conteudo'); if (!main || document.getElementById('av-faixa')) return;
+    main.insertAdjacentHTML('afterbegin', `<section id="av-faixa" class="av-faixa" aria-label="Transmissão ao vivo"><div class="wrap"><h2><span class="av-ponto" aria-hidden="true"></span> Ao vivo agora</h2>
+      <video id="av-video" controls playsinline muted autoplay aria-label="Transmissão ao vivo da Câmara"></video><p class="part-nota">Transmissão da Câmara Municipal. O som começa desligado: toque no alto-falante do player.</p></div></section>`);
+    const v = document.getElementById('av-video');
+    if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = d.player; return; }
+    const sc = document.createElement('script'); sc.src = 'https://player.live-video.net/1.57.0/amazon-ivs-player.min.js';
+    sc.onload = () => { try { if (!IVSPlayer.isPlayerSupported) throw 0; const pl = IVSPlayer.create(); pl.attachHTMLVideoElement(v); pl.load(d.player); pl.play(); } catch (e) { v.insertAdjacentHTML('afterend', `<p><a href="${E(d.player)}">Abrir a transmissão em outro programa</a></p>`); } };
+    document.head.appendChild(sc);
+  }
+
   /* ================= estilos ================= */
   const css = document.createElement('style'); css.textContent = `
     .part-abas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;border-bottom:1px solid var(--borda,#d8dde3)}
@@ -201,10 +217,12 @@
     .em-barras{display:grid;gap:8px}.em-barra{display:grid;grid-template-columns:minmax(110px,32%) 1fr auto;gap:10px;align-items:center;font-size:.92rem}
     .em-barra i{height:14px;border-radius:4px;background:var(--primario,#1f4e79);display:block}.em-barra b{white-space:nowrap}
     .em-tab td{vertical-align:top}.em-ver-lista{padding-left:18px}
+    .av-faixa{background:#14181d;color:#fff;padding:18px 0 10px}.av-faixa h2{margin:0 0 10px;font-size:1.15rem;display:flex;gap:8px;align-items:center}.av-faixa video{width:100%;max-width:960px;aspect-ratio:16/9;background:#000;border-radius:10px;display:block}
+    .av-ponto{width:10px;height:10px;border-radius:50%;background:#e5484d;display:inline-block}@media (prefers-reduced-motion:no-preference){.av-ponto{animation:avp 1.4s infinite}}@keyframes avp{50%{opacity:.35}}
     .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}`;
   document.head.appendChild(css);
 
-  const iniciar = () => { participe(); emendas(); setTimeout(fichaVereador, 300); };
+  const iniciar = () => { participe(); emendas(); setTimeout(fichaVereador, 300); aoVivo(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
   addEventListener('lgsync', ev => {
     const k = (ev.detail || {}).chaves || [], ocupado = document.activeElement && document.activeElement.closest && document.activeElement.closest('form');

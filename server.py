@@ -541,6 +541,22 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         return True
 
+    def _depois(self, fn, *args):
+        """Responde depois de sair da trava do banco (redirecionamento, imagem)."""
+        if getattr(self, "_fila", None) is not None:
+            self._fila.append((fn, args, {}))
+            return True
+        return fn(*args)
+
+    def _bytes(self, cod, tipo, corpo):
+        self.send_response(cod)
+        self.send_header("Content-Type", tipo)
+        self.send_header("Content-Length", str(len(corpo)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(corpo)
+        return True
+
     def _google(self, metodo, caminho, camara, modo):
         """Entrar com Google: /api/google/entrar → Google → /api/google/retorno → /api/google/concluir (na Câmara)."""
         import lggoogle
@@ -683,6 +699,30 @@ class Handler(SimpleHTTPRequestHandler):
             ck = SimpleCookie(self.headers.get("Cookie", ""))
             token = ck["lg_sessao"].value if "lg_sessao" in ck else ""
             u = lgapi.sessao(token, camara)
+            # ofício eletrônico: link e imagem de rastreio (abertos pelo programa de e-mail) e eventos da Amazon SES (SNS)
+            if caminho.startswith("/api/oficio/") and caminho != "/api/oficio/enviar" and caminho != "/api/oficio/lista":
+                import lgoficio
+                m_of = re.fullmatch(r"/api/oficio/(v|p)/([\w-]{8,40})(\.gif)?", caminho)
+                if m_of and metodo == "GET":
+                    if m_of.group(1) == "p":
+                        try:
+                            lgoficio.abriu(lgapi._cam(camara), m_of.group(2), self.headers.get("User-Agent", ""))
+                        except Exception:
+                            pass
+                        return self._depois(self._bytes, 200, "image/gif", lgoficio.PIXEL)
+                    try:
+                        destino = lgoficio.clicou(lgapi._cam(camara), m_of.group(2))
+                    except Exception:
+                        destino = None
+                    return self._depois(self._ir, destino or "/")
+                if caminho == "/api/oficio/eventos" and metodo == "POST":
+                    try:
+                        msg = json.loads((self._bruto or b"{}").decode("utf-8"))
+                        abrir = lambda cid: lgapi._cam(cid) if lgapi.camara_info(cid) else None
+                        lgoficio.sns_evento(abrir, msg)
+                    except Exception as e:
+                        print("evento SES recusado:", repr(e)[:200], flush=True)
+                    return self._json(200, {"ok": True})
             # gravações exigem o cabeçalho X-LG (bloqueia envio disfarçado vindo de outro site)
             if metodo != "GET" and self.headers.get("X-LG") != "1":
                 return self._json(403, {"ok": False, "erro": "Requisição recusada."})
@@ -769,6 +809,10 @@ class Handler(SimpleHTTPRequestHandler):
                 d = self._corpo(300_000)
                 erro = lgapi.envio_publico(camara, str(d.get("chave", "")), d.get("itens"), ip)
                 return self._json(400 if erro else 200, {"ok": not erro, "erro": erro})
+            if caminho == "/api/publico/aovivo" and metodo == "GET":   # site: há transmissão própria no ar?
+                import lgaovivo
+                st = lgaovivo.situacao(lgapi._cam(camara), camara) if lgaovivo.ligado() else {"ligado": False}
+                return self._json(200, {"ok": True, "aoVivo": bool(st.get("aoVivo")), "player": st.get("player", "") if st.get("aoVivo") else ""})
             if caminho == "/api/publico/visita" and metodo == "POST":   # estatística de acesso do site (sem IP guardado)
                 d = self._corpo(2_000)
                 try:
@@ -909,6 +953,49 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception:
                     return self._json(500, {"ok": False, "erro": "Não foi possível gravar o registro de auditoria."})
                 return self._json(200 if not recusados else 422, {"ok": not recusados, "aceitos": aceitos, "repetidos": repetidos, "recusados": recusados})
+            if caminho in ("/api/oficio/enviar", "/api/oficio/lista"):   # ofício eletrônico com rastreio (desligado até LG_OFICIO_EMAIL=1)
+                import lgoficio
+                qm = lgapi.Quem(camara, u)
+                if not (qm.adm or qm.edita("legislativo")):
+                    return self._json(403, {"ok": False, "erro": "Só a Secretaria envia e acompanha ofícios."})
+                if caminho.endswith("lista"):
+                    ref = (urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").get("ref") or [""])[0]
+                    return self._json(200, {"ok": True, "ligado": lgoficio.ligado(), "aviso": "" if lgoficio.ligado() else lgoficio.motivo_desligado(), "envios": lgoficio.listar(lgapi._cam(camara), camara, ref[:80])})
+                if metodo != "POST":
+                    return self._json(405, {"ok": False, "erro": "Use POST."})
+                if not lgoficio.ligado():
+                    return self._json(501, {"ok": False, "erro": lgoficio.motivo_desligado()})
+                proto = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
+                base = f"{proto}://{self.headers.get('Host', '')}"
+                nome_cam = (lgapi.camara_info(camara) or {}).get("nome") or "Câmara Municipal"
+                erro, env = lgoficio.enviar(lgapi._cam(camara), camara, nome_cam, u, self._corpo(60_000), base)
+                if not erro:
+                    lgapi.registrar(camara, u.get("usuario", ""), "Ofício enviado por e-mail", ", ".join(x["para"] for x in env), ip)
+                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, "envios": env or []})
+            if caminho == "/api/aovivo" and metodo in ("GET", "POST"):   # transmissão própria (Amazon IVS), desligada até LG_IVS=1
+                import lgaovivo
+                qm = lgapi.Quem(camara, u)
+                if not (qm.adm or qm.edita("site")):
+                    return self._json(403, {"ok": False, "erro": "Só o administrador e quem cuida do site."})
+                c_av = lgapi._cam(camara)
+                if metodo == "GET":
+                    k = lgaovivo.canal(c_av, camara) if lgaovivo.ligado() else None
+                    return self._json(200, {"ok": True, **lgaovivo.situacao(c_av, camara), "aviso": "" if lgaovivo.ligado() else lgaovivo.motivo_desligado(),
+                                            "envio": f"rtmps://{k['ingest']}:443/app/" if k else ""})
+                if not qm.adm:
+                    return self._json(403, {"ok": False, "erro": "Só o administrador cria o canal e vê a chave."})
+                acao = self._corpo(2_000).get("acao")
+                if acao == "criar":
+                    erro, r = lgaovivo.criar(c_av, camara, u.get("usuario", ""))
+                elif acao == "chave":
+                    erro, r = lgaovivo.ver_chave(c_av, camara)
+                elif acao == "encerrar":
+                    erro, r = lgaovivo.encerrar(c_av, camara), None
+                else:
+                    erro, r = "Ação inválida.", None
+                if not erro:
+                    lgapi.registrar(camara, u.get("usuario", ""), "Transmissão própria", {"criar": "Criou o canal", "chave": "Viu a chave de transmissão", "encerrar": "Encerrou a transmissão"}.get(acao, ""), ip)
+                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, **(r or {})})
             if caminho == "/api/site/estatisticas" and metodo == "GET":
                 qm = lgapi.Quem(camara, u)
                 if not (qm.adm or qm.edita("site", "transparencia")):
