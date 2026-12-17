@@ -51,12 +51,12 @@
     objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
     const d = new Date(), p2 = v => String(v).padStart(2, '0');
-    objs[5] = `<< /Title ${lit(titulo)} /Subject ${lit('Código de verificação ' + codigo)} /Keywords ${lit('LGV:' + codigo)} /Producer (LegislaGov) /Creator (LegislaGov - Camara Municipal de Neves Paulista) /CreationDate (D:${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}) >>`;
+    objs[5] = `<< /Title ${lit(titulo)} /Subject ${lit('Código de verificação ' + codigo)} /Keywords ${lit('LGV:' + codigo)} /Producer (LegislaGov) /Creator ${lit('LegislaGov - ' + ((window.LG_SYNC || {}).camaraNome || 'Câmara Municipal'))} /CreationDate (D:${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}) >>`;
     const urlConf = codigo ? location.origin + '/conferir.html?a=' + encodeURIComponent(codigo) : '';
     let qrOps = '';
     try { if (urlConf && window.LGQR && LGQR.matriz) { const q = LGQR.matriz(urlConf), Q = 40, md = Q / q.n, x0 = M, y0 = 16; for (let r = 0; r < q.n; r++) for (let c = 0; c < q.n; c++) if (q.escuro(r, c)) qrOps += `${(x0 + c * md).toFixed(2)} ${(y0 + Q - (r + 1) * md).toFixed(2)} ${md.toFixed(3)} ${md.toFixed(3)} re `; if (qrOps) qrOps = '0 g ' + qrOps + 'f\n'; } } catch (e) { qrOps = ''; }
     paginas.forEach((pg, i) => {
-      const pe = (rodape || '') + `  ·  Código de verificação: ${codigo}  ·  Página ${i + 1} de ${n}`;
+      const pe = (rodape || '') + (codigo ? `  ·  Código de verificação: ${codigo}` : '') + `  ·  Página ${i + 1} de ${n}`;
       const conf = urlConf ? 'Confira a autenticidade e as assinaturas em ' + urlConf.replace(/^https?:\/\//, '') + ' ou leia o QR code.' : '';
       const fx = qrOps ? M + 48 : (PW - largura(pe, 'H', 7.5)) / 2;
       const conteudo = pg.join('\n') + `\n${qrOps}0.35 g BT /F1 7.5 Tf ${fx.toFixed(2)} ${qrOps ? 40 : 34} Td ${lit(pe)} Tj ET` + (conf ? `\nBT /F1 7.5 Tf ${fx.toFixed(2)} ${qrOps ? 30 : 24} Td ${lit(conf)} Tj ET` : '') + ' 0 g';

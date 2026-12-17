@@ -79,6 +79,11 @@ CREATE TABLE IF NOT EXISTS auditoria(id INTEGER PRIMARY KEY AUTOINCREMENT, camar
     UNIQUE(camara, login, id_local));
 CREATE TRIGGER IF NOT EXISTS auditoria_sem_alterar BEFORE UPDATE ON auditoria BEGIN SELECT RAISE(ABORT, 'auditoria: registro não pode ser alterado'); END;
 CREATE TRIGGER IF NOT EXISTS auditoria_sem_apagar BEFORE DELETE ON auditoria BEGIN SELECT RAISE(ABORT, 'auditoria: registro não pode ser apagado'); END;
+CREATE TABLE IF NOT EXISTS alteracoes(id INTEGER PRIMARY KEY AUTOINCREMENT, camara TEXT NOT NULL, chave TEXT NOT NULL, versao INTEGER,
+    quando TEXT NOT NULL, por TEXT, mudancas TEXT NOT NULL);
+CREATE TRIGGER IF NOT EXISTS alteracoes_sem_alterar BEFORE UPDATE ON alteracoes BEGIN SELECT RAISE(ABORT, 'alteracoes: registro não pode ser alterado'); END;
+CREATE TRIGGER IF NOT EXISTS alteracoes_sem_apagar BEFORE DELETE ON alteracoes BEGIN SELECT RAISE(ABORT, 'alteracoes: registro não pode ser apagado'); END;
+CREATE INDEX IF NOT EXISTS ix_alt ON alteracoes(camara, quando);
 CREATE TABLE IF NOT EXISTS arquivos(camara TEXT NOT NULL, id TEXT NOT NULL, tipo TEXT, tamanho INTEGER, publico INTEGER DEFAULT 0,
     criado TEXT, por TEXT, acesso TEXT, PRIMARY KEY(camara, id));
 CREATE TABLE IF NOT EXISTS redefinir(token TEXT PRIMARY KEY, usuario_id TEXT NOT NULL, camara TEXT NOT NULL, expira REAL NOT NULL, usado REAL);
@@ -2144,6 +2149,131 @@ def auditoria_lista(camara, n=3000):
     return out
 
 
+NOMES_CHAVES = [(r"^lgv9_numeracao_v1$", "Protocolo"), (r"^legislagov_protocolos_v2_", "Matérias"), (r"^lgpl_v1$", "Sessões plenárias"), (r"^lgo_v1$", "Ouvidoria"),
+                (r"^lgei_v1$", "Emendas impositivas"), (r"^lglc", "Licitações e contratos"), (r"^lgt_transp_v1$", "Portal da Transparência"), (r"^lgv_camara_v1$", "Composição da Câmara"),
+                (r"^lgcm", "Comissões"), (r"^lgvr", "Painel do Vereador"), (r"^lgt_site|^lgs_site", "Site"), (r"^lgf_v1$", "Financeiro"), (r"^lgt_areas_v1$", "Áreas e acessos")]
+
+
+def nome_chave(k):
+    for pad, n in NOMES_CHAVES:
+        if re.search(pad, k or ""):
+            return n
+    return k
+
+
+def _curto(v):
+    if isinstance(v, (dict, list)):
+        v = json.dumps(v, ensure_ascii=False)
+    v = "" if v is _FALTA or v is None else str(v)
+    if v.startswith("data:"):
+        return "(arquivo)"
+    return v[:160] + ("…" if len(v) > 160 else "")
+
+
+_ROTULOS_ITEM = ("full", "numero", "protocolo", "titulo", "nome", "ementa", "id")
+
+
+def _rotulo_item(x):
+    if isinstance(x, dict):
+        for k in _ROTULOS_ITEM:
+            if x.get(k) not in (None, ""):
+                v = str(x[k])
+                if k == "numero" and x.get("ano"):
+                    v = f"{v}/{x['ano']}"
+                return v[:40]
+    return None
+
+
+def _mudancas(a, b, caminho=(), out=None, limite=40):
+    """Lista campo a campo do que mudou de a para b. Listas de objetos com 'id' são casadas pelo id
+    (inclusão e exclusão de itens aparecem como tais). Dados pessoais ficam mascarados."""
+    out = [] if out is None else out
+    if len(out) >= limite or a == b:
+        return out
+    pessoal = any(str(k) in CAMPOS_PESSOAIS for k in caminho)
+    def add(antes, depois):
+        out.append({"campo": " › ".join(str(k) for k in caminho) or "(tudo)",
+                    "antes": "(dado pessoal)" if pessoal and antes not in (_FALTA, None) else _curto(antes),
+                    "depois": "(dado pessoal)" if pessoal and depois not in (_FALTA, None) else _curto(depois)})
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in list(a) + [k for k in b if k not in a]:
+            if len(out) >= limite:
+                break
+            _mudancas(a.get(k, _FALTA), b.get(k, _FALTA), caminho + (k,), out, limite)
+    elif isinstance(a, list) and isinstance(b, list):
+        com_id = all(isinstance(x, dict) and "id" in x for x in a + b) and (a or b)
+        if com_id:
+            ia, ib = {str(x["id"]): x for x in a}, {str(x["id"]): x for x in b}
+            for k, x in ia.items():
+                if len(out) >= limite:
+                    break
+                nome = _rotulo_item(x) or k
+                if k not in ib:
+                    _mudancas_item(caminho + (nome,), x, _FALTA, out, add_item=True)
+                else:
+                    _mudancas(x, ib[k], caminho + (nome,), out, limite)
+            for k, y in ib.items():
+                if k not in ia and len(out) < limite:
+                    _mudancas_item(caminho + (_rotulo_item(y) or k,), _FALTA, y, out, add_item=True)
+        elif len(a) == len(b) and len(a) <= 200:
+            for i, (x, y) in enumerate(zip(a, b)):
+                _mudancas(x, y, caminho + (_rotulo_item(y) or i + 1,), out, limite)
+        else:
+            add(a, b)
+    else:
+        add(a, b)
+    return out
+
+
+def _mudancas_item(caminho, antes, depois, out, add_item=True):
+    obj = depois if antes is _FALTA else antes
+    resumo = _rotulo_item(obj) or "item"
+    out.append({"campo": " › ".join(str(k) for k in caminho), "antes": "" if antes is _FALTA else f"(existia: {resumo})",
+                "depois": f"(incluído: {resumo})" if antes is _FALTA else "(excluído)"})
+
+
+def registrar_alteracao(c, camara, chave, versao, valor_antes, valor_depois, por):
+    """Chamado dentro de gravar/remover: guarda o que mudou, para sempre (tabela imutável)."""
+    try:
+        a = json.loads(valor_antes) if valor_antes else _FALTA
+        b = json.loads(valor_depois) if valor_depois else _FALTA
+        mud = _mudancas(a, b)
+        if mud:
+            c.execute("INSERT INTO alteracoes(camara, chave, versao, quando, por, mudancas) VALUES(?,?,?,?,?,?)",
+                      (camara, chave, versao, agora(), por or "", json.dumps(mud, ensure_ascii=False)))
+    except Exception:
+        pass
+
+
+def auditoria_alteracoes(camara, de="", ate="", por="", chave="", n=1000):
+    """Trilha de alterações (antes e depois de cada campo), lida da tabela imutável 'alteracoes'."""
+    filtro, args = ["camara=?"], [camara]
+    if de:
+        filtro.append("quando>=?"); args.append(de)
+    if ate:
+        filtro.append("quando<=?"); args.append(ate + "T23:59:59")
+    if por:
+        filtro.append("lower(por) LIKE ?"); args.append(f"%{por.lower()}%")
+    if chave:
+        filtro.append("chave LIKE ?"); args.append(chave.replace("*", "%"))
+    out = []
+    for r in _cam(camara).execute(f"SELECT chave, versao, quando, por, mudancas FROM alteracoes WHERE {' AND '.join(filtro)} ORDER BY id DESC LIMIT ?", (*args, int(n))):
+        out.append({"quando": r["quando"], "por": r["por"], "area": nome_chave(r["chave"]), "chave": r["chave"], "versao": r["versao"], "mudancas": json.loads(r["mudancas"])})
+    return out
+
+
+def auditoria_consulta(camara, de="", ate="", por="", acao="", ip="", n=2000):
+    filtro, args = ["camara=?"], [camara]
+    for col, v, op in (("quando", de, ">="), ("quando", (ate + "T23:59:59") if ate else "", "<="), ("ip", ip, "=")):
+        if v:
+            filtro.append(f"{col}{op}?"); args.append(v)
+    if por:
+        filtro.append("(lower(login) LIKE ? OR lower(nome) LIKE ?)"); args += [f"%{por.lower()}%"] * 2
+    if acao:
+        filtro.append("(lower(acao) LIKE ? OR lower(detalhe) LIKE ?)"); args += [f"%{acao.lower()}%"] * 2
+    return [dict(r) for r in _cam(camara).execute(f"SELECT quando, login, nome, perfil, acao, detalhe, ip FROM auditoria WHERE {' AND '.join(filtro)} ORDER BY id DESC LIMIT ?", (*args, int(n)))]
+
+
 def auditoria_conferir(camara):
     """Refaz o encadeamento: devolve (total, primeira linha quebrada ou None)."""
     anterior, total = "", 0
@@ -2351,6 +2481,7 @@ def gravar(camara, chave, valor, versao_base, autor_login):
                       (camara, chave, r["versao"], r["valor"], agora(), autor_login))
             c.execute("DELETE FROM historico WHERE camara=? AND chave=? AND id NOT IN (SELECT id FROM historico WHERE camara=? AND chave=? ORDER BY id DESC LIMIT 30)",
                       (camara, chave, camara, chave))
+        registrar_alteracao(c, camara, chave, nova, r["valor"] if r else None, valor, autor_login)
         c.execute("INSERT INTO dados(camara, chave, valor, versao, seq, quando, por) VALUES(?,?,?,?,?,?,?) "
                   "ON CONFLICT(camara, chave) DO UPDATE SET valor=excluded.valor, versao=excluded.versao, seq=excluded.seq, quando=excluded.quando, por=excluded.por",
                   (camara, chave, valor, nova, _seq(_cam(camara)), agora(), autor_login))
@@ -2363,6 +2494,7 @@ def remover(camara, chave, autor_login):
         if r:
             _cam(camara).execute("INSERT INTO historico(camara, chave, versao, valor, quando, por) VALUES(?,?,?,?,?,?)",
                           (camara, chave, r["versao"], r["valor"], agora(), autor_login))
+            registrar_alteracao(_cam(camara), camara, chave, r["versao"] + 1, r["valor"], "null", autor_login)
             # marca como vazio (as outras telas recebem a mudança pela sequência)
             _cam(camara).execute("UPDATE dados SET valor='null', versao=versao+1, seq=?, quando=?, por=? WHERE camara=? AND chave=?",
                           (_seq(_cam(camara)), agora(), autor_login, camara, chave))

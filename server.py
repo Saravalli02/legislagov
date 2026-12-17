@@ -23,6 +23,7 @@ O servidor tenta ler as legendas automáticas do vídeo; se o YouTube bloquear, 
 o arquivo de legenda (baixado no YouTube Studio) pelo painel. O resumo fica como rascunho até
 alguém da Câmara aprovar no painel.
 """
+import base64
 import json
 import shutil
 import os
@@ -511,7 +512,7 @@ class Handler(SimpleHTTPRequestHandler):
         self._bruto = None
         if metodo in ("POST", "PUT"):
             tam = int(self.headers.get("Content-Length", "0") or 0)
-            if tam > 21_000_000:
+            if tam > (41_000_000 if caminho == "/api/assinatura/autos" else 21_000_000):
                 return self._json(413, {"ok": False, "erro": "Conteúdo grande demais."})
             self._bruto = self.rfile.read(tam) if tam > 0 else b""
         if caminho.startswith("/api/google/"):
@@ -824,6 +825,18 @@ class Handler(SimpleHTTPRequestHandler):
                     if not erro:
                         lgapi.registrar(camara, u.get("usuario", ""), "Anexo assinado pelo sistema", r["hash"][:16], ip)
                     return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, **(r or {})})
+                if caminho == "/api/assinatura/autos" and metodo == "POST":   # íntegra da matéria com folhas numeradas
+                    d = self._corpo(40_000_000)
+                    arqs = []
+                    for x in (d.get("arquivos") or [])[:60]:
+                        try:
+                            arqs.append((str(x.get("nome") or "arquivo")[:120], base64.b64decode(str(x.get("b64") or ""))))
+                        except Exception:
+                            pass
+                    if not arqs:
+                        return self._json(400, {"ok": False, "erro": "Escolha ao menos um documento."})
+                    pdf, avisos = lgassina.autos(arqs, str(d.get("titulo") or "Autos")[:80])
+                    return self._json(200, {"ok": True, "pdf": base64.b64encode(pdf).decode(), "avisos": avisos, "paginas": pdf.count(b"/Type /Page") - pdf.count(b"/Type /Pages")})
                 if caminho == "/api/assinatura/registrar" and metodo == "POST":
                     d = self._corpo(5_000)
                     erro = lgassina.registrar_externa(con, camara, u, d, ip)
@@ -861,7 +874,6 @@ class Handler(SimpleHTTPRequestHandler):
                 if not lgapi.Quem(camara, u).edita_algo:
                     return self._json(403, {"ok": False, "erro": "Sem permissão para enviar arquivos."})
                 d = self._corpo(21_000_000)
-                import base64
                 try:
                     bruto = base64.b64decode(str(d.get("b64", "")), validate=False)
                 except Exception:
@@ -890,6 +902,16 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception:
                     return self._json(500, {"ok": False, "erro": "Não foi possível gravar o registro de auditoria."})
                 return self._json(200 if not recusados else 422, {"ok": not recusados, "aceitos": aceitos, "repetidos": repetidos, "recusados": recusados})
+            if caminho in ("/api/auditoria/alteracoes", "/api/auditoria/consulta") and metodo == "GET":   # trilha para o administrador da Câmara
+                if not (lgapi.Quem(camara, u).adm or lgapi.pode_ler(camara, lgapi.AUDITORIA, u) is True):
+                    return self._json(403, {"ok": False, "erro": "Só o administrador da Câmara consulta a trilha de auditoria."})
+                q = {k: (v[0] if v else "") for k, v in urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").items()}
+                if caminho.endswith("alteracoes"):
+                    itens = lgapi.auditoria_alteracoes(camara, q.get("de", ""), q.get("ate", ""), q.get("por", ""), q.get("chave", ""))
+                else:
+                    itens = lgapi.auditoria_consulta(camara, q.get("de", ""), q.get("ate", ""), q.get("por", ""), q.get("acao", ""), q.get("ip", ""))
+                lgapi.registrar(camara, u.get("usuario", ""), "Consultou a trilha de auditoria", caminho.rsplit("/", 1)[1], ip)
+                return self._json(200, {"ok": True, "itens": itens})
             if caminho == "/api/auditoria" and metodo == "GET":
                 if lgapi.pode_ler(camara, lgapi.AUDITORIA, u) is not True:
                     return self._json(403, {"ok": False, "erro": "Só a GR Software lê o registro de auditoria."})

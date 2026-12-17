@@ -514,3 +514,65 @@ def conferir(con, camara, codigo, hash_arquivo=None):
         hs = {x["hash_final"] for x in l}
         out["arquivo"] = "final" if hash_arquivo == l[-1]["hash_final"] else ("anterior" if hash_arquivo in hs else "diferente")
     return 200, out
+
+
+# ------------------------------------------------------------------ autos completos (íntegra com folhas numeradas)
+def _carimbar_folha(w, pagina, texto):
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+    larg = float(pagina.mediabox.width)
+    t = texto.encode("latin-1", "replace").replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
+    ops = b"q 1 1 1 rg " + f"{larg - 210:.1f} 8 200 14 re f".encode() + b" 0 0 0 rg BT /LGFolha 8 Tf " + f"{larg - 205:.1f} 12 Td".encode() + b" (" + t + b") Tj ET Q"
+    pre, pos = DecodedStreamObject(), DecodedStreamObject()
+    pre.set_data(b"q")
+    pos.set_data(b"Q " + ops)
+    cont = pagina.get("/Contents")
+    atuais = list(cont) if isinstance(cont, list) else ([pagina.raw_get("/Contents")] if cont is not None else [])
+    from pypdf.generic import ArrayObject
+    pagina[NameObject("/Contents")] = ArrayObject([w._add_object(pre)] + atuais + [w._add_object(pos)])
+    res = pagina.get("/Resources")
+    res = res.get_object() if res is not None else DictionaryObject()
+    fontes = res.get("/Font")
+    fontes = DictionaryObject(fontes.get_object()) if fontes is not None else DictionaryObject()
+    fontes[NameObject("/LGFolha")] = DictionaryObject({NameObject("/Type"): NameObject("/Font"), NameObject("/Subtype"): NameObject("/Type1"),
+                                                      NameObject("/BaseFont"): NameObject("/Helvetica"), NameObject("/Encoding"): NameObject("/WinAnsiEncoding")})
+    res = DictionaryObject(res)
+    res[NameObject("/Font")] = fontes
+    pagina[NameObject("/Resources")] = res
+
+
+def autos(arquivos, titulo):
+    """arquivos: [(nome, bytes)] na ordem de juntada. PDFs entram inteiros; JPG/PNG viram página (Pillow, se houver).
+    Devolve (pdf, avisos). Cada folha recebe 'Folha N de M · título'."""
+    from pypdf import PdfReader, PdfWriter
+    w = PdfWriter()
+    avisos = []
+    for nome, dados in arquivos:
+        try:
+            if dados[:4] == b"%PDF":
+                r = PdfReader(io.BytesIO(dados))
+                if r.is_encrypted:
+                    avisos.append(f"{nome}: protegido por senha, não entrou")
+                    continue
+                for p in r.pages:
+                    w.add_page(p)
+            elif dados[:3] == b"\xff\xd8\xff" or dados[:8] == b"\x89PNG\r\n\x1a\n":
+                try:
+                    from PIL import Image
+                except Exception:
+                    avisos.append(f"{nome}: imagem não entrou (servidor sem Pillow)")
+                    continue
+                im = Image.open(io.BytesIO(dados)).convert("RGB")
+                b = io.BytesIO()
+                im.save(b, "PDF", resolution=150)
+                for p in PdfReader(io.BytesIO(b.getvalue())).pages:
+                    w.add_page(p)
+            else:
+                avisos.append(f"{nome}: formato não aceito nos autos (só PDF, JPG e PNG)")
+        except Exception:
+            avisos.append(f"{nome}: arquivo danificado, não entrou")
+    total = len(w.pages)
+    for i, p in enumerate(w.pages, 1):
+        _carimbar_folha(w, p, f"Folha {i} de {total} - {titulo}"[:90])
+    out = io.BytesIO()
+    w.write(out)
+    return out.getvalue(), avisos
