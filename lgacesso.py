@@ -56,6 +56,14 @@ def _db():
             c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'casa-saravalli-layout-novo', "
                       "'Casa Saravalli — layout novo (teste)', 'GR (teste)', 'Cópia dos dados da Casa Saravalli (07/12/2026) para testar o layout novo em /novo', ?, 'restaurante')", (time.time(),))
             c.execute("INSERT INTO ct_migr VALUES('casa-layout-novo', ?)", (time.time(),))
+        try:   # menus liberados por usuário (17/12/2026); vazio = todos os do perfil
+            c.execute("ALTER TABLE ct_rest_usuarios ADD COLUMN menus TEXT")
+        except Exception:
+            pass
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='esfiharia-carol'").fetchone():   # cliente novo de 17/12/2026 (pedido do Ricardo)
+            c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'esfiharia-carol', "
+                      "'Esfiharia da Carol', 'Caroline', 'Cliente novo (17/12/2026): sistema limpo, mesma base da Casa Saravalli; esfirra meio a meio pelo sabor mais caro e adicional em meia esfirra', ?, 'restaurante')", (time.time(),))
+            c.execute("INSERT INTO ct_migr VALUES('esfiharia-carol', ?)", (time.time(),))
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='barbearia-pedro'").fetchone():   # venda de 03/12/2026: sistema personalizado
             c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'barbearia-pedro', 'Barbearia do Pedro Negueba', 'Pedro Negueba', 'Personalizado · barbearia.grsoftware.com.br · só celular, entra com PIN', ?, 'acougue')", (time.time(),))
             c.execute("INSERT INTO ct_migr VALUES('barbearia-pedro', ?)", (time.time(),))
@@ -209,7 +217,7 @@ def painel(c):
     # Restaurante (cada instalação é um cliente; o servidor do restaurante consulta /api/central/licenca)
     out["restaurante"] = [{"id": r["id"], "nome": r["nome"], "responsavel": r["responsavel"] or "", "obs": r["obs"] or "", "tipo": _tipo(r), "whatsapp": bool(r["whatsapp"]) if "whatsapp" in r.keys() else False,
                            "usuarios": [{"id": u["id"], "nome": u["nome"], "usuario": u["usuario"],
-                                         "cargo": PERFIS_REST.get(u["perfil"], "Administrador"), "perfil": u["perfil"] if u["perfil"] in PERFIS_REST else "adm",
+                                         "cargo": PERFIS_REST.get(u["perfil"], "Administrador"), "perfil": u["perfil"] if u["perfil"] in PERFIS_REST else "adm", "menus": rest_menus_de(u),
                                          "ativo": True, "ultimo": u["ultimo"],
                                          **_info(c, "restaurante", r["id"], u["id"]), **email_info(c, "restaurante", "restaurante:" + u["id"])}
                                         for u in c.execute("SELECT * FROM ct_rest_usuarios WHERE cliente=? ORDER BY nome", (r["id"],))],
@@ -350,7 +358,7 @@ def rest_entrar(c, login, senha, tipo=None, dev=None, ip='', ua='', codigo=None,
     c.execute("INSERT INTO ct_rest_sess VALUES(?,?,?,?,?)", (_resumo(t), u["id"], u["cliente"], agora + REST_DIAS * 86400, agora))
     c.execute("UPDATE ct_rest_usuarios SET falhas=0, bloqueio=0, ultimo=? WHERE id=?", (agora, u["id"]))
     c.execute("DELETE FROM ct_rest_sess WHERE expira < ?", (agora,))
-    return 200, {"ok": True, "token": t, "nome": u["nome"], "cliente": u["cliente"], "tipo": tipo_cliente(c, u["cliente"]), "perfil": u["perfil"]}
+    return 200, {"ok": True, "token": t, "nome": u["nome"], "cliente": u["cliente"], "tipo": tipo_cliente(c, u["cliente"]), "perfil": u["perfil"], "menus": rest_menus_de(u)}
 
 
 PIN_PADRAO = "1530"
@@ -409,7 +417,7 @@ def rest_sessao(c, token):
     if not u:
         return 200, {"ok": False}
     return 200, {"ok": True, "ativo": not bloqueado("restaurante", r["cliente"], u["id"]), "nome": u["nome"], "cliente": r["cliente"],
-                 "tipo": tipo_cliente(c, r["cliente"]), "perfil": u["perfil"]}
+                 "tipo": tipo_cliente(c, r["cliente"]), "perfil": u["perfil"], "menus": rest_menus_de(u)}
 
 
 def rest_sair(c, token):
@@ -440,6 +448,37 @@ def rest_criar(c, d):
 
 
 PERFIS_REST = {"adm": "Administrador", "caixa": "Caixa", "garcom": "Garçom"}
+# telas do caixa que a GR libera por usuário (Central › Clientes e usuários › Menus). Lista vazia/None = todas.
+MENUS_REST = {"inicio": "Início", "mesas": "Caixa e mesas", "movimento": "Movimento (abrir e fechar o caixa)", "historico": "Histórico de vendas",
+              "cozinha": "Cozinha", "pedidos": "Pedidos", "clientes": "Clientes", "agenda": "Agenda", "whats": "WhatsApp",
+              "produtos": "Produtos", "estoque": "Estoque", "cardapio": "Cardápio digital", "listas": "Listas",
+              "relatorios": "Relatórios e financeiro", "sorteio": "Sorteio", "config": "Ajustes"}
+
+
+def rest_menus_de(u):
+    try:
+        v = json.loads(u["menus"]) if "menus" in u.keys() and u["menus"] else None
+        return [m for m in v if m in MENUS_REST] if isinstance(v, list) else None
+    except Exception:
+        return None
+
+
+def rest_menus(c, uid, menus):
+    u = c.execute("SELECT * FROM ct_rest_usuarios WHERE id=?", (str(uid),)).fetchone()
+    if not u:
+        return 404, {"ok": False, "erro": "Usuário não encontrado."}
+    if menus is None or (isinstance(menus, list) and set(menus) >= set(MENUS_REST)):
+        val = None
+    elif isinstance(menus, list):
+        ms = [m for m in MENUS_REST if m in menus]
+        if not ms:
+            return 400, {"ok": False, "erro": "Marque pelo menos uma tela."}
+        val = json.dumps(ms)
+    else:
+        return 400, {"ok": False, "erro": "Lista de telas inválida."}
+    c.execute("UPDATE ct_rest_usuarios SET menus=? WHERE id=?", (val, u["id"]))
+    c.execute("DELETE FROM ct_rest_sess WHERE uid=?", (u["id"],))   # entra de novo já com as telas novas
+    return 200, {"ok": True, "nome": u["nome"], "menus": json.loads(val) if val else None}
 
 
 def rest_perfil(c, uid, perfil):

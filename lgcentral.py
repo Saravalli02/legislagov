@@ -988,6 +988,15 @@ def rota(h, metodo):
                     _log(c, s["usuario"], {"admin/camara/usuario": "Câmara: usuário criado", "admin/camara/editar": "Câmara: cargo alterado",
                                            "admin/camara/senha": "Câmara: senha nova"}[acao], str(corpo.get("usuario") or corpo.get("id")), ip)
                 return _resp(h, cod, r)
+            if acao == "admin/rest/menus" and metodo == "POST":   # telas liberadas por usuário do caixa (17/12/2026)
+                import lgacesso
+                cod, r = lgacesso.rest_menus(lgacesso._db(), corpo.get("id"), corpo.get("menus"))
+                if cod == 200:
+                    _log(c, s["usuario"], "Comércio: telas do usuário", f"{r['nome']}: {', '.join(r['menus']) if r['menus'] else 'todas'}", ip)
+                return _resp(h, cod, r)
+            if acao == "admin/rest/menus/lista":
+                import lgacesso
+                return _resp(h, 200, {"ok": True, "menus": lgacesso.MENUS_REST})
             if acao in ("admin/rest/cadastros", "admin/rest/cadastro/vincular", "admin/rest/cadastro/recusar"):
                 import lgacesso
                 ac = lgacesso._db()
