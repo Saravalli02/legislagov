@@ -817,6 +817,13 @@ class Handler(SimpleHTTPRequestHandler):
                     if not erro:
                         lgapi.registrar(camara, u.get("usuario", ""), "Documento assinado pelo sistema", f"{r['codigo']} · {r['modo']}", ip)
                     return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, **(r or {})})
+                if caminho == "/api/assinatura/arquivo" and metodo == "POST":
+                    d = self._corpo(18_000_000)
+                    erro, r = lgassina.assinar_arquivo(con, camara, u, nome_cam, lgapi._segredo_protocolo(), d, ip)
+                    d.clear()
+                    if not erro:
+                        lgapi.registrar(camara, u.get("usuario", ""), "Anexo assinado pelo sistema", r["hash"][:16], ip)
+                    return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, **(r or {})})
                 if caminho == "/api/assinatura/registrar" and metodo == "POST":
                     d = self._corpo(5_000)
                     erro = lgassina.registrar_externa(con, camara, u, d, ip)

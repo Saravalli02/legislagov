@@ -195,6 +195,39 @@
     return () => localStorage.removeItem(k);
   };
 
+  /* ================= assinar um anexo de qualquer tipo (assinatura destacada .p7s) ================= */
+  window.lgpxAssinarAnexo = function (id, k) {
+    const r = regs().find(x => x.id === id); const a = r && (r.anexos || []).filter(x => x && x.url)[k]; if (!a) return;
+    UI().abrirModal(`<form class="lgt-form" id="lgpx-aa" novalidate><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Assinar anexo</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
+      <div class="lgt-campos"><p class="lgt-p cheio"><b>${esc(a.nome)}</b><br>O arquivo não muda: a assinatura sai num arquivo à parte (<b>.p7s</b>), anexado ao protocolo. Vale para PDF, imagem, áudio, vídeo ou planilha.</p>
+        <label class="cheio"><span>Assinar com</span><select name="modo"><option value="avancada">Certificado da Câmara (PIN)</option><option value="qualificada">Certificado ICP-Brasil A1 (.pfx)</option></select></label>
+        <label class="lgpx-aa-pin"><span>PIN de assinatura</span><input type="password" name="pin" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+        <label class="lgpx-aa-pfx" hidden><span>Arquivo .pfx</span><input type="file" name="pfx" accept=".pfx,.p12"></label>
+        <label class="lgpx-aa-pfx" hidden><span>Senha do certificado</span><input type="password" name="senha" autocomplete="off"></label></div>
+      <p class="lgt-erro" role="alert"></p><div class="lgt-modal-rod"><button type="button" class="lgt-btn" onclick="lgtFechar()">Cancelar</button><button type="submit" class="lgt-btn primario">Assinar</button></div></form>`);
+    const f = $('#lgpx-aa'), er = f.querySelector('.lgt-erro');
+    f.modo.onchange = () => { const q = f.modo.value === 'qualificada'; f.querySelector('.lgpx-aa-pin').hidden = q; f.querySelectorAll('.lgpx-aa-pfx').forEach(x => x.hidden = !q); };
+    const b64 = async blob => String(await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); })).split(',')[1];
+    f.onsubmit = async e => {
+      e.preventDefault(); er.textContent = ''; const bt = f.querySelector('[type=submit]');
+      const corpo = { modo: f.modo.value };
+      if (corpo.modo === 'avancada') { if (!/^\d{6,8}$/.test(f.pin.value)) { er.textContent = 'Digite o seu PIN (6 a 8 números).'; return; } corpo.pin = f.pin.value; }
+      else { const fx = f.pfx.files[0]; if (!fx) { er.textContent = 'Escolha o arquivo do certificado.'; return; } corpo.pfx = await b64(fx); corpo.senhaPfx = f.senha.value; }
+      bt.disabled = true; bt.textContent = 'Assinando…';
+      try {
+        corpo.arquivo = await b64(await (await fetch(a.url, { credentials: 'same-origin' })).blob());
+        const resp = await fetch('/api/assinatura/arquivo', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-LG': '1' }, body: JSON.stringify(corpo) });
+        const d = await resp.json().catch(() => ({}));
+        if (!resp.ok || !d.ok) { er.textContent = d.erro || 'Não foi possível assinar.'; bt.disabled = false; bt.textContent = 'Assinar'; return; }
+        const nome = a.nome + '.p7s', url = 'data:application/pkcs7-signature;base64,' + d.p7s;
+        const l = regs(); const x = l.find(y => y.id === id); x.anexos = (x.anexos || []).concat([{ nome, tipo: 'application/pkcs7-signature', tamanho: Math.round(d.p7s.length * .75), url }]);
+        x.andamento = (x.andamento || []).concat([{ em: new Date().toISOString(), por: (eu() && (eu().nome || eu().usuario)) || '', acao: `Anexo ${a.nome} assinado (${d.certificado}) — ${d.metodo}`, nota: 'SHA-256 ' + d.hash }]);
+        localStorage.setItem('lgv9_numeracao_v1', JSON.stringify(l));
+        UI().fecharModal(); aviso('Anexo assinado. A assinatura (.p7s) foi anexada ao protocolo.'); window.lgprVer && lgprVer(id);
+      } catch (x) { er.textContent = 'Sem conexão com o servidor.'; bt.disabled = false; bt.textContent = 'Assinar'; }
+    };
+  };
+
   /* ================= bloqueio por inatividade ================= */
   const BLQ = 'lgv31_bloqueio_min';
   window.lgpxBloqueioMin = () => { const v = +localStorage.getItem(BLQ); return isNaN(v) || !localStorage.getItem(BLQ) ? 15 : v; };

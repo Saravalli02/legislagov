@@ -153,6 +153,8 @@
   /* ---------------- janela de assinatura ----------------
      op = { titulo, arquivo, docId, gerar():Uint8Array, base?: Uint8Array (PDF já assinado por outros), signatario:{nome,completo}, qualificada?:bool, simular?:bool }
      aoAssinar(assinatura) */
+  let pinLote = '';   // PIN guardado só na memória enquanto dura uma assinatura em lote
+  window.lgsEsquecerPin = () => { pinLote = ''; };
   async function assinar(op, aoAssinar) {
     const chave = op.chave || op.docId; const pend = chave && manuais().find(x => (x.chave || x.docId) === chave && x.status === 'pendente');
     if (pend) return verPendente(pend);
@@ -178,6 +180,7 @@
           <div class="lgs-sis-campos">
             <label class="lgs-pin"><span>Seu PIN de assinatura</span><input type="password" id="lgs-pin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="6 a 8 números"></label>
             <div class="lgs-pfx" hidden><label><span>Arquivo do certificado (.pfx ou .p12)</span><input type="file" id="lgs-pfx" accept=".pfx,.p12,application/x-pkcs12"></label><label><span>Senha do certificado</span><input type="password" id="lgs-pfx-senha" autocomplete="off"></label><small>O arquivo e a senha são usados só para esta assinatura e não ficam guardados.</small></div>
+            ${window.lgfxLoteAtivo && lgfxLoteAtivo() ? `<label class="lgs-lote"><input type="checkbox" id="lgs-lote-pin" ${pinLote ? 'checked' : ''}> Usar este PIN nos próximos documentos do lote (fica só na memória e é esquecido ao terminar o lote)</label>` : ''}
             <p class="lgs-sem-pin" id="lgs-sem-pin" hidden>Você ainda não tem PIN de assinatura. <a href="#" onclick="lgtFechar();window.lgctAbrir&&lgctAbrir('conta');setTimeout(()=>window.lgsPinModal&&lgsPinModal(),200);return false">Criar o PIN em Minha conta</a></p>
             <button type="button" class="lgt-btn primario" id="lgs-sis-ok">${ic('assinar')} Assinar agora</button>
           </div>
@@ -210,7 +213,8 @@
     /* assinatura pelo próprio sistema (lgassina.py no servidor) */
     const modoSel = () => (document.querySelector('input[name=lgs-modo]:checked') || {}).value;
     const ajustarModo = () => { const m = modoSel(); $('.lgs-pin').hidden = m === 'qualificada'; $('.lgs-pfx').hidden = m !== 'qualificada'; };
-    document.querySelectorAll('input[name=lgs-modo]').forEach(x => x.onchange = ajustarModo); if (op.qualificada) { const q = document.querySelector('input[name=lgs-modo][value=qualificada]'); if (q) q.checked = true; } ajustarModo();
+    document.querySelectorAll('input[name=lgs-modo]').forEach(x => x.onchange = ajustarModo);
+    if (pinLote && window.lgfxLoteAtivo && lgfxLoteAtivo()) { $('#lgs-pin').value = pinLote; setTimeout(() => $('#lgs-sis-ok') && $('#lgs-sis-ok').focus(), 60); } if (op.qualificada) { const q = document.querySelector('input[name=lgs-modo][value=qualificada]'); if (q) q.checked = true; } ajustarModo();
     if (!(window.LG_SYNC && LG_SYNC.ativo)) { $('#lgs-sis').hidden = true; }
     else fetch('/api/assinatura/pin', { credentials: 'same-origin', headers: { 'X-LG': '1' } }).then(r => r.json()).then(d => { if (!d.pronto) { $('#lgs-sis').hidden = true; $('.lgs-fora').open = true; return; } if (!d.temPin) $('#lgs-sem-pin').hidden = false; }).catch(() => { });
     const paraB64 = async bytes => { const blob = new Blob([bytes]); const u = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); }); return String(u).split(',')[1]; };
@@ -219,12 +223,14 @@
       const corpo = { modo: m, codigo: codDoc, docId: op.docId, titulo: op.titulo, nome: nomePessoa };
       if (m === 'qualificada') { const f = $('#lgs-pfx').files[0]; if (!f) { er.textContent = 'Escolha o arquivo do certificado A1 (.pfx).'; return; } if (f.size > 100000) { er.textContent = 'Arquivo de certificado grande demais.'; return; } corpo.pfx = await paraB64(new Uint8Array(await f.arrayBuffer())); corpo.senhaPfx = $('#lgs-pfx-senha').value; }
       else { const p = $('#lgs-pin').value.trim(); if (!/^\d{6,8}$/.test(p)) { er.textContent = 'Digite o seu PIN de assinatura (6 a 8 números).'; $('#lgs-pin').focus(); return; } corpo.pin = p; }
+      const lembrar = m !== 'qualificada' && $('#lgs-lote-pin') && $('#lgs-lote-pin').checked ? corpo.pin : '';
       bt.disabled = true; bt.textContent = 'Assinando…';
       try {
         corpo.pdf = await paraB64(pdf);
         const r = await fetch('/api/assinatura/assinar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-LG': '1' }, body: JSON.stringify(corpo) });
         const d = await r.json().catch(() => ({})); corpo.pdf = corpo.pfx = corpo.senhaPfx = corpo.pin = null;
         if (!r.ok || !d.ok) { er.textContent = d.erro || 'Não foi possível assinar agora.'; bt.disabled = false; bt.innerHTML = ic('assinar') + ' Assinar agora'; return; }
+        pinLote = lembrar;
         const bin = atob(d.pdf), assinado = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) assinado[i] = bin.charCodeAt(i);
         guardarEnc(); const guardado = guardarPDF(op.docId, assinado);
         const ass = { vereadorId: op.signatario.id, nome: nomePessoa, data: d.quando || new Date().toISOString(), hash: d.hash, metodo: d.metodo, certificado: d.certificado, emissor: d.emissor || '', qualificada: !!d.qualificada, sistema: true, modo: d.modo, codigo: d.codigo,

@@ -453,6 +453,39 @@ def assinar(con, camara, u, nome_camara, segredo, d, ip):
                 "qualificada": modo == "qualificada", "codigo": codigo, "quando": agora()}
 
 
+def assinar_arquivo(con, camara, u, nome_camara, segredo, d, ip):
+    """Qualquer tipo de arquivo (anexo, áudio, vídeo, imagem): assinatura destacada CAdES (.p7s) ao lado do arquivo."""
+    if not PRONTO:
+        return "A assinatura pelo sistema precisa das bibliotecas cryptography e pypdf no servidor.", None
+    try:
+        dados = base64.b64decode(str(d.get("arquivo") or ""), validate=True)
+    except Exception:
+        return "Arquivo inválido.", None
+    if not dados or len(dados) > 12 * 1024 * 1024:
+        return "O arquivo deve ter até 12 MB.", None
+    modo = d.get("modo")
+    if modo not in ("avancada", "qualificada"):
+        return "Para anexos use o certificado da Câmara ou o ICP-Brasil A1.", None
+    try:
+        if modo == "avancada":
+            ac_cert = ac_da_camara(con, camara, nome_camara, segredo)[0]
+            chave, cert = _abrir_chave_pessoal(con, camara, u, d.get("pin"))
+            cadeia = [ac_cert]
+        else:
+            chave, cert, extras = pkcs12.load_key_and_certificates(base64.b64decode(str(d.get("pfx") or "")), str(d.get("senhaPfx") or "").encode())
+            cadeia = list(extras or [])
+    except PermissionError as e:
+        return str(e), None
+    except Exception:
+        return "Não foi possível abrir o certificado: confira o arquivo .pfx e a senha.", None
+    finally:
+        d["pfx"] = d["senhaPfx"] = d["pin"] = None
+    p7s = cms_assinado(dados, chave, cert, cadeia)
+    cn = cert.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
+    return "", {"p7s": base64.b64encode(p7s).decode(), "hash": hashlib.sha256(dados).hexdigest(), "certificado": cn[0].value if cn else cert.subject.rfc4514_string(),
+                "metodo": MODOS[modo], "quando": agora()}
+
+
 def registrar_externa(con, camara, u, d, ip):
     """Assinatura feita fora (gov.br, ICP em outro programa): o sistema só registra para a página de conferência."""
     codigo = str(d.get("codigo") or "").upper()

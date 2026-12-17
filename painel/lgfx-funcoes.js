@@ -180,11 +180,12 @@
     setTimeout(() => window.lgvrAutografo && lgvrAutografo(pend[0]), 250);
   }
   function barraLote() {
-    let el = $('#lgfx-lote'); if (!lote) { el && el.remove(); return; }
+    let el = $('#lgfx-lote'); if (!lote) { el && el.remove(); window.lgsEsquecerPin && lgsEsquecerPin(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'lgfx-lote'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.innerHTML = `<b>${ic('assinar')} Assinatura em lote</b><span>${lote.feitos} de ${lote.ids.length} assinados</span><button type="button" class="lgt-mini primario" onclick="lgfxLoteSeguir()">Assinar o próximo</button><button type="button" class="lgt-mini" onclick="lgfxLoteParar()">Parar</button>`;
   }
   window.lgfxLoteSeguir = () => proximoLote();
+  window.lgfxLoteAtivo = () => !!lote;
   window.lgfxLoteParar = () => { lote = null; barraLote(); };
 
   /* =====================================================================
