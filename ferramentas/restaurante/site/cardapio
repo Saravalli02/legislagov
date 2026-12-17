@@ -261,7 +261,7 @@ function CLI_K(){const c=new URLSearchParams(location.search).get('c');return c&
 const salvarHist=()=>{try{localStorage.setItem('lg-cdp-hist'+CLI_K(),JSON.stringify(HIST.slice(0,10)))}catch(e){}};
 const salvar=()=>{try{localStorage.setItem('lg-cdp-carro',JSON.stringify(carro));localStorage.setItem('lg-cdp-dados',JSON.stringify({nome:PED.nome,fone:PED.fone,endereco:PED.endereco}))}catch(e){}};
 const ORDEM=['Pratos','Porções','Oriental','Lanches','Doces','Sobremesas','Bebidas','Outros'],ICONE={Bebidas:'🥤',Pratos:'🍛','Porções':'🍟',Oriental:'🍣',Lanches:'🍔',Doces:'🍫',Sobremesas:'🍨',Outros:'🍽️'};
-const ordemCat=c=>{const i=ORDEM.indexOf(c);return i<0?99:i};
+const ordemCat=c=>{const oc=(D&&D.ordemCats)||[];if(oc.length){const k=oc.indexOf(c);if(k>=0)return k-1000}const i=ORDEM.indexOf(c);return i<0?99:i};
 function irCat(c){if(c&&!cat)try{history.pushState({cat:c},'')}catch(e){}else if(c)try{history.replaceState({cat:c},'')}catch(e){}
   cat=c;busca='';tela();window.scrollTo(0,0)}
 function irMenus(){if(cat&&history.state&&history.state.cat){history.back();return}cat='';tela();window.scrollTo(0,0)}
