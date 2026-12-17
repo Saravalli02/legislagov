@@ -1107,6 +1107,20 @@ pre.cnab{font:11px/1.35 ui-monospace,Consolas,monospace;background:var(--sf2);bo
 .imppas span{padding:.15rem .6rem;border-radius:999px;border:1px solid var(--ln)}
 .imppas span.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
 .impul{margin:0;padding:.7rem .9rem .8rem 2rem;display:grid;gap:.45rem;font-size:var(--fs-2);color:var(--ink);line-height:1.45}
+
+/* ---------- fase 20: usuário já cadastrado ---------- */
+#jcad{position:fixed;inset:0;z-index:2147483000;background:rgba(10,21,36,.6);display:none;align-items:center;justify-content:center;padding:1rem}
+#jcad.on{display:flex}
+#jcad .jcb{width:min(34rem,100%);max-height:calc(100vh - 2rem);overflow:auto;background:var(--sf);color:var(--ink);border-radius:var(--r-lg);box-shadow:var(--sh-3);border-top:5px solid var(--warn)}
+#jcad h2{display:flex;align-items:center;gap:.55rem;margin:0;padding:1rem 1.1rem .3rem;font-size:var(--fs-4);font-family:var(--fd)}
+#jcad h2 svg{width:1.4rem;height:1.4rem;color:var(--warn)}
+#jcad p{margin:0;padding:0 1.1rem .7rem;color:var(--ink2);font-size:var(--fs-2);line-height:1.45}
+#jcad .jcp{display:flex;gap:.75rem;align-items:center;margin:0 1.1rem .6rem;padding:.7rem .8rem;border:1px solid var(--ln);border-radius:var(--r-md);background:var(--sf2)}
+#jcad .jcp>div:nth-child(2){flex:1;min-width:0;display:grid;gap:.12rem}
+#jcad .jcp b{font-size:var(--fs-3)}
+#jcad .jcp small{color:var(--ink2);font-size:var(--fs-1);overflow-wrap:anywhere}
+#jcad .jcf{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;padding:.8rem 1.1rem 1rem;border-top:1px solid var(--ln)}
+#jcad .jcf .btn{min-width:7rem}
 </style>
 </head>
 <body>
@@ -2082,7 +2096,7 @@ $('#k4').innerHTML=ROLS.map(r=>`<button type="button" data-rol="${r[0]}">${r[1]}
 $('#pf').innerHTML=Object.entries(PF).map(([k,v])=>`<option value="${k}">${v[1]} · ${v[0]}</option>`).join('');
 $('#lms').innerHTML='<button data-lm="*">'+ic('grade')+'Entrada geral</button>'+G.map(g=>`<button data-lm="${g[0]}">${ic(g[3])}${g[1]}</button>`).join('');
 $('#pf').value=pf;$('#pf').onchange=e=>{pf=e.target.value;tab=0;desenha();if($('#esc').classList.contains('on'))escolha()};
-document.addEventListener('input',e=>{if(e.target.id=='nb')buscaP(e.target.value);if(e.target.dataset.f=='Nome completo'&&$('#dup')){const v=sem(e.target.value),h=v.length>3&&PAC.find(p=>sem(p.n).split(' ')[0]==v.split(' ')[0]);$('#dup').hidden=!h;if(h)$('#dup').innerHTML='Já existe um cadastro parecido: <b>'+h.n+'</b>, nascimento '+h.d+', prontuário '+h.p+'. Confira antes de criar outro.'}});
+document.addEventListener('input',e=>{if(e.target.id=='nb')buscaP(e.target.value);if(false&&e.target.dataset.f=='Nome completo'&&$('#dup')){const v=sem(e.target.value),h=v.length>3&&PAC.find(p=>sem(p.n).split(' ')[0]==v.split(' ')[0]);$('#dup').hidden=!h;if(h)$('#dup').innerHTML='Já existe um cadastro parecido: <b>'+h.n+'</b>, nascimento '+h.d+', prontuário '+h.p+'. Confira antes de criar outro.'}});
 $('#bq').oninput=e=>{const q=e.target.value.trim().toLowerCase(),a=$('#ach'),n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();if(!q){a.style.display='none';return}
  const r=vis().filter(m=>n(m.n+' '+m.t.join(' ')).includes(n(q))).slice(0,6);a.innerHTML=r.length?r.map(m=>`<button data-go="${m.id}">${ic(m.i)}<span>${m.n}<small style="display:block;color:var(--ink2);font-size:var(--fs-1)">${m.t.join(' · ')}</small></span></button>`).join(''):'<div style="padding:.5rem .6rem;font-size:var(--fs-1);color:var(--ink2)">Nada encontrado neste módulo para o seu cadastro.</div>';a.style.display='block'};
 document.addEventListener('click',e=>{if(!e.target.closest('#sw')&&$('#swm'))$('#swm').classList.remove('on');if(!e.target.closest('.busca')||e.target.closest('#ach button')){$('#ach').style.display='none';if(e.target.closest('#ach button'))$('#bq').value=''}});
@@ -3554,6 +3568,50 @@ V.importacao=impTela;V['importacao:1']=()=>`<div class="impcol" style="flex:1">$
 try{TOUR.importacao=[TG('#imporig','De onde vem a lista','Escolha a origem e escreva o documento que autoriza o uso dos dados. Isso fica gravado no lote.'),TG('#impfile','A planilha','Excel ou CSV, com os títulos na primeira linha. O sistema reconhece as colunas sozinho e você confere antes de gravar.'),TG('#view [data-impteste]','Teste sem risco','Gera 200 pessoas fictícias, com alguns erros de propósito, para ver como a conferência funciona.')]}catch(x){}
 {const _c=estColeta;estColeta=function(){const o=_c();o.LOTES=LOTES;o.cnt=Object.assign(o.cnt||{},{NLOTE,NP});return o}
  const _a=estAplica;estAplica=function(e){const r=_a(e);if(r){if(Array.isArray(e.LOTES))LOTES.splice(0,LOTES.length,...e.LOTES);const c=e.cnt||{};if(c.NLOTE)NLOTE=c.NLOTE;if(c.NP&&c.NP>NP)NP=c.NP}return r}}
+
+/* ---------- fase 20: usuário já cadastrado + transporte ligado ao cadastro ---------- */
+const so11=v=>String(v||'').replace(/\D/g,''),vz2=v=>vaz(v)?'não informado':v;
+let JC=null;const JCIGN=new Set();
+function jcAcha(o){const c=so11(o.cpf);if(c.length==11){const p=PAC.find(p=>so11(p.cpf)==c);if(p)return {por:'cpf',L:[p]}}
+ const n=sem(o.nome||'').replace(/\s+/g,' ').trim();if(n.split(' ').length>=2&&!JCIGN.has(n)){let L=PAC.filter(p=>sem(p.n).replace(/\s+/g,' ').trim()==n);if(o.nasc&&L.some(p=>p.d==o.nasc))L=L.filter(p=>p.d==o.nasc);if(L.length)return {por:'nome',L,n}}return null}
+function jcMostra(r,ctx){JC={r,ctx};let el=$('#jcad');if(!el){el=document.createElement('div');el.id='jcad';document.body.appendChild(el)}
+ const ult=p=>{const a=ATS.filter(a=>a.pc&&a.pc.p==p.p);return a.length?'Já passou na Santa Casa hoje, às '+hm(a[a.length-1].cheg):p.lote?'Veio da lista importada':p.orig?'Cadastrado pelo '+p.orig.toLowerCase():''};
+ el.innerHTML=`<div class="jcb" role="alertdialog" aria-modal="true" aria-labelledby="jct" aria-describedby="jcd"><h2 id="jct">${ic('pro')}Usuário já cadastrado</h2><p id="jcd">${r.por=='cpf'?'Este CPF já está no cadastro. Toque em OK para usar os dados que já estão salvos.':r.L.length>1?'Já existem '+r.L.length+' pacientes com este nome. Veja se é um deles.':'Já existe um paciente com este nome. Confira o nascimento e o CPF: se for a mesma pessoa, toque em OK.'}</p>${r.L.map(p=>`<div class="jcp"><div class="av">${iniN(p.n)}</div><div><b>${p.n}</b><small>Prontuário ${p.p} · nascimento ${p.d||'não informado'}${p.d&&dataOk(p.d)?' · '+idade(p.d)+' anos':''}</small><small>CPF ${vz2(p.cpf)} · Cartão SUS ${vz2(p.cns)}</small><small>${vz2(p.tel)} · ${vz2(p.end)}</small>${ult(p)?`<small>${ult(p)}</small>`:''}</div>${r.L.length>1?`<button class="btn" data-jcok="${p.p}">É esta</button>`:''}</div>`).join('')}<div class="jcf"><button class="btn s" data-jcno="1">${r.por=='cpf'?'Voltar e corrigir o CPF':'É outra pessoa'}</button>${r.L.length==1?`<button class="btn" data-jcok="${r.L[0].p}">OK</button>`:''}</div></div>`;
+ el.classList.add('on');setTimeout(()=>{const b=el.querySelector('[data-jcok]')||el.querySelector('[data-jcno]');if(b)b.focus()},30)}
+const jcFecha=()=>{const el=$('#jcad');if(el)el.classList.remove('on')};
+const emCad=()=>$('#fx.on')&&/^Cadastro (de paciente|de criança)/.test($('#fxt').textContent),emViag=()=>$('#fx.on')&&$('#fxt').textContent=='Agendar viagem';
+function vgPreenche(p){const set=(k,v)=>{const f=$(`#fxc [data-f="${k}"]`);if(f){f.value=v&&!vaz(v)?v:'';f.dispatchEvent(new Event('input',{bubbles:true}))}};
+ const i=$('#fxc [data-f="Paciente"]');if(i){i.value=p.n;const l=i.closest('label').querySelector('.pbl');if(l)l.remove()}set('CPF do paciente',p.cpf);set('Telefone do paciente',p.tel);set('Endereço do paciente',p.end);set('Cartão SUS (CNS)',p.cns);set('Nascimento',p.d)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-jcok],[data-jcno]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();const {r,ctx}=JC||{};jcFecha();if(!r)return;
+ if(t.dataset.jcno){if(r.por=='nome')JCIGN.add(r.n);const f=$(`#fxc [data-f="${ctx.tipo=='viag'?'CPF do paciente':'CPF'}"]`);if(r.por=='cpf'&&f){f.focus();f.select()}return}
+ const p=PAC.find(x=>x.p==t.dataset.jcok);if(!p)return;
+ if(ctx.tipo=='viag'){vgPreenche(p);return aviso('Dados de '+p.n+' preenchidos do cadastro.')}
+ const seguir=(($('#fxf [data-salvp]')||{}).dataset||{}).salvp=='1';fecha();if(seguir){if(typeof NV=='object'&&NV)NV.p=p;passo2(p.p)}else fichaPac(p.p);aviso('Dados de '+p.n+' carregados do cadastro.')},true);
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#jcad.on')){e.preventDefault();e.stopImmediatePropagation();jcFecha()}},true);
+/* cadastro da recepção: avisa ao terminar de digitar o CPF ou o nome */
+document.addEventListener('input',e=>{const f=e.target;if(!f.dataset||$('#jcad.on'))return;
+ if(f.dataset.f=='CPF'&&emCad()&&so11(f.value).length==11){const r=jcAcha({cpf:f.value});if(r)jcMostra(r,{tipo:'cad'})}
+ if(f.dataset.f=='CPF do paciente'&&emViag()&&so11(f.value).length==11){const r=jcAcha({cpf:f.value}),n=($('#fxc [data-f="Paciente"]')||{}).value||'';if(r&&sem(r.L[0].n)!=sem(n))jcMostra(r,{tipo:'viag'})}});
+document.addEventListener('focusout',e=>{const f=e.target;if(!f.dataset||$('#jcad.on'))return;
+ if(f.dataset.f=='Nome completo'&&emCad()){const r=jcAcha({nome:f.value});if(r&&r.por=='nome')jcMostra(r,{tipo:'cad'})}});
+/* antes de salvar um cadastro novo: confere de novo e valida o CPF */
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-salvp]');if(!t||String(t.dataset.salvp).startsWith('e:'))return;const v=vobj();
+ if(v['CPF']&&!cpfOk(so11(v['CPF']))){e.preventDefault();e.stopImmediatePropagation();return aviso('CPF inválido. Confira os números ou deixe em branco.',1)}
+ const r=jcAcha({cpf:v['CPF'],nome:v['Nome completo'],nasc:v['Nascimento']});if(r){e.preventDefault();e.stopImmediatePropagation();jcMostra(r,{tipo:'cad'})}},true);
+/* agendamento de transporte: mesmo cadastro da recepção, nos dois sentidos */
+viagFicha=function(){ficha('Agendar viagem',sec('Paciente',campos(['^Paciente*','CPF do paciente','Nascimento@','Cartão SUS (CNS)','Telefone do paciente','^Endereço do paciente','Precisa de cadeira de rodas ou maca?','^Acompanhante (nome)'])+nt('Digite o nome ou o CPF: quem já passou pela recepção ou já viajou vem com os dados do cadastro. Paciente novo fica cadastrado para a recepção também.'),'rec')
+ +sec('Viagem',campos(['Data*@','Saída*','^Destino (cidade e serviço)*','Motivo|Consulta especializada;Hemodiálise;Exame;Tratamento contínuo;Alta para casa;Transferência','Veículo|'+VEIC.map(v=>v[0]+' · '+v[1]).join(';'),'Motorista|'+MOTS.map(m=>m[0]).join(';'),'^Observação~']),'amb'),`<button class="btn s" data-fp="1">Cancelar</button><button class="btn" data-vgok="1">Agendar viagem</button>`,'xl');pbAtiva('Paciente')};
+CF.transporte=['Agendar viagem',viagFicha];
+window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-vgok]');if(!t)return;const v=vobj(),nome=(v['Paciente']||'').replace(/\s+/g,' ').trim(),cpf=v['CPF do paciente']||'';
+ if(cpf&&!cpfOk(so11(cpf))){e.preventDefault();e.stopImmediatePropagation();return aviso('CPF do paciente inválido. Confira os números ou deixe em branco.',1)}
+ if(v['Nascimento']&&!dataOk(v['Nascimento'])){e.preventDefault();e.stopImmediatePropagation();return aviso('Confira a data de nascimento.',1)}
+ const r=jcAcha({cpf});if(r&&sem(r.L[0].n)!=sem(nome)){e.preventDefault();e.stopImmediatePropagation();return jcMostra(r,{tipo:'viag'})}
+ const p=r?r.L[0]:PAC.find(x=>sem(x.n).replace(/\s+/g,' ')==sem(nome)&&(!v['Nascimento']||!x.d||x.d==v['Nascimento'])),n0=VIAG.length;
+ setTimeout(()=>{if(VIAG.length<=n0||!nome)return;let q=p;
+  if(!q){q={n:nome,ns:'',d:v['Nascimento']||'',sx:'',mae:'',cpf:cpf||'não informado',cns:v['Cartão SUS (CNS)']||'não informado',tel:v['Telefone do paciente']||'—',end:v['Endereço do paciente']||'—',c:'SUS',op:'',alg:'',rg:'',resp:'',p:String(NP++).padStart(6,'0'),orig:'Agendamento de transporte',novo:1};PAC.unshift(q);
+   logAc('Atendimento','Cadastrou '+q.n+' (prontuário '+q.p+') pelo agendamento de transporte');aviso('Viagem agendada e '+q.n+' cadastrado(a), prontuário '+q.p+'. Já aparece na busca da recepção.')}
+  else{const up={};if(vaz(q.tel)&&v['Telefone do paciente'])up.tel=v['Telefone do paciente'];if(vaz(q.end)&&v['Endereço do paciente'])up.end=v['Endereço do paciente'];if(vaz(q.cns)&&v['Cartão SUS (CNS)'])up.cns=v['Cartão SUS (CNS)'];if(vaz(q.cpf)&&cpf)up.cpf=cpf;if(!q.d&&v['Nascimento'])up.d=v['Nascimento'];Object.assign(q,up)}
+  VIAG[0][10]=q.p;rerender()},60)},true);
 </script>
 </body>
 </html>
