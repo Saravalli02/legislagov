@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v129">
+<meta name="lg-versao" content="lg-v130">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -462,7 +462,10 @@ nav button small{font-size:.72rem}
 
 /* ===== refino 5: bobina, ticket, cardápio ===== */
 .cupom{max-width:var(--bob,80mm);margin:0 auto}
-#printArea .cupom{width:calc(var(--bob,80mm) - 4mm);max-width:none;margin:0;padding:2mm;font-size:var(--bobfs,12px);color:#000;background:#fff;border:0}
+#printArea .cupom{box-sizing:border-box;width:var(--bobu,72mm);max-width:none;margin:0;padding:0 1mm;font-size:var(--bobfs,12px);color:#000;background:#fff;border:0;font-family:Arial,Helvetica,sans-serif;font-weight:600;overflow-wrap:anywhere;word-break:break-word}
+#printArea .cupom *{color:#000!important;box-sizing:border-box;max-width:100%}
+#printArea .cupom b,#printArea .cupom .tk-i{font-weight:800}
+#printArea .cupom table{table-layout:auto;width:100%}#printArea .cupom th,#printArea .cupom td.n,#printArea .cupom td:first-child{white-space:nowrap;overflow-wrap:normal;word-break:normal}#printArea .cupom td{padding-right:2px}
 #printArea .cupom table td,#printArea .cupom table th{font-size:var(--bobfs,12px)}
 #printArea.medir{display:block!important;position:absolute;left:-9999px;top:0;width:var(--bob,80mm)}
 .cupom.tk .tk-n{font-size:1.35em;font-weight:800;letter-spacing:.5px}.cupom.tk .tk-m{font-size:1.6em;font-weight:800;margin:2px 0}
@@ -2760,7 +2763,9 @@ function imprimirJanela(back){const html=printHtml;
   <button class="btn" style="flex:1" onclick="${back?back:'fecharModal()'}">${back?'← Voltar':'Fechar'}</button></div>
   <p style="font-size:.8rem;color:var(--mut)">Se a impressão não abrir aqui dentro, use “Baixar” e imprima o arquivo.</p>`)}
 function bobina(){const v=lsGet('lg-bob','80');if(v==='58')return 58;if(v==='80')return 80;return Math.max(40,Math.min(120,Math.round(num(lsGet('lg-bobmm','80')))||80))}
-function aplicarBobina(){const w=bobina();document.documentElement.style.setProperty('--bob',w+'mm');document.documentElement.style.setProperty('--bobfs',(w<=58?10.5:w<=72?11.5:12.5)+'px')}
+/* área que a impressora térmica realmente imprime: bobina 80 mm → 72 mm úteis; 58 mm → 48 mm (18/12/2026, cupom cortado na Casa Saravalli) */
+function bobUtil(w){return w>=80?w-8:w>=58&&w<=60?48:Math.max(36,w-8)}
+function aplicarBobina(){const w=bobina();document.documentElement.style.setProperty('--bob',w+'mm');document.documentElement.style.setProperty('--bobu',bobUtil(w)+'mm');document.documentElement.style.setProperty('--bobfs',(w<=58?10.5:w<=72?11.5:12.5)+'px')}
 function doPrint(){if(qzPrinter()||impDireta()){fecharModal();enviarDireto(printHtml).then(ok=>{if(!ok)doPrintJanela()});return}doPrintJanela()}
 function doPrintJanela(){const a=$('#printArea');a.innerHTML=printHtml;aplicarBobina();
   // mede o cupom e cria a página do tamanho exato da bobina (largura escolhida em Ajustes, altura do conteúdo)
