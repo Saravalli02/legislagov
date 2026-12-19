@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v130">
+<meta name="lg-versao" content="lg-v131">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
@@ -2764,7 +2764,8 @@ function imprimirJanela(back){const html=printHtml;
   <p style="font-size:.8rem;color:var(--mut)">Se a impressão não abrir aqui dentro, use “Baixar” e imprima o arquivo.</p>`)}
 function bobina(){const v=lsGet('lg-bob','80');if(v==='58')return 58;if(v==='80')return 80;return Math.max(40,Math.min(120,Math.round(num(lsGet('lg-bobmm','80')))||80))}
 /* área que a impressora térmica realmente imprime: bobina 80 mm → 72 mm úteis; 58 mm → 48 mm (18/12/2026, cupom cortado na Casa Saravalli) */
-function bobUtil(w){return w>=80?w-8:w>=58&&w<=60?48:Math.max(36,w-8)}
+/* 19/12: na Casa Saravalli o Chrome+driver imprimiu só ~65 mm dos 80 — usar 64 mm (58 mm → 46 mm) com folga à direita */
+function bobUtil(w){return w>=80?w-16:w>=58&&w<=60?46:Math.max(34,w-12)}
 function aplicarBobina(){const w=bobina();document.documentElement.style.setProperty('--bob',w+'mm');document.documentElement.style.setProperty('--bobu',bobUtil(w)+'mm');document.documentElement.style.setProperty('--bobfs',(w<=58?10.5:w<=72?11.5:12.5)+'px')}
 function doPrint(){if(qzPrinter()||impDireta()){fecharModal();enviarDireto(printHtml).then(ok=>{if(!ok)doPrintJanela()});return}doPrintJanela()}
 function doPrintJanela(){const a=$('#printArea');a.innerHTML=printHtml;aplicarBobina();
