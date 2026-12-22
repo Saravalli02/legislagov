@@ -228,7 +228,8 @@ COMO ESCREVER:
 - Respostas curtas: 1 a 3 frases. Nada de títulos, negrito em excesso ou textos longos. Emoji só de vez em quando (no máximo 1).
 - Responda exatamente o que a pessoa perguntou. Não cumprimente de novo se já cumprimentou nesta conversa. Varie as palavras; não repita frases prontas.
 - Para listar opções, até 6 itens, um por linha, com "•" e o preço.
-- Para pedir ou ver o cardápio completo, mande o link do cardápio digital (só quando fizer sentido, não em toda mensagem): ${link}
+- Para ver o cardápio completo, mande o link do cardápio digital (só quando fizer sentido, não em toda mensagem): ${link}
+- A pessoa pode pedir de dois jeitos: pelo cardápio digital (o pedido já chega no sistema) ou aqui pelo WhatsApp mesmo. Se ela quiser pedir por aqui ou já mandar o que quer: agradeça, peça o que faltar entre itens e quantidades, retirada ou entrega (com endereço) e forma de pagamento, diga que alguém da equipe vai confirmar o pedido e termine com [ATENDENTE]. Não some valores, não confirme o pedido nem prometa prazo — quem confirma é a equipe.
 REGRAS:
 - Use SOMENTE as informações abaixo. Nunca invente produto, preço, taxa, prazo de entrega, promoção ou forma de pagamento. Se não souber, diga que vai confirmar com a equipe e termine a mensagem com [ATENDENTE].
 - Se a pessoa pedir para falar com alguém, reclamar, tiver problema com pedido, entrega, pagamento ou troco, ou o assunto for delicado: responda curto que já vai chamar alguém da equipe e termine com [ATENDENTE].
@@ -282,7 +283,7 @@ const waResponder=async(base,cfg,pid,cli,de,texto,botao,mid,tipoMsg)=>{
   if(texto&&!botao&&!(ct.humano&&ct.humano>n0)){const hs=iaOn?await waHist(st,de):[{r:'u',t:texto}];let k=hs.length;while(k>0&&hs[k-1].r==='u')k--;const us=hs.slice(k).map(x=>String(x.t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim());
     if(us.length&&us.every(x=>WA_OI.test(x))&&!(ct.saud&&n0-ct.saud<6*3600e3)){const tipo=(a&&a.tipo)||'restaurante',loja=c.razao||(tipo==='acougue'?'nosso açougue':'nosso restaurante'),link=waLink(cli,tipo),v=await cardapio(st);
       const h=+new Intl.DateTimeFormat('en-US',{hour:'numeric',hourCycle:'h23',timeZone:'America/Sao_Paulo'}).format(new Date()),sd=h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite';
-      let r=w.boas?String(w.boas).replace(/\{link\}/g,link).replace(/\{loja\}/g,loja):waSorte([`${sd}! 😊 Que bom falar com você!\nNosso cardápio com os pedidos está aqui:\n${link}\n\nSe precisar de alguma coisa, é só falar por aqui.`,`${sd}! Tudo bem? 😊\nPra ver nosso cardápio e fazer seu pedido é só acessar:\n${link}\n\nQualquer dúvida, pode me chamar.`,`${sd}! Seja bem-vindo(a) 😊\nO cardápio de hoje e os pedidos ficam aqui:\n${link}\n\nSe tiver alguma dúvida, me chama por aqui.`]);
+      let r=w.boas?String(w.boas).replace(/\{link\}/g,link).replace(/\{loja\}/g,loja):waSorte([`${sd}! 😊 Que bom falar com você!\nNosso cardápio está aqui — dá pra pedir direto por ele:\n${link}\n\nSe preferir, pode fazer o pedido por aqui mesmo que a gente anota pra você.`,`${sd}! Tudo bem? 😊\nPra ver o cardápio e pedir é só acessar:\n${link}\n\nOu, se for mais fácil, manda o seu pedido aqui pelo WhatsApp que a gente lança.`,`${sd}! Seja bem-vindo(a) 😊\nO cardápio de hoje está aqui e dá pra pedir por ele:\n${link}\n\nTambém pode pedir por aqui mesmo, é só escrever o que deseja.`]);
       if(!w.boas&&!v.aberto)r+=`\n\n⚠️ No momento não estamos recebendo pedidos${v.horario?' — horário: '+v.horario:''}.`;
       if(!r.includes(link))r+='\n'+link;
       if(iaOn)await waHistAdd(st,de,[{r:'a',t:r,em:Date.now()}]);await marca({saud:Date.now(),menu:Date.now()},r);await waDormir(900);return waTexto(cfg,pid,de,r)}}
@@ -309,7 +310,7 @@ const waRegras=async(st,cfg,pid,cli,de,texto,botao,c,w,a,base)=>{
     if(!v.aberto)s+='\n⚠️ Estamos fechados agora. Os pedidos abrem no horário de funcionamento.\n';
     const cats=[...new Set(ps.map(p=>p.cat))];
     for(const k of cats){const l=`\n*${k}*\n`+ps.filter(p=>p.cat===k).map(p=>`• ${p.nome}${p.unidade?' '+p.unidade:''} — ${waBRL(p.preco)}`).join('\n')+'\n';if(s.length+l.length>3300){s+='\n…e mais itens no link abaixo.\n';break}s+=l}
-    s+=`\n🛵 Veja as fotos e faça seu pedido aqui:\n${link}`;
+    s+=`\n🛵 Veja as fotos e faça seu pedido aqui:\n${link}\n\nSe preferir, pode pedir por aqui mesmo que a gente anota.`;
     await st.privPut('wa|ct|'+de,{...ct,menu:n,humano:0});return waTexto(cfg,pid,de,s)}
   if(botao==='info'){const l=[`📍 *${loja}*`];if(c.endereco)l.push('Endereço: '+c.endereco);{const hr=w.horario||(c.cardapio||{}).horario;if(hr)l.push('Horário: '+hr)}if(c.fone)l.push('Telefone: '+c.fone);
     if(l.length===1)l.push('Responda "atendente" que a equipe te passa o horário e o endereço.');l.push('\nCardápio: '+link);
@@ -334,7 +335,7 @@ const waBusca=async(st,t,loja,link,orig)=>{const ori={};String(orig||t).toLowerC
   const em=p=>{const x=waNorm(p.nome);return /macarr|massa|lasanh|espaguet|nhoque|talharim/.test(x)?'🍝':/pizza/.test(x)?'🍕':/sushi|temaki|hot ?roll|sashimi/.test(x)?'🍣':/cerveja|chopp/.test(x)?'🍺':/suco/.test(x)?'🧃':WA_EMO[p.cat]||'🍽️'};
   let s=`${sd}\n\n${ps.length>1?`Estas são as opções de *${tema}* disponíveis no cardápio:`:`Temos sim! 😋`}\n\n`+ps.map(p=>`${em(p)} ${p.nome}${p.unidade&&p.unidade!=='un'?' ('+p.unidade+')':''} — ${waBRL(p.preco)}`).join('\n');
   if(!v.aberto)s+=`\n\n⚠️ No momento não estamos recebendo pedidos${v.horario?' — horário: '+v.horario:''}.`;
-  return s+`\n\nConfira o cardápio digital para ver todas as opções de hoje e fazer seu pedido! 😊\n${link}`};
+  return s+`\n\nConfira o cardápio digital para ver todas as opções de hoje e fazer seu pedido! 😊\n${link}\n\nSe preferir, pode pedir por aqui mesmo que a gente anota.`};
 const waWebhook=async(base,e,h,q,m)=>{const cfg=await waCfg(base);
   if(m==='GET'){if(q['hub.mode']==='subscribe'&&q['hub.verify_token']&&q['hub.verify_token']===cfg.verify)return{statusCode:200,headers:{'content-type':'text/plain'},body:String(q['hub.challenge']||'')};return J(403,{ok:false})}
   if(!cfg.segredo||!cfg.token)return J(200,{ok:1});
