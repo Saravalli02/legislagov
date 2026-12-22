@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v132">
+<meta name="lg-versao" content="lg-v133">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
@@ -1730,6 +1730,8 @@ if(!GARCOM&&(()=>{try{return localStorage.getItem('lg-perfil')==='garcom'&&local
 let db=null,mode='loading',downloads=null,online=true;
 const LS='legislagov-restaurante-v1';
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+/* 22/12/2026: no endereço próprio do comércio (ex.: casasaravalli.grsoftware.com.br) a raiz é o cardápio; o sistema fica em /sistema */
+const RAIZ_SIS=/^casasaravalli\./i.test(location.hostname)?'/sistema':'/';
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const DEV=lsGet('lg-dev')||(()=>{const d=uid();lsSet('lg-dev',d);return d})();
 function lsSave(){if(mode!=='local')return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('⚠️ Armazenamento do aparelho cheio')}}
@@ -1880,7 +1882,7 @@ async function entrarPonte(){/* veio da Central (GR suporte): entra direto no co
   const q=new URLSearchParams(location.search),c=q.get('entrar');if(!c)return;history.replaceState(null,'',location.pathname);
   try{const r=await fetch('/api/entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ponte:c,tipo:TIPO})}),d=await r.json().catch(()=>({}));
     if(r.ok&&d.token){apiKey=d.token;lsSet('lg-tok',apiKey);lsSet('lg-nome',d.nome||'');lsSet('lg-perfil','adm');lsSet('lg-menus','');lsSet('lg-cli',d.cliente||'');lsSet('lg-unidade',d.unidade||'');const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);
-      ['lg-cache','lg-estado'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});window.__ponte=d.unidade||'';if(t!==TIPO){location.replace((t==='acougue'?'/acougue':'/'));return 'x'}}
+      ['lg-cache','lg-estado'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});window.__ponte=d.unidade||'';if(t!==TIPO){location.replace((t==='acougue'?'/acougue':RAIZ_SIS));return 'x'}}
     else alert(d.erro||'Não foi possível entrar por este link. Abra de novo pela Central.')}catch(e){alert('Sem internet para entrar pelo link da Central.')}}
 /* ===== PIN do aparelho: a senha é pedida uma vez; depois o app abre com 4 números (pedido de 03/12/2026, barbearia) ===== */
 /* ===== app de celular com PIN: o cliente tem um dono só, que entra com 4 números (padrão 1530; troca em Ajustes) ===== */
@@ -2092,7 +2094,7 @@ async function conferirVersao(){if(mode!=='api'||!VERSAO)return;try{const r=awai
 setTimeout(conferirVersao,20000);setInterval(conferirVersao,5*60000);
 addEventListener('load',()=>{try{const t=+lsGet('lg-atualizado','0');if(t&&Date.now()-t<15000){lsSet('lg-atualizado','');setTimeout(()=>toast('✅ Sistema atualizado'),1200)}}catch(e){}});
 function trocarLayout(){const novo=!window.L2;try{localStorage.setItem('lg-l2',novo?'1':'0')}catch(e){}
-  if(!novo&&/^\/novo(\/|$)/.test(location.pathname)){location.href='/'+location.search.replace(/[?&]entrar=[^&]*/,'').replace(/^&/,'?');return}location.reload()}
+  if(!novo&&/^\/novo(\/|$)/.test(location.pathname)){location.href=RAIZ_SIS+location.search.replace(/[?&]entrar=[^&]*/,'').replace(/^&/,'?');return}location.reload()}
 function trocarTema(){if(!window.TEMA_ESCURO)return;const t=document.documentElement.dataset.tema==='escuro'?'claro':'escuro';document.documentElement.dataset.tema=t;try{localStorage.setItem('lg-tema',t)}catch(e){}}
 function marcaTopo(){if(ACG&&(S.config||{}).segmento&&lsGet('lg-seg','')!==segK()){lsSet('lg-seg',segK());if((segK()==='papelaria')!==!!window.LG_PAP||(segK()==='barbearia')!==!!window.LG_BARB)setTimeout(()=>location.reload(),300)}const c=S.config||{},b=document.querySelector('.brand b'),sp=document.querySelector('.brand span');if(!b||!sp)return;const tipo=SEG().n;
   if(c.razao){b.textContent=c.razao;sp.textContent='GR '+tipo;document.title=c.razao+' — GR '+tipo}else{b.textContent='GR Software';sp.textContent=tipo}}
