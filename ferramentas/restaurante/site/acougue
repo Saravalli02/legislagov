@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v133">
+<meta name="lg-versao" content="lg-v134">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
@@ -418,6 +418,9 @@ table td,table th{border-color:var(--line)}
 .lgl-ic{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);position:relative;flex:none}
 .lgl-ic img.lg-pilar{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);object-fit:contain}
 .lgl-bx{background:var(--txt);color:var(--bg);font-weight:700;padding:9px 16px;border-radius:10px}
+body:has(#lgLogin) #modalBg{z-index:70}
+.lgl-bxs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.lgl-bxs .lgl-bx{padding:9px 12px;white-space:nowrap}
+@media(max-width:420px){.lgl-app{flex-wrap:wrap}.lgl-bxs{width:100%}.lgl-bxs .lgl-bx{flex:1}}
 .lgl-rod{text-align:center;color:var(--mut);font-size:.82rem;margin-top:18px}
 .lgent-logo{width:58px;height:72px;margin:0 auto;position:relative}
 .lgent-logo img.lg-pilar{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -1828,14 +1831,19 @@ function pedirChave(){if(GARCOM){if(!$('#lgLogin'))gEntrarTela();return}
   <label for="lgs">Senha</label><input id="lgs" type="password" autocomplete="current-password">
   <div id="lgcodw" hidden><label for="lgcod">Código que chegou no e-mail</label><input id="lgcod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 números" style="letter-spacing:.35em;font-weight:800;font-size:1.3rem;text-align:center"></div>
   <button class="lgl-bt" id="lgb" type="submit">Entrar</button><p id="lge" class="lgl-erro" role="alert"></p></form>
-  <div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app no celular</b><small>Abre direto pela tela inicial, como os outros apps.</small></div><button class="lgl-bx" id="lgApp" type="button">Baixar</button></div>
+  <div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app</b><small>No celular ou no computador: abre direto, como os outros apps, e se atualiza sozinho.</small></div><div class="lgl-bxs"><button class="lgl-bx" type="button" onclick="baixarApp('cel')">📱 Celular</button><button class="lgl-bx" type="button" onclick="baixarApp('pc')">💻 Computador</button></div></div>
   <p class="lgl-rod">GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'} · ${GARCOM?'App do garçom':'Caixa'}</p></div>`;
   document.body.appendChild(d);
-  $('#lgForm').onsubmit=e=>{e.preventDefault();entrarRest()};$('#lgApp').onclick=baixarApp;setTimeout(()=>$('#lgu').focus(),60)}
+  $('#lgForm').onsubmit=e=>{e.preventDefault();entrarRest()};setTimeout(()=>$('#lgu').focus(),60)}
 let instalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});
-function baixarApp(){if(instalar){instalar.prompt();instalar=null;return}
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  abrirModal(`<h2>Instalar no celular</h2><p>${ios?'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.':'No Chrome, toque nos <b>três pontinhos</b> e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.'}</p><button class="btn pri big" onclick="fecharModal()" style="width:100%">Entendi</button>`)}
+function baixarApp(tipo){const pc=tipo==='pc'||(!tipo&&!/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent));
+  if(instalar){instalar.prompt();instalar=null;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),edge=/Edg\//.test(navigator.userAgent);
+  abrirModal(pc?`<h2>💻 Instalar no computador</h2><ol style="line-height:1.7;padding-left:20px"><li>Abra este endereço no <b>Google Chrome</b> ou no <b>Edge</b>: <b>${esc(location.host+location.pathname)}</b></li>
+    <li>Clique no ícone de <b>instalar</b> (um monitor com uma setinha) no <b>canto direito da barra de endereço</b>.</li>
+    <li>Se não aparecer: ${edge?'menu <b>…</b> → <b>Aplicativos</b> → <b>Instalar este site como aplicativo</b>':'menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>'}.</li>
+    <li>Pronto: o app fica na área de trabalho e na barra de tarefas, abre em janela própria e <b>se atualiza sozinho</b>.</li></ol><button class="btn pri big" onclick="fecharModal()" style="width:100%">Entendi</button>`
+  :`<h2>📱 Instalar no celular</h2><p>${ios?'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.':'No Chrome, toque nos <b>três pontinhos</b> e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.'}</p><button class="btn pri big" onclick="fecharModal()" style="width:100%">Entendi</button>`)}
 /* marca deste aparelho (cada computador/celular tem a sua; o servidor libera até 3 por usuário) */
 function lgDev(){let d=lsGet('lg-dev','');if(!/^[A-Za-z0-9_-]{16,64}$/.test(d)){const a=new Uint8Array(18);crypto.getRandomValues(a);d=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');lsSet('lg-dev',d)}return d}
 async function entrarRest(){const b=$('#lgb'),u=$('#lgu').value.trim(),sn=$('#lgs').value;$('#lge').textContent='';
@@ -1896,7 +1904,7 @@ function plDesenha(){const el=$('#lgLogin');if(!el)return;
   el.innerHTML=`<div class="lgl-in"><div class="lgl-cab"><div class="lgent-logo">${LOGO_X()}</div><h2>Olá, ${esc(PL.info.nome||'')}!</h2><p>${esc(PL.info.loja||'')}<br>Digite o seu PIN de 4 números</p></div>
   <div class="lgl-card" style="padding:18px"><div class="pindots">${[0,1,2,3].map(i=>`<span class="${PL.p.length>i?'on':''}"></span>`).join('')}</div><p class="pin-er">${esc(PL.erro||'')}</p>
   <div class="pinpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="plTecla('${k}')" ${PL.ocup?'disabled':''}>${k}</button>`).join('')}</div></div>
-  ${appInstalado()?'':`<div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app no celular</b><small>Fica na tela inicial: toca no ícone e digita o PIN.</small></div><button class="lgl-bx" type="button" onclick="baixarApp()">Baixar</button></div>`}
+  ${appInstalado()?'':`<div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app</b><small>No celular ou no computador: toca no ícone e digita o PIN.</small></div><div class="lgl-bxs"><button class="lgl-bx" type="button" onclick="baixarApp('cel')">📱 Celular</button><button class="lgl-bx" type="button" onclick="baixarApp('pc')">💻 Computador</button></div></div>`}
   <p style="text-align:center;margin:6px 0"><button class="pin-lk" onclick="window.__semPin=1;const x=document.getElementById('lgLogin');if(x)x.remove();pedirChave()">Entrar com usuário e senha</button></p>
   <p class="lgl-rod">GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'} · App</p></div>`}
 async function plTecla(k){if(PL.ocup)return;if(k==='⌫'){PL.p=PL.p.slice(0,-1);return pinDots('#lgLogin',PL.p.length)||plDesenha()}if(PL.p.length>=4)return;PL.p+=k;PL.erro='';pinDots('#lgLogin',PL.p.length,'')||plDesenha();if(PL.p.length===4)entrarPinApp()}
@@ -1923,7 +1931,7 @@ function pinDesenha(){let o=document.getElementById('pinTr');if(!o){o=document.c
   o.innerHTML=`<div class="pin-in"><div class="lgent-logo">${LOGO_X()}</div><h2>${t}</h2><p class="mut">${esc(lsGet('lg-nome','')||'')}</p>
   <div class="pindots">${[0,1,2,3].map(i=>`<span class="${pinE.p.length>i?'on':''}"></span>`).join('')}</div><p class="pin-er">${esc(pinE.erro||'')}</p>
   <div class="pinpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="pinTecla('${k}')">${k}</button>`).join('')}</div>
-  ${appInstalado()?'':`<div class="lgl-card lgl-app pin-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1;text-align:left"><b>Baixe o app no celular</b><small>Fica na tela inicial: toca no ícone e digita o PIN.</small></div><button class="lgl-bx" type="button" onclick="baixarApp()">Baixar</button></div>`}
+  ${appInstalado()?'':`<div class="lgl-card lgl-app pin-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1;text-align:left"><b>Baixe o app</b><small>No celular ou no computador: toca no ícone e digita o PIN.</small></div><div class="lgl-bxs"><button class="lgl-bx" type="button" onclick="baixarApp('cel')">📱 Celular</button><button class="lgl-bx" type="button" onclick="baixarApp('pc')">💻 Computador</button></div></div>`}
   ${pinE.modo==='abrir'&&lsGet(BIOK,'')?'<button class="pin-bio" onclick="bioEntrar()">👆 Entrar com a digital</button>':''}
   ${pinE.modo==='abrir'?'<button class="pin-lk" onclick="pinEsqueci()">Esqueci o PIN (entrar com a senha)</button>':'<button class="pin-lk" onclick="pinFechar()">Agora não</button>'}</div>`}
 const appInstalado=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
@@ -4923,13 +4931,18 @@ function cartaoWhatsCfg(){if(GARCOM)return '';const sv=st.waSrv;if(mode==='api'&
   ${mode!=='api'?'<p class="mut">Entre no sistema pela internet para conectar.</p>':!sv?'<p class="mut">Carregando…</p>':sv.erro?`<p class="mut">${esc(sv.erro)}</p>`:`
   ${ns.length?ns.map(n=>`<div class="row" style="align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0"><span style="font-size:1.6rem">✅</span><div style="flex:1"><b>${esc(n.numero||n.pid)}</b>${n.nome?' · '+esc(n.nome):''}<br><small class="mut">${n.coexistencia?'Conectado junto com o WhatsApp Business do celular':'Conectado'} desde ${new Date(n.em||Date.now()).toLocaleDateString('pt-BR')}</small></div><button class="btn" onclick="desligarWa('${esc(n.pid)}')">Desconectar</button></div>`).join('')
    :'<p><b>Nenhum número conectado ainda.</b></p>'}
-  ${sv.pronto?`<button class="btn ok" style="margin-top:6px" onclick="conectarWa()" ${st.waIndo?'disabled':''}>${st.waIndo?'⏳ Conectando…':'🔗 Conectar WhatsApp'}</button>
+  ${sv.pronto&&!waHostOk()?`<div class="calc" style="margin:8px 0;border-color:#e0a100;background:#fff8e1">⚠️ <b>Este app foi instalado por um endereço antigo</b> (${esc(location.host)}), que a Meta não aceita para conectar o WhatsApp.<br>Abra <b><a href="${waLinkSis()}" target="_blank" rel="noopener">${esc(waLinkSis().replace('https://',''))}</a></b> no Chrome, instale o app por lá e conecte de novo.</div>`:''}
+  ${sv.pronto&&waHostOk()?`<button class="btn ok" style="margin-top:6px" onclick="conectarWa()" ${st.waIndo?'disabled':''}>${st.waIndo?'⏳ Conectando…':'🔗 Conectar WhatsApp'}</button>
   <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Como funciona (tenha o celular do WhatsApp Business por perto)</summary><ol class="mut" style="font-size:.9rem;line-height:1.6">
    <li>Atualize o <b>WhatsApp Business</b> no celular.</li><li>Clique em <b>Conectar WhatsApp</b> e entre com o <b>Facebook</b> do dono do comércio.</li>
    <li>Escolha <b>conectar o WhatsApp Business que você já usa</b> e digite o número.</li><li>No celular chega uma mensagem do WhatsApp: toque nela e <b>leia o QR code</b> que aparece na tela do computador.</li>
    <li>Deixe o WhatsApp Business <b>aberto</b> uns minutos: as conversas e os contatos são sincronizados.</li></ol>
    <p class="mut" style="font-size:.85rem">Depois de conectar: grupos não são sincronizados, listas de transmissão ficam só para leitura e aparelhos conectados (WhatsApp Web) precisam ser ligados de novo. As mensagens que o robô envia são cobradas pela Meta; as que você manda pelo celular continuam grátis.</p></details>`
-  :'<p class="mut">A conexão ainda está sendo preparada pela GR Software. Fale com o suporte para ligar o robô no seu número.</p>'}`}</div>`}
+  :sv.pronto?'':'<p class="mut">A conexão ainda está sendo preparada pela GR Software. Fale com o suporte para ligar o robô no seu número.</p>'}`}</div>`}
+/* endereços liberados no app GR Software da Meta (Login do Facebook › Domínios permitidos para o SDK do JavaScript) */
+const WA_HOSTS=['restaurante.grsoftware.com.br','casasaravalli.grsoftware.com.br','acougue.grsoftware.com.br','papelaria.grsoftware.com.br'];
+const waHostOk=()=>WA_HOSTS.includes(location.hostname);
+const waLinkSis=()=>lsGet('lg-cli','')==='restaurante-1'?'https://casasaravalli.grsoftware.com.br/sistema':'https://'+(ACG?'acougue':'restaurante')+'.grsoftware.com.br/';
 function fbSdk(appId){return new Promise((ok,erro)=>{if(window.FB&&window.__fbOk)return ok(window.FB);
   window.fbAsyncInit=function(){FB.init({appId,autoLogAppEvents:true,xfbml:false,version:'v25.0'});window.__fbOk=1;ok(window.FB)};
   if(document.getElementById('fbsdk'))return;const s=document.createElement('script');s.id='fbsdk';s.async=true;s.defer=true;s.crossOrigin='anonymous';s.src='https://connect.facebook.net/pt_BR/sdk.js';
