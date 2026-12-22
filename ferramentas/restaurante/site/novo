@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v137">
+<meta name="lg-versao" content="lg-v138">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
-<link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
-<link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
+<link rel="icon" href="/icone-gr-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>GR Restaurante</title>
 <style>
 :root{--pri:#0f3d5e;--pri2:#16557f;--acc:#f28c28;--ok:#1f8a4c;--bad:#c0392b;--bg:#f4f1ea;--card:#fff;--txt:#1d2733;--mut:#6b7684;--line:#e3ddd1;--r:14px}
@@ -813,6 +813,9 @@ img.lg-pilar{background:none!important;filter:none!important;border-radius:0!imp
 <style>
 /* ---------- 💬 WhatsApp: painel de conversas ---------- */
 nav#nav button[data-v=whats]{--c:#1f9d55}
+/* 22/12/2026: no menu lateral novo, bolinha vermelha no canto direito com o número de conversas não lidas */
+html.l2 nav#nav button[data-v=whats]{position:relative}html.l2 nav#nav button[data-v=whats] small.wa-bdg,html.l2 #l2side nav#nav button[data-v=whats] small.wa-bdg{display:inline-block!important;opacity:1!important;color:#fff!important;font-weight:800!important;font-size:.72rem!important}html.l2 nav#nav button[data-v=whats] small.wa-bdg:empty,html.l2 #l2side nav#nav button[data-v=whats] small.wa-bdg:empty{display:none!important}html.l2 nav#nav button[data-v=whats] .wa-bdg{margin-left:auto;background:#e53935;min-width:20px;height:20px;line-height:20px;border-radius:10px;padding:0 6px;font-size:.72rem;box-shadow:0 0 0 2px var(--sb-bg,#fff)}html.l2 nav#nav button[data-v=whats] .wa-bdg.at{background:#e53935}
+html.l2.l2-mini nav#nav button[data-v=whats] .wa-bdg,html.l2 #l2side.mini nav#nav button[data-v=whats] .wa-bdg{position:absolute;top:4px;right:6px;margin:0}
 .wa-bdg{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:#1f9d55;color:#fff;font-size:.72rem;font-weight:800;line-height:18px;text-align:center}.wa-bdg:empty{display:none}.wa-bdg.at{background:#d32f2f;animation:waPulso 1.2s infinite}
 @keyframes waPulso{50%{transform:scale(1.15)}}
 .wa{display:grid;grid-template-columns:minmax(250px,340px) 1fr;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);height:78vh;min-height:420px}
