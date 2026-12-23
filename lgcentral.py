@@ -788,6 +788,23 @@ def rota(h, metodo):
                 r = lgpresenca.historico(ini, d0.timestamp() + 86400, str(q.get("sistema") or "")[:20], nome_cliente=_nomes_clientes(c))
                 r["dia"] = d0.strftime("%Y-%m-%d")
                 return _resp(h, 200, r)
+            # ---- auditoria (23/12/2026): o que foi feito pela Central, só leitura. Filtra por termos (código, nome do cliente, nomes dos usuários)
+            if acao == "admin/auditoria" and metodo == "GET":
+                import lgacesso
+                termos = [t.strip() for t in str(q.get("q") or "").split("|") if len(t.strip()) >= 2][:30]
+                try:
+                    dias = max(1, min(365, int(str(q.get("dias") or "90"))))
+                except Exception:
+                    dias = 90
+                sql, args = "SELECT quando, por, acao, detalhe, ip FROM ct_log WHERE quando >= ?", [time.time() - dias * 86400]
+                if termos:
+                    sql += " AND (" + " OR ".join(["detalhe LIKE ?"] * len(termos)) + ")"
+                    args += ["%" + t.replace("%", "").replace("_", "") + "%" for t in termos]
+                sql += " ORDER BY id DESC LIMIT 300"
+                master = s["usuario"] in lgacesso.MASTERS
+                itens = [{"quando": r["quando"], "por": r["por"], "acao": r["acao"], "detalhe": r["detalhe"], "ip": (r["ip"] or "") if master else ""}
+                         for r in c.execute(sql, args)]
+                return _resp(h, 200, {"ok": True, "dias": dias, "itens": itens})
             # ---- contas da própria Central (sócios): só o master cria, troca senha ou exclui (02/12/2026)
             if acao == "admin/socios" and metodo == "GET":
                 import lgacesso
