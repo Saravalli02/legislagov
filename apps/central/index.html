@@ -11,7 +11,7 @@
 <link rel="icon" href="icone-192.png">
 <script>(function(){var b=location.pathname.replace(/[^/]*$/,'');var l=document.createElement('link');l.rel='manifest';l.href='/api/central/manifest.json?b='+encodeURIComponent(b);document.head.appendChild(l)})();</script>
 <script src="qr.js" defer></script>
-<script>/* 23/12/2026: a GR Central usa só o tema claro aprovado */document.documentElement.dataset.tema='claro';</script>
+<script>/* GR Central usa só o tema claro aprovado */document.documentElement.dataset.tema='claro';try{const p=JSON.parse(localStorage.getItem('lgc-pref')||'{}');if(p.dens==='compacta')document.documentElement.classList.add('dens-c');if(localStorage.getItem('lgc-ladomin'))document.documentElement.classList.add('lado-min')}catch(e){}</script>
 <style>
 :root{--fundo:#f4f6f9;--papel:#ffffff;--papel2:#f8fafc;--tinta:#111827;--sub:#5b6676;--linha:#e2e7ee;--forte:#0b1220;--acento:#1683c4;--acento-ink:#fff;--ok:#17703f;--ok-bg:#e2f5ea;--erro:#b42318;--sombra:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.06);--topo:#ffffffcc;--chip:#eef2f6;--demo:#fff6dc;--demo-ink:#6b4f00;--demo-borda:#ecd38a}
 :root[data-tema=escuro]{--fundo:#06080d;--papel:#0f141c;--papel2:#131a24;--tinta:#e8edf4;--sub:#93a0b3;--linha:#1e2733;--forte:#ffffff;--acento:#2bb6ea;--acento-ink:#04121b;--ok:#4fd18b;--ok-bg:#0f2a1d;--erro:#ff7a70;--sombra:none;--topo:#06080dcc;--chip:#18202b;--demo:#2a2210;--demo-ink:#f5d27a;--demo-borda:#5c4a1c}
@@ -719,6 +719,21 @@ mark{background:#fff3c4;color:inherit;border-radius:2px}
 @media(max-width:380px){.gx{grid-template-columns:58px minmax(0,1fr)}.cx-tot{grid-template-columns:1fr 1fr}.fz{min-width:0}.fz b,.fz small{overflow-wrap:anywhere}}
 @media(max-width:380px){.gx-d small{overflow-wrap:anywhere}.gl span:last-child{white-space:normal}.gl b,.gl small{overflow-wrap:anywhere}.bloco{padding:14px}}
 @media(max-width:1180px){.eu-bt span:not(.av3){display:none}.migas{font-size:12.5px}}
+
+.niv3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.niv3>div{position:relative;border:1px solid var(--bd);border-radius:var(--r2);padding:12px 14px 12px 44px;background:var(--sf2)}
+.niv3 .nn3{position:absolute;left:12px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.niv3 .di{display:none}.niv3 b{display:block;font-size:13.5px;color:var(--tx)}.niv3 small{display:block;font-size:12.5px;color:var(--tx3)}
+@container (max-width:700px){.niv3{grid-template-columns:1fr}}
+.fav3 .di .d1{opacity:0}.fav3[aria-pressed=true]{color:#e8a400}.fav3[aria-pressed=true] .di .d1{opacity:1}
+.lado-bsc{display:flex;gap:6px;align-items:center}.lado-bsc .rec3{width:34px;height:34px;flex:none;border:1px solid var(--bd);border-radius:var(--r2)}
+.lado-bsc>.di{left:61px}.lado-bsc input{flex:1;min-width:0}
+.lado-bsc .rec3 .di{position:static}
+.hamb{display:inline-grid!important;place-items:center;width:36px;padding:0!important}
+html.lado-min .shell{grid-template-columns:minmax(0,1fr)}html.lado-min .lado{display:none}
+@media(max-width:900px){html.lado-min .lado{display:flex}}
+html.dens-c .tb td{padding-top:6px;padding-bottom:6px}html.dens-c .cf{padding-top:9px;padding-bottom:9px}html.dens-c .st4>div,html.dens-c .st4>button{padding:10px 14px}html.dens-c .an{min-height:30px}html.dens-c .ach .an{min-height:27px}html.dens-c .conteudo main{padding-top:16px}html.dens-c .cx3-c{padding:10px 16px}
+.tb .nm3 .fav3{margin-left:-4px}
 </style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 <script src="/_gr/gr-login.js?v=2"></script>
@@ -1065,6 +1080,7 @@ const POS_MENU={inicio:()=>carregarInicio(),usuarios:()=>{carregarSistemas();car
 function painelDoMenu(k){
   if(k==='inicio')return painelInicio();
   if(FICHA&&['gr','legislagov','clinicas','personalizados'].includes(k))return painelFicha();
+  {const v3=painelV3(k);if(v3!=null)return v3}
   if(k==='legislagov'||k==='personalizados')return painelSist(k);
   if(k==='gr')return painelGR();
   if(k==='materiais')return painelMateriais();
@@ -2106,12 +2122,13 @@ function noEmp(sis,e){const id=sis+':'+e.k+':'+e.x.id,ab=ARV_ABERTO.has(id)||!!A
     <div class="ach" ${ab?'':'hidden'} role="group" aria-label="${esc(nm)}">${ACOES_EMP.map(([a,t,ic])=>`<button type="button" class="an ${atv&&FICHA.aba===a?'on':''}" data-empac="${esc(id)}|${a}">${di(ic)}<span class="tx">${t}</span>${a==='acessar'?di('externo','ext'):''}</button>`).join('')}</div>`}
 function htmlArvore(){const b=badgesMenu(),bdg=k=>{const v=b[k];return v?`<span class="bdg ${v[1]||''}">${v[0]}</span>`:''};
   const item=(k,t,ic)=>bate(t)?`<button type="button" class="an ${k===ABA&&!FICHA?'on':''}" data-menu="${k}" ${k===ABA&&!FICHA?'aria-current="page"':''}>${di(ic)}<span class="tx">${t}</span>${bdg(k)}</button>`:'';
-  let h=item('inicio','Início','inicio');
-  const sis=SIS_ARV.map(([k,t,ic])=>{const l=empresasDe(k),lf=l?l.filter(e=>bate(nomeEmp(e))||bate(t)):[],ab=ARV_ABERTO.has(k)||(!!ARV_Q&&lf.length>0);
+  let h=`<span class="ag">Visão geral</span>`+item('inicio','Início','inicio');
+  const fv=todasEmpresas().filter(e=>FAV.has(chaveFav(e.k,e.x.id))&&bate(nomeEmp(e)));if(fv.length)h+=`<span class="ag">Favoritos</span>`+fv.map(e=>noEmp('fav',e)).join('');
+  const sis=SIS_ARV.map(([k,t,ic])=>{const l=k==='gr'&&empresasDe('gr')?[...empresasDe('gr'),...(empresasDe('personalizados')||[])]:empresasDe(k),lf=l?l.filter(e=>bate(nomeEmp(e))||bate(t)):[],ab=ARV_ABERTO.has(k)||(!!ARV_Q&&lf.length>0);
     if(ARV_Q&&!bate(t)&&!lf.length)return '';
-    const filhos=l===null?'<div class="arv-vz">Carregando…</div>':(lf.map(e=>noEmp(k,e)).join('')+(k==='personalizados'&&bate('GR Rural')?`<button type="button" class="an" data-rural="1">${di('folha')}<span class="tx">GR Rural</span></button>`:'')||'<div class="arv-vz">Nenhuma empresa.</div>');
-    return `<button type="button" class="an ${k===ABA&&!FICHA?'on':''}" data-sis="${k}" aria-expanded="${ab}">${TW}${di(ic)}<span class="tx">${t}</span>${l&&!ARV_Q?`<small class="mt" style="font-size:11.5px;color:#98a2b3">${l.length+(k==='personalizados'?1:0)}</small>`:''}</button><div class="ach" ${ab?'':'hidden'}>${filhos}</div>`}).join('');
-  if(sis)h+=`<span class="ag">Sistemas</span>${sis}`;
+    const filhos=l===null?'<div class="arv-vz">Carregando…</div>':(lf.map(e=>noEmp(k,e)).join('')+(k==='gr'?(bate('GR Rural')?`<button type="button" class="an" data-rural="1">${di('folha')}<span class="tx">GR Rural</span></button>`:'')+(bate('Sistemas personalizados')?`<button type="button" class="an ${ABA==='personalizados'&&!FICHA?'on':''}" data-menu="personalizados">${di('camadas')}<span class="tx">Sistemas personalizados</span></button>`:''):'')||'<div class="arv-vz">Nenhuma empresa.</div>');
+    return `<button type="button" class="an ${k===ABA&&!FICHA?'on':''}" data-sis="${k}" aria-expanded="${ab}">${TW}${di(ic)}<span class="tx">${t}</span>${l&&!ARV_Q?`<small class="mt" style="font-size:11.5px;color:#98a2b3">${l.length}</small>`:''}</button><div class="ach" ${ab?'':'hidden'}>${filhos}</div>`}).join('');
+  if(sis)h+=`<span class="ag">Meus sistemas</span>${sis}`;
   GRUPOS_ARV.forEach(([g,its])=>{const x=its.map(i=>item(...i)).join('');if(x)h+=`<span class="ag">${g}</span>${x}`});
   return h||'<div class="arv-vz">Nada encontrado no menu.</div>'}
 function desenharArvore(){const n=$('#arv');if(!n)return;const st=n.scrollTop;n.innerHTML=htmlArvore();n.scrollTop=st;ligarArvore()}
@@ -2121,7 +2138,7 @@ function ligarArvore(){const n=$('#arv');if(!n)return;
     if(naTw||(k===ABA&&!FICHA)){ARV_ABERTO.has(k)?ARV_ABERTO.delete(k):ARV_ABERTO.add(k);salvarArv();desenharArvore();if(naTw)return}
     else{ARV_ABERTO.add(k);salvarArv()}
     if(!naTw&&!(k===ABA&&!FICHA))irMenu(k)});
-  n.querySelectorAll('[data-emp]').forEach(a=>a.onclick=e=>{const id=a.dataset.emp,[s,k,...r]=id.split(':'),cid=r.join(':');
+  n.querySelectorAll('[data-emp]').forEach(a=>a.onclick=e=>{const id=a.dataset.emp,[s0,k,...r]=id.split(':'),cid=r.join(':'),s=s0==='fav'?sisDaEmp(k,empPorId(k,cid)||{}):s0;
     if(e.target.closest('.tw')||(FICHA&&FICHA.k===k&&FICHA.id===cid&&ARV_ABERTO.has(id))){ARV_ABERTO.has(id)?ARV_ABERTO.delete(id):ARV_ABERTO.add(id);salvarArv();desenharArvore();return}
     ARV_ABERTO.add(id);ARV_ABERTO.add(s);salvarArv();abrirFicha(k,cid,'resumo')});
   n.querySelectorAll('[data-empac]').forEach(a=>a.onclick=()=>{const [id,ac]=a.dataset.empac.split('|'),[s,k,...r]=id.split(':'),cid=r.join(':');
@@ -2153,7 +2170,7 @@ async function tela(){
   const s=P.sessao,ini=String(s.nome||'?').split(' ').filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase();
   $('#app').innerHTML=`<div class="shell"><aside class="lado" aria-label="Menu principal">
       <div class="lado-cab"><a class="marca" href="./" id="inicioBt" title="Início"><img src="gr-emblema.webp" alt=""><span>GR <b>Central</b><small>Área restrita</small></span></a></div>
-      <div class="lado-bsc">${di('busca')}<input id="arvQ" type="search" placeholder="Filtrar menu e empresas" aria-label="Filtrar o menu e as empresas" value="${esc(ARV_QT)}" autocomplete="off"><kbd aria-hidden="true">/</kbd></div>
+      <div class="lado-bsc"><button type="button" class="ib rec3" id="arvRec" data-tip="Recolher tudo" aria-label="Recolher todos os grupos">${di('recolher')}</button>${di('busca')}<input id="arvQ" type="search" placeholder="Filtrar menu e empresas" aria-label="Filtrar o menu e as empresas" value="${esc(ARV_QT)}" autocomplete="off"><kbd aria-hidden="true">/</kbd></div>
       <nav class="arv" id="arv" aria-label="Sistemas, empresas e telas">${htmlArvore()}</nav>
       <div class="lado-pe"><button type="button" class="an" id="atuBt" title="Busca a versão mais nova da Central">${di('atualizar')}<span class="tx">Atualizar</span></button>
         <button type="button" class="an" id="instBt" ${INSTALAR?'':'hidden'} title="Instala a Central como aplicativo no computador">${di('instalar')}<span class="tx">Instalar no computador</span></button></div></aside>
@@ -2165,7 +2182,7 @@ async function tela(){
     <main><div id="painel">${painelDoMenu(ABA)}</div><p class="fim">GR Software · CNPJ 70.200.706/0001-82 · este site não é governamental.</p></main></div></div>`;
   ligarTema();ligarPainel();BUSCA_SIS=null;ligarBusca();ligarArvore();desenharMigas();
   const aq=$('#arvQ');aq.oninput=()=>{ARV_QT=aq.value;ARV_Q=semAc(aq.value.trim());desenharArvore()};aq.onkeydown=e=>{if(e.key==='Escape'){aq.value='';aq.oninput();aq.blur()}if(e.key==='Enter'){const b=$('#arv .an[data-emp],#arv .an[data-menu],#arv .an[data-sis]');if(b)b.click()}};
-  $('#inicioBt').onclick=e=>{e.preventDefault();irMenu('inicio')};$('#hamb').onclick=()=>document.body.classList.toggle('lado-aberto');$('#veu').onclick=()=>document.body.classList.remove('lado-aberto');
+  $('#inicioBt').onclick=e=>{e.preventDefault();irMenu('inicio')};$('#hamb').onclick=()=>{if(innerWidth>900){document.documentElement.classList.toggle('lado-min');try{localStorage.setItem('lgc-ladomin',document.documentElement.classList.contains('lado-min')?'1':'')}catch(e){}}else document.body.classList.toggle('lado-aberto')};$('#arvRec').onclick=()=>{ARV_ABERTO.clear();salvarArv();desenharArvore()};$('#veu').onclick=()=>document.body.classList.remove('lado-aberto');
   $('#atuBt').onclick=atualizarApp;$('#euAtu').onclick=atualizarApp;$('#euInst').onclick=()=>$('#instBt').click();$('#instBt').onclick=async()=>{if(INSTALAR){INSTALAR.prompt();try{await INSTALAR.userChoice}catch(e){}INSTALAR=null;$('#instBt').hidden=true}};
   const eb=$('#euBt'),em=$('#euM');eb.onclick=e=>{e.stopPropagation();em.hidden=!em.hidden;eb.setAttribute('aria-expanded',!em.hidden);if(!em.hidden)em.querySelector('button').focus()};
   document.addEventListener('click',e=>{if(!e.target.closest('.eu')&&em&&!em.hidden){em.hidden=true;eb.setAttribute('aria-expanded','false')}});
@@ -2223,9 +2240,9 @@ function desenharFichaTopo(x){const t=$('#wsCab');if(!t)return;const k=FICHA.k,o
     k==='restaurante'?`<span>${di('calendario')}${planoTxt(x.assin)}</span>`:'',
     k==='restaurante'&&x.whatsapp?`<span class="bd3 ok np">${di('whats')}Robô do WhatsApp</span>`:''].filter(Boolean).join('');
   t.innerHTML=`<div class="ws-cab"><span class="lg3"><img src="${logoEmp(k,x)}" alt=""></span><div class="ws-nm"><h1>${esc(nm)}</h1><div class="ws-mt">${meta}</div></div>
-    <div class="ws-ac">${k==='restaurante'&&!ehBarb(x)?`<button class="btn" id="wsLinks">${di('qr')}Links e QR</button>`:''}${k==='camara'&&(x.site_externo||x.site)?`<a class="btn" href="${esc(x.site_externo||x.site)}" target="_blank" rel="noopener">${di('globo')}Site</a>`:''}${ehBarb(x)?`<button class="btn" id="wsBqr">${di('qr')}QR para instalar</button>`:''}
+    <div class="ws-ac">${btnFav(k,x.id)}${k==='restaurante'&&!ehBarb(x)?`<button class="btn" id="wsLinks">${di('qr')}Links e QR</button>`:''}${k==='camara'&&(x.site_externo||x.site)?`<a class="btn" href="${esc(x.site_externo||x.site)}" target="_blank" rel="noopener">${di('globo')}Site</a>`:''}${ehBarb(x)?`<button class="btn" id="wsBqr">${di('qr')}QR para instalar</button>`:''}
       <button class="btn pri" id="wsAcessar">${di('externo')}Acessar sistema</button></div></div>`;
-  $('#wsAcessar').onclick=e=>acessarEmp(k,x.id,e.currentTarget);
+  $('#wsAcessar').onclick=e=>acessarEmp(k,x.id,e.currentTarget);ligarFav(t);
   const lk=$('#wsLinks');if(lk)lk.onclick=()=>linksEmp(x);const bq=$('#wsBqr');if(bq)bq.onclick=()=>verQR(BARB_URL(x),'Instalar no celular (entra com PIN)',x.nome)}
 function linksEmp(x){const tipo=(x.tipo||'restaurante');
   modal(`<h2>Links e QR · ${esc(x.nome)}</h2><div class="uns">${tipo==='acougue'?`<button class="un" data-ac="pedido"><b>Pedido digital</b><small>link para os clientes pedirem</small></button>`:`<button class="un" data-ac="garcom"><b>App do garçom</b><small>link e QR code</small></button><button class="un" data-ac="cardapio"><b>Cardápio digital</b><small>link e QR code</small></button>`}</div><div class="rod"><button class="btn" id="cn">Fechar</button></div>`,f=>{$('#cn',f).onclick=fechar;f.querySelectorAll('[data-ac]').forEach(c=>c.onclick=()=>usarUnidade(tipo,c.dataset.ac,x))})}
@@ -2237,7 +2254,7 @@ const ibt=(ic,tip,attr,cl)=>`<button type="button" class="ib ${cl||''}" data-tip
 function desenharFichaCorpo(){const x=fichaCli(),c=$('#wsCorpo');if(!c)return;
   if(!x){c.innerHTML='<div class="vazio">Empresa não encontrada. Ela pode ter sido removida ou estar escondida.</div>';return}
   desenharFichaTopo(x);WS_SUJO=0;const k=FICHA.k,ab=FICHA.aba;
-  const f={resumo:wsResumo,usuarios:wsUsuarios,permissoes:wsPermissoes,conectados:wsConectados,config:wsConfig,contrato:wsContrato,auditoria:wsAuditoria}[ab]||wsResumo;
+  const f={licencas:wsLicencas,chamados:wsChamados,resumo:wsResumo,usuarios:wsUsuarios,permissoes:wsPermissoes,conectados:wsConectados,config:wsConfig,contrato:wsContrato,auditoria:wsAuditoria}[ab]||wsResumo;
   f(k,x,c)}
 /* Visão geral */
 async function wsResumo(k,x,c){const us=k==='clinica'?(CL.usuarios||[]).filter(u=>u.hosp===x.id):(x.usuarios||[]);
@@ -2492,28 +2509,155 @@ function ligarConfig(){const q=$('#cfgQ'),L=$('#cfgL'),N=$('#cfcL');if(!q)return
     const todos=[...CONFIGS.map(c=>[c[0],c[1],c[2],c[3],c[4]]),...empLinhas()];
     const pref=[['Preferências deste aparelho','','Mostrar empresas suspensas nas listas','Desligado: as listas mostram só as empresas ativas (o filtro “Suspensas” continua mostrando).','sw:suspensos'],
       ['Preferências deste aparelho','','Abrir as ações da empresa no menu ao entrar nela','O menu lateral mostra Acessar, Usuários, Permissões e as outras ações embaixo do nome.','sw:abrirEmp'],
-      ['Preferências deste aparelho','','Jeito de mostrar as listas','Tabela compacta ou cartões.','vis']];
+      ['Preferências deste aparelho','','Jeito de mostrar as listas','Tabela compacta ou cartões.','vis'],['Preferências deste aparelho','','Densidade da tela','Compacta mostra mais linhas por tela.','dens']];
     const it=[...pref,...todos].filter(c=>(!CFG_CAT||c[0]===CFG_CAT)&&(!t||semAc(c[2]+' '+c[3]+' '+c[0]).includes(t)));
     const cats=[...new Set([...pref,...todos].map(c=>c[0]))];
     N.innerHTML=`<button type="button" class="an ${!CFG_CAT?'on':''}" data-cat="">${di('visao')}<span class="tx">Todas</span><small>${pref.length+todos.length}</small></button>`+cats.map(g=>`<button type="button" class="an ${CFG_CAT===g?'on':''}" data-cat="${esc(g)}">${di({'Segurança':'escudo','Contas':'usuarios','Comércio':'loja','Atendimento':'mensagem','Conteúdo':'video','Financeiro':'carteira','Por empresa':'camadas','Preferências deste aparelho':'celular'}[g]||'ajustes')}<span class="tx">${esc(g)}</span><small>${[...pref,...todos].filter(c=>c[0]===g).length}</small></button>`).join('');
     N.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{CFG_CAT=b.dataset.cat;desenha()});
     const gs=[...new Set(it.map(c=>c[0]))];
     L.innerHTML=it.length?gs.map(g=>`<section class="cx3"><div class="cx3-c"><div><h3>${esc(g)}</h3></div></div><div class="cx3-b sp0">${it.filter(c=>c[0]===g).map(c=>{const i=[...pref,...todos].indexOf(c);
-      const ctl=c[4]==='vis'?`<div class="sg3" role="radiogroup" aria-label="Jeito de mostrar as listas">${[['lista','Tabela','lista'],['cartoes','Cartões','grade']].map(([v,n,ic])=>`<button type="button" role="radio" data-pv="${v}" aria-checked="${vv===v}">${di(ic)}${n}</button>`).join('')}</div>`
+      const ctl=c[4]==='dens'?`<div class="sg3" role="radiogroup" aria-label="Densidade">${[['normal','Confortável'],['compacta','Compacta']].map(([v,n])=>`<button type="button" role="radio" data-pd="${v}" aria-checked="${(pv.dens||'normal')===v}">${n}</button>`).join('')}</div>`:c[4]==='vis'?`<div class="sg3" role="radiogroup" aria-label="Jeito de mostrar as listas">${[['lista','Tabela','lista'],['cartoes','Cartões','grade']].map(([v,n,ic])=>`<button type="button" role="radio" data-pv="${v}" aria-checked="${vv===v}">${di(ic)}${n}</button>`).join('')}</div>`
         :typeof c[4]==='string'&&c[4].startsWith('sw:')?chave(!!pv[c[4].slice(3)],pv[c[4].slice(3)]?'Ligado':'Desligado').replace('class="sw ','data-ps="'+c[4].slice(3)+'" class="sw '):`<button type="button" class="cfc-lk" data-cfg="${i}">Abrir${di('seta')}</button>`;
-      const mudou=c[4]==='vis'?vv!==vis0:typeof c[4]==='string'&&c[4].startsWith('sw:')?pv[c[4].slice(3)]!==pref0[c[4].slice(3)]:false;
+      const mudou=c[4]==='dens'?(pv.dens||'normal')!==(pref0.dens||'normal'):c[4]==='vis'?vv!==vis0:typeof c[4]==='string'&&c[4].startsWith('sw:')?pv[c[4].slice(3)]!==pref0[c[4].slice(3)]:false;
       return `<div class="cf ${mudou?'mud':''}"><div><b>${destaca(c[2],t)}</b><small>${destaca(c[3],t)}</small></div><div class="ctl">${ctl}</div></div>`}).join('')}</div></section>`).join('')
       +`<div class="pend3" id="cfgPend" hidden><span><b id="cfgN"></b> alteração(ões) não salva(s)</span><span style="display:flex;gap:8px"><button class="btn" id="cfgRest">Restaurar o padrão</button><button class="btn" id="cfgDesc">Descartar</button><button class="btn pri" id="cfgSal">${di('check')}Salvar</button></span></div>`
       :'<div class="vazio">Nenhuma configuração com esse nome.</div>';
     L.querySelectorAll('[data-cfg]').forEach(b=>b.onclick=()=>{const c=[...pref,...todos][+b.dataset.cfg];c[4]()});
     L.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{pv[b.dataset.ps]=!pv[b.dataset.ps];desenha()});
-    L.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{vv=b.dataset.pv;desenha()});
-    const n=Object.keys(pv).filter(k=>pv[k]!==pref0[k]).length+(vv!==vis0?1:0);WS_SUJO=n;const pd=$('#cfgPend');
+    L.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{vv=b.dataset.pv;desenha()});L.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{pv.dens=b.dataset.pd;desenha()});
+    const n=Object.keys(pv).filter(k=>(pv[k]||'normal')!==(pref0[k]||'normal')).length+(vv!==vis0?1:0);WS_SUJO=n;const pd=$('#cfgPend');
     if(pd){pd.hidden=!n;$('#cfgN').textContent=n;
       $('#cfgDesc').onclick=()=>{pv=JSON.parse(JSON.stringify(pref0));vv=vis0;desenha()};
-      $('#cfgRest').onclick=()=>{pv={suspensos:true,abrirEmp:true};vv='lista';desenha()};
-      $('#cfgSal').onclick=()=>{Object.assign(PREF,pv);VIS=vv;try{localStorage.setItem('lgc-pref',JSON.stringify(PREF));localStorage.setItem('lgc-vis',VIS)}catch(e){}Object.assign(pref0,JSON.parse(JSON.stringify(pv)));WS_SUJO=0;irMenu('config')}}};
+      $('#cfgRest').onclick=()=>{pv={suspensos:true,abrirEmp:true,dens:'normal'};vv='lista';desenha()};
+      $('#cfgSal').onclick=()=>{Object.assign(PREF,pv);VIS=vv;try{localStorage.setItem('lgc-pref',JSON.stringify(PREF));localStorage.setItem('lgc-vis',VIS)}catch(e){}document.documentElement.classList.toggle('dens-c',PREF.dens==='compacta');Object.assign(pref0,JSON.parse(JSON.stringify(pv)));WS_SUJO=0;irMenu('config')}}};
   q.oninput=desenha;carregarArvore().then(desenha);desenha()}
+
+/* ===================== Central v3 · fase 2 (23/12/2026): menu definitivo, favoritos, licenças, chamados e páginas de gestão ===================== */
+let FAV=(()=>{try{return new Set(JSON.parse(localStorage.getItem('lgc-fav')||'[]'))}catch(e){return new Set()}})();
+const chaveFav=(k,id)=>k+':'+id;
+function trocarFav(k,id){const c=chaveFav(k,id);FAV.has(c)?FAV.delete(c):FAV.add(c);try{localStorage.setItem('lgc-fav',JSON.stringify([...FAV]))}catch(e){}desenharArvore();document.querySelectorAll(`[data-fav="${CSS.escape(c)}"]`).forEach(b=>{b.setAttribute('aria-pressed',FAV.has(c));b.dataset.tip=FAV.has(c)?'Tirar dos favoritos':'Favoritar'})}
+const btnFav=(k,id)=>{const c=chaveFav(k,id),on=FAV.has(c);return `<button type="button" class="ib fav3" data-fav="${esc(c)}" aria-pressed="${on}" data-tip="${on?'Tirar dos favoritos':'Favoritar'}" aria-label="Favoritar">${di('estrela')}</button>`};
+DIC.estrela=['<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>','<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>'];
+DIC.recolher=['','<path d="m7 15 5-5 5 5M7 20l5-5 5 5M4 4h16"/>'];
+DIC.pacote=['<path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/>','<path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4zM4 7.5l8 4 8-4M12 11.5v9"/>'];
+DIC.suporte=['<path d="M4 13a8 8 0 0 1 16 0v4h-3.5v-5H20M4 13v4h3.5v-5H4"/>','<path d="M4 13a8 8 0 0 1 16 0v4.5a2.5 2.5 0 0 1-2.5 2.5H13M4 13v4h3.5v-5H4zM20 13v4h-3.5v-5H20"/>'];
+DIC.grafico=['<rect x="5" y="12" width="3.5" height="7" rx=".8"/><rect x="10.3" y="8" width="3.5" height="11" rx=".8"/><rect x="15.6" y="4.5" width="3.5" height="14.5" rx=".8"/>','<path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.5" height="7" rx=".8"/><rect x="10.3" y="8" width="3.5" height="11" rx=".8"/><rect x="15.6" y="4.5" width="3.5" height="14.5" rx=".8"/>'];
+DIC.versao=['<path d="M5 5h9l5 5v9H5z"/>','<circle cx="7" cy="6.5" r="2.2"/><circle cx="7" cy="17.5" r="2.2"/><circle cx="17" cy="9" r="2.2"/><path d="M7 8.7v6.6M17 11.2c0 3-2.5 4-6 4.6"/>'];
+DIC.integracao=['<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>','<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M10.5 7h4a3 3 0 0 1 3 3v3.5M13.5 17h-4a3 3 0 0 1-3-3v-3.5"/>'];
+DIC.dinheiro=['<rect x="3" y="6" width="18" height="12" rx="2"/>','<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/>'];
+/* empresas de todos os sistemas, juntas (para as listas gerais) */
+function todasEmpresas(){return [...(empresasDe('gr')||[]),...(empresasDe('personalizados')||[]),...(empresasDe('clinicas')||[]),...(empresasDe('legislagov')||[])]}
+/* menu definitivo (pedido de 23/12): Visão geral · Meus sistemas · Gestão de clientes · Gestão financeira · Gestão técnica · Administração */
+SIS_ARV.length=0;SIS_ARV.push(['gr','GR Comércio e personalizados','loja'],['clinicas','GR Saúde','saude'],['legislagov','LegislaGov','camara']);
+GRUPOS_ARV.length=0;GRUPOS_ARV.push(
+  ['Gestão de clientes',[['clientes','Clientes e contratos','contrato'],['usuarios','Usuários e permissões','usuarios'],['licencas','Licenças e módulos','pacote'],['conectados','Conectados','monitor'],['mensagens','Chamados e suporte','suporte'],['comunicados','Comunicados','megafone']]],
+  ['Gestão financeira',[['mensalidades','Mensalidades','calendario'],['gastos','Receitas e despesas','carteira'],['indicadores','Indicadores comerciais','grafico']]],
+  ['Gestão técnica',[['monitor','Monitoramento','servidor'],['backups','Servidores e backups','servidor'],['versoes','Versões e atualizações','versao'],['seguranca3','Segurança e auditoria','escudo'],['integracoes','Integrações e automações','integracao']]],
+  ['Administração',[['materiais','Materiais comerciais','megafone'],['ferramentas','Ferramentas','ferramenta'],['config','Configurações','ajustes'],['admin','Avisos e recados','sino']]]);
+ACOES_EMP.length=0;ACOES_EMP.push(['acessar','Acessar sistema','externo'],['resumo','Visão geral','visao'],['usuarios','Usuários','usuarios'],['permissoes','Permissões','chave'],['conectados','Conectados','monitor'],['config','Configurações','ajustes'],['licencas','Licenças e módulos','pacote'],['contrato','Contrato','contrato'],['chamados','Chamados','suporte'],['auditoria','Auditoria','historico']);
+WS_ABAS.length=0;WS_ABAS.push(['resumo','Visão geral','visao'],['usuarios','Usuários','usuarios'],['permissoes','Permissões','chave'],['conectados','Conectados','monitor'],['config','Configurações','ajustes'],['licencas','Licenças e módulos','pacote'],['contrato','Contrato','contrato'],['chamados','Chamados','suporte'],['auditoria','Auditoria','historico']);
+MENU.push(['clientes','Clientes e contratos','','Todas as empresas de todos os sistemas'],['licencas','Licenças e módulos','','Plano, módulos e recursos de cada empresa'],['comunicados','Comunicados','','Avisos para os clientes'],
+  ['mensalidades','Mensalidades','','Planos e vencimentos'],['indicadores','Indicadores comerciais','','Números da GR Software'],['monitor','Monitoramento','','Saúde dos sistemas'],['backups','Servidores e backups','','Cópias de segurança'],
+  ['versoes','Versões e atualizações','','O que está no ar'],['seguranca3','Segurança e auditoria','','Acessos, bloqueios e registro'],['integracoes','Integrações e automações','','WhatsApp, Instagram, impressão e pagamentos']);
+Object.assign(GRUPO_ABA,{clientes:'Gestão de clientes',usuarios:'Gestão de clientes',licencas:'Gestão de clientes',conectados:'Gestão de clientes',mensagens:'Gestão de clientes',comunicados:'Gestão de clientes',
+  mensalidades:'Gestão financeira',gastos:'Gestão financeira',indicadores:'Gestão financeira',monitor:'Gestão técnica',backups:'Gestão técnica',versoes:'Gestão técnica',seguranca3:'Gestão técnica',integracoes:'Gestão técnica',
+  materiais:'Administração',ferramentas:'Administração',config:'Administração',admin:'Administração',legislagov:'Meus sistemas',gr:'Meus sistemas',clinicas:'Meus sistemas',personalizados:'Meus sistemas'});
+MENU.forEach(m=>{const n={usuarios:'Usuários e permissões',mensagens:'Chamados e suporte',gastos:'Receitas e despesas',admin:'Avisos e recados',gr:'GR Comércio e personalizados'}[m[0]];if(n)m[1]=n});
+/* página Ferramentas/ admin abertos numa aba certa da Administração */
+Object.assign(POS_MENU,{clientes:()=>carregarPaginaV3('clientes'),licencas:()=>carregarPaginaV3('licencas'),mensalidades:()=>carregarPaginaV3('mensalidades'),indicadores:()=>carregarPaginaV3('indicadores'),
+  monitor:()=>{ADM.aba='situacao';carregarAdmin()},seguranca3:()=>carregarPaginaV3('seguranca3'),versoes:()=>carregarPaginaV3('versoes')});
+/* ---------- páginas novas ---------- */
+const dep=(t,txt,cls)=>`<div class="dep3 ${cls||''}">${di('info')}<div><b>${t}</b><br>${txt}</div></div>`;
+const est=(t)=>`<span class="bd3 ${({feito:'ok',parcial:'av',integracao:'in',banco:'in',homolog:'np'})[t]}">${({feito:'Implementada e funcional',parcial:'Implementada parcialmente',integracao:'Dependente de integração',banco:'Dependente de alteração no banco',homolog:'Pendente de homologação'})[t]}</span>`;
+function painelV3(k){
+  const cab=(t,p,ac)=>`<div class="pgh"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${ac?`<div class="pg-ac">${ac}</div>`:''}</div>`;
+  if(k==='clientes')return cab('Clientes e contratos','Todas as empresas e instituições, de todos os sistemas.')+`<div class="tbw">${barraLista('cc','Buscar empresa, cidade ou responsável',`<div class="sg3" role="radiogroup" aria-label="Sistema" id="ccSis">${[['','Todos'],['gr','Comércio'],['personalizados','Personalizados'],['clinicas','Saúde'],['legislagov','LegislaGov']].map(([v,n])=>`<button type="button" role="radio" data-ccs="${v}" aria-checked="${v===''}">${n}</button>`).join('')}</div>`)}<div id="ccLista"><div class="vazio" style="margin:14px">Carregando…</div></div></div>`;
+  if(k==='licencas')return cab('Licenças e módulos','O que cada empresa contratou. A licença da empresa vem antes da função e das permissões de cada pessoa.')+
+    `<section class="cx3"><div class="cx3-b"><div class="niv3">${[['1','Licença da empresa','Sistema, plano, módulos e recursos contratados.','pacote'],['2','Permissões do perfil','A função (Administrador, Caixa, Garçom; cargo na Câmara; função no hospital).','usuario'],['3','Permissões da pessoa','Telas, painéis ou módulos de cada funcionário, só dentro do que a empresa contratou.','chave']].map(([n,t,d,ic])=>`<div><span class="nn3">${n}</span>${di(ic)}<b>${t}</b><small>${d}</small></div>`).join('')}</div></div></section>
+    <div class="tbw"><div id="liLista"><div class="vazio" style="margin:14px">Carregando…</div></div></div>`;
+  if(k==='mensalidades')return cab('Mensalidades','Planos e vencimentos das empresas do GR Comércio.')+`<div id="meBox"><div class="vazio">Carregando…</div></div>`;
+  if(k==='indicadores')return cab('Indicadores comerciais','Números da GR Software com os dados que existem hoje. Nada é estimado.')+`<div id="inBox"><div class="vazio">Carregando…</div></div>`;
+  if(k==='monitor'){ADM.aba='situacao';return `<div id="admBox"><div class="vazio">Carregando…</div></div>`}
+  if(k==='seguranca3')return cab('Segurança e auditoria','Acessos, bloqueios e tudo o que foi feito pela Central.')+
+    cx3('Proteções','escudo',`${[['Aparelhos dos usuários','Libera ou recusa computadores e celulares novos','sgAp'],['Endereços (IP) bloqueados','Bloqueia ou libera um endereço de internet','sgIp'],['Termos de uso e “não sou um robô”','Quem aceitou os termos e a proteção das telas de entrada','sgTm'],['Contas da GR Central','Sócios que entram aqui, senhas e exclusão','sgCt']].map(([t,d,id])=>`<div class="cf"><div><b>${t}</b><small>${d}</small></div><div class="ctl"><button class="cfc-lk" id="${id}">Abrir${di('seta')}</button></div></div>`).join('')}`,'','','sp0')+
+    `<h2 class="g-tit">Auditoria geral</h2><div id="sgAud"><div class="vazio">Carregando…</div></div>`;
+  if(k==='versoes')return cab('Versões e atualizações','O que está no ar em cada sistema.')+`<div id="veBox"><div class="vazio">Carregando…</div></div>`;
+  if(k==='integracoes')return cab('Integrações e automações','Ligações com serviços de fora e rotinas automáticas.')+`<div class="tbw"><table class="tb"><thead><tr><th>Integração</th><th>Situação</th><th class="dir">Ações</th></tr></thead><tbody>
+    <tr><td class="c1"><div class="nm3"><span class="av3">${di('whats')}</span><span><b>Robô do WhatsApp (Meta)</b><small>Atendimento automático do GR Comércio; app aprovado pela Meta</small></span></div></td><td data-l="Situação"><span class="bd3 ok">Em uso</span></td><td class="acs-td"><div class="acs"><button class="btn sm" data-t="whats">${di('ajustes')}Configurar</button></div></td></tr>
+    <tr><td class="c1"><div class="nm3"><span class="av3">${di('impressora')}</span><span><b>Impressão direta (QZ Tray)</b><small>Cupom térmico sem janela de impressão</small></span></div></td><td data-l="Situação"><span class="bd3 ok">Em uso</span></td><td class="acs-td"><div class="acs"><button class="btn sm" data-t="kit">${di('baixar')}Kit de impressão</button></div></td></tr>
+    <tr><td class="c1"><div class="nm3"><span class="av3">${di('megafone')}</span><span><b>Instagram (rotina semanal)</b><small>Posts automáticos às quartas; fica fora da Central</small></span></div></td><td data-l="Situação"><span class="bd3 in">Fora da Central</span></td><td class="acs-td"></td></tr>
+    <tr><td class="c1"><div class="nm3"><span class="av3">${di('dinheiro')}</span><span><b>Mercado Pago</b><small>Pix com desconto e cartão em até 12x, marcando o cliente como pago</small></span></div></td><td data-l="Situação"><span class="bd3">Ainda não ligado</span></td><td class="acs-td"></td></tr></tbody></table></div>
+    ${dep('Mercado Pago depende de integração.','Precisa das credenciais criadas pelo Geraldo na conta dele (nunca coladas no chat), dos preços, do desconto do Pix e dos juros do parcelado.')}`;
+  if(k==='comunicados')return cab('Comunicados','Avisos para todos os clientes, para um sistema, para uma empresa ou para perfis escolhidos.')+planejado('comunicados');
+  if(k==='backups')return cab('Servidores e backups','Último backup, resultado, frequência, retenção e teste de restauração.')+planejado('backups');
+  return null}
+const PLANO={
+  comunicados:['banco',`Hoje a Central só recebe recados (Avisos e recados) e não manda avisos para dentro dos sistemas. Para enviar comunicados é preciso:<br>1. uma tabela de comunicados (público, tipo, texto, início, fim, agendamento);<br>2. cada sistema mostrar o aviso numa faixa discreta, sem janela, e registrar a leitura.<br>Tipos previstos: manutenção programada, atualização disponível, novidade, aviso administrativo, indisponibilidade temporária e comunicado financeiro.`],
+  backups:['integracao',`Os backups existem (bucket na Amazon, fotos diárias do servidor), mas a Central ainda não lê o resultado deles. Para mostrar sem inventar, é preciso que o servidor consulte a Amazon (última cópia, tamanho, falhas) e registre os testes de restauração. Restaurar fica sempre com confirmação reforçada, auditoria e nunca direto em produção sem procedimento aprovado.`]};
+function planejado(k){const [t,txt]=PLANO[k];return `<section class="cx3"><div class="cx3-c"><div><h3>${di('info')}Ainda não funciona</h3></div>${est(t)}</div><div class="cx3-b"><p style="margin:0;color:var(--tx2);font-size:13.5px;line-height:1.6">${txt}</p></div></section>`}
+async function carregarPaginaV3(k){await carregarArvore();
+  if(k==='clientes'){const el=$('#ccLista');if(!el)return;let sis='';const todos=todasEmpresas().map(e=>({...e,s:sisDaEmp(e.k,e.x)})),txt=e=>nomeEmp(e)+' '+(e.x.nome||'')+' '+(e.x.responsavel||'')+' '+(e.x.cidade||'');
+    const desenha=()=>{const l=filtrarEmp(todos,'cc',txt).filter(e=>!sis||e.s===sis);$('#ccN').textContent=`${l.length} de ${todos.length}`;
+      el.innerHTML=l.length?tabelaOuCartoes(l,[['Empresa'],['Sistema'],['Situação'],['Contrato / plano'],['Usuários','num'],['Ações','dir']],
+        e=>{const{k,x}=e,us=k==='clinica'?(CL.usuarios||[]).filter(u=>u.hosp===x.id).length:(x.usuarios||[]).length;return `<tr><td class="c1"><div class="nm3"><img src="${logoEmp(k,x)}" alt="">${btnFav(k,x.id)}<button type="button" data-abre="${k}|${esc(x.id)}"><b>${esc(nomeEmp(e))}</b><small>${esc(k==='camara'?x.nome:k==='clinica'?x.cidade||'':x.responsavel||'')}</small></button></div></td>
+          <td data-l="Sistema">${esc(sisNomeEmp(k,x))}</td><td data-l="Situação">${bdSit(empOn(e))}</td><td data-l="Contrato">${k==='restaurante'?bdPlano(x.assin):'<span class="mt">sem cadastro de contrato</span>'}</td><td class="num" data-l="Usuários">${us}</td><td class="acs-td"><div class="acs">${acoesEmp(k,x.id,k==='clinica'?['conectados']:[])}</div></td></tr>`},
+        e=>{const{k,x}=e;return `<div class="cc3"><div class="nm3"><img src="${logoEmp(k,x)}" alt=""><button type="button" class="nmbt" data-abre="${k}|${esc(x.id)}" style="font-size:14px"><b>${esc(nomeEmp(e))}</b><small style="display:block;font-weight:400">${esc(sisNomeEmp(k,x))}</small></button>${btnFav(k,x.id)}</div><div class="mt3">${bdSit(empOn(e))}${k==='restaurante'?bdPlano(x.assin):''}</div><div class="acs">${acoesEmp(k,x.id,['acessar'])}<button class="btn pri sm" data-emac="${k}|${esc(x.id)}|acessar">${di('externo')}Acessar</button></div></div>`})
+        :'<div class="vazio" style="margin:14px">Nenhuma empresa com esse filtro.</div>';
+      ligarAcoesEmp(el);ligarFav(el)};
+    document.querySelectorAll('[data-ccs]').forEach(b=>b.onclick=()=>{sis=b.dataset.ccs;document.querySelectorAll('[data-ccs]').forEach(z=>z.setAttribute('aria-checked',z===b));desenha()});ligarBarra('cc',desenha);desenha();return}
+  if(k==='licencas'){const el=$('#liLista');if(!el)return;const l=todasEmpresas();
+    el.innerHTML=`<table class="tb"><thead><tr><th>Empresa</th><th>Sistema</th><th>Plano</th><th>Módulos e recursos</th><th>Situação</th><th class="dir"></th></tr></thead><tbody>${l.map(e=>{const{k,x}=e;
+      const mods=k==='clinica'?`<span class="bd3 np">${(x.modulos||[]).length} de ${(CL.modulos||[]).length} módulos</span>`:k==='restaurante'?(x.whatsapp?'<span class="bd3 ok">Robô do WhatsApp</span>':'<span class="mt">só o básico</span>'):'<span class="mt">painéis pelo cargo</span>';
+      return `<tr><td class="c1"><div class="nm3"><img src="${logoEmp(k,x)}" alt=""><button type="button" data-abre="${k}|${esc(x.id)}"><b>${esc(nomeEmp(e))}</b></button></div></td><td data-l="Sistema">${esc(sisNomeEmp(k,x))}</td><td data-l="Plano">${k==='restaurante'?bdPlano(x.assin):'<span class="mt">sem cadastro</span>'}</td><td data-l="Módulos">${mods}</td><td data-l="Situação">${bdSit(empOn(e))}</td><td class="acs-td"><div class="acs"><button class="btn sm" data-emac="${k}|${esc(x.id)}|licencas">${di('pacote')}Gerenciar</button></div></td></tr>`}).join('')}</tbody></table>`;ligarAcoesEmp(el);return}
+  if(k==='mensalidades'){const b=$('#meBox');if(!b)return;const l=(empresasDe('gr')||[]).concat(empresasDe('personalizados')||[]).sort((a,c)=>((a.x.assin||{}).dias??9e9)-((c.x.assin||{}).dias??9e9));
+    const ven=l.filter(e=>(e.x.assin||{}).dias!=null&&e.x.assin.dias<0).length,pr=l.filter(e=>{const d=(e.x.assin||{}).dias;return d!=null&&d>=0&&d<=30}).length,sem=l.filter(e=>!(e.x.assin||{}).plano).length;
+    b.innerHTML=`<div class="st4"><div class="${ven?'er':''}"><small>${di('alerta')}Vencidos</small><b>${ven}</b><span>plano vencido</span></div><div><small>${di('calendario')}Vencem em 30 dias</small><b>${pr}</b><span>renovar logo</span></div><div><small>${di('info')}Sem plano</small><b>${sem}</b><span>cadastrar o plano</span></div><div><small>${di('contrato')}Cortesia</small><b>${l.filter(e=>(e.x.assin||{}).plano==='cortesia').length}</b><span>sem vencimento</span></div></div>
+      <div class="tbw"><table class="tb"><thead><tr><th>Empresa</th><th>Plano</th><th>Vence em</th><th>Situação</th><th class="dir"></th></tr></thead><tbody>${l.map(({k,x})=>{const a=x.assin||{};return `<tr><td class="c1"><div class="nm3"><img src="${logoEmp(k,x)}" alt=""><button type="button" data-abre="${k}|${esc(x.id)}"><b>${esc(x.nome)}</b></button></div></td><td data-l="Plano">${a.plano?esc(a.planoNome):'—'}</td><td data-l="Vence" class="num">${a.plano==='cortesia'?'sem vencimento':a.venceTxt?esc(a.venceTxt):'—'}</td><td data-l="Situação">${bdPlano(a)}</td><td class="acs-td"><div class="acs"><button class="btn sm" data-ren="${esc(x.id)}">${di('calendario')}Renovar</button></div></td></tr>`}).join('')}</tbody></table></div>
+      ${dep('Cobrança e recebimento dependem de alteração no banco.','Hoje o servidor guarda só o plano e o vencimento. Não existe registro de valor, data de pagamento nem inadimplência. Proposta: tabela de mensalidades (empresa, competência, valor, vencimento, pago em, forma) ligada ao Mercado Pago quando ele for integrado.')}`;
+    ligarAcoesEmp(b);b.querySelectorAll('[data-ren]').forEach(z=>z.onclick=()=>renovarPlano(l.find(e=>e.x.id===z.dataset.ren).x));return}
+  if(k==='indicadores'){const b=$('#inBox');if(!b)return;const com=(empresasDe('gr')||[]).concat(empresasDe('personalizados')||[]),A=e=>e.x.assin||{},tod=todasEmpresas();
+    const n=f=>com.filter(f).length,cam=empresasDe('legislagov').filter(e=>e.x.id!=='teste'),hs=empresasDe('clinicas')||[];
+    let gas=null;try{gas=await api('admin/resumo')}catch(e){}
+    const custoMes=gas&&gas.mensal!=null?+gas.mensal:null;
+    b.innerHTML=`<h2 class="g-tit" style="margin-top:0">Clientes</h2><div class="st4">
+      <div><small>${di('usuarios')}Clientes ativos</small><b>${tod.filter(e=>empOn(e)&&e.x.id!=='teste').length}</b><span>${n(e=>empOn(e))} comércio · ${cam.filter(empOn).length} Câmara · ${hs.filter(empOn).length} saúde</span></div>
+      <div><small>${di('frasco')}Em teste</small><b>${n(e=>A(e).plano==='teste')}</b><span>plano de 7 dias</span></div>
+      <div><small>${di('contrato')}Em cortesia</small><b>${n(e=>A(e).plano==='cortesia')}</b><span>sem cobrança</span></div>
+      <div class="${n(e=>!empOn(e))?'er':''}"><small>${di('cadeado')}Suspensos</small><b>${tod.filter(e=>!empOn(e)).length}</b><span>acesso cortado</span></div></div>
+      <h2 class="g-tit">Contratos</h2><div class="st4">
+      <div><small>${di('contrato')}Planos ativos</small><b>${n(e=>A(e).plano&&(A(e).dias==null||A(e).dias>=0))}</b><span>GR Comércio</span></div>
+      <div><small>${di('calendario')}Vencem em 30 dias</small><b>${n(e=>A(e).dias!=null&&A(e).dias>=0&&A(e).dias<=30)}</b><span>renovar</span></div>
+      <div class="${n(e=>A(e).dias!=null&&A(e).dias<0)?'er':''}"><small>${di('alerta')}Vencidos</small><b>${n(e=>A(e).dias!=null&&A(e).dias<0)}</b><span>plano vencido</span></div>
+      <div><small>${di('servidor')}Custo da estrutura</small><b>${custoMes==null?'—':custoMes.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</b><span>por mês, de Receitas e despesas</span></div></div>
+      ${dep('MRR, ARR, ticket médio, mensalidades recebidas, inadimplência e churn dependem de alteração no banco.','Esses números precisam do valor de cada contrato e do registro de pagamentos e cancelamentos, que ainda não existem. Para não inventar, eles não aparecem até a tabela de mensalidades existir. O faturamento da GR fica separado das vendas dos clientes.')}`;return}
+  if(k==='seguranca3'){$('#sgAp').onclick=()=>telaAparelhos();$('#sgIp').onclick=()=>telaSeguranca();$('#sgTm').onclick=()=>telaTermos();$('#sgCt').onclick=()=>irMenu('usuarios');
+    const box=$('#sgAud');let it=null;try{it=(await api('admin/auditoria?dias=30')).itens}catch(e){}
+    box.innerHTML=it===null?dep('A auditoria geral ainda não está no servidor publicado.','Ela usa a leitura nova admin/auditoria (só leitura do registro que a Central já grava). Entra junto quando você aprovar a publicação.')
+      :`<div class="tbw"><table class="tb"><thead><tr><th>Quando</th><th>Quem</th><th>O que</th><th>Detalhe</th></tr></thead><tbody>${it.slice(0,100).map(i=>`<tr><td class="mt num" data-l="Quando">${esc(quando(i.quando))}</td><td data-l="Quem">${esc(i.por)}</td><td data-l="O que"><b style="font-weight:600;color:var(--tx)">${esc(i.acao)}</b></td><td class="mt" data-l="Detalhe">${esc(i.detalhe)}</td></tr>`).join('')}</tbody></table></div>`;return}
+  if(k==='versoes'){const b=$('#veBox');if(!b)return;let v='—';try{const t=await (await fetch('/sw.js',{cache:'no-store'})).text();v=(t.match(/lgcentral-v\d+/)||['—'])[0]}catch(e){}
+    b.innerHTML=`<div class="tbw"><table class="tb"><thead><tr><th>Sistema</th><th>Ambiente</th><th>Versão em execução</th><th>Fonte</th></tr></thead><tbody>
+      <tr><td class="c1"><div class="nm3"><img src="gr-emblema.webp" alt=""><span><b>GR Central</b><small>central.grsoftware.com.br</small></span></div></td><td data-l="Ambiente"><span class="bd3 ok">Produção</span></td><td data-l="Versão"><code>${esc(v)}</code></td><td data-l="Fonte" class="mt">lido agora do servidor</td></tr>
+      <tr><td class="c1"><div class="nm3"><img src="gr-emblema.webp" alt=""><span><b>GR Central · prévia v3</b><small>central.grsoftware.com.br/v3/</small></span></div></td><td data-l="Ambiente"><span class="bd3 av">Homologação</span></td><td data-l="Versão"><code>${esc(window.V3_VERSAO||'local')}</code></td><td data-l="Fonte" class="mt">esta página</td></tr></tbody></table></div>
+      ${dep('As versões dos outros sistemas dependem de integração.','O caixa (lg-vNNN), o Lambda, o Rural e o painel das Câmaras não informam a versão para a Central. Proposta: cada sistema responder uma rota /versao com versão, data da publicação e commit, e a Central guardar o histórico, as notas de melhoria e correção e o plano de reversão (commit anterior). Nada é publicado sozinho.')}`;return}}
+function ligarFav(el){el.querySelectorAll('[data-fav]').forEach(b=>b.onclick=e=>{e.stopPropagation();const[k,...r]=b.dataset.fav.split(':');trocarFav(k,r.join(':'))})}
+/* abas novas da empresa */
+function wsLicencas(k,x,c){
+  const niv=`<div class="niv3">${[['1','Licença da empresa','O que foi contratado (abaixo).','pacote'],['2','Permissões do perfil','A função de cada pessoa.','usuario'],['3','Permissões da pessoa','Telas, painéis ou módulos de cada um.','chave']].map(([n,t,d,ic])=>`<div><span class="nn3">${n}</span>${di(ic)}<b>${t}</b><small>${d}</small></div>`).join('')}</div>`;
+  if(k==='restaurante'){const a=x.assin||{};
+    c.innerHTML=cx3('Licença','pacote',dl3([['Sistema contratado',sisNomeEmp(k,x)],['Plano',a.plano?esc(a.planoNome):'Sem plano'],['Período de teste',a.plano==='teste'?'Sim':'Não'],['Cortesia',a.plano==='cortesia'?'Sim':'Não'],['Vencimento',a.plano==='cortesia'?'Sem vencimento':esc(a.venceTxt||'—')],['Situação contratual',bdPlano(a)],['Limite de usuários','<span class="mt">não há limite cadastrado</span>']]),`<button class="btn" id="liRen">${di('calendario')}Plano</button>`)+
+      cx3('Módulos e recursos adicionais','camadas',`<div class="cf"><div><b>Sistema básico</b><small>Caixa, produtos, estoque, relatórios e o que vem no plano.</small></div><div class="ctl"><span class="bd3 ok">Incluído</span></div></div><div class="cf"><div><b>Robô do WhatsApp</b><small>Pacote de valor maior. Ligar e desligar fica em Configurações, com confirmação.</small></div><div class="ctl">${x.whatsapp?'<span class="bd3 ok">Liberado</span>':'<span class="bd3">Não liberado</span>'}<button class="cfc-lk" id="liCfg">Alterar${di('seta')}</button></div></div>`,'','','sp0')+
+      cx3('Como as permissões se somam','escudo',niv+`<p class="dica" style="margin:12px 0 0">No GR Comércio a função é conferida pelo servidor. As telas escolhidas por pessoa hoje só escondem o item do menu: o bloqueio por tela no servidor está na lista de pendências de segurança.</p>`);
+    $('#liRen').onclick=()=>renovarPlano(x);$('#liCfg').onclick=()=>trocarAbaWS('config');return}
+  if(k==='clinica'){c.innerHTML=cx3('Módulos contratados','pacote',(CL.modulos||[]).map(m=>`<div class="cf"><div><b>${esc(CLM[m]||m)}</b></div><div class="ctl">${(x.modulos||[]).includes(m)?'<span class="bd3 ok">Contratado</span>':'<span class="bd3">Não contratado</span>'}</div></div>`).join(''),`<button class="btn" id="liCfg">${di('ajustes')}Alterar módulos</button>`,'Uma pessoa do hospital só recebe módulo contratado: a tela de edição nem deixa marcar os outros.','sp0')+cx3('Como as permissões se somam','escudo',niv);
+    $('#liCfg').onclick=()=>trocarAbaWS('config');return}
+  c.innerHTML=cx3('Licença da Câmara','pacote',dl3([['Sistema contratado','LegislaGov'],['Painéis','Painel Administrativo, Procuradoria, Vereador, Transparência, Publicações, Ouvidoria e Licitações'],['Situação',bdSit(!x.bloqueado,'Ativa','Cortada')]]))+cx3('Como as permissões se somam','escudo',niv)+DEP_CONTRATO}
+function wsChamados(k,x,c){const l=((FALE&&FALE.itens)||[]).filter(m=>m.cliente===x.id||(m.cliente&&semAc(m.cliente)===semAc(x.nome)));
+  const ST={nova:['Aberto','er'],lida:['Em atendimento','av'],respondida:['Resolvido','ok'],arquivada:['Encerrado','']};
+  c.innerHTML=`<div class="st4"><div class="${l.filter(m=>m.status==='nova').length?'er':''}"><small>${di('suporte')}Abertos</small><b>${l.filter(m=>m.status==='nova').length}</b><span>sem resposta</span></div><div><small>${di('historico')}Em atendimento</small><b>${l.filter(m=>m.status==='lida').length}</b><span>lidos</span></div><div><small>${di('check')}Resolvidos</small><b>${l.filter(m=>m.status==='respondida').length}</b><span>respondidos</span></div><div><small>${di('mensagem')}Total</small><b>${l.length}</b><span>desta empresa</span></div></div>`+
+    cx3('Chamados','suporte',l.length?`<table class="tb"><thead><tr><th>Nº</th><th>Aberto em</th><th>Solicitante</th><th>Tipo</th><th>Assunto</th><th>Situação</th></tr></thead><tbody>${l.map(m=>`<tr><td class="num mt" data-l="Nº">${esc(String(m.id).slice(-6).toUpperCase())}</td><td class="mt" data-l="Aberto em">${esc(quando(m.quando))}</td><td data-l="Solicitante">${esc(m.nome||'—')}</td><td data-l="Tipo">${esc(m.tipoNome||m.tipo||'')}</td><td class="c1" data-l="Assunto">${esc(String(m.mensagem||'').slice(0,110))}</td><td data-l="Situação"><span class="bd3 ${(ST[m.status]||['',''])[1]}">${(ST[m.status]||[m.status])[0]}</span></td></tr>`).join('')}</tbody></table>`:'<div class="vazio" style="margin:14px">Nenhum chamado desta empresa. Os chamados chegam pelo botão “Fale com o desenvolvedor” de cada sistema.</div>',`<button class="btn" data-ir2="mensagens">${di('suporte')}Responder em Chamados e suporte</button>`,'','sp0')+
+    dep('Chamado completo depende de alteração no banco.','Hoje cada chamado é uma mensagem do “Fale com o desenvolvedor”: tem número, empresa, sistema, solicitante, tipo, texto, data, resposta e situação. Faltam prioridade, responsável, histórico com várias respostas, anexos e tempo de atendimento. Proposta: tabela de andamentos e campos novos em sg_fale, sem apagar o que existe.');
+  c.querySelectorAll('[data-ir2]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir2));
+  if(!FALE)carregarFale().then(()=>{if(FICHA&&FICHA.aba==='chamados')wsChamados(k,x,c)})}
 
 tela();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
