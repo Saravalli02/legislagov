@@ -11,7 +11,7 @@
 <link rel="icon" href="icone-192.png">
 <script>(function(){var b=location.pathname.replace(/[^/]*$/,'');var l=document.createElement('link');l.rel='manifest';l.href='/api/central/manifest.json?b='+encodeURIComponent(b);document.head.appendChild(l)})();</script>
 <script src="qr.js" defer></script>
-<script>(function(){var t='';try{t=localStorage.getItem('lgc_tema')||''}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro';document.documentElement.dataset.tema=t})();</script>
+<script>/* 23/12/2026: a GR Central usa só o tema claro aprovado */document.documentElement.dataset.tema='claro';</script>
 <style>
 :root{--fundo:#f4f6f9;--papel:#ffffff;--papel2:#f8fafc;--tinta:#111827;--sub:#5b6676;--linha:#e2e7ee;--forte:#0b1220;--acento:#1683c4;--acento-ink:#fff;--ok:#17703f;--ok-bg:#e2f5ea;--erro:#b42318;--sombra:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.06);--topo:#ffffffcc;--chip:#eef2f6;--demo:#fff6dc;--demo-ink:#6b4f00;--demo-borda:#ecd38a}
 :root[data-tema=escuro]{--fundo:#06080d;--papel:#0f141c;--papel2:#131a24;--tinta:#e8edf4;--sub:#93a0b3;--linha:#1e2733;--forte:#ffffff;--acento:#2bb6ea;--acento-ink:#04121b;--ok:#4fd18b;--ok-bg:#0f2a1d;--erro:#ff7a70;--sombra:none;--topo:#06080dcc;--chip:#18202b;--demo:#2a2210;--demo-ink:#f5d27a;--demo-borda:#5c4a1c}
@@ -275,6 +275,27 @@ input,select{height:46px;border:1px solid var(--linha);border-radius:10px;paddin
 :root[data-tema=escuro] .lado{background:linear-gradient(180deg,#0c1322,#080c14)}
 .lado .marca{padding:4px 8px 14px;border-bottom:1px solid var(--linha);margin:0 0 6px}.lado .marca img{height:36px}.lado .marca span{font-size:18px}
 .menu{display:flex;flex-direction:column;gap:3px;flex:1}
+.migalha{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--sub);font-size:14px}.migalha b{color:var(--forte)}
+.fi-cab{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--papel);border:1px solid var(--linha);border-left:4px solid var(--cor);border-radius:14px;padding:16px;box-shadow:var(--sombra);margin-bottom:14px}
+.fi-cab .selo img{width:52px;height:52px;border-radius:12px}.fi-nm{flex:1;min-width:220px}.fi-nm h2{margin:0;font-size:22px;color:var(--forte)}.fi-nm small{color:var(--sub)}.fi-nm .tags{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.fi-acoes{display:flex;gap:8px;flex-wrap:wrap}.fi-abas{margin-bottom:14px}
+.fi-ln{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--linha);font-size:14px}.fi-ln span{color:var(--sub)}.fi-ln b{text-align:right;overflow-wrap:anywhere}
+.fi-sw{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--linha)}.fi-sw:first-child{border-top:0}.fi-sw b{display:block;color:var(--forte)}.fi-sw small{color:var(--sub);font-size:13px}
+.nmbt{all:unset;cursor:pointer;font-weight:800;font-size:17px;color:var(--forte)}.nmbt:hover{color:var(--acento)}.nmbt:focus-visible{outline:2px solid var(--acento);outline-offset:2px;border-radius:4px}
+.busca-g{position:relative;flex:1;min-width:200px;max-width:420px;margin:0 12px}.busca-g input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--linha);border-radius:12px;background:var(--papel);font:inherit;color:var(--tinta)}
+.busca-g svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--sub)}
+.busca-r{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--papel);border:1px solid var(--linha);border-radius:12px;box-shadow:0 12px 32px #0002;max-height:60vh;overflow:auto;z-index:60;padding:6px}
+.busca-r button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:9px 10px;border-radius:9px;cursor:pointer}.busca-r button:hover,.busca-r button:focus-visible{background:var(--chip,#f1f4f8)}
+.busca-r button small{display:block;color:var(--sub);font-size:12px}.busca-r .bg{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);padding:8px 10px 2px}
+.cfg-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.cfg-it{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:14px;cursor:pointer}.cfg-it:hover{border-color:var(--acento)}.cfg-it:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.cfg-it i{font-style:normal;font-size:22px;line-height:1}.cfg-it b{display:block;color:var(--forte)}.cfg-it small{color:var(--sub);font-size:13px}
+@media(max-width:900px){.busca-g{max-width:none;margin:0 6px}}
+@media(max-width:600px){.topo .quem{display:none}}
+/* menu com grupos: um pouco mais justo para caber em telas de 768 px */
+.lado .menu .mi{padding:8px 12px}.lado{gap:8px}
+@media(max-height:860px) and (min-width:901px){.lado .menu .mi{padding:6px 12px;font-size:14px}.mgrp{margin:7px 12px 0!important}.lado-fim .mi{padding:6px 12px}}
+.mgrp{margin:10px 12px 1px;font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
 .mi{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--tinta);text-decoration:none;font-weight:600;font-size:14.5px;cursor:pointer;text-align:left;font-family:inherit;position:relative}
 .mi i{width:26px;height:26px;display:grid;place-items:center;flex:none;color:var(--sub)}.mi i img{width:24px;height:24px;object-fit:contain}
 .mi:hover{background:var(--chip)}.mi.on{background:color-mix(in srgb,var(--acento) 13%,transparent);border-color:color-mix(in srgb,var(--acento) 45%,transparent);color:var(--forte);box-shadow:0 0 18px color-mix(in srgb,var(--acento) 18%,transparent)}
@@ -599,17 +620,18 @@ function painelSist(k){const S_=id=>P.sistemas.find(x=>x.id===id);
     ${TILE('kit','🖨️','Kit de impressão','Instalador da impressora térmica')}
   </div>
   ${cartaoApr('gr')}`}
-async function carregarComercios(){const el=document.getElementById('comLista');if(!el)return;let l;try{l=((await api('admin/sistemas')).restaurante||[]).filter(x=>!/^Teste /.test(x.nome)&&!ehBarb(x))}catch(e){el.innerHTML='<div class="vazio">Não consegui carregar.</div>';return}
+async function carregarComercios(){const el=document.getElementById('comLista');if(!el)return;let l;try{l=((await api('admin/sistemas')).restaurante||[]).filter(x=>!/^Teste /.test(x.nome)&&!ehBarb(x)&&!OCULTOS.has(x.id))}catch(e){el.innerHTML='<div class="vazio">Não consegui carregar.</div>';return}
   el.innerHTML=l.length?l.map(x=>{const com=(x.tipo||'restaurante')==='acougue',tp=com?'GR Comércio':'GR Restaurante',a=x.assin||{};
     const plano=a.planoNome&&a.plano?esc(a.planoNome)+(a.venceTxt&&a.plano!=='cortesia'?' até '+esc(a.venceTxt):''):'';
     return `<div class="comc ${x.bloqueado?'off':''}" style="--cor:${com?'#e0a21b':'#d32f2f'}"><div class="comc-top"><span class="selo"><img src="${com?'em-acougue.png':'em-restaurante.png'}" alt=""></span>
       <span class="tags">${x.bloqueado?'<span class="tg bl">🔒 suspenso</span>':'<span class="tg ok">ativo</span>'}${x.whatsapp?'<span class="tg wa">💬 robô</span>':''}</span></div>
-      <b class="nm">${esc(x.nome)}</b><small>${tp}${x.responsavel?' · '+esc(x.responsavel):''}</small>${plano?`<small>📅 ${plano}</small>`:''}
+      <button type="button" class="nm nmbt" data-ficha="${esc(x.id)}" title="Abrir a ficha do cliente">${esc(x.nome)} <span aria-hidden="true">›</span></button><small>${tp}${x.responsavel?' · '+esc(x.responsavel):''}</small>${plano?`<small>📅 ${plano}</small>`:''}
       <div class="comc-bt"><button class="btn pri" data-acessar="${esc(x.id)}">Acessar o sistema ↗</button><button class="btn" data-links="${esc(x.id)}" title="Links do garçom, cardápio e pedido">🔗</button></div></div>`}).join(''):'<div class="vazio">Nenhum comércio ainda. Use “Venda rápida”.</div>';
+  el.querySelectorAll('[data-ficha]').forEach(b=>b.onclick=()=>abrirFicha('restaurante',b.dataset.ficha));
   el.querySelectorAll('[data-acessar]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('admin/rest/abrir',{metodo:'POST',corpo:{cliente:b.dataset.acessar}});window.open(r.url,'_blank','noopener')}catch(e){}b.disabled=false});
   el.querySelectorAll('[data-links]').forEach(b=>b.onclick=()=>{const x=l.find(y=>y.id===b.dataset.links),tipo=(x.tipo||'restaurante');
     modal(`<h2>🔗 Links · ${esc(x.nome)}</h2><div class="uns">${tipo==='acougue'?`<button class="un" data-ac="pedido"><b>📱 Pedido digital</b><small>link para os clientes pedirem</small></button>`:`<button class="un" data-ac="garcom"><b>📱 App do garçom</b><small>link e QR code</small></button><button class="un" data-ac="cardapio"><b>📖 Cardápio digital</b><small>link e QR code</small></button>`}</div><div class="rod"><button class="btn" id="cn">Fechar</button></div>`,f=>{$('#cn',f).onclick=fechar;f.querySelectorAll('[data-ac]').forEach(c=>c.onclick=()=>usarUnidade(tipo,c.dataset.ac,x))})})}
-async function unidades(tipo){const d=await api('admin/sistemas');return (d.restaurante||[]).filter(x=>(x.tipo||'restaurante')===tipo)}
+async function unidades(tipo){const d=await api('admin/sistemas');return (d.restaurante||[]).filter(x=>(x.tipo||'restaurante')===tipo&&!OCULTOS.has(x.id))}
 async function escolherUnidade(tipo,titulo,acao){let l;try{l=await unidades(tipo)}catch(e){return}
   const real=l.filter(x=>!/^Teste /.test(x.nome)),tst=l.filter(x=>/^Teste /.test(x.nome));
   const li=x=>`<button class="un" data-u="${esc(x.id)}"><b>${esc(x.nome)}</b><small>${esc(x.responsavel||'')}${x.assin&&x.assin.planoNome?' · '+esc(x.assin.planoNome)+(x.assin.venceTxt&&x.assin.plano!=='cortesia'?' até '+esc(x.assin.venceTxt):''):''}${x.bloqueado?' · 🔒 suspenso':''}</small></button>`;
@@ -646,7 +668,7 @@ function ligarPainel(){
     else if(t==='clientes'){SISABA='restaurante';telaAdmin('sistemas')}else if(t==='venda')vendaRapida();else if(t==='chaves')telaChaves();else if(t==='aulas')telaAulas();
     else if(t==='kit')window.open('https://central.grsoftware.com.br/api/central/kit-impressao','_blank','noopener')})}
 /* ===================== Moldura nova (02/12/2026): menu na lateral esquerda, uma tela por item ===================== */
-const IC={inicio:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+const IC={config:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',inicio:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   ferramentas:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   usuarios:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.4 3.3-5.5 6.5-5.5s5.8 2.1 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/>',
   conectados:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="17.5" cy="7.5" r="1.6" fill="currentColor" stroke="none"/>',
@@ -659,17 +681,20 @@ const IC={inicio:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0
 const svg=(k,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||''}</svg>`;
 const MENU=[['inicio','Início',svg('inicio'),'Resumo do dia: avisos, conectados, mensagens e o que fazer'],
   ['legislagov','LegislaGov','<img src="em-camara.png" alt="">','Sistema das Câmaras Municipais'],
-  ['gr','GR Comércio','<img src="gr-emblema.webp" alt="">','Restaurantes, açougues, mercearias e papelarias'],
+  ['gr','GR Comércio','<img src="gr-emblema.webp" alt="">','Restaurantes, açougues, mercearias e papelarias: clique no cliente para abrir a ficha'],
   ['clinicas','GR Saúde','<img src="gr-clinicas.svg" alt="">','Hospitais, Santa Casas e clínicas: módulos e quem acessa'],
   ['personalizados','Personalizados',svg('personalizados'),'Sistemas sob medida: Rural e Barbearia'],
-  ['ferramentas','Ferramentas',svg('ferramentas'),'Venda rápida, chaves, demonstrações, robô do WhatsApp e mais'],
   ['usuarios','Clientes e usuários',svg('usuarios'),'Todas as contas de todos os sistemas, separadas por sistema'],
   ['conectados','Conectados',svg('conectados'),'Quem está usando agora e o histórico de entradas e saídas'],
-  ['gastos','Gastos e vencimentos',svg('gastos'),'Seu assessor de contas: o que pagar, quando e quanto'],
   ['mensagens','Mensagens',svg('mensagens'),'“Fale com o desenvolvedor” de todos os sistemas'],
+  ['gastos','Gastos e vencimentos',svg('gastos'),'Seu assessor de contas: o que pagar, quando e quanto'],
+  ['ferramentas','Ferramentas',svg('ferramentas'),'Venda rápida, chaves, demonstrações, robô do WhatsApp e mais'],
+  ['config','Configurações',svg('config'),'Todas as configurações da GR Central num lugar só, com busca'],
   ['admin','Administração',svg('admin'),'Avisos, situação dos servidores, segurança e videoaulas']];
+/* 23/12/2026: menu separado por assunto */
+const GRUPO_MENU={legislagov:'Sistemas',conectados:'Operação',gastos:'Financeiro',ferramentas:'Sistema'};
 const MENU_ANT={restaurante:'gr',acougue:'gr',rural:'personalizados'};
-function irMenu(k){ABA=k;try{localStorage.setItem('lgc-aba',k)}catch(e){}document.body.classList.remove('lado-aberto');fechar();tela().then(()=>scrollTo(0,0))}
+function irMenu(k){ABA=k;FICHA=null;try{localStorage.setItem('lgc-aba',k)}catch(e){}document.body.classList.remove('lado-aberto');fechar();tela().then(()=>scrollTo(0,0))}
 function badgesMenu(){const a=P&&P.admin,b={};if(a){const n=(a.alertas||0)+(a.vencimentos||0);if(n)b.admin=[n,(a.criticos?'crit':'')];}
   if(FALE&&FALE.novas)b.mensagens=[FALE.novas,'crit'];if(P&&P.aparelhosPend)b.usuarios=[P.aparelhosPend,''];if(a&&a.vencimentos)b.gastos=[a.vencimentos,'crit'];return b}
 function desenharBadges(){const b=badgesMenu();document.querySelectorAll('.mi[data-menu]').forEach(el=>{let s=el.querySelector('.bdg');const v=b[el.dataset.menu];
@@ -691,16 +716,16 @@ async function tela(){
   const s=P.sessao,m=MENU.find(x=>x[0]===ABA);
   $('#app').innerHTML=`<div class="shell"><aside class="lado" aria-label="Menu">
       <a class="marca" href="./" id="inicioBt" title="Início"><img src="gr-emblema.webp" alt=""><span>GR <b>Central</b><small>Área restrita</small></span></a>
-      <nav class="menu">${MENU.map(([k,t,ic])=>`<a href="#${k}" class="mi ${k===ABA?'on':''}" data-menu="${k}" ${k===ABA?'aria-current="page"':''}><i>${ic}</i><span>${t}</span></a>`).join('')}</nav>
+      <nav class="menu">${MENU.map(([k,t,ic])=>`${GRUPO_MENU[k]?`<div class="mgrp" role="presentation">${GRUPO_MENU[k]}</div>`:''}<a href="#${k}" class="mi ${k===ABA?'on':''}" data-menu="${k}" ${k===ABA?'aria-current="page"':''}><i>${ic}</i><span>${t}</span></a>`).join('')}</nav>
       <div class="lado-fim"><button class="mi" id="atuBt" title="Busca a versão mais nova da Central"><i>${svg('atualizar')}</i><span>Atualizar</span></button>
         <button class="mi" id="instBt" ${INSTALAR?'':'hidden'} title="Instala a Central como aplicativo no computador"><i>${svg('instalar')}</i><span>Instalar no computador</span></button>
         <button class="mi" id="sairBt2"><i>${svg('sair')}</i><span>Sair</span></button></div></aside>
     <div class="veu" id="veu"></div>
     <div class="conteudo"><header class="topo"><div class="topo-in"><button class="tbtn hamb" id="hamb" aria-label="Abrir o menu">${svg('menu')}</button>
-      <div class="titulo"><b>${esc(m[1])}</b><small>${esc(m[3])}</small></div><div class="esp"></div>
+      <div class="titulo"><b>${esc(m[1])}</b><small>${esc(m[3])}</small></div>${campoBusca()}
       <span class="quem">${esc(s.nome)}</span>${seletorTema()}<button class="tbtn" id="senhaBt">Senha</button></div></header>
     <main><div id="painel">${painelDoMenu(ABA)}</div><p class="fim">GR Software · CNPJ 70.200.706/0001-82 · este site não é governamental.</p></main></div></div>`;
-  ligarTema();ligarPainel();desenharBadges();
+  ligarTema();ligarPainel();desenharBadges();BUSCA_SIS=null;ligarBusca();
   document.querySelectorAll('.mi[data-menu]').forEach(a=>a.onclick=e=>{e.preventDefault();irMenu(a.dataset.menu)});
   $('#inicioBt').onclick=e=>{e.preventDefault();irMenu('inicio')};$('#hamb').onclick=()=>document.body.classList.toggle('lado-aberto');$('#veu').onclick=()=>document.body.classList.remove('lado-aberto');
   $('#atuBt').onclick=atualizarApp;$('#instBt').onclick=async()=>{if(INSTALAR){INSTALAR.prompt();try{await INSTALAR.userChoice}catch(e){}INSTALAR=null;$('#instBt').hidden=true}};
@@ -718,6 +743,79 @@ async function tela(){
   document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir));
   const pos=POS_MENU[ABA];if(pos)setTimeout(pos,0);
 }
+/* ===== Ficha do cliente (23/12/2026): tudo de um cliente num lugar só, em abas. As ações são as mesmas de antes (mesmas confirmações e registros) ===== */
+let FICHA=null;const FICHA_ABAS=[['resumo','Resumo'],['usuarios','Usuários e telas'],['plano','Plano e chave'],['whats','WhatsApp'],['config','Configurações']];
+function abrirFicha(k,id,aba){FICHA={k,id,aba:aba||'resumo'};ABA='gr';try{localStorage.setItem('lgc-aba','gr')}catch(e){}tela().then(()=>scrollTo(0,0))}
+function painelFicha(){return `<nav class="migalha" aria-label="Caminho"><button type="button" class="lkbtn" id="fiVolta">GR Comércio</button><span aria-hidden="true">›</span><b id="fiNome">…</b></nav>
+  <div id="fiTopo"><div class="vazio">Carregando o cliente…</div></div>
+  <div class="seg fi-abas" role="tablist" aria-label="Partes da ficha">${FICHA_ABAS.map(([k,n])=>`<button role="tab" type="button" data-fiaba="${k}" aria-selected="${FICHA.aba===k}">${n}</button>`).join('')}</div>
+  <div id="fiCorpo"></div>`}
+async function carregarFicha(){const v=$('#fiVolta');if(v)v.onclick=()=>irMenu('gr');
+  document.querySelectorAll('[data-fiaba]').forEach(b=>b.onclick=()=>{FICHA.aba=b.dataset.fiaba;document.querySelectorAll('[data-fiaba]').forEach(x=>x.setAttribute('aria-selected',x===b));desenharFichaCorpo()});
+  try{SIS=await api('admin/sistemas')}catch(e){const t=$('#fiTopo');if(t)t.innerHTML=`<div class="vazio">${esc(e.message)}</div>`;return}desenharFichaCorpo()}
+const fichaCli=()=>FICHA&&SIS?(SIS[FICHA.k]||[]).find(c=>c.id===FICHA.id):null;
+function desenharFichaTopo(x){const t=$('#fiTopo');if(!t)return;const com=(x.tipo||'restaurante')==='acougue',a=x.assin||{},us=x.usuarios||[];
+  const nm=$('#fiNome');if(nm)nm.textContent=x.nome;
+  t.innerHTML=`<div class="fi-cab" style="--cor:${com?'#e0a21b':'#d32f2f'}"><span class="selo"><img src="${com?'em-acougue.png':'em-restaurante.png'}" alt=""></span>
+    <div class="fi-nm"><h2>${esc(x.nome)}</h2><small>${com?'GR Comércio':'GR Restaurante'}${x.responsavel?' · '+esc(x.responsavel):''} · ${us.length} usuário(s)${linhaPlano(a)}</small>
+      <div class="tags">${x.bloqueado?'<span class="tg bl">🔒 suspenso</span>':'<span class="tg ok">ativo</span>'}${x.whatsapp?'<span class="tg wa">💬 robô liberado</span>':''}</div></div>
+    <div class="fi-acoes"><button class="btn pri" id="fiAcessar">Acessar o sistema ↗</button><button class="btn" id="fiLinks">🔗 Links e QR</button></div></div>`;
+  $('#fiAcessar').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await api('admin/rest/abrir',{metodo:'POST',corpo:{cliente:x.id}});window.open(r.url,'_blank','noopener')}catch(er){}b.disabled=false};
+  $('#fiLinks').onclick=()=>{const tipo=(x.tipo||'restaurante');modal(`<h2>🔗 Links · ${esc(x.nome)}</h2><div class="uns">${tipo==='acougue'?`<button class="un" data-ac="pedido"><b>📱 Pedido digital</b><small>link para os clientes pedirem</small></button>`:`<button class="un" data-ac="garcom"><b>📱 App do garçom</b><small>link e QR code</small></button><button class="un" data-ac="cardapio"><b>📖 Cardápio digital</b><small>link e QR code</small></button>`}</div><div class="rod"><button class="btn" id="cn">Fechar</button></div>`,f=>{$('#cn',f).onclick=fechar;f.querySelectorAll('[data-ac]').forEach(c=>c.onclick=()=>usarUnidade(tipo,c.dataset.ac,x))})}}
+const linhaFi=(rot,val)=>`<div class="fi-ln"><span>${rot}</span><b>${val}</b></div>`;
+const chaveFi=(id,on,tit,sub)=>`<div class="fi-sw"><div><b>${tit}</b>${sub?`<small>${sub}</small>`:''}</div><button type="button" class="sw" role="switch" id="${id}" aria-checked="${on}" aria-label="${esc(tit)}"><i></i>${on?'Ligado':'Desligado'}</button></div>`;
+function desenharFichaCorpo(){const x=fichaCli(),c=$('#fiCorpo');if(!c)return;if(!x){c.innerHTML='<div class="vazio">Cliente não encontrado.</div>';return}desenharFichaTopo(x);
+  const a=x.assin||{},us=x.usuarios||[],ab=FICHA.aba;
+  if(ab==='resumo'){c.innerHTML=`<div class="dois"><section class="bloco"><div class="bloco-c"><div><h3>📋 Dados do cliente</h3></div><button class="btn" id="fiEd">Editar</button></div>
+      ${linhaFi('Responsável',esc(x.responsavel||'—'))}${linhaFi('Tipo',esc(TIPOCOM[(x.tipo||'restaurante')]||'Restaurante'))}${linhaFi('Código do cliente','<code>'+esc(x.id)+'</code>')}${x.obs?linhaFi('Observação',esc(x.obs)):''}</section>
+    <section class="bloco"><div class="bloco-c"><div><h3>📌 Situação</h3></div></div>
+      ${linhaFi('Acesso',x.bloqueado?'🔒 suspenso':'✅ ativo')}${linhaFi('Plano',a.planoNome?esc(a.planoNome)+(a.venceTxt&&a.plano!=='cortesia'?' · até '+esc(a.venceTxt):''):'sem plano')}${linhaFi('Usuários',us.length+' ('+us.filter(u=>u.bloqueado).length+' bloqueado(s))')}${linhaFi('WhatsApp com robô',x.whatsapp?'liberado':'não liberado')}</section></div>`;
+    $('#fiEd').onclick=()=>editarCliRest(x);return}
+  if(ab==='usuarios'){c.innerHTML=`<p class="dica">Ligue ou desligue cada pessoa, troque a função, escolha as telas que ela vê e gere uma senha nova. As confirmações de sempre continuam valendo.</p><div id="admc" data-ficha="1"></div>`;desenharSistemas();return}
+  if(ab==='plano'){c.innerHTML=`<section class="bloco"><div class="bloco-c"><div><h3>🔑 Plano e chave de acesso</h3><small>${a.planoNome?esc(a.planoNome)+(a.venceTxt&&a.plano!=='cortesia'?' · vence em '+esc(a.venceTxt):''):'Este cliente ainda não tem plano.'}</small></div><button class="btn pri" id="fiRen">${a.plano?'Renovar ou mudar o plano':'Escolher o plano'}</button></div>
+      <p class="dica">Ao vencer, o sistema avisa o cliente e a GR. Os dados nunca são apagados.</p></section>`;$('#fiRen').onclick=()=>renovarPlano(x);return}
+  if(ab==='whats'){c.innerHTML=`<section class="bloco">${chaveFi('fiWa',!!x.whatsapp,'WhatsApp com robô','Mostra no caixa do cliente o botão “Conectar WhatsApp” e deixa o robô responder no número dele.')}
+      <p class="dica" style="margin-top:12px">O número, a saudação e o “robô respondendo sozinho” o próprio cliente escolhe no caixa, em Ajustes › Recursos extras. As chaves gerais da Meta ficam em <button type="button" class="lkbtn" id="fiWaCfg">Ferramentas › Robô do WhatsApp</button>.</p></section>`;
+    $('#fiWa').onclick=()=>pacoteWhats(x);$('#fiWaCfg').onclick=telaWhatsApp;return}
+  if(ab==='config'){const tp=(x.tipo||'restaurante');c.innerHTML=`<section class="bloco">${chaveFi('fiAc',!x.bloqueado,'Acesso ao sistema','Desligado: ninguém deste cliente entra. Os dados ficam guardados e voltam ao ligar.')}
+      <div class="fi-sw"><div><b>Tipo do comércio</b><small>Muda o jeito que o sistema abre. Os dados continuam os mesmos.</small></div><div class="seg" role="radiogroup" aria-label="Tipo do comércio" style="margin:0">${Object.entries(TIPOCOM).map(([t,nm])=>`<button type="button" role="radio" data-fitp="${t}" aria-selected="${tp===t}" aria-checked="${tp===t}">${nm}</button>`).join('')}</div></div>
+      ${chaveFi('fiWa2',!!x.whatsapp,'WhatsApp com robô (pacote)','')}</section>`;
+    $('#fiAc').onclick=()=>trocarAcesso('restaurante',x,null);$('#fiWa2').onclick=()=>pacoteWhats(x);c.querySelectorAll('[data-fitp]').forEach(b=>b.onclick=()=>trocarTipo(x,b.dataset.fitp));return}}
+/* ===== Configurações da GR Central (23/12/2026): tudo num lugar só, com busca pelo nome e pela descrição ===== */
+const CONFIGS=[
+  ['Segurança','🛡️','Aparelhos dos usuários e acessos (IP)','Libera ou recusa computadores e celulares novos de quem entra nos sistemas',()=>telaAparelhos()],
+  ['Segurança','⛔','Endereços (IP) bloqueados','Bloqueia ou libera um endereço de internet',()=>telaSeguranca()],
+  ['Segurança','📜','Termos de uso e “não sou um robô”','Quem aceitou os termos e a proteção das telas de entrada',()=>telaTermos()],
+  ['Contas','🔐','Contas da GR Central','Sócios que entram nesta área restrita, senhas e exclusão',()=>irMenu('usuarios')],
+  ['Contas','👥','Clientes e usuários dos sistemas','Ligar, desligar, função, telas e senha de cada pessoa',()=>irMenu('usuarios')],
+  ['Comércio','🔑','Chaves de acesso e planos','Teste de 7 dias, mensal e anual',()=>telaChaves()],
+  ['Comércio','💬','Robô do WhatsApp','Chaves da Meta, números conectados e inteligência artificial',()=>telaWhatsApp()],
+  ['Comércio','🖨️','Kit de impressão','Instalador da impressora térmica (QZ Tray)',()=>window.open('https://central.grsoftware.com.br/api/central/kit-impressao','_blank','noopener')],
+  ['Atendimento','⚙️','Respostas prontas','Textos do “Fale com o desenvolvedor”',()=>{if(window.FALE)telaModelos();else irMenu('mensagens')}],
+  ['Conteúdo','🎬','Videoaulas','Códigos de acesso e cadastro das aulas',()=>telaAulas()],
+  ['Financeiro','💳','Gastos e vencimentos','Contas fixas, pagamentos e a fatura da AWS',()=>irMenu('gastos')]];
+const semAc=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function painelConfig(){return `<div class="busca-g" style="max-width:520px;margin:0 0 16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cfgQ" type="search" placeholder="Procurar uma configuração (ex.: senha, WhatsApp, IP)" aria-label="Procurar uma configuração" autocomplete="off"></div><div id="cfgL"></div>`}
+function ligarConfig(){const q=$('#cfgQ'),L=$('#cfgL');if(!q)return;const desenha=()=>{const t=semAc(q.value.trim());const it=CONFIGS.map((c,i)=>[c,i]).filter(([c])=>!t||semAc(c.slice(0,4).join(' ')).includes(t));
+    const gs=[...new Set(it.map(([c])=>c[0]))];L.innerHTML=it.length?gs.map(g=>`<h2 class="g-tit" style="margin:18px 0 10px">${g}</h2><div class="cfg-grade">${it.filter(([c])=>c[0]===g).map(([c,i])=>`<button type="button" class="cfg-it" data-cfg="${i}"><i aria-hidden="true">${c[1]}</i><span><b>${c[2]}</b><small>${c[3]}</small></span></button>`).join('')}</div>`).join(''):'<div class="vazio">Nenhuma configuração com esse nome.</div>';
+    L.querySelectorAll('[data-cfg]').forEach(b=>b.onclick=()=>CONFIGS[+b.dataset.cfg][4]())};q.oninput=desenha;desenha()}
+/* ===== Busca geral no topo (23/12/2026): clientes, usuários, telas e configurações ===== */
+let BUSCA_SIS=null;
+function campoBusca(){return `<div class="busca-g" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="buscaG" type="search" placeholder="Buscar cliente, usuário ou tela…" aria-label="Buscar na GR Central" autocomplete="off"><div class="busca-r" id="buscaR" hidden></div></div>`}
+function ligarBusca(){const i=$('#buscaG'),r=$('#buscaR');if(!i)return;let ultimo='';
+  const fecharR=()=>{r.hidden=true};document.addEventListener('click',e=>{if(!e.target.closest('.busca-g'))fecharR()});
+  i.onkeydown=e=>{if(e.key==='Escape'){i.value='';fecharR()}if(e.key==='Enter'){const b=r.querySelector('button');if(b)b.click()}};
+  i.oninput=async()=>{const t=semAc(i.value.trim());if(t.length<2){fecharR();return}ultimo=t;
+    if(!BUSCA_SIS){try{BUSCA_SIS=await api('admin/sistemas')}catch(e){BUSCA_SIS={}}}if(ultimo!==t)return;
+    const res=[];const NOM={restaurante:'GR Comércio',camara:'LegislaGov',rural:'GR Rural',clinica:'GR Saúde',email:'E-mails'};
+    for(const [k,l] of Object.entries(BUSCA_SIS||{})){if(!Array.isArray(l))continue;for(const x of l){if(OCULTOS.has(x.id))continue;
+      if(semAc(x.nome+' '+(x.responsavel||'')+' '+x.id).includes(t))res.push(['Clientes','🏢',x.nome,(NOM[k]||k)+(x.responsavel?' · '+x.responsavel:''),()=>k==='restaurante'?abrirFicha('restaurante',x.id):irMenu(k==='camara'?'legislagov':'usuarios')]);
+      for(const u of (x.usuarios||[]))if(semAc((u.nome||'')+' '+(u.usuario||'')).includes(t))res.push(['Usuários','👤',u.nome||u.usuario,(u.usuario?u.usuario+' · ':'')+x.nome,()=>k==='restaurante'?abrirFicha('restaurante',x.id,'usuarios'):irMenu('usuarios')])}}
+    MENU.forEach(m=>{if(semAc(m[1]+' '+m[3]).includes(t))res.push(['Telas','📂',m[1],m[3],()=>irMenu(m[0])])});
+    CONFIGS.forEach(c=>{if(semAc(c.slice(0,4).join(' ')).includes(t))res.push(['Configurações',c[1],c[2],c[3],c[4]])});
+    const gs=[...new Set(res.map(x=>x[0]))];
+    r.innerHTML=res.length?gs.map(g=>`<div class="bg">${g}</div>`+res.map((x,j)=>[x,j]).filter(([x])=>x[0]===g).slice(0,6).map(([x,j])=>`<button type="button" data-bj="${j}"><span aria-hidden="true">${x[1]}</span><span><b>${esc(x[2])}</b><small>${esc(x[3])}</small></span></button>`).join('')).join(''):'<div class="vazio" style="padding:12px">Nada encontrado.</div>';
+    r.hidden=false;r.querySelectorAll('[data-bj]').forEach(b=>b.onclick=()=>{fecharR();i.value='';res[+b.dataset.bj][4]()})}}
 /* ===== Contas novas do GR Comércio ("Crie uma conta", 16/12/2026): a pessoa cria; a GR liga ao comércio e escolhe a função ===== */
 async function carregarCadastros(){const el=document.getElementById('cadBox');if(!el)return;let d,cs;
   try{d=await api('admin/rest/cadastros');cs=((await api('admin/sistemas')).restaurante||[])}catch(e){el.innerHTML='';return}
@@ -739,11 +837,12 @@ async function carregarCadastros(){const el=document.getElementById('cadBox');if
   el.querySelectorAll('[data-rec]').forEach(b=>b.onclick=async()=>{if(!confirm('Recusar esta conta? A pessoa não vai conseguir entrar.'))return;
     try{await api('admin/rest/cadastro/recusar',{metodo:'POST',corpo:{id:b.dataset.rec}});carregarCadastros()}catch(e){alert(e.message)}})}
 const POS_MENU={inicio:()=>carregarInicio(),usuarios:()=>{carregarSistemas();carregarSocios();carregarCadastros()},gastos:()=>carregarGastos(),admin:()=>carregarAdmin(),
-  conectados:()=>{CX_ABA==='hist'?carregarHistorico():carregarConectados()},mensagens:()=>{ligarMensagens()},ferramentas:()=>{}};
+  conectados:()=>{CX_ABA==='hist'?carregarHistorico():carregarConectados()},gr:()=>{if(FICHA)carregarFicha()},config:()=>ligarConfig(),mensagens:()=>{ligarMensagens()},ferramentas:()=>{}};
 function painelDoMenu(k){
   if(k==='inicio')return painelInicio();
   if(k==='legislagov'||k==='personalizados')return painelSist(k);
-  if(k==='gr')return painelGR();
+  if(k==='gr')return FICHA?painelFicha():painelGR();
+  if(k==='config')return painelConfig();
   if(k==='clinicas')return painelClinicas();
   if(k==='ferramentas')return painelFerramentas();
   if(k==='usuarios')return `<div id="cadBox"></div><section class="bloco"><div class="bloco-c"><div><h3>🔐 Contas da GR Central</h3><small>Quem entra nesta área restrita (os sócios). Só o usuário master cria contas e troca senhas. A sua própria senha você troca no botão <b>Senha</b>, lá em cima.</small></div></div><div id="socBox"><div class="vazio">Carregando…</div></div></section>
@@ -1275,7 +1374,9 @@ const SISINFO=[['restaurante','GR Comércio','em-restaurante.png','#d32f2f','Bas
   ['barbearia','GR Barbearia','em-barbearia.svg','#8b5e34','Sistema personalizado de barbearia (base GR Comércio), feito para o celular. Cliente: Pedro Negueba. Entra com usuário e senha uma vez e depois com o PIN.'],
   ['email','Painel de e-mails','em-email.png','#7a4fd6','Cada órgão é um cliente.']];
 const ehBarb=x=>/barbearia/i.test((x.id||'')+' '+(x.nome||''));
-const listaSis=k=>k==='barbearia'?(SIS.restaurante||[]).filter(ehBarb):k==='restaurante'?(SIS.restaurante||[]).filter(x=>!ehBarb(x)):(SIS[k]||[]);
+/* clientes de teste escondidos das listas (pedido do Ricardo 23/12/2026); os dados continuam no banco */
+const OCULTOS=new Set(['casa-saravalli-layout-novo']);const naoOculto=x=>!OCULTOS.has(x.id);
+const listaSis=k=>(k==='barbearia'?(SIS.restaurante||[]).filter(ehBarb):k==='restaurante'?(SIS.restaurante||[]).filter(x=>!ehBarb(x)):(SIS[k]||[])).filter(naoOculto);
 const BARB_URL=x=>'https://barbearia.grsoftware.com.br/?c='+encodeURIComponent(x.id);
 const TIPOCOM={restaurante:'Restaurante',acougue:'Comércio'};
 let SISABA=(()=>{try{return localStorage.getItem('lg-central-sis')||'restaurante'}catch(e){return 'restaurante'}})();
@@ -1353,7 +1454,8 @@ function desenharSistemas(){
   if(!SISINFO.some(i=>i[0]===SISABA))SISABA='restaurante';
   const conta=k=>{const cl=listaSis(k),us=cl.reduce((n,c)=>n+(c.usuarios||[]).length,0),bl=cl.filter(c=>c.bloqueado).length+cl.reduce((n,c)=>n+(c.usuarios||[]).filter(u=>u.bloqueado).length,0);return {cl:cl.length,us,bl}};
   const [k,n,ic,cor,tx]=SISINFO.find(i=>i[0]===SISABA),cl=listaSis(k);
-  $('#admc').innerHTML=`<div class="modocu" role="tablist" aria-label="Ver clientes ou usuários"><button type="button" data-modo="clientes" class="${MODOCU==='clientes'?'act':''}">🏢 Clientes<small>quem comprou cada sistema</small></button><button type="button" data-modo="usuarios" class="${MODOCU==='usuarios'?'act':''}">👤 Usuários<small>quem entra em cada sistema</small></button></div>
+  if(FICHA&&$('#admc').dataset.ficha==='1'){const MO=MODOCU;MODOCU='usuarios';const fx=(SIS[FICHA.k]||[]).find(c=>c.id===FICHA.id);$('#admc').innerHTML=fx?cartaoCliente(FICHA.k,fx):'<div class="vazio">Cliente não encontrado.</div>';MODOCU=MO;if(fx)desenharFichaTopo(fx)}
+  else $('#admc').innerHTML=`<div class="modocu" role="tablist" aria-label="Ver clientes ou usuários"><button type="button" data-modo="clientes" class="${MODOCU==='clientes'?'act':''}">🏢 Clientes<small>quem comprou cada sistema</small></button><button type="button" data-modo="usuarios" class="${MODOCU==='usuarios'?'act':''}">👤 Usuários<small>quem entra em cada sistema</small></button></div>
     <div class="sisres" role="tablist" aria-label="Sistemas">${SISINFO.map(([kk,nn,ii,cc])=>{const c=conta(kk);return `<button type="button" role="tab" class="sisq ${kk===SISABA?'act':''}" style="--cor:${cc}" data-sis="${kk}" aria-selected="${kk===SISABA}">
       <img src="${ii}" alt=""><span><b>${nn}</b><small>${c.cl} cliente(s) · ${c.us} usuário(s)</small>${c.bl?`<small class="blq">${c.bl} cortado(s)</small>`:''}</span></button>`}).join('')}</div>
     <section class="sisblk" style="--cor:${cor}"><header><img src="${ic}" alt=""><div style="flex:1"><h3>${n}</h3><small>${tx}</small></div>${k==='restaurante'?'<button class="btn" id="novoCli">+ Novo cliente</button><button class="btn pri" id="vendaRap">⚡ Venda rápida</button>':''}${k==='barbearia'&&cl[0]?`<a class="btn pri" href="${esc(BARB_URL(cl[0]))}" target="_blank" rel="noopener">Abrir o sistema ↗</a>`:''}</header>
@@ -1698,7 +1800,8 @@ async function telaSeguranca(){
   $('#b24').onclick=()=>acao($('#ipn').value.trim(),'bloquear');$('#bsp').onclick=()=>acao($('#ipn').value.trim(),'sempre');
   scrollTo(0,0);
 }
-function seletorTema(){const t=document.documentElement.dataset.tema;return `<div class="tema" role="group" aria-label="Aparência"><button type="button" data-tema="claro" aria-pressed="${t==='claro'}">Claro</button><button type="button" data-tema="escuro" aria-pressed="${t==='escuro'}">Escuro</button></div>`}
+function seletorTema(){return '';}
+function seletorTemaAntigo(){const t=document.documentElement.dataset.tema;return `<div class="tema" role="group" aria-label="Aparência"><button type="button" data-tema="claro" aria-pressed="${t==='claro'}">Claro</button><button type="button" data-tema="escuro" aria-pressed="${t==='escuro'}">Escuro</button></div>`}
 function ligarTema(){document.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.tema=b.dataset.tema;try{localStorage.setItem('lgc_tema',b.dataset.tema)}catch(e){}document.querySelectorAll('[data-tema]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tema===b.dataset.tema));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b.dataset.tema==='escuro'?'#06080d':'#f4f6f9'})}
 function telaEntrar(){
   $('#app').innerHTML=`<div class="entrar">${seletorTema()}<form id="fe" autocomplete="on"><span class="marca"><img src="gr-emblema.webp" alt=""><span>GR <b>Central</b></span></span>
