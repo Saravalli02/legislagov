@@ -118,7 +118,8 @@
      Onde existe ("Esqueci minha senha", "Recuperar"), não acrescenta nada. */
   const QUEM_TROCA = { central: 'ao administrador da GR Software', clinicas: 'ao responsável pela clínica', saude: 'ao responsável pelo hospital ou pela clínica', rural: 'ao responsável pela horta',
     email: 'a quem administra os e-mails do órgão', cliente: 'à GR Software (WhatsApp abaixo)', atendimento: 'ao administrador do atendimento', comercio: 'ao responsável pelo estabelecimento',
-    restaurante: 'ao responsável pelo estabelecimento', acougue: 'ao responsável pelo estabelecimento', mercado: 'ao responsável pelo estabelecimento' };
+    restaurante: 'ao responsável pelo estabelecimento', acougue: 'ao responsável pelo estabelecimento', mercado: 'ao responsável pelo estabelecimento',
+    papelaria: 'ao responsável pelo estabelecimento', barbearia: 'ao responsável pelo estabelecimento' };
   function recuperar(el, o) {
     if (o.recuperar === false || el.querySelector('.gre-recuperar')) return;
     const tem = [...el.querySelectorAll('a,button')].some(b => /esquec|recuperar|redefinir/i.test(b.textContent));
