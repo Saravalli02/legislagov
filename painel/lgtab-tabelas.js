@@ -89,6 +89,21 @@
     html[data-lgv31-layout="simples"] .lgvs-num{background:#d69e2e!important;color:#111!important}
     .lgpl-ok{color:#17804a!important}
     [data-theme=dark] .lgpl-ok{color:#4ed58f!important}
+    /* tema claro: cores pensadas para o fundo escuro ficavam abaixo de 4,5:1 (auditoria de 24/12/2026) */
+    html[data-lgv31-layout="simples"] .lgpl-trilho li.feito b{background:#17804a!important;border-color:#17804a!important}
+    html[data-lgv31-layout="simples"] .lgpl-placar .sim b,html[data-lgv31-layout="simples"] .lgpl-votos .v-sim span{color:#17804a!important}
+    html[data-lgv31-layout="simples"] .lgpl-placar .nao b,html[data-lgv31-layout="simples"] .lgpl-votos .v-nao span{color:#c0392b!important}
+    html[data-lgv31-layout="simples"] .lgpl-placar .abs b{color:#3f4bb8!important}html[data-lgv31-layout="simples"] .lgpl-placar .falta b{color:#8a5a00!important}
+    html[data-lgv31-layout="simples"] .lgt-st.pub{color:#137a46!important}
+    html[data-lgv31-layout="simples"] .lgpl-q.ok{color:#137a46!important}
+    .lgpl-lista li.on .lgpl-av,.lgpl-bv.b-sim.on,.lgpl-trilho li.feito b{background:#17804a!important;border-color:#17804a!important;color:#fff!important}
+    html[data-lgv31-layout="simples"] .lgpl-lista b small,html[data-lgv31-layout="simples"] .lgpl-q.meio,html[data-lgv31-layout="simples"] .lgpl-kicker{color:#8a5a00!important}
+    html[data-lgv31-layout="moderno"] .lgpl-ok{color:#5fe0a0!important}
+    html[data-lgv31-layout="simples"] .lgt-mini.perigo{color:#b42318!important;border-color:#e3a5a5!important}
+    html[data-lgv31-layout="simples"] .lgsc-selo{color:#7a5806!important}
+    html[data-lgv31-layout="simples"] .api-pill.offline{color:#b42318!important}
+    /* Mensagens e Relatórios de emendas: 14 px de sobra invisível abriam rolagem lateral; clip não cria área de rolagem (sticky continua) */
+    #app.app{overflow-x:clip}
     /* alvo de toque mínimo 24×24 px (WCAG 2.2, critério 2.5.8) */
     .lg27-panel-title button{min-height:28px;padding:4px 8px!important;border-radius:6px}
     #lgv31-burger{min-width:40px!important}

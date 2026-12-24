@@ -424,7 +424,14 @@
     f.scrollIntoView({ block: 'nearest' });
     f.querySelector('[data-k=ficar]').focus();
   }
-  function abrirModal(html) { sujo = false; focoAnterior = document.activeElement; $('#lgt-modal-box').innerHTML = html; $('#lgt-modal').hidden = false; document.documentElement.classList.add('lgt-travado'); setTimeout(() => $('#lgt-modal-box').querySelector('input,select,textarea,button')?.focus(), 30); }
+  /* 24/12/2026: janela que passa da altura da tela ganha largura e três colunas (sem reduzir o zoom); botões fixos no rodapé */
+  function ajustarAltura() {
+    const box = $('#lgt-modal-box'); if (!box || $('#lgt-modal').hidden) return;
+    box.classList.remove('lgt-largo'); if (box.querySelector('.lgpr-form-largo')) return;
+    if (innerWidth >= 1100 && box.scrollHeight > innerHeight * 0.92 && box.querySelector('.lgt-campos')) box.classList.add('lgt-largo');
+  }
+  addEventListener('resize', () => { clearTimeout(ajustarAltura.t); ajustarAltura.t = setTimeout(ajustarAltura, 150); });
+  function abrirModal(html) { sujo = false; focoAnterior = document.activeElement; setTimeout(ajustarAltura, 0); setTimeout(ajustarAltura, 120); $('#lgt-modal-box').innerHTML = html; $('#lgt-modal').hidden = false; document.documentElement.classList.add('lgt-travado'); setTimeout(() => $('#lgt-modal-box').querySelector('input,select,textarea,button')?.focus(), 30); }
   function fecharModal() { sujo = false; $('#lgt-modal').hidden = true; $('#lgt-modal-box').innerHTML = ''; document.documentElement.classList.remove('lgt-travado'); focoAnterior?.focus?.(); }
   window.lgtFechar = fecharModal;
   function confirmar(msg, sim) {
@@ -436,6 +443,20 @@
 
   /* ---------------- estilos (seguem o layout escolhido: Moderno ou Simples) ---------------- */
   const css = document.createElement('style'); css.id = 'lgt-style'; css.textContent = `
+  #lgt-modal-box.lgt-largo{width:min(1160px,100%)}
+  #lgt-modal-box.lgt-largo .lgt-campos{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #lgt-modal-box.lgt-largo .lgt-campos>*{grid-column:span 2}
+  #lgt-modal-box.lgt-largo .lgt-campos>.cheio,#lgt-modal-box.lgt-largo .lgt-campos>fieldset,#lgt-modal-box.lgt-largo .lgt-campos>.lgt-span2{grid-column:1/-1}
+  #lgt-modal-box.lgt-largo .lgt-campos>label.cheio:has(textarea):has(+ label.cheio textarea),#lgt-modal-box.lgt-largo .lgt-campos>label.cheio:has(textarea)+label.cheio:has(textarea){grid-column:span 3}
+  #lgt-modal-box.lgt-largo .lgt-campos>fieldset:has(+ div.cheio .lgei-docs),#lgt-modal-box.lgt-largo .lgt-campos>fieldset.lgei-autores{grid-column:span 6}
+  #lgt-modal-box.lgt-largo .lgt-campos:has(.lgei-docs){grid-auto-flow:row dense}
+  #lgt-modal-box.lgt-largo .lgt-campos:has(.lgei-docs)>label.cheio:has(textarea),#lgt-modal-box.lgt-largo .lgt-campos>div.cheio:has(.lgei-docs){grid-column:span 3}
+  #lgt-modal-box.lgt-largo .lgvr-tipos{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #lgt-modal-box.lgt-largo .lgvr-tipos small{display:none}
+  #lgt-modal-box.lgt-largo .lgt-campos>label.cheio:not(:has(textarea)):not(:has(.lgt-span-cheio)){grid-column:span 3}
+  #lgt-modal-box.lgt-largo .lgt-campos>label.cheio.lgou-anon{grid-column:span 2;align-self:center}
+  #lgt-modal-box.lgt-largo textarea{min-height:0}
+  #lgt-modal-box .lgt-modal-rod{position:sticky;bottom:0;z-index:2;background:var(--lg28-panel);border-radius:0 0 16px 16px}
   .lgt-sujo{margin:10px 22px;padding:12px 14px;border-radius:10px;border:1px solid #e2aa1c;background:#fff8e6;color:#4a3500;font-size:13.5px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
   .lgt-modal-rod:has(.lgt-sujo){flex-wrap:wrap}.lgt-modal-rod .lgt-sujo{flex:1 0 100%;margin:0 0 4px}
   .lgt-sujo p{margin:0;flex:1 1 280px}.lgt-sujo div{display:flex;gap:8px;flex-wrap:wrap}
