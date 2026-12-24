@@ -1798,12 +1798,46 @@ class Quem:
         return self.edita("ouvidoria") or (self.edita("legislativo") and not tem_ouvidor(self.camara))
 
 
+HIST_CFG, HIST_RESP = "lgcfg_hist_v1", "lgresp_hist_v1"
+
+
+def historico_ok(antigo, novo, login):
+    """Histórico que só cresce (24/12/2026): o que já estava continua igual e na mesma ordem; cada registro novo
+    leva o login de quem está gravando e a hora do servidor (até 10 min de diferença). Só se descartam os mais
+    antigos quando a lista passa de 3.000 registros."""
+    antigo = antigo if isinstance(antigo, list) else []
+    if not isinstance(novo, list) or len(novo) > 3200:
+        return False, "valor inválido"
+    j = min(len(antigo), len(novo))
+    while j and novo[:j] != antigo[len(antigo) - j:]:
+        j -= 1
+    if j < len(antigo) and len(antigo) < 3000:
+        return False, "o histórico não pode ser apagado nem alterado"
+    novos = novo[j:]
+    if len(novos) > 60:
+        return False, "registros demais de uma vez"
+    agora = time.time()
+    for x in novos:
+        if not isinstance(x, dict) or str(x.get("login") or "").lower() != login:
+            return False, "cada registro leva o usuário que gravou"
+        try:
+            if abs(float(x.get("em") or 0) / 1000 - agora) > 600:
+                return False, "hora do registro fora do horário do servidor"
+        except Exception:
+            return False, "valor inválido"
+        if len(json.dumps(x, ensure_ascii=False)) > 4000:
+            return False, "registro grande demais"
+    return True, ""
+
+
 def _regra(chave, q):
     """True/False: pode gravar a informação inteira. 'votos' / 'manuais': confere o que mudou."""
     if chave in (ALERTAS, REGISTRO_SRV, "lgo_votos_v1", "lgsite_votos_v1"):
         return False   # só o servidor escreve (lgo_votos_v1: concordo/discordo do site, um voto por internet)
     if chave == AUDITORIA:
         return "auditoria" if q.login else False   # todos acrescentam pela tabela de auditoria; ninguém apaga nem muda
+    if chave in (HIST_CFG, HIST_RESP):
+        return "historico" if q.login else False   # 24/12/2026: histórico de configurações e de responsáveis, só acrescenta
     if eh_chave_protocolo(chave):
         # protocolo travado: nem o administrador muda o que foi protocolado (só andamentos)
         return "protocolo" if (q.adm or q.edita_algo) else False
@@ -2015,6 +2049,8 @@ def pode_gravar_valor(camara, chave, u, valor_txt):
         return (_so_minhas_emendas(antigo, novo, q.vereador["id"]), "o vereador só cadastra e altera as emendas impositivas de que é autor")
     if r == "auditoria":
         return (isinstance(novo, list), "valor inválido")
+    if r == "historico":
+        return historico_ok(antigo, novo, q.login)
     if r == "transp_leg":
         return (_so_automaticos(antigo, novo), "só quem publica na Transparência altera os documentos")
     if r == "manuais":

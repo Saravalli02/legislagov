@@ -57,13 +57,13 @@
      --------------------------------------------------------------------------------------------------------------- */
   // nomes dos grupos por finalidade (o resto mantém o nome que já tinha)
   const GRUPO_NOME = { 'Principal': 'Área de trabalho', 'Meu gabinete': 'Área de trabalho', 'Protocolo': 'Documentos e tramitação', 'Documentos': 'Documentos e tramitação',
-    'Matérias e sessões': 'Gestão legislativa', 'Comunicação': 'Atendimento e comunicação', 'Consultas': 'Consultas e relatórios', 'Gestão': 'Administração' };
+    'Matérias e sessões': 'Gestão legislativa', 'Comunicação': 'Atendimento e comunicação', 'Consultas': 'Consultas e relatórios', 'Gestão': 'Administração', 'Ajuda': 'Ajuda e configurações' };
   // itens que pertencem a outro grupo pela finalidade (ex.: Ouvidoria é atendimento; Expedientes são documentos)
   const ITEM_GRUPO = { pendencias: 'Área de trabalho', inicio: 'Área de trabalho', verInicio: 'Área de trabalho', procMesa: 'Área de trabalho', lcInicio: 'Área de trabalho', ouvInicio: 'Área de trabalho' };
-  const ORDEM = ['Área de trabalho', 'Gestão legislativa', 'Documentos e tramitação', 'Emendas impositivas', 'Presidência', 'Atendimento e comunicação', 'Consultas e relatórios', 'Administração', 'Configurações', 'Ajuda'];
+  const ORDEM = ['Área de trabalho', 'Gestão legislativa', 'Documentos e tramitação', 'Emendas impositivas', 'Presidência', 'Atendimento e comunicação', 'Consultas e relatórios', 'Administração', 'Configurações', 'Ajuda e configurações', 'Ajuda'];
   const chaveG = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  let fechados = {}; try { fechados = JSON.parse(localStorage.getItem('lgm_fechados') || '{}') || {}; } catch (e) { }
-  const guardarFechados = () => { try { localStorage.setItem('lgm_fechados', JSON.stringify(fechados)); } catch (e) { } };
+  let fechados = {}; try { fechados = JSON.parse(localStorage.getItem('lgv31_menu_fechados') || '{}') || {}; } catch (e) { }
+  const guardarFechados = () => { try { localStorage.setItem('lgv31_menu_fechados', JSON.stringify(fechados)); } catch (e) { } };
   // ícones em dois tons: a forma principal ganha um preenchimento suave da mesma cor (sem trocar o desenho)
   function duotone(svg) {
     if (!svg || svg.dataset.duo) return; svg.dataset.duo = '1'; svg.classList.add('lgm-duo');
@@ -116,11 +116,13 @@
     const b = document.createElement('button'); b.type = 'button'; b.className = 'lgm-compacto';
     const pintar = () => { const on = document.documentElement.classList.contains('lgm-mini'); b.setAttribute('aria-pressed', on); b.title = on ? 'Abrir o menu' : 'Recolher o menu (só ícones)';
       b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/><path d="${on ? 'm13 10 2 2-2 2' : 'm15 10-2 2 2 2'}"/></svg><span>${on ? 'Abrir o menu' : 'Recolher o menu'}</span>`; };
-    b.onclick = () => { const on = !document.documentElement.classList.contains('lgm-mini'); document.documentElement.classList.toggle('lgm-mini', on); try { localStorage.setItem('lgm_mini', on ? '1' : '0'); } catch (e) { } pintar(); };
+    b.onclick = () => { const on = !document.documentElement.classList.contains('lgm-mini'); document.documentElement.classList.toggle('lgm-mini', on); try { localStorage.setItem('lgv31_menu_mini', on ? '1' : '0'); } catch (e) { } pintar(); };
     const nav = side.querySelector('nav.lgv31-nav'); (nav ? nav : side).insertAdjacentElement(nav ? 'afterend' : 'beforeend', b); pintar();
     const pe = side.querySelector('.sidebar-foot'); if (pe) { pe.style.setProperty('display', 'grid', 'important'); pe.classList.add('lgm-pe'); }   // as camadas antigas forçam display:block
   }
-  try { if (localStorage.getItem('lgm_mini') === '1') document.documentElement.classList.add('lgm-mini'); } catch (e) { }
+  try { if (localStorage.getItem('lgv31_menu_mini') === '1') document.documentElement.classList.add('lgm-mini'); } catch (e) { }
+  /* 24/12/2026: preferências do menu só neste aparelho (lgv31_* não é enviado ao servidor; antes lgm_mini ia para todos) */
+  window.lgmCompacto = on => { document.documentElement.classList.toggle('lgm-mini', !!on); try { localStorage.setItem('lgv31_menu_mini', on ? '1' : '0'); } catch (e) { } document.querySelectorAll('.lgm-compacto').forEach(b => b.setAttribute('aria-pressed', String(!!on))); };
 
   /* barra de atalhos no celular */
   function barra() {

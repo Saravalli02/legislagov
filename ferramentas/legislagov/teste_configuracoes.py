@@ -1,0 +1,75 @@
+import sys,json; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); import telas
+from playwright.sync_api import sync_playwright
+R={}
+def ok(n,c,x=''): R[n]=bool(c); print(('ok  ' if c else 'FALHOU ')+n, x)
+with sync_playwright() as p:
+    b,pg=telas.entrar(p,'Ricardo','claro'); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.set_viewport_size({'width':1366,'height':768})
+    pg.evaluate("document.getElementById('lgp-escolha')?.remove()"); pg.wait_for_timeout(800)
+    pg.evaluate("lgouCfgAPI.salvarPrazos({}); (()=>{const c=lgeiCfgAPI.atual()||{}; lgeiCfgAPI.salvar({...c,total:100000,porVereador:'',minimoEmenda:c.minimoEmenda||'',avisos:c.avisos||[15,10,2],subtipos:c.subtipos||[]})})(); lgavPrazosAPI.salvar(Object.fromEntries(Object.entries(lgavPrazosAPI.padrao).map(([k,v])=>[k,{dias:v.dias,uteis:v.uteis}])))"); pg.wait_for_timeout(1500)
+    hist0=pg.evaluate("(JSON.parse(localStorage.getItem('lgcfg_hist_v1'))||[]).length")
+    pg.evaluate("lgcfgAbrir('ouvidoria')"); pg.wait_for_timeout(500)
+    n0=pg.locator('.lgcfg-item input[type=number]').count()
+    pg.click('.lgcfg-sw[data-k=lei]'); pg.wait_for_timeout(200)
+    n1=pg.locator('.lgcfg-item input[type=number]').count(); ok('campos condicionais aparecem ao desligar', n0==0 and n1==7, f'{n0}->{n1}')
+    pg.fill('[data-k=ouvidoria]','0'); pg.keyboard.press('Tab'); pg.wait_for_timeout(200)
+    pg.click('#cf-salvar'); pg.wait_for_timeout(300); ok('validação recusa 0 dias', pg.locator('.lgcfg-err').count()==1 and pg.evaluate("document.getElementById('lgt-modal').hidden"))
+    pg.fill('[data-k=ouvidoria]','45'); pg.keyboard.press('Tab'); pg.wait_for_timeout(200)
+    ok('contador de pendências', '2 alterações' in pg.inner_text('.lgcfg-rod'), pg.inner_text('.lgcfg-rod span'))
+    pg.click('#cf-salvar'); pg.wait_for_timeout(300)
+    res=pg.inner_text('#lgt-modal-box'); ok('resumo antes de salvar', 'antes' in res.lower() and '45 dias' in res and '30 dias' in res)
+    pg.screenshot(path='/tmp/cfg-resumo.png')
+    pg.click('#cf-confirma'); pg.wait_for_timeout(500)
+    ok('gravou na Ouvidoria', pg.evaluate("(JSON.parse(localStorage.getItem('lgo_v1')).cfg.prazos||{}).ouvidoria")==45)
+    ok('Ouvidoria lê o prazo novo', pg.evaluate("lgouCfgAPI.prazosGravados().ouvidoria")==45)
+    # descartar
+    pg.fill('[data-k=esic]','25'); pg.keyboard.press('Tab'); pg.wait_for_timeout(150); pg.click('#cf-desc'); pg.wait_for_timeout(200)
+    ok('descartar volta ao valor', pg.input_value('[data-k=esic]')=='20')
+    # emendas: radio condicional
+    pg.evaluate("lgcfgAbrir('emendas')"); pg.wait_for_timeout(400)
+    a=pg.locator('[data-k=porVereador]').count(); pg.check('input[type=radio][data-k=divisao][value=fixo]'); pg.wait_for_timeout(200)
+    ok('radio mostra campo condicional', a==0 and pg.locator('[data-k=porVereador]').count()==1)
+    pg.fill('[data-k=total]','120000,00'); pg.keyboard.press('Tab'); pg.fill('[data-k=porVereador]','12000'); pg.keyboard.press('Tab'); pg.wait_for_timeout(200)
+    pg.click('#cf-salvar'); pg.wait_for_timeout(300); pg.click('#cf-confirma'); pg.wait_for_timeout(400)
+    c=pg.evaluate("lgeiCfgAPI.atual()"); ok('emendas gravadas', c and c['total']==120000 and c['porVereador']==12000, json.dumps(c)[:120])
+    # tramitação
+    pg.evaluate("lgcfgAbrir('tramitacao')"); pg.wait_for_timeout(400)
+    pg.fill('[data-k="juridico.dias"]','12'); pg.keyboard.press('Tab'); pg.wait_for_timeout(150); pg.click('#cf-salvar'); pg.wait_for_timeout(300); pg.click('#cf-confirma'); pg.wait_for_timeout(400)
+    ok('prazo da tramitação gravado', pg.evaluate("JSON.parse(localStorage.getItem('lgav_prazos_v1')).juridico.dias")==12 and pg.evaluate("lgavPrazosAPI.atuais().juridico.dias")==12)
+    # acessos: seletor pesquisável
+    pg.evaluate("lgcfgAbrir('acessos')"); pg.wait_for_timeout(400)
+    pg.click('#cf-pessoa input'); pg.keyboard.type('João'); pg.wait_for_timeout(200)
+    opts=pg.locator('#cf-pessoa li[role=option]').count(); pg.keyboard.press('ArrowDown'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+    ok('seletor pesquisável filtra e escolhe', opts>=1 and pg.locator('input[type=radio][data-k^="servidor|"]').count()>0, f'{opts} opção(ões)')
+    antes=pg.evaluate("lgNivelArea('ouvidoria', lgtUsuariosLista().find(u=>u.usuario==='servidor'))")
+    alvo='consulta' if antes!='consulta' else 'nenhum'
+    pg.check(f'input[type=radio][data-k="servidor|ouvidoria"][value={alvo}]'); pg.wait_for_timeout(200)
+    pg.click('#cf-salvar'); pg.wait_for_timeout(300); pg.click('#cf-confirma'); pg.wait_for_timeout(500)
+    ok('acesso mudou pela regra existente', pg.evaluate("lgNivelArea('ouvidoria', lgtUsuariosLista().find(u=>u.usuario==='servidor'))")==alvo, f'{antes}->{alvo}')
+    # busca
+    pg.fill('#cf-busca','youtube'); pg.wait_for_timeout(300); r=pg.locator('.lgcfg-r').count(); pg.locator('.lgcfg-r').first.click(); pg.wait_for_timeout(300)
+    ok('busca pelo nome/descrição leva ao item', r>=1 and (pg.locator('.lgcfg-alvo').count()==1 or pg.evaluate("document.querySelector('.lgcfg-cab h2').textContent")=='Endereços do site e do painel'))
+    # mudança pela tela própria entra no histórico
+    pg.evaluate("lgouAbrir('config')"); pg.wait_for_timeout(500)
+    pg.fill('#lgou-cfg [name=esic]','22'); pg.click('#lgou-cfg button[type=submit]'); pg.wait_for_timeout(400)
+    h=pg.evaluate("JSON.parse(localStorage.getItem('lgcfg_hist_v1'))||[]")
+    ok('histórico: central + tela própria, com usuário e hora', len(h)-hist0>=6 and any(x['origem']=='tela' for x in h) and all(x['login']=='ricardo' and x['em']>0 for x in h[hist0:]), f'{len(h)-hist0} registros novos')
+    # aviso ao sair com alteração pendente
+    pg.evaluate("lgcfgAbrir('site')"); pg.wait_for_timeout(300); pg.fill('[data-k=webmail]','https://webmail.exemplo.org'); pg.keyboard.press('Tab'); pg.wait_for_timeout(150)
+    pg.click('.lgv31-item[data-v31=materias]'); pg.wait_for_timeout(300)
+    ok('aviso ao sair com alteração não salva', 'Alterações não salvas' in pg.inner_text('#lgt-modal-box') and pg.evaluate("document.getElementById('view-lgcfg').style.display")=='block')
+    pg.click('#cf-p-desc'); pg.wait_for_timeout(400)
+    ok('descartar e sair segue para a tela', pg.evaluate("document.getElementById('view-lgcfg').style.display")!='block')
+    # preferências locais
+    pg.evaluate("lgcfgAbrir('aparencia')"); pg.wait_for_timeout(300); pg.click('.lgcfg-sw[data-k=mini]'); pg.click('#cf-salvar'); pg.wait_for_timeout(200); pg.click('#cf-confirma'); pg.wait_for_timeout(300)
+    ok('preferência só neste aparelho', pg.evaluate("document.documentElement.classList.contains('lgm-mini') && localStorage.getItem('lgv31_menu_mini')==='1'"))
+    pg.evaluate("lgmCompacto(false)")
+    pg.evaluate("lgcfgAbrir('ouvidoria')"); pg.click('[data-hist]'); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/cfg-historico.png')
+    pg.wait_for_timeout(2500); ok('sem erros de JavaScript', not errs, str(errs[:2])); b.close()
+    # servidor: o que foi salvo voltou do servidor numa sessão nova; o histórico não pode ser apagado
+    b,pg=telas.entrar(p,'Ricardo','claro'); pg.wait_for_timeout(1200)
+    ok('servidor guardou (sessão nova)', pg.evaluate("(JSON.parse(localStorage.getItem('lgo_v1')).cfg.prazos||{}).ouvidoria")==45 and pg.evaluate("JSON.parse(localStorage.getItem('lgav_prazos_v1')).juridico.dias")==12)
+    n=pg.evaluate("(JSON.parse(localStorage.getItem('lgcfg_hist_v1'))||[]).length")
+    pg.evaluate("localStorage.setItem('lgcfg_hist_v1', JSON.stringify((JSON.parse(localStorage.getItem('lgcfg_hist_v1'))||[]).slice(1)))"); pg.wait_for_timeout(3000); b.close()
+    b,pg=telas.entrar(p,'Ricardo','claro'); pg.wait_for_timeout(1200)
+    ok('servidor recusa apagar o histórico', pg.evaluate("(JSON.parse(localStorage.getItem('lgcfg_hist_v1'))||[]).length")==n, str(n)); b.close()
+print(sum(R.values()),'de',len(R))

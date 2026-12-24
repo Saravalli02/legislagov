@@ -223,6 +223,15 @@
       dd.config = dd.config.filter(x => +x.ano !== +ano).concat([nova]); gravar(dd); UI().aviso('Definições salvas.'); desenhar(); };
   }
 
+  /* 24/12/2026: Central de configurações — mesmas regras do formulário Definições gerais (valor total obrigatório) */
+  window.lgeiCfgAPI = { pode: () => gestor(), ano: () => ano, atual: () => cfgAno(dados()), vereadores: () => vereadores().length,
+    tiposMateria: () => (A() ? Object.entries(A().TIPOS || {}).map(([k, t]) => [k, (t || {}).nome || k]) : []),
+    salvar(x) { if (!gestor()) return 'Sem permissão.'; const total = +x.total; if (!(total > 0)) return 'Informe o valor total.';
+      const dd = dados(); const velho = cfgAno(dd) || {};
+      const nova = { ...velho, ano, titulo: velho.titulo || `Emendas impositivas ${ano}`, total, porVereador: +x.porVereador || '', minimoEmenda: +x.minimoEmenda || '', prazo: x.prazo || '',
+        avisos: (x.avisos || []).map(n => parseInt(n, 10)).filter(n => n > 0).slice(0, 6), subtipos: x.subtipos || [] };
+      dd.config = dd.config.filter(c => +c.ano !== +ano).concat([nova]); return gravar(dd) ? '' : 'Não foi possível salvar.'; } };
+
   /* ---------- relatórios ---------- */
   function tRelatorios(el) {
     const d = dados(); const l = doAno(d); const tot = l.reduce((s, e) => s + (+e.valor || 0), 0) || 1;

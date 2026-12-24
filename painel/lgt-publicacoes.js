@@ -49,6 +49,7 @@
   const PAINEIS_OCULTOS = ['financeiro'].concat(window.lgPlano === 'protocolo' ? ['procuradoria', 'vereador', 'transparencia', 'site', 'ouvidoria', 'licitacoes'] : []);   // pacote só Protocolo e Tramitação: um painel
   window.lgPainelOculto = k => PAINEIS_OCULTOS.includes(k);
   const ACESSO_TOTAL_PADRAO = ['ricardo'];
+  window.lgPaineisOcultos = PAINEIS_OCULTOS.slice();
   const AREAS_INFO = [
     ['procuradoria', 'Painel da Procuradoria', 'Pareceres jurídicos, prazos, assinaturas à mão, usuários e acessos.'],
     ['legislativo', 'Painel Administrativo', 'Secretaria: protocolo, matérias, sessões, expedientes e ouvidoria.'],

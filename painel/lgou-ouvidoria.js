@@ -508,6 +508,9 @@
       d.cfg.assuntos = l; d.cfg.regioes = [...new Set(f.regioes.value.split('\n').map(x => x.trim()).filter(Boolean))]; gravar(OUV, d); UI().aviso('Assuntos e regiões salvos.'); desenhar(); };
     $('#lgou-cfg').onsubmit = e => { e.preventDefault(); const f = e.target; const d = dados(); d.cfg.prazos = {}; Object.keys(PRAZO_PADRAO).forEach(k => { const v = parseInt(f[k].value, 10); if (v > 0) d.cfg.prazos[k] = v; }); gravar(OUV, d); UI().aviso('Prazos salvos.'); };
   }
+  /* 24/12/2026: a Central de configurações usa esta API (mesmas regras do formulário acima) */
+  window.lgouCfgAPI = { pode: () => trata(), padrao: { ...PRAZO_PADRAO }, prazosGravados: () => ({ ...((dados().cfg || {}).prazos || {}) }),
+    salvarPrazos(o) { const d = dados(); const p = {}; for (const k of Object.keys(PRAZO_PADRAO)) { if (o[k] == null || o[k] === '') continue; const v = parseInt(o[k], 10); if (!(v > 0)) return 'Prazo inválido: ' + k; p[k] = v; } d.cfg.prazos = p; return gravar(OUV, d) ? '' : 'Não foi possível salvar.'; } };
   window.lgouCfgPadrao = () => { const d = dados(); d.cfg.prazos = {}; gravar(OUV, d); desenhar(); UI().aviso('Prazos da lei restaurados.'); };
 
   /* ---------- pendências (sino e "Minhas pendências") ---------- */

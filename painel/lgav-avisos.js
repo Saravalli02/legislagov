@@ -375,6 +375,13 @@
   }
   window.lgavFiltroPz = k => { filtroPz = k; desenharPrazos(); };
   window.lgavPrazoSet = function (k, campo, v) { const me = eu(); if (!me || !['adm', 'procurador'].includes(me.perfil)) return; const p = ler(PRAZOS, {}); p[k] = { ...(p[k] || {}), [campo]: campo === 'dias' ? Math.max(1, +v || 1) : v }; gravar(PRAZOS, p); UI().aviso('Prazo atualizado.'); desenharPrazos(); };
+  /* 24/12/2026: Central de configurações — mesmas regras de lgavPrazoSet (só administrador e Procuradoria; mínimo 1 dia).
+     Grava só o que difere do sugerido, como a tela de prazos. */
+  window.lgavPrazosAPI = { pode: () => { const me = eu(); return !!me && ['adm', 'procurador'].includes(me.perfil); }, padrao: PRAZOS_PADRAO, atuais: () => prazos(),
+    salvar(o) { if (!this.pode()) return 'Só o administrador e a Procuradoria mudam os prazos.'; const g = {};
+      for (const k of Object.keys(PRAZOS_PADRAO)) { const x = o[k] || {}; const dias = Math.round(+x.dias); if (!(dias >= 1)) return 'Prazo inválido em ' + PRAZOS_PADRAO[k].nome; const d = {};
+        if (dias !== PRAZOS_PADRAO[k].dias) d.dias = dias; if (!!x.uteis !== !!PRAZOS_PADRAO[k].uteis) d.uteis = !!x.uteis; if (Object.keys(d).length) g[k] = d; }
+      gravar(PRAZOS, g); window.lgavAtualizar && lgavAtualizar(); return ''; } };
   window.lgavPrazoPadrao = () => UI().confirmar('Voltar todos os prazos para os valores sugeridos?', () => { gravar(PRAZOS, {}); desenharPrazos(); });
 
   /* ================= WhatsApp ================= */
