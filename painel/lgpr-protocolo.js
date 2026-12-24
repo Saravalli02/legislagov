@@ -204,7 +204,8 @@
             <label>Veio de<select name="from"><option value="${FORA}">Pessoa ou órgão de fora</option>${opc(res ? res.from : '')}</select></label>
             <label>Vai para<select name="to" id="lgpr-to-novo">${opc(res ? res.to : 'Secretaria')}</select></label>
           </div>
-          <label class="lgpr-pessoa">Nome de quem trouxe ou enviou<input name="pessoa" maxlength="120" autocomplete="off" placeholder="Ex.: Maria Aparecida, Prefeitura, Sabesp"></label>
+          <label class="lgpr-pessoa">Nome de quem trouxe ou enviou<input name="pessoa" maxlength="120" autocomplete="off" list="lgpr-dl-pessoas" placeholder="Ex.: Maria Aparecida, Prefeitura, Sabesp"></label>
+          <datalist id="lgpr-dl-pessoas">${(() => { /* 24/12/2026: sugere quem já protocolou nesta Câmara (só o nome; nada é preenchido sozinho) */ const v = new Map(); registros().forEach(r => { const n = String(r.pessoa || '').trim(); if (n) v.set(n.toLowerCase(), n); }); return [...v.values()].sort((x, y) => x.localeCompare(y, 'pt-BR')).slice(0, 300).map(n => `<option value="${esc(n)}">`).join(''); })()}</datalist>
           <label class="lgpr-pessoa">Telefone ou e-mail para retorno (opcional)<input name="contato" maxlength="120" autocomplete="off" inputmode="email"></label>
         </fieldset>
         <fieldset class="lgpr-sec"><legend><span class="lgpr-n">5</span>Anexos</legend>

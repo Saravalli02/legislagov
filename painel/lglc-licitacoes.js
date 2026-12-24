@@ -225,7 +225,7 @@
       <label><span>Valor estimado (R$)</span><input name="valor" inputmode="decimal" value="${it && it.valor ? esc(String(it.valor).replace('.', ',')) : ''}"></label>
       <label><span>Nº do processo administrativo</span><input name="numero" maxlength="30" placeholder="Automático se vazio"></label>
       <label><span>Agente de contratação / pregoeiro (art. 8º)</span><select name="agente">${optPessoas(meuLogin())}</select></label>
-      <label><span>Setor que pediu</span><input name="setor" maxlength="80" value="${esc(it && it.justificativa ? '' : '')}" placeholder="Ex.: Secretaria"></label>
+      <label><span>Setor que pediu</span><input name="setor" maxlength="80" list="lglc-dl-setores" autocomplete="off" value="${esc(it && it.justificativa ? '' : '')}" placeholder="Ex.: Secretaria"></label><datalist id="lglc-dl-setores">${[...new Set([...(typeof lgUsers === 'function' ? lgUsers().map(u => u.setor) : []), ...dados().processos.map(p => p.setor)].map(x => String(x || '').trim()).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'pt-BR')).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <p class="lglc-aviso cheio" id="lglc-frac"></p>`, 'Abrir processo', f => {
         if (!f.objeto.value.trim()) return 'Informe o objeto.';
         const dd = dados(); const p = { id: uid('pc'), numero: f.numero.value.trim() || seq(dd, 'processo'), objeto: f.objeto.value.trim(), modalidade: f.modalidade.value, categoria: f.categoria.value,
@@ -318,6 +318,13 @@
       <div class="lgt-tabela-wrap"><table class="lgt-tabela"><thead><tr><th>Contrato</th><th>Contratado</th><th style="text-align:right">Valor atual</th><th>Vigência</th><th>Gestor / fiscal</th></tr></thead><tbody>${l.map(c => { const fim = fimContrato(c); const dias = diasAte(fim); const ad = aditivoPct(c);
         return `<tr class="lgou-linha" tabindex="0" onclick="lglcContrato('${c.id}')" onkeydown="if(event.key==='Enter')lglcContrato('${c.id}')"><td><b>${esc(c.numero)}</b><small>${esc(c.objeto)}</small></td><td>${esc((c.contratado || {}).nome || '')}<small>${esc((c.contratado || {}).cnpj || '')}</small></td><td style="text-align:right">${R$(num(c.valor) + ad.ac - ad.su)}${(c.aditivos || []).length ? `<small>${c.aditivos.length} aditivo(s)</small>` : ''}</td><td>${dBR(c.inicio)} a ${dBR(fim)}<br>${vigente(c) ? chip(dias < 0 ? 'vermelho' : dias <= 90 ? 'amarelo' : 'verde', dias < 0 ? 'vencido' : `${dias} dias`) : `<small>${esc(c.status)}</small>`}</td><td><small>${esc(nomeDe(c.gestor))}<br>${esc(nomeDe(c.fiscal))}</small></td></tr>`; }).join('') || '<tr><td colspan="5" class="lgt-vazio"><b>Nenhum contrato aqui.</b></td></tr>'}</tbody></table></div>`;
   }
+  /* 24/12/2026: ao escolher o processo, o objeto do contrato vem do processo se ainda estiver em branco (a pessoa pode mudar) */
+  window.lglcProcObjeto = function (sel) {
+    const f = sel.form, pr = dados().processos.find(y => y.id === sel.value); if (!f || !pr || !f.objeto || f.objeto.value.trim()) return;
+    f.objeto.value = pr.objeto || ''; f.objeto.dispatchEvent(new Event('input', { bubbles: true }));
+    let n = f.querySelector('.lglc-veio'); if (!n) { n = document.createElement('small'); n.className = 'lglc-veio'; n.style.cssText = 'display:block;color:var(--lg28-muted,#667085);margin-top:4px'; f.objeto.insertAdjacentElement('afterend', n); }
+    n.textContent = 'Copiado do processo ' + (pr.numero || '') + '. Confira e ajuste se precisar.';
+  };
   window.lglcKpi = function (k) {   /* indicador do painel inicial → lista filtrada (24/12/2026) */
     if (k === 'andamento') { filtroP.st = 'andamento'; filtroP.q = ''; lglcAbrir('processos'); }
     else { filtroC.st = k; filtroC.q = ''; lglcAbrir('contratos'); }
@@ -328,7 +335,7 @@
     const d = dados(); const p = pid ? d.processos.find(x => x.id === pid) : null; const c = cid ? d.contratos.find(x => x.id === cid) : null; const x = c || {};
     form(c ? `Editar contrato ${esc(c.numero)}` : 'Registrar contrato', `
       <label><span>Nº do contrato</span><input name="numero" maxlength="30" value="${esc(x.numero || '')}" placeholder="Automático se vazio"></label>
-      <label><span>Processo</span><select name="proc"><option value="">— sem processo no sistema —</option>${d.processos.map(y => `<option value="${y.id}" ${(x.processoId || (p && p.id)) === y.id ? 'selected' : ''}>${esc(y.numero)} · ${esc(y.objeto.slice(0, 60))}</option>`).join('')}</select></label>
+      <label><span>Processo</span><select name="proc" onchange="lglcProcObjeto(this)"><option value="">— sem processo no sistema —</option>${d.processos.map(y => `<option value="${y.id}" ${(x.processoId || (p && p.id)) === y.id ? 'selected' : ''}>${esc(y.numero)} · ${esc(y.objeto.slice(0, 60))}</option>`).join('')}</select></label>
       <label class="cheio"><span>Objeto *</span><input name="objeto" maxlength="250" value="${esc(x.objeto || (p ? p.objeto : ''))}"></label>
       <label><span>Contratado (razão social) *</span><input name="nome" maxlength="160" value="${esc((x.contratado || {}).nome || (p ? p.contratado || '' : ''))}" list="lglc-forn"><datalist id="lglc-forn">${d.fornecedores.map(fo => `<option value="${esc(fo.nome)}">`).join('')}</datalist></label>
       <label><span>CNPJ / CPF</span><input name="cnpj" maxlength="20" value="${esc((x.contratado || {}).cnpj || '')}"></label>
