@@ -130,6 +130,8 @@ $d {
 }
 EOF
   done
+  # homologação (24/12/2026): endereço próprio com senha, montado por ferramentas/aws/homolog.sh
+  [ -f /etc/caddy/homolog.caddy ] && echo "import /etc/caddy/homolog.caddy"
   cat <<'EOF'
 # acesso pelo IP: só para conferir se está no ar
 :80 {
@@ -152,3 +154,7 @@ EOS
 chmod 755 /usr/local/bin/legislagov-caddy
 echo '*/30 * * * * root /usr/local/bin/legislagov-caddy' > /etc/cron.d/legislagov-caddy
 /usr/local/bin/legislagov-caddy || true
+
+# ambiente de HOMOLOGAÇÃO separado (24/12/2026): cópia própria do ramo "homolog", dados fictícios, porta 8090,
+# usuário lghomolog, senha gerada no servidor (sudo legislagov-homolog-senha). Desligar: touch /etc/lg-homolog.desligado
+bash "$APP/ferramentas/aws/homolog.sh" > /var/log/lg-homolog.log 2>&1 || true
