@@ -2126,7 +2126,7 @@ function htmlArvore(){const b=badgesMenu(),bdg=k=>{const v=b[k];return v?`<span 
   const fv=todasEmpresas().filter(e=>FAV.has(chaveFav(e.k,e.x.id))&&bate(nomeEmp(e)));if(fv.length)h+=`<span class="ag">Favoritos</span>`+fv.map(e=>noEmp('fav',e)).join('');
   const sis=SIS_ARV.map(([k,t,ic])=>{const l=k==='gr'&&empresasDe('gr')?[...empresasDe('gr'),...(empresasDe('personalizados')||[])]:empresasDe(k),lf=l?l.filter(e=>bate(nomeEmp(e))||bate(t)):[],ab=ARV_ABERTO.has(k)||(!!ARV_Q&&lf.length>0);
     if(ARV_Q&&!bate(t)&&!lf.length)return '';
-    const filhos=l===null?'<div class="arv-vz">Carregando…</div>':(lf.map(e=>noEmp(k,e)).join('')+(k==='gr'?(bate('GR Rural')?`<button type="button" class="an" data-rural="1">${di('folha')}<span class="tx">GR Rural</span></button>`:'')+(bate('Sistemas personalizados')?`<button type="button" class="an ${ABA==='personalizados'&&!FICHA?'on':''}" data-menu="personalizados">${di('camadas')}<span class="tx">Sistemas personalizados</span></button>`:''):'')||'<div class="arv-vz">Nenhuma empresa.</div>');
+    const filhos=l===null?'<div class="arv-vz">Carregando…</div>':(lf.map(e=>noEmp(k,e)).join('')+(k==='gr'?(bate('GR Rural')?`<button type="button" class="an" data-rural="1">${di('folha')}<span class="tx">GR Rural</span></button>`:'')+(bate('Sistemas personalizados')?`<button type="button" class="an ${ABA==='personalizados'&&!FICHA?'on':''}" data-menu="personalizados">${di('camadas')}<span class="tx">Sistemas personalizados</span></button>`:''):'')+(k==='clinicas'?(bate('Abrir o modelo')||bate(t)?`<button type="button" class="an" data-clmod="1">${di('externo')}<span class="tx">Abrir o modelo</span>${di('externo','ext')}</button>`:'')+(!lf.length&&(bate('Cadastrar hospital')||bate(t))?`<button type="button" class="an" data-clnovoh="1">${di('mais')}<span class="tx">Cadastrar hospital</span></button>`:''):'')||'<div class="arv-vz">Nenhuma empresa.</div>');
     return `<button type="button" class="an ${k===ABA&&!FICHA?'on':''}" data-sis="${k}" aria-expanded="${ab}">${TW}${di(ic)}<span class="tx">${t}</span>${l&&!ARV_Q?`<small class="mt" style="font-size:11.5px;color:#98a2b3">${l.length}</small>`:''}</button><div class="ach" ${ab?'':'hidden'}>${filhos}</div>`}).join('');
   if(sis)h+=`<span class="ag">Meus sistemas</span>${sis}`;
   GRUPOS_ARV.forEach(([g,its])=>{const x=its.map(i=>item(...i)).join('');if(x)h+=`<span class="ag">${g}</span>${x}`});
@@ -2143,7 +2143,9 @@ function ligarArvore(){const n=$('#arv');if(!n)return;
     ARV_ABERTO.add(id);ARV_ABERTO.add(s);salvarArv();abrirFicha(k,cid,'resumo')});
   n.querySelectorAll('[data-empac]').forEach(a=>a.onclick=()=>{const [id,ac]=a.dataset.empac.split('|'),[s,k,...r]=id.split(':'),cid=r.join(':');
     if(ac==='acessar'){acessarEmp(k,cid,a);return}abrirFicha(k,cid,ac)});
-  const ru=n.querySelector('[data-rural]');if(ru)ru.onclick=()=>{document.body.classList.remove('lado-aberto');telaRural()}}
+  const ru=n.querySelector('[data-rural]');if(ru)ru.onclick=()=>{document.body.classList.remove('lado-aberto');telaRural()}
+  const cm=n.querySelector('[data-clmod]');if(cm)cm.onclick=()=>window.open(URL_CL,'_blank','noopener');
+  const ch=n.querySelector('[data-clnovoh]');if(ch)ch.onclick=()=>{document.body.classList.remove('lado-aberto');irMenu('clinicas');setTimeout(()=>editarHosp(null),400)}}
 /* entra no sistema da empresa (mesmo caminho de antes: link de uso único para o comércio; painel para a Câmara) */
 async function acessarEmp(k,id,bt){const x=empPorId(k,id);if(!x)return;
   if(k==='camara'){if(x.painel)window.open(x.painel,'_blank','noopener');else alertar('Esta Câmara ainda não tem endereço do painel.');return}
