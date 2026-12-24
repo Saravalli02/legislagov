@@ -3011,7 +3011,8 @@ if(window.lgPlano==='protocolo'){
 }
 const areasPermitidas=()=>{try{return window.lgtAreasPermitidas?lgtAreasPermitidas():['legislativo']}catch(e){return ['legislativo']}};
 let AREA='legislativo';
-function areaAtual(){const ok=areasPermitidas();let a='legislativo';try{a=sessionStorage.getItem('lg_area')||'legislativo'}catch(e){}return ok.includes(a)?a:(ok[0]||'legislativo');}
+function lgAreaDoCargo(){let pf='';try{pf=(typeof usuarioAtual!=='undefined'&&usuarioAtual&&usuarioAtual.perfil)||''}catch(e){}return {licitacao:'licitacoes',financeiro:'financeiro',ouvidoria:'ouvidoria',ouvidor:'ouvidoria',procurador:'procuradoria',transparencia:'transparencia',site:'site',vereador:'vereador'}[pf]||'';}window.lgAreaDoCargo=lgAreaDoCargo;
+function areaAtual(){const ok=areasPermitidas();let a='';try{a=sessionStorage.getItem('lg_area')||''}catch(e){}if(ok.includes(a))return a;/* 24/12/2026: cada cargo começa no painel do seu trabalho (antes: o primeiro da lista; o pregoeiro caía na Transparência) */const PREF=lgAreaDoCargo();return PREF&&ok.includes(PREF)?PREF:(ok.includes('legislativo')?'legislativo':(ok[0]||'legislativo'));}
 
 function buildMenu(){
  const aside=document.querySelector('aside.sidebar'); if(!aside||document.querySelector('nav.lgv31-nav'))return;
@@ -3396,7 +3397,7 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.blo
 </style>
 
 <script src="../assets/transparencia-catalogo.js?v=7d836e0eda"></script>
-<script src="lgt-publicacoes.js?v=6ff704ed59"></script>
+<script src="lgt-publicacoes.js?v=90591bb7ce"></script>
 <script src="lgok-confirmar.js?v=1753eb0138"></script>
 <script src="lgf-financeiro.js?v=dfb962bfa3"></script>
 <script src="lgs-assinatura.js?v=1c48c95b97"></script>
@@ -3409,8 +3410,8 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.blo
 <script src="../assets/tv.js?v=bef262a4d8"></script>
 <script src="lgpl-plenario.js?v=a12b599201"></script>
 <script src="lgfx-funcoes.js?v=adf113c50b"></script>
-<script src="lgou-ouvidoria.js?v=fae91ad39d"></script>
-<script src="lglc-licitacoes.js?v=03dcec8359"></script>
+<script src="lgou-ouvidoria.js?v=6cd3483055"></script>
+<script src="lglc-licitacoes.js?v=7b542a1e66"></script>
 <script src="lgav-avisos.js?v=10ea11de6d"></script>
 <script src="../assets/qr.js?v=97460c8f46"></script>
 <script src="lgpr-protocolo.js?v=a8d2765015"></script>
@@ -3425,7 +3426,8 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.blo
 <script src="lgsg-seguranca.js?v=b4af348c99"></script>
 <script src="lgsc-site.js?v=7b6fe667a0"></script>
 <script src="lgtr-treinamento.js?v=6612dfa3c0"></script>
-<script src="lgsit-situacao.js?v=b00aed6fe5"></script>
+<script src="lgsit-situacao.js?v=4908b36727"></script>
+<script src="lgtab-tabelas.js?v=4deaf89d46"></script>
 <script>/* botão verde "Fale com o desenvolvedor" */
 document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>{const S=window.LG_SYNC||{},e=S.eu||{};return{sistema:'camara',cliente:S.camaraNome||S.camara||'',nome:e.nome||''}},{lado:'esq'}));</script>
 <!-- GR Entrar (24/12/2026): tela de entrada no padrão comum da GR, compacta para 1280×720 e 1366×768 -->

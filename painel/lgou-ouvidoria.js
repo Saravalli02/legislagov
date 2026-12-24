@@ -104,7 +104,7 @@
 
   /* ---------- telas ---------- */
   const VIEWS = { inicio: 'ouvInicio', manif: 'ouvManif', esic: 'ouvEsic', oficios: 'ouvOficios', pedidosOuv: 'ouvPedEnviados', relatorios: 'ouvRelatorios', config: 'ouvConfig', pedidos: 'ouvPedidos' };
-  let tela = '', aba = 'andamento', filtro = { q: '', tipo: '', canal: '', regiao: '', bairro: '', site: '', tema: '' };
+  let tela = '', aba = 'andamento', filtro = { q: '', tipo: '', canal: '', regiao: '', bairro: '', site: '', tema: '', prazo: '', ano: 0, ambos: false };   /* prazo/ano/ambos: vindos dos indicadores do painel inicial (24/12/2026) */
   function criarView(id) {
     const main = document.querySelector('#app main') || document.querySelector('main'); if (!main || document.getElementById('view-lgou-' + id)) return;
     main.insertAdjacentHTML('beforeend', `<section class="view lgt lgvr lgfx lgou" id="view-lgou-${id}" style="display:none"></section>`);
@@ -130,7 +130,7 @@
     const porTipo = TIPOS.map(t => [t, doAno.filter(i => (ehEsic(i) ? 'Pedido de informação' : i.categoria) === t).length]).filter(x => x[1]);
     const atencao = [...venc, ...quase].slice(0, 12);
     el.innerHTML = cab('Ouvidoria', `${nomeCamara()} · manifestações, pedidos de informação e encaminhamentos`, `<button class="lgt-btn primario" type="button" onclick="lgouNova()">${ic('mais')} Registrar manifestação</button>`) +
-      `<div class="lgvr-kpis"><div><b>${ab.length}</b><span>em andamento</span></div><div><b>${venc.length}</b><span>com prazo vencido</span></div><div><b>${quase.length}</b><span>vencendo em até 5 dias</span></div><div><b>${doAno.length}</b><span>recebidas em ${ano}</span></div></div>
+      `<div class="lgvr-kpis">${[['andamento', ab.length, 'em andamento', ''], ['vencido', venc.length, 'com prazo vencido', venc.length ? 'k-alerta' : ''], ['quase', quase.length, 'vencendo em até 5 dias', ''], ['ano', doAno.length, `recebidas em ${ano}`, '']].map(([k, n, t, c]) => `<button type="button" class="${c}" onclick="lgouKpi('${k}')" title="Ver a lista: ${t}"><b>${n}</b><span>${t}</span></button>`).join('')}</div>
       <div class="lgvr-grade">
         <div class="lgt-card"><h3>Precisa de atenção</h3>${atencao.length ? `<ul class="lgou-lista">${atencao.map(i => `<li><button type="button" onclick="lgouFicha('${esc(i.protocolo)}')"><b>${esc(i.protocolo)}</b> · ${esc(ehEsic(i) ? 'Pedido de informação' : i.categoria || '')}<small>${esc(i.assunto || '')}</small></button>${chip(semaforo(i))}</li>`).join('')}</ul>` : '<p class="lgt-p">Nada vencendo. 👍</p>'}
           ${pAtras.length ? `<p class="lgt-p"><b>${pAtras.length}</b> pedido(s) de informação aos setores com prazo vencido. <a href="#" onclick="lgouAbrir('pedidosOuv');return false">Ver pedidos</a></p>` : ''}
@@ -142,7 +142,9 @@
 
   function lista(esicTela) {
     const q = filtro.q.toLowerCase();
-    return dados().itens.filter(i => esicTela ? ehEsic(i) : !ehEsic(i))
+    return dados().itens.filter(i => filtro.ambos ? true : esicTela ? ehEsic(i) : !ehEsic(i))
+      .filter(i => !filtro.prazo || (aberto(i) && (semaforo(i) || {}).cor === (filtro.prazo === 'vencido' ? 'vermelho' : 'amarelo')))
+      .filter(i => !filtro.ano || new Date(i.data).getFullYear() === filtro.ano)
       .filter(i => aba === 'todas' ? true : aba === 'andamento' ? aberto(i) : aba === 'respondidas' ? i.status === 'respondido' : i.status === 'arquivado')
       .filter(i => !filtro.tipo || i.categoria === filtro.tipo).filter(i => !filtro.canal || (i.canal === 'ouvidoria' ? 'site' : i.canal || 'site') === filtro.canal)
       .filter(i => !filtro.regiao || i.regiao === filtro.regiao).filter(i => !filtro.bairro || String(i.bairro || '').toLowerCase().includes(filtro.bairro.toLowerCase()))
@@ -153,10 +155,12 @@
   }
   function tManif(el) {
     if (!trata()) return semAcesso(el);
-    const esicTela = tela === 'esic'; const l = lista(esicTela); const todos = dados().itens.filter(i => esicTela ? ehEsic(i) : !ehEsic(i));
+    const esicTela = tela === 'esic'; const l = lista(esicTela); const todos = dados().itens.filter(i => filtro.ambos ? true : esicTela ? ehEsic(i) : !ehEsic(i)).filter(i => !filtro.prazo || (aberto(i) && (semaforo(i) || {}).cor === (filtro.prazo === 'vencido' ? 'vermelho' : 'amarelo'))).filter(i => !filtro.ano || new Date(i.data).getFullYear() === filtro.ano);
+    const nomeKpi = filtro.prazo === 'vencido' ? 'com prazo vencido' : filtro.prazo === 'quase' ? 'vencendo em até 5 dias' : filtro.ano ? `recebidas em ${filtro.ano}` : filtro.ambos ? 'manifestações e pedidos de informação' : '';
+    const faixaKpi = nomeKpi ? `<div class="lgkpi-faixa" role="status">Mostrando ${l.length} ${l.length === 1 ? 'item' : 'itens'} do indicador do painel: <b>${esc(nomeKpi)}</b> <button type="button" class="lgt-btn" onclick="lgouKpi('')">Limpar este filtro</button></div>` : '';
     const cont = k => todos.filter(i => k === 'andamento' ? aberto(i) : k === 'respondidas' ? i.status === 'respondido' : k === 'arquivadas' ? i.status === 'arquivado' : true).length;
     el.innerHTML = cab(esicTela ? 'Pedidos de informação (e-SIC)' : 'Manifestações', esicTela ? 'Lei de Acesso à Informação: 20 dias, prorrogáveis por mais 10; recurso em 10 dias' : 'Reclamações, denúncias, solicitações, sugestões e elogios', `<button class="lgt-btn primario" type="button" onclick="lgouNova(${esicTela ? "'esic'" : ''})">${ic('mais')} Registrar ${esicTela ? 'pedido' : 'manifestação'}</button>`) +
-      `<div class="lgf-abas" role="tablist">${[['andamento', 'Em andamento'], ['respondidas', 'Respondidas'], ['arquivadas', 'Arquivadas'], ['todas', 'Todas']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${aba === k}" onclick="lgouAba('${k}')">${n} <b>${cont(k)}</b></button>`).join('')}</div>
+      faixaKpi + `<div class="lgf-abas" role="tablist">${[['andamento', 'Em andamento'], ['respondidas', 'Respondidas'], ['arquivadas', 'Arquivadas'], ['todas', 'Todas']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${aba === k}" onclick="lgouAba('${k}')">${n} <b>${cont(k)}</b></button>`).join('')}</div>
       <div class="lgou-filtros"><input type="search" placeholder="Buscar protocolo, assunto, nome…" value="${esc(filtro.q)}" oninput="lgouFiltro('q',this.value)" aria-label="Buscar">
         ${esicTela ? '' : `<select onchange="lgouFiltro('tipo',this.value)" aria-label="Tipo"><option value="">Todos os tipos</option>${TIPOS.filter(t => t !== 'Pedido de informação').map(t => `<option ${filtro.tipo === t ? 'selected' : ''}>${t}</option>`).join('')}</select>`}
         <select onchange="lgouFiltro('canal',this.value)" aria-label="Canal"><option value="">Todos os canais</option>${Object.entries(CANAIS).map(([k, n]) => `<option value="${k}" ${filtro.canal === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
@@ -169,6 +173,12 @@
         `<tr><td colspan="5" class="lgt-vazio"><b>Nada aqui.</b><span>As manifestações chegam pelo site, pelo WhatsApp da Ouvidoria ou registradas aqui (atendimento presencial, telefone, e-mail ou carta).</span></td></tr>`}</tbody></table></div>`;
   }
   window.lgouAba = k => { aba = k; desenhar(); };
+  /* indicador do painel inicial → lista já filtrada (somente leitura dos mesmos critérios das contagens) */
+  window.lgouKpi = function (k) {
+    filtro.prazo = ''; filtro.ano = 0; filtro.ambos = !!k;
+    if (k === 'andamento') aba = 'andamento'; else if (k === 'vencido' || k === 'quase') { aba = 'andamento'; filtro.prazo = k; } else if (k === 'ano') { aba = 'todas'; filtro.ano = new Date().getFullYear(); }
+    if (tela !== 'manif') lgouAbrir('manif'); else desenhar();
+  };
   window.lgouFiltro = (k, v) => { filtro[k] = v; const p = k === 'q' ? document.activeElement : null; desenhar(); if (p) { const i = $('.lgou-filtros input'); if (i) { i.focus(); i.setSelectionRange(v.length, v.length); } } };
 
   /* ---------- registrar (presencial, telefone, e-mail, carta) ---------- */

@@ -119,12 +119,12 @@
       return `<tr class="clickable" tabindex="0" data-lgsit="${esc(p.id)}">
         <td class="lgsit-num"><b>${esc(p.numero)}</b><small>${esc(tipoNome(p))}</small></td>
         <td class="lgsit-em"><span>${esc(p.ementa)}</span><small>${esc(p.autor || 'Autor não informado')}</small></td>
-        <td class="lgsit-onde"><span>${esc(s.onde)}</span><small>${esc(txtDesde(d))}</small></td>
+        <td class="lgsit-onde" data-ordem="${esc(s.onde)}"><span>${esc(s.onde)}</span><small>${esc(txtDesde(d))}</small></td>
         <td class="lgsit-st">${chip(p, true)}</td>
-        <td class="lgsit-pz">${prazoChip(p) || '<span class="lgsit-sem">—</span>'}</td></tr>`;
+        <td class="lgsit-pz" data-ordem="${peso(p)}">${prazoChip(p) || '<span class="lgsit-sem">—</span>'}</td></tr>`;
     }).join('');
   }
-  const cabecalho = '<thead><tr><th>Matéria</th><th>Ementa e autor</th><th>Onde está</th><th>Situação</th><th>Prazo</th></tr></thead>';
+  const cabecalho = '<thead><tr><th>Matéria</th><th>Ementa e autor</th><th>Onde está e há quanto tempo</th><th>Situação e próximo passo</th><th>Prazo</th></tr></thead>';
   function abrirMateria(id) {
     const a = area();
     if (a === 'vereador' && window.lgvrVer) return lgvrVer(id);

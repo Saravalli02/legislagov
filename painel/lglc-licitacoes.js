@@ -160,7 +160,7 @@
     const docs = d.fornecedores.flatMap(f => (f.docs || []).filter(x => x.validade && diasAte(x.validade) <= 15).map(x => ({ f, x })));
     const fases = {}; ab.forEach(p => { const f = faseAtual(p); fases[f] = (fases[f] || 0) + 1; });
     el.innerHTML = cab('Licitações e Contratos', 'Lei 14.133/2021 · planejamento, processos, contratos, atas e fornecedores', pode() ? `<button class="lgt-btn" type="button" onclick="lglcNovoContrato()">${ic('mais')} Contrato</button><button class="lgt-btn primario" type="button" onclick="lglcNovoProcesso()">${ic('mais')} Novo processo</button>` : '') + somente() +
-      `<div class="lgvr-kpis"><div><b>${ab.length}</b><span>processos em andamento</span></div><div><b>${vig.length}</b><span>contratos vigentes</span></div><div><b>${vence.length}</b><span>contratos vencendo em 90 dias</span></div><div><b>${R$(vig.reduce((s, c) => s + num(c.valor) + aditivoPct(c).ac - aditivoPct(c).su, 0))}</b><span>em contratos vigentes</span></div></div>
+      `<div class="lgvr-kpis"><button type="button" onclick="lglcKpi('andamento')" title="Ver os processos em andamento"><b>${ab.length}</b><span>processos em andamento</span></button><button type="button" onclick="lglcKpi('vigentes')" title="Ver os contratos vigentes"><b>${vig.length}</b><span>contratos vigentes</span></button><button type="button" class="${vence.length ? 'k-alerta' : ''}" onclick="lglcKpi('vence90')" title="Ver os contratos que vencem em até 90 dias"><b>${vence.length}</b><span>contratos vencendo em 90 dias</span></button><button type="button" onclick="lglcKpi('vigentes')" title="Ver os contratos vigentes"><b>${R$(vig.reduce((s, c) => s + num(c.valor) + aditivoPct(c).ac - aditivoPct(c).su, 0))}</b><span>em contratos vigentes</span></button></div>
       <div class="lgvr-grade">
         <div class="lgt-card"><h3>Precisa de atenção</h3>${[
           ...pncp.map(({ p, x }) => `<li><button type="button" onclick="lglcProcesso('${p.id}')"><b>${esc(p.numero)}</b> · PNCP<small>${esc(x.txt)}</small></button>${chip(corDias(diasAte(x.data)), dBR(x.data))}</li>`),
@@ -310,14 +310,18 @@
   /* ---------- contratos ---------- */
   function tContratos(el) {
     const d = dados(); const q = filtroC.q.toLowerCase();
-    const l = d.contratos.filter(c => filtroC.st === 'vigentes' ? vigente(c) : filtroC.st === 'encerrados' ? !vigente(c) : true).filter(c => !q || [c.numero, c.objeto, (c.contratado || {}).nome, (c.contratado || {}).cnpj].join(' ').toLowerCase().includes(q))
+    const l = d.contratos.filter(c => filtroC.st === 'vigentes' ? vigente(c) : filtroC.st === 'encerrados' ? !vigente(c) : filtroC.st === 'vence90' ? vigente(c) && diasAte(fimContrato(c)) <= 90 : true).filter(c => !q || [c.numero, c.objeto, (c.contratado || {}).nome, (c.contratado || {}).cnpj].join(' ').toLowerCase().includes(q))
       .sort((a, b) => String(fimContrato(a)).localeCompare(String(fimContrato(b))));
     el.innerHTML = cab('Contratos', 'Vigência, aditivos, gestor e fiscal, pagamentos e documentos', pode() ? `<button class="lgt-btn primario" type="button" onclick="lglcNovoContrato()">${ic('mais')} Contrato</button>` : '') + somente() +
-      `<div class="lgf-abas" role="tablist">${[['vigentes', 'Vigentes'], ['encerrados', 'Encerrados'], ['todos', 'Todos']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${filtroC.st === k}" onclick="lglcFC('st','${k}')">${n}</button>`).join('')}</div>
+      `<div class="lgf-abas" role="tablist">${[['vigentes', 'Vigentes'], ['vence90', 'Vencendo em 90 dias'], ['encerrados', 'Encerrados'], ['todos', 'Todos']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${filtroC.st === k}" onclick="lglcFC('st','${k}')">${n}</button>`).join('')}</div>
       <div class="lgou-filtros"><input type="search" placeholder="Buscar número, objeto, empresa, CNPJ…" value="${esc(filtroC.q)}" oninput="lglcFC('q',this.value)" aria-label="Buscar"></div>
       <div class="lgt-tabela-wrap"><table class="lgt-tabela"><thead><tr><th>Contrato</th><th>Contratado</th><th style="text-align:right">Valor atual</th><th>Vigência</th><th>Gestor / fiscal</th></tr></thead><tbody>${l.map(c => { const fim = fimContrato(c); const dias = diasAte(fim); const ad = aditivoPct(c);
         return `<tr class="lgou-linha" tabindex="0" onclick="lglcContrato('${c.id}')" onkeydown="if(event.key==='Enter')lglcContrato('${c.id}')"><td><b>${esc(c.numero)}</b><small>${esc(c.objeto)}</small></td><td>${esc((c.contratado || {}).nome || '')}<small>${esc((c.contratado || {}).cnpj || '')}</small></td><td style="text-align:right">${R$(num(c.valor) + ad.ac - ad.su)}${(c.aditivos || []).length ? `<small>${c.aditivos.length} aditivo(s)</small>` : ''}</td><td>${dBR(c.inicio)} a ${dBR(fim)}<br>${vigente(c) ? chip(dias < 0 ? 'vermelho' : dias <= 90 ? 'amarelo' : 'verde', dias < 0 ? 'vencido' : `${dias} dias`) : `<small>${esc(c.status)}</small>`}</td><td><small>${esc(nomeDe(c.gestor))}<br>${esc(nomeDe(c.fiscal))}</small></td></tr>`; }).join('') || '<tr><td colspan="5" class="lgt-vazio"><b>Nenhum contrato aqui.</b></td></tr>'}</tbody></table></div>`;
   }
+  window.lglcKpi = function (k) {   /* indicador do painel inicial → lista filtrada (24/12/2026) */
+    if (k === 'andamento') { filtroP.st = 'andamento'; filtroP.q = ''; lglcAbrir('processos'); }
+    else { filtroC.st = k; filtroC.q = ''; lglcAbrir('contratos'); }
+  };
   window.lglcFC = (k, v) => { filtroC[k] = v; desenhar(); if (k === 'q') { const i = $('#view-lglc-contratos .lgou-filtros input'); if (i) { i.focus(); i.setSelectionRange(v.length, v.length); } } };
   window.lglcNovoContrato = function (pid, cid) {
     if (!pode()) return UI().aviso('Sem permissão.', 'erro');
