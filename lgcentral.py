@@ -139,8 +139,15 @@ def _txt(v, n=120):
     return re.sub(r"\s+", " ", str(v or "")).strip()[:n]
 
 
+CL_PADRAO = ("santa-casa-neves", "Santa Casa de Neves Paulista", "Neves Paulista-SP", "45.145.208/0001-37")
+
+
 def cl_lista(c):
     _cl_db(c)
+    # a Santa Casa de Neves Paulista já vem cadastrada, como a Câmara de Neves Paulista no LegislaGov (24/12/2026)
+    if not c.execute("SELECT 1 FROM ct_cl_hosp LIMIT 1").fetchone():
+        c.execute("INSERT OR IGNORE INTO ct_cl_hosp(id, nome, cidade, cnpj, modulos, ativo, criado, por) VALUES(?,?,?,?,?,1,?,?)",
+                  CL_PADRAO + (json.dumps(CL_MODULOS), time.time(), "implantação"))
     hs = [dict(r) for r in c.execute("SELECT * FROM ct_cl_hosp ORDER BY nome")]
     us = [dict(r) for r in c.execute("SELECT * FROM ct_cl_user ORDER BY nome")]
     for x in hs + us:
