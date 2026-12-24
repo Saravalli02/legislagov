@@ -310,6 +310,30 @@ def _senha_da_camara(login):
     return r["senha"] if r and str(r["senha"]).startswith("pbkdf2$") else None
 
 
+def confere_admin(c, login, senha, ip="", onde="GR Saúde"):
+    """Confere usuário e senha de administrador da GR (os mesmos da GR Central), com o mesmo bloqueio
+    por tentativas erradas. Não abre sessão na Central; quem chama decide o que liberar (24/12/2026)."""
+    login = str(login or "").strip().lower()
+    senha = str(senha or "")
+    agora = time.time()
+    u = c.execute("SELECT * FROM ct_usuarios WHERE usuario=?", (login,)).fetchone()
+    if not u:
+        lgapi.hash_senha("x")
+        return 401, None
+    if u["bloqueio"] > agora:
+        return 429, int((u["bloqueio"] - agora) // 60) + 1
+    if not lgapi.confere_senha(senha, u["senha"]):
+        dentro = agora - u["janela"] < 900
+        falhas = (u["falhas"] if dentro else 0) + 1
+        c.execute("UPDATE ct_usuarios SET falhas=?, janela=?, bloqueio=? WHERE id=?",
+                  (falhas, u["janela"] if dentro else agora, agora + 1800 if falhas >= 3 else 0, u["id"]))
+        _log(c, login, "Senha errada (" + onde + ")", "", ip)
+        return 401, None
+    c.execute("UPDATE ct_usuarios SET falhas=0, bloqueio=0 WHERE id=?", (u["id"],))
+    _log(c, login, "Entrou no " + onde, "", ip)
+    return 200, _pub(u)
+
+
 def entrar(c, login, senha, ip=""):
     login = str(login or "").strip().lower()
     senha = str(senha or "")

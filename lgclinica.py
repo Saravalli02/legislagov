@@ -457,9 +457,34 @@ def rota(h, metodo):
         except Exception:
             return _resp(h, 400, {"ok": False, "erro": "Pedido inválido."})
     try:
+        if acao == "modelo-entrar" and metodo == "POST":
+            # GR Saúde (modelo): entra com o login de administrador da GR, o mesmo da GR Central (24/12/2026)
+            import lgcentral
+            with lgapi._trava:
+                cc = lgcentral._db()
+                cod, u = lgcentral.confere_admin(cc, corpo.get("usuario"), corpo.get("senha"), _ip(h))
+                if cod == 429:
+                    return _resp(h, 429, {"ok": False, "erro": f"Muitas tentativas erradas. Tente de novo em {u} minuto(s)."})
+                if cod != 200:
+                    return _resp(h, 401, {"ok": False, "erro": "Usuário ou senha incorretos."})
+                c = _db()
+                c.execute("CREATE TABLE IF NOT EXISTS cl_modelo_sess(token TEXT PRIMARY KEY, usuario TEXT, expira REAL)")
+                c.execute("DELETE FROM cl_modelo_sess WHERE expira < ?", (time.time(),))
+                tok = secrets.token_urlsafe(32)
+                c.execute("INSERT INTO cl_modelo_sess(token, usuario, expira) VALUES(?,?,?)", (tok, u.get("usuario"), time.time() + 12 * 3600))
+                c.commit()
+                return _resp(h, 200, {"ok": True, "token": tok, "nome": u.get("nome") or ""})
         if acao == "modelo-estado":
             # teste do GR Saúde (modelo): guarda o que foi lançado para quem testa com a senha de teste
-            if hashlib.sha256((h.headers.get("X-Teste") or "").encode("utf-8")).hexdigest() != _MODELO_SENHA_H:
+            # ou entrou com o login de administrador da GR (sessão de 12 horas)
+            ok = hashlib.sha256((h.headers.get("X-Teste") or "").encode("utf-8")).hexdigest() == _MODELO_SENHA_H
+            tk = h.headers.get("X-Token") or ""
+            if not ok and tk:
+                with lgapi._trava:
+                    c = _db()
+                    c.execute("CREATE TABLE IF NOT EXISTS cl_modelo_sess(token TEXT PRIMARY KEY, usuario TEXT, expira REAL)")
+                    ok = bool(c.execute("SELECT 1 FROM cl_modelo_sess WHERE token=? AND expira > ?", (tk, time.time())).fetchone())
+            if not ok:
                 return _resp(h, 401, {"ok": False, "erro": "Senha de teste incorreta."})
             with lgapi._trava:
                 c = _db()

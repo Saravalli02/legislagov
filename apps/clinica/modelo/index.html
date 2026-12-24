@@ -2615,9 +2615,15 @@ escolha=function(){fecha();const veio=$('#lg').classList.contains('on');$('#lg')
  if(veio)logAc('Entrada','Entrou no sistema','—');vai('m-'+G.find(g=>g[0]==alvo)[2])};
 document.addEventListener('click',async e=>{const t=e.target.closest('#lge [data-ent]');if(!t||LOGOK)return;e.preventDefault();e.stopImmediatePropagation();
  const er=$('#lerr');er.hidden=true;if(/Google/.test(t.textContent)){er.textContent='Entrar com o Google fica disponível no sistema definitivo. No teste, use usuário e senha.';er.hidden=false;return}
- const u=sem($('#lu').value.trim()),sh=await h256($('#ls').value);
- if(u!='ricardo'||sh!==SENHAH){er.textContent='Usuário ou senha incorretos.';er.hidden=false;$('#ls').value='';$('#ls').focus();logAc('Bloqueado','Tentativa de entrada com usuário ou senha incorretos ('+($('#lu').value.trim()||'sem usuário')+')','—');return}
- LOGOK=true;try{sessionStorage.setItem('grc-login','1')}catch(x){}pf='ti';$('#pf').value=pf;t.removeAttribute('data-ocupado');t.click()},true);
+ const u0=$('#lu').value.trim(),u=sem(u0),sv=$('#ls').value,sh=await h256(sv),erro=m=>{er.textContent=m;er.hidden=false;$('#ls').value='';$('#ls').focus();logAc('Bloqueado','Tentativa de entrada com usuário ou senha incorretos ('+(u0||'sem usuário')+')','—')};
+ if(u=='ricardo'&&sh===SENHAH){try{sessionStorage.setItem('grs-k',sv);sessionStorage.removeItem('grs-tok')}catch(x){}}
+ else{/* login de administrador da GR (o mesmo da GR Central): quem confere é o servidor, a senha não fica no navegador */
+  if(!u0||!sv)return erro('Informe usuário e senha.');let r=null;
+  if(/^https?:/.test(location.protocol)&&/grsoftware\.com\.br$/.test(location.hostname)){t.disabled=true;try{const q=await fetch('/api/clinica/modelo-entrar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:u0,senha:sv}),cache:'no-store'});r={st:q.status,j:await q.json().catch(()=>({}))}}catch(x){}t.disabled=false}
+  if(!r)return erro('Sem ligação com o servidor. Fora do endereço do sistema, use o login de teste.');
+  if(r.st!=200||!r.j.token)return erro(r.j&&r.j.erro||'Usuário ou senha incorretos.');
+  try{sessionStorage.setItem('grs-tok',r.j.token);sessionStorage.removeItem('grs-k')}catch(x){}}
+ $('#ls').value='';LOGOK=true;try{sessionStorage.setItem('grc-login','1')}catch(x){}pf='ti';$('#pf').value=pf;t.removeAttribute('data-ocupado');t.click()},true);
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='ls'||e.target.id=='lu')&&$('#lg').classList.contains('on')){e.preventDefault();$('#lge [data-ent]').click()}},true);
 document.addEventListener('click',e=>{if(e.target.closest('[data-sair]')){LOGOK=false;try{sessionStorage.removeItem('grc-login')}catch(x){}setTimeout(()=>{$('#ls').value='';$('#lerr').hidden=true},0)}},true);
 if(LOGOK){TOK.ti=TOK.ti||TERMOS_V;$('#lg').classList.remove('on');setTimeout(()=>{const h=(location.hash||'').slice(1);if(h&&(M.find(m=>m.id==h&&pode(h))||G.find(g=>'m-'+g[2]==h)))vai(h);else vai('m-recepcao')},0)}
@@ -3143,7 +3149,8 @@ function estAplica(e){if(!e||e.v!==1)return false;const rep=(a,b)=>{if(Array.isA
  $('#pf').innerHTML=DEMO.map(x=>`<option value="${x}">${PF[x][1]} · ${PF[x][0]}</option>`).join('');$('#pf').value=pf;return true}
 const estKey=()=>{try{return sessionStorage.getItem('grs-k')||''}catch(e){return ''}};
 const naWeb=()=>/^https?:/.test(location.protocol)&&/grsoftware\.com\.br$/.test(location.hostname);
-async function estServidor(met,corpo){if(!naWeb()||!estKey())return null;try{const r=await fetch('/api/clinica/modelo-estado',{method:met,headers:{'Content-Type':'application/json','X-Teste':estKey()},body:corpo?JSON.stringify(corpo):undefined,cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
+const estTok=()=>{try{return sessionStorage.getItem('grs-tok')||''}catch(e){return ''}};
+async function estServidor(met,corpo){if(!naWeb()||(!estKey()&&!estTok()))return null;try{const r=await fetch('/api/clinica/modelo-estado',{method:met,headers:Object.assign({'Content-Type':'application/json'},estKey()?{'X-Teste':estKey()}:{'X-Token':estTok()}),body:corpo?JSON.stringify(corpo):undefined,cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}}
 function estMarca(t){ESTSV=t;const o=$('#svst');if(o){o.textContent=/servidor/.test(t)?'✓ Salvo':'✓ Salvo aqui';o.title=t}}
 function estGrava(){if(!ESTPRONTO)return;clearTimeout(ESTT);ESTT=setTimeout(async()=>{const e=estColeta();try{localStorage.setItem(ESTK,JSON.stringify(e))}catch(x){}const r=await estServidor('POST',{estado:e});estMarca(r&&r.ok?'✓ Salvo no servidor '+hm(NOW()):'✓ Salvo neste navegador '+hm(NOW()))},1500)}
 async function estCarrega(){let e=null;const r=await estServidor('GET');if(r&&r.ok&&r.estado)e=r.estado;if(!e){try{e=JSON.parse(localStorage.getItem(ESTK)||'null')}catch(x){}}if(e&&estAplica(e)){if(!$('#lg').classList.contains('on'))desenha();estMarca(r&&r.estado?'✓ Teste carregado do servidor':'✓ Teste carregado deste navegador')}ESTPRONTO=true}
@@ -3151,8 +3158,7 @@ async function estCarrega(){let e=null;const r=await estServidor('GET');if(r&&r.
 {const _f=fecha;fecha=function(){const x=_f.apply(this,arguments);estGrava();return x}}
 addEventListener('pagehide',()=>{if(ESTPRONTO)try{localStorage.setItem(ESTK,JSON.stringify(estColeta()))}catch(x){}});
 /* guarda a senha de teste só nesta aba, para gravar no servidor */
-document.addEventListener('click',e=>{if(e.target.closest('#lge [data-ent]')){const v=$('#ls').value;if(v)try{sessionStorage.setItem('grs-k',v)}catch(x){}}},true);
-document.addEventListener('click',e=>{if(e.target.closest('[data-sair]'))try{sessionStorage.removeItem('grs-k')}catch(x){}},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-sair]'))try{sessionStorage.removeItem('grs-k');sessionStorage.removeItem('grs-tok')}catch(x){}},true);
 {const z=$('#tut');if(z)z.insertAdjacentHTML('beforebegin','<span class="svst" id="svst" role="status"></span>')}
 /* recomeçar a demonstração (TI) */
 {const _v=V.ajustes;V.ajustes=()=>_v().replace('<div class="ajs">Menus do módulo</div>',`${ro()?'':`<div class="ajmd" style="padding-top:0"><div><small>Teste do sistema</small><b>Tudo o que for lançado fica salvo.</b><button class="btn s" data-estzera="1" style="margin-top:.4rem">Recomeçar a demonstração do zero</button></div></div>`}<div class="ajs">Menus do módulo</div>`)}
