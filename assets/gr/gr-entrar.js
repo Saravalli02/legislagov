@@ -112,6 +112,20 @@
       b.addEventListener('click', () => { const c = campo(); if (!c) return; c.type = c.type === 'password' ? 'text' : 'password'; pintar(); c.focus(); });
     });
   }
+  /* 24/12/2026: onde o sistema não tem recuperação automática de senha, diz a quem pedir (nenhum botão de mentira).
+     Onde existe ("Esqueci minha senha", "Recuperar"), não acrescenta nada. */
+  const QUEM_TROCA = { central: 'ao administrador da GR Software', clinicas: 'ao responsável pela clínica', saude: 'ao responsável pelo hospital ou pela clínica', rural: 'ao responsável pela horta',
+    email: 'a quem administra os e-mails do órgão', cliente: 'à GR Software (WhatsApp abaixo)', atendimento: 'ao administrador do atendimento', comercio: 'ao responsável pelo estabelecimento',
+    restaurante: 'ao responsável pelo estabelecimento', acougue: 'ao responsável pelo estabelecimento', mercado: 'ao responsável pelo estabelecimento' };
+  function recuperar(el, o) {
+    if (o.recuperar === false || el.querySelector('.gre-recuperar')) return;
+    const tem = [...el.querySelectorAll('a,button')].some(b => /esquec|recuperar|redefinir/i.test(b.textContent));
+    const quem = QUEM_TROCA[o.produto]; if (tem || !quem) return;
+    const alvoP = el.querySelector('.gre-entrar'); if (!alvoP) return;
+    const p = document.createElement('p'); p.className = 'gre-dica gre-recuperar';
+    p.textContent = `Esqueceu a senha? Peça ${quem} para definir uma nova. Por segurança, ela não é enviada por e-mail.`;
+    alvoP.insertAdjacentElement('afterend', p);
+  }
   function montar(alvo, o) {
     o = o || {}; carregarCss();
     const fazer = () => {
@@ -120,7 +134,7 @@
       const p = MARCA.produtos[o.produto]; if (p && p.cor && !el.style.getPropertyValue('--gre-cor')) el.style.setProperty('--gre-cor', o.cor || p.cor);
       el.querySelectorAll('[data-gre=topo]').forEach(t => { t.classList.add('gre-topo'); t.innerHTML = topo(o); });
       el.querySelectorAll('[data-gre=rodape]').forEach(t => { t.classList.add('gre-rodape'); t.innerHTML = rodape(o); });
-      olhos(el); el.dataset.greMontado = '1';
+      recuperar(el, o); olhos(el); el.dataset.greMontado = '1';
     };
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fazer) : fazer();
   }
