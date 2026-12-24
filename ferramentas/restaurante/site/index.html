@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v140">
+<meta name="lg-versao" content="lg-v141">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="/icone-gr-192.png">
@@ -1834,7 +1834,7 @@ async function gEntPin(k){if(k==='←'){gEnt.id=null;gEnt.pin='';gEnt.erro='';re
 function pedirChave(){if(GARCOM){if(!$('#lgLogin'))gEntrarTela();return}
   if($('#lgLogin'))return;if(appC()&&!window.__semPin&&!window.__pinTent){window.__pinTent=1;pinLoginTalvez().then(ok=>{if(!ok)pedirChave()});return}$('#loading').classList.add('hidden');fecharModal();
   const d=document.createElement('div');d.id='lgLogin';
-  const segN=ACG?(window.LG_SEGN||'Açougue'):'Restaurante', prodK=/açougue/i.test(segN)?'acougue':/mercado/i.test(segN)?'mercado':/restaurante/i.test(segN)?'restaurante':'comercio';
+  const segN=ACG?(window.LG_SEGN||'Açougue'):'Restaurante', prodK=/açougue/i.test(segN)?'acougue':/papelaria/i.test(segN)?'papelaria':/barbearia/i.test(segN)?'barbearia':/mercado/i.test(segN)?'mercado':/restaurante/i.test(segN)?'restaurante':'comercio';
   d.innerHTML=`<div class="lgl-in gre-comercio"><form class="gre-cartao" id="lgForm" data-gre-produto="${prodK}"><div data-gre="topo"></div>
   <div class="gre-campo"><label for="lgu">Usuário</label><input class="gre-in" id="lgu" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
   <div class="gre-campo"><label for="lgs">Senha</label><div class="gre-senha"><input class="gre-in" id="lgs" type="password" data-olho="gre" autocomplete="current-password"><button class="gre-olho" data-gre-olho="#lgs"></button></div></div>
@@ -1842,7 +1842,7 @@ function pedirChave(){if(GARCOM){if(!$('#lgLogin'))gEntrarTela();return}
   <p id="lge" class="gre-erro" role="alert"></p><button class="gre-entrar" id="lgb" type="submit">Entrar</button>
   <p class="gre-dica">Use o usuário e a senha que você recebeu.</p><div data-gre="rodape"></div></form>
   <div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app</b><small>Abre direto e se atualiza sozinho.</small></div><div class="lgl-bxs"><button class="lgl-bx" type="button" onclick="baixarApp('cel')">Celular</button><button class="lgl-bx" type="button" onclick="baixarApp('pc')">Computador</button></div></div></div>`;
-  if(!document.querySelector('script[data-gre-js]')){const sj=document.createElement('script');sj.src=(/-homolog\.grsoftware\.com\.br$/.test(location.hostname)?'/_gr/':'https://grsoftware.com.br/_gr/')+'gr-entrar.js?v=1';sj.dataset.greJs='1';document.head.appendChild(sj)}
+  if(!document.querySelector('script[data-gre-js]')){const sj=document.createElement('script');sj.src=(/-homolog\.grsoftware\.com\.br$/.test(location.hostname)?'/_gr/':'https://grsoftware.com.br/_gr/')+'gr-entrar.js?v=2';sj.dataset.greJs='1';document.head.appendChild(sj)}
   document.body.appendChild(d);
   $('#lgForm').onsubmit=e=>{e.preventDefault();entrarRest()};setTimeout(()=>$('#lgu').focus(),60)}
 let instalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});

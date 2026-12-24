@@ -39,6 +39,8 @@
       restaurante: { nome: 'GR <em>Restaurante</em>', texto: 'GR Restaurante', sub: 'Caixa, mesas, delivery e estoque', logo: '/_gr/prod-restaurante.webp', cor: '#c62828', infra: 'aws' },
       acougue: { nome: 'GR <em>Açougue</em>', texto: 'GR Açougue', sub: 'Venda por quilo, caixa e estoque', logo: '/_gr/prod-acougue.webp', cor: '#b54708', infra: 'aws' },
       mercado: { nome: 'GR <em>Mercado</em>', texto: 'GR Mercado', sub: 'Caixa, estoque e vendas', logo: '/_gr/prod-mercado.webp', cor: '#c62828', infra: 'aws' },
+      papelaria: { nome: 'GR <em>Papelaria</em>', texto: 'GR Papelaria', sub: 'Caixa, estoque e vendas', logo: '/_gr/prod-gr.webp', cor: '#1f5fd6', infra: 'aws' },
+      barbearia: { nome: 'GR <em>Barbearia</em>', texto: 'GR Barbearia', sub: 'Agenda, caixa e clientes', logo: '/_gr/prod-gr.webp', cor: '#c62828', infra: 'aws' },
       rural: { nome: 'GR <em>Rural</em>', texto: 'GR Rural', sub: 'Gestão da horta', logo: '/_gr/prod-rural.webp', cor: '#2e7d32', infra: 'aws' },
       email: { nome: 'Painel de <em>e-mails</em>', texto: 'Painel de e-mails', sub: 'E-mails oficiais da Câmara · LegislaGov', logo: '/_gr/prod-email.webp', cor: '#1d4f91', infra: 'aws', naoGov: true },
       atendimento: { nome: 'Atendimento <em>WhatsApp</em>', texto: 'Atendimento WhatsApp', sub: 'LegislaGov', logo: '/_gr/prod-legislagov.webp', cor: '#1d4f91', infra: 'aws', naoGov: true },
@@ -73,7 +75,7 @@
   const local = () => /^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname);
 
   function topo(o) {
-    const p = MARCA.produtos[o.produto] || {};
+    const p = (MARCA.produtos[o.produto] || MARCA.produtos.comercio);
     const voltar = o.voltar ? `<a class="gre-voltar" href="${esc(o.voltar.href || o.voltar)}">${SVG.voltar}${esc(o.voltar.texto || 'Voltar ao site')}</a>` : '';
     const amb = ambiente(o);
     const aviso = o.aviso === false || amb === 'producao' && !o.aviso ? '' :
@@ -83,7 +85,7 @@
       ${o.instituicao ? `<p class="gre-inst">${esc(o.instituicao)}</p>` : ''}<hr class="gre-sep">${aviso}`;
   }
   function selos(o) {
-    const p = MARCA.produtos[o.produto] || {}, out = [];
+    const p = (MARCA.produtos[o.produto] || MARCA.produtos.comercio), out = [];
     if (location.protocol === 'https:' && window.isSecureContext && !local()) out.push(`<span class="ok" title="A conexão com ${esc(location.hostname)} é criptografada (HTTPS/TLS).">${SVG.cadeado}Conexão segura · HTTPS</span>`);
     else if (location.protocol === 'http:' && !local()) out.push(`<span class="alerta" title="Esta página não está usando HTTPS. Não digite sua senha.">${SVG.aviso}Conexão sem criptografia</span>`);
     if (p.infra === 'aws') out.push(`<span class="nuvem" title="Os servidores deste sistema ficam na Amazon Web Services (AWS).">${SVG.nuvem}Infraestrutura AWS</span>`);
@@ -93,7 +95,7 @@
     return `<ul class="gre-redes" aria-label="Redes da GR Software">${MARCA.redes.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" data-rede="${r.rede}" data-dica="${esc(r.dica)}" aria-label="${esc(r.rotulo)} (abre em nova aba)">${SVG[r.rede]}</a></li>`).join('')}</ul>`;
   }
   function rodape(o) {
-    const p = MARCA.produtos[o.produto] || {};
+    const p = (MARCA.produtos[o.produto] || MARCA.produtos.comercio);
     return `${selos(o)}${o.redes === false ? '' : redes()}<p class="gre-inst-pe">Desenvolvido por <a href="${MARCA.site}" target="_blank" rel="noopener">GR Software</a>${p.naoGov ? ' · sistema privado, não é software governamental' : ''}</p>`;
   }
   function carregarCss() {

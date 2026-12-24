@@ -1,4 +1,4 @@
-# GR Comércio / Restaurante / Açougue — versão lg-v140 preparada (24/12/2026)
+# GR Comércio / Restaurante / Açougue — versão lg-v141 preparada (24/12/2026)
 
 **Autorizada pelo Ricardo em 24/12/2026, 11:07, depois dos testes.** Clientes ativos: Casa Saravalli (só fins de semana: publicar de segunda a sexta) e Pedro (barbearia, todos os dias: conferir logo após).
 
@@ -9,9 +9,9 @@
 - Se `grsoftware.com.br/_gr/` não responder, a entrada continua funcionando com o estilo de reserva (testado).
 - A tela do PIN do garçom não mudou.
 
-## Arquivos (lista com tamanho e SHA-256 em `versoes/lg-v140.json`)
+## Arquivos (lista com tamanho e SHA-256 em `versoes/lg-v141.json`)
 - `index.html`, `garcom`, `acougue`, `novo` iguais; `barbearia` = index com ícone e título da barbearia.
-- `sw.js` com cache `lg-v140` (o app instalado troca de versão sozinho na próxima abertura).
+- `sw.js` com cache `lg-v141` (o app instalado troca de versão sozinho na próxima abertura).
 - Sem mudança: ícones, manifestos, `cardapio`, `cardapio-casasaravalli`, `reserva`, `fontes/`.
 - Lambda: sem mudança (o contrato de `/api/entrar` é o mesmo).
 
@@ -28,7 +28,7 @@
 3. **Cópia de segurança antes de trocar** (bucket sem versionamento): pelo AWS MCP, CopyObject de cada
    arquivo atual de `legislagov-restaurante-site-detqkhjl9lss` para `backup-20261224/<nome>`.
 4. GetObject no depósito e PutObject no bucket do site com `CacheControl: no-cache`; conferir tamanho e
-   SHA-256 com `versoes/lg-v140.json`.
+   SHA-256 com `versoes/lg-v141.json`.
 5. Invalidar o CloudFront `E3KUTZVUTA4HTV` (caminhos `/*`).
 6. Conferir em restaurante, açougue, barbearia, papelaria e casasaravalli `.grsoftware.com.br`: entrada,
    aviso e PIN do garçom. **Sem venda de teste nas contas de clientes.** Contar os itens da tabela
@@ -56,3 +56,9 @@ Para homologar o caixa de ponta a ponta, sem tocar na produção:
 2. A Lambda de teste valida as entradas na Central da homologação (`central-homolog`), não na Central real.
 3. Custo: muito baixo com pouco uso (Lambda, DynamoDB sob demanda, S3 e CloudFront cobram por uso). Pedir autorização antes de criar.
 4. O DNS `comercio-homolog` passaria do Lightsail para o CloudFront novo.
+
+## Histórico
+- 24/12/2026 11:4x: lg-v140 publicada (cópia de segurança em `backup-20261224/`, 46 arquivos; tabela com 979 itens antes e depois).
+- Conferência depois da publicação: em papelaria e barbearia a entrada mostrava "GR Comércio" em vez do nome da loja.
+  A lg-v141 corrige isso (produtos `papelaria` e `barbearia` no componente comum; `gr-entrar.js?v=2`) e,
+  se um navegador ainda tiver o componente antigo, ele mostra "GR Comércio" em vez de ficar sem nome.
