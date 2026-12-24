@@ -142,8 +142,8 @@ def sintaxe(corpo, modulo):
         os.unlink(nome)
 
 
-CAB_RESTAURANTE = """<link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
-<link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
+CAB_RESTAURANTE = """<link rel="icon" href="/icone-gr-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>GR Restaurante</title>"""
 
 

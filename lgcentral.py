@@ -139,8 +139,15 @@ def _txt(v, n=120):
     return re.sub(r"\s+", " ", str(v or "")).strip()[:n]
 
 
+CL_PADRAO = ("santa-casa-neves", "Santa Casa de Neves Paulista", "Neves Paulista-SP", "45.145.208/0001-37")
+
+
 def cl_lista(c):
     _cl_db(c)
+    # a Santa Casa de Neves Paulista já vem cadastrada, como a Câmara de Neves Paulista no LegislaGov (24/12/2026)
+    if not c.execute("SELECT 1 FROM ct_cl_hosp LIMIT 1").fetchone():
+        c.execute("INSERT OR IGNORE INTO ct_cl_hosp(id, nome, cidade, cnpj, modulos, ativo, criado, por) VALUES(?,?,?,?,?,1,?,?)",
+                  CL_PADRAO + (json.dumps(CL_MODULOS), time.time(), "implantação"))
     hs = [dict(r) for r in c.execute("SELECT * FROM ct_cl_hosp ORDER BY nome")]
     us = [dict(r) for r in c.execute("SELECT * FROM ct_cl_user ORDER BY nome")]
     for x in hs + us:
@@ -788,6 +795,23 @@ def rota(h, metodo):
                 r = lgpresenca.historico(ini, d0.timestamp() + 86400, str(q.get("sistema") or "")[:20], nome_cliente=_nomes_clientes(c))
                 r["dia"] = d0.strftime("%Y-%m-%d")
                 return _resp(h, 200, r)
+            # ---- auditoria (23/12/2026): o que foi feito pela Central, só leitura. Filtra por termos (código, nome do cliente, nomes dos usuários)
+            if acao == "admin/auditoria" and metodo == "GET":
+                import lgacesso
+                termos = [t.strip() for t in str(q.get("q") or "").split("|") if len(t.strip()) >= 2][:30]
+                try:
+                    dias = max(1, min(365, int(str(q.get("dias") or "90"))))
+                except Exception:
+                    dias = 90
+                sql, args = "SELECT quando, por, acao, detalhe, ip FROM ct_log WHERE quando >= ?", [time.time() - dias * 86400]
+                if termos:
+                    sql += " AND (" + " OR ".join(["detalhe LIKE ?"] * len(termos)) + ")"
+                    args += ["%" + t.replace("%", "").replace("_", "") + "%" for t in termos]
+                sql += " ORDER BY id DESC LIMIT 300"
+                master = s["usuario"] in lgacesso.MASTERS
+                itens = [{"quando": r["quando"], "por": r["por"], "acao": r["acao"], "detalhe": r["detalhe"], "ip": (r["ip"] or "") if master else ""}
+                         for r in c.execute(sql, args)]
+                return _resp(h, 200, {"ok": True, "dias": dias, "itens": itens})
             # ---- contas da própria Central (sócios): só o master cria, troca senha ou exclui (02/12/2026)
             if acao == "admin/socios" and metodo == "GET":
                 import lgacesso

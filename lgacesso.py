@@ -64,6 +64,9 @@ def _db():
             c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'esfiharia-carol', "
                       "'Esfiharia da Carol', 'Caroline', 'Cliente novo (17/12/2026): sistema limpo, mesma base da Casa Saravalli; esfirra meio a meio pelo sabor mais caro e adicional em meia esfirra', ?, 'restaurante')", (time.time(),))
             c.execute("INSERT INTO ct_migr VALUES('esfiharia-carol', ?)", (time.time(),))
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='esfiharia-carol-wa'").fetchone():   # 22/12/2026: pacote WhatsApp liberado para a Esfiharia da Carol (pedido do Ricardo)
+            c.execute("UPDATE ct_clientes SET whatsapp=1 WHERE sistema='restaurante' AND id='esfiharia-carol'")
+            c.execute("INSERT INTO ct_migr VALUES('esfiharia-carol-wa', ?)", (time.time(),))
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='barbearia-pedro'").fetchone():   # venda de 03/12/2026: sistema personalizado
             c.execute("INSERT OR IGNORE INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante', 'barbearia-pedro', 'Barbearia do Pedro Negueba', 'Pedro Negueba', 'Personalizado · barbearia.grsoftware.com.br · só celular, entra com PIN', ?, 'acougue')", (time.time(),))
             c.execute("INSERT INTO ct_migr VALUES('barbearia-pedro', ?)", (time.time(),))

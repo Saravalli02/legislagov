@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v127">
+<meta name="lg-versao" content="lg-v139">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
-<script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
-<link rel="icon" href="https://central.legislagov.com.br/restaurante/icon-192.png">
-<link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/apple-touch-icon.png">
+<script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
+<link rel="icon" href="/icone-gr-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>GR Restaurante</title>
 <style>
 :root{--pri:#0f3d5e;--pri2:#16557f;--acc:#f28c28;--ok:#1f8a4c;--bad:#c0392b;--bg:#f4f1ea;--card:#fff;--txt:#1d2733;--mut:#6b7684;--line:#e3ddd1;--r:14px}
@@ -418,6 +418,9 @@ table td,table th{border-color:var(--line)}
 .lgl-ic{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);position:relative;flex:none}
 .lgl-ic img.lg-pilar{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);object-fit:contain}
 .lgl-bx{background:var(--txt);color:var(--bg);font-weight:700;padding:9px 16px;border-radius:10px}
+body:has(#lgLogin) #modalBg{z-index:70}
+.lgl-bxs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.lgl-bxs .lgl-bx{padding:9px 12px;white-space:nowrap}
+@media(max-width:420px){.lgl-app{flex-wrap:wrap}.lgl-bxs{width:100%}.lgl-bxs .lgl-bx{flex:1}}
 .lgl-rod{text-align:center;color:var(--mut);font-size:.82rem;margin-top:18px}
 .lgent-logo{width:58px;height:72px;margin:0 auto;position:relative}
 .lgent-logo img.lg-pilar{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -462,7 +465,10 @@ nav button small{font-size:.72rem}
 
 /* ===== refino 5: bobina, ticket, cardápio ===== */
 .cupom{max-width:var(--bob,80mm);margin:0 auto}
-#printArea .cupom{width:calc(var(--bob,80mm) - 4mm);max-width:none;margin:0;padding:2mm;font-size:var(--bobfs,12px);color:#000;background:#fff;border:0}
+#printArea .cupom{box-sizing:border-box;width:var(--bobu,72mm);max-width:none;margin:0;padding:0 1mm;font-size:var(--bobfs,12px);color:#000;background:#fff;border:0;font-family:Arial,Helvetica,sans-serif;font-weight:600;overflow-wrap:anywhere;word-break:break-word}
+#printArea .cupom *{color:#000!important;box-sizing:border-box;max-width:100%}
+#printArea .cupom b,#printArea .cupom .tk-i{font-weight:800}
+#printArea .cupom table{table-layout:auto;width:100%}#printArea .cupom th,#printArea .cupom td.n,#printArea .cupom td:first-child{white-space:nowrap;overflow-wrap:normal;word-break:normal}#printArea .cupom td{padding-right:2px}
 #printArea .cupom table td,#printArea .cupom table th{font-size:var(--bobfs,12px)}
 #printArea.medir{display:block!important;position:absolute;left:-9999px;top:0;width:var(--bob,80mm)}
 .cupom.tk .tk-n{font-size:1.35em;font-weight:800;letter-spacing:.5px}.cupom.tk .tk-m{font-size:1.6em;font-weight:800;margin:2px 0}
@@ -721,7 +727,7 @@ var l2=document.querySelector('link[rel=apple-touch-icon]');if(l2)l2.href='https
     '#lgCarr .lgc-tx small{display:block;font-weight:500;font-size:13px;color:#6b7280;margin-top:2px}' +
     '@keyframes lgcGira{to{transform:rotate(360deg)}}@keyframes lgcIn{from{opacity:0;transform:translateY(6px) scale(.98)}}' +
     '@media (prefers-reduced-motion:reduce){#lgCarr .lgc-sp{animation-duration:2s}#lgCarr .lgc-cx{animation:none}}' +
-    '@media (prefers-color-scheme:dark){#lgCarr .lgc-cx{background:#161b22;color:#e6edf3;border-color:#2d333b}#lgCarr .lgc-sp{border-color:#30363d;border-top-color:#e6edf3}}' +
+    '@media (prefers-color-scheme:dark){html:not(.so-claro) #lgCarr .lgc-cx{background:#161b22;color:#e6edf3;border-color:#2d333b}html:not(.so-claro) #lgCarr .lgc-sp{border-color:#30363d;border-top-color:#e6edf3}}' +
     '@media print{#lgCarr{display:none!important}}' +
     '[data-theme=dark] #lgCarr .lgc-cx,[data-tema=escuro] #lgCarr .lgc-cx{background:#161b22;color:#e6edf3;border-color:#2d333b}';
   (document.head || document.documentElement).appendChild(css);
@@ -807,6 +813,9 @@ img.lg-pilar{background:none!important;filter:none!important;border-radius:0!imp
 <style>
 /* ---------- 💬 WhatsApp: painel de conversas ---------- */
 nav#nav button[data-v=whats]{--c:#1f9d55}
+/* 22/12/2026: no menu lateral novo, bolinha vermelha no canto direito com o número de conversas não lidas */
+html.l2 nav#nav button[data-v=whats]{position:relative}html.l2 nav#nav button[data-v=whats] small.wa-bdg,html.l2 #l2side nav#nav button[data-v=whats] small.wa-bdg{display:inline-block!important;opacity:1!important;color:#fff!important;font-weight:800!important;font-size:.72rem!important}html.l2 nav#nav button[data-v=whats] small.wa-bdg:empty,html.l2 #l2side nav#nav button[data-v=whats] small.wa-bdg:empty{display:none!important}html.l2 nav#nav button[data-v=whats] .wa-bdg{margin-left:auto;background:#e53935;min-width:20px;height:20px;line-height:20px;border-radius:10px;padding:0 6px;font-size:.72rem;box-shadow:0 0 0 2px var(--sb-bg,#fff)}html.l2 nav#nav button[data-v=whats] .wa-bdg.at{background:#e53935}
+html.l2.l2-mini nav#nav button[data-v=whats] .wa-bdg,html.l2 #l2side.mini nav#nav button[data-v=whats] .wa-bdg{position:absolute;top:4px;right:6px;margin:0}
 .wa-bdg{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:#1f9d55;color:#fff;font-size:.72rem;font-weight:800;line-height:18px;text-align:center}.wa-bdg:empty{display:none}.wa-bdg.at{background:#d32f2f;animation:waPulso 1.2s infinite}
 @keyframes waPulso{50%{transform:scale(1.15)}}
 .wa{display:grid;grid-template-columns:minmax(250px,340px) 1fr;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);height:78vh;min-height:420px}
@@ -1235,7 +1244,50 @@ html.l2 #l2side .l2sair i svg.duo{width:18px;height:18px}
 html.l2 .l2tit .l2ic svg.duo{width:1.35rem;height:1.35rem}
 @media (max-height:760px){html.l2{--sb-h:42px;--sb-gap:5px;--sb-ic:30px}}
 @media (prefers-reduced-motion:reduce){html.l2 #l2side nav#nav button,html.l2 #l2side nav#nav button i{transition:none!important}}
-html.so-claro #temaBt,html.so-claro .tema-bt{display:none!important}html.l2 .g-abas.g-cats{background:transparent!important;border:0!important;padding:0!important;gap:8px;width:100%}html.l2 .g-abas.g-cats button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 12px;border:1px solid var(--ds-border-strong,#cfd6e0)!important;border-radius:999px;background:var(--ds-surface,#fff)!important;color:var(--ds-text)!important;font:600 .92rem/1 Inter,system-ui,sans-serif;box-shadow:0 1px 2px rgba(15,23,42,.06);transition:border-color .15s,background .15s,box-shadow .15s}html.l2 .g-abas.g-cats button:hover{border-color:var(--ds-primary)!important;background:var(--ds-primary-soft,#eef4ff)!important}html.l2 .g-abas.g-cats button.act{background:var(--ds-primary)!important;border-color:var(--ds-primary)!important;color:#fff!important;box-shadow:0 2px 8px rgba(37,99,235,.28)!important}html.l2 .g-abas.g-cats .gc-ic{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--ds-surface-2,#f1f4f8);font-size:.95rem;line-height:1}html.l2 .g-abas.g-cats button.act .gc-ic{background:rgba(255,255,255,.2)}html.l2 .g-abas.g-cats button em{min-width:24px;height:24px;display:grid;place-items:center;padding:0 7px;border-radius:999px;background:var(--ds-surface-2,#eef1f5);color:var(--ds-text-2);font:700 .78rem/1 Inter,system-ui,sans-serif}html.l2 .g-abas.g-cats button.act em{background:rgba(255,255,255,.22);color:#fff}html.l2 .g-abas.g-cats button:first-child{padding-left:14px}html.l2 .g-abas.g-cats .cat-ord{height:40px;padding:0 14px!important;border:1px dashed var(--ds-border-strong,#b8c2cf)!important;background:transparent!important;color:var(--ds-text-2)!important;box-shadow:none}html.l2 .g-abas.g-cats button:focus-visible{outline:2px solid var(--ds-primary);outline-offset:2px}html.l2 .h-fil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}html.l2 .h-fil .ds-qk{margin:0}html.l2 .h-fil select{width:auto;min-width:180px}html.l2 .h-fil .tb-busca{margin:0;flex:1;min-width:220px}html.l2 .h-res{color:var(--ds-text-2);font-size:.85rem;margin:4px 0}html.l2 .h-dt{white-space:nowrap;font-variant-numeric:tabular-nums}html.l2 tr.h-ab td{background:var(--ds-primary-soft)}html.l2 tr.h-det td{background:var(--ds-surface-2);padding:10px 14px}html.l2 .pags button.act{background:var(--ds-primary-soft);border:2px solid var(--ds-primary);color:var(--ds-primary-text)}html.l2 .pags button.act i,html.l2 .pags button.act svg{color:var(--ds-primary)}html.l2 .ds-qk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}html.l2 .ds-qk button{min-height:34px;padding:4px 12px;border-radius:var(--ds-r-pill,999px);border:1px solid var(--ds-border-strong);background:var(--ds-surface);color:var(--ds-text);font:inherit;font-size:var(--ds-fs-sm,.875rem);font-weight:500;cursor:pointer;line-height:1.2}html.l2 .ds-qk button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}html.l2 .ds-qk button:hover{border-color:var(--ds-primary);color:var(--ds-primary-text,var(--ds-primary))}html.l2 .tm-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}html.l2 .tm-grade button{border-radius:var(--ds-r-md,10px);min-height:48px;font-weight:700;font-size:1rem;display:flex;flex-direction:column;align-items:center;justify-content:center}html.l2 .tm-grade button.oc{background:var(--ds-warning-soft,color-mix(in srgb,var(--ds-warning) 14%,var(--ds-surface)));border-color:var(--ds-warning)}html.l2 .tm-grade small{font-size:.68rem;font-weight:600;color:var(--ds-text-2)}html.l2 .np-sug button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left}html.l2 .np-rep{border:1px solid var(--ds-border);border-radius:var(--ds-r-md,10px);padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:4px}html.l2 .np-rep>small{color:var(--ds-text-2)}html.l2 .np-rep label.off{opacity:.6}html.l2 .np-rep label.off b{color:var(--ds-danger)}html.l2 .dsi-l{display:inline-flex;align-items:center}html.l2 .dsi-w{display:inline-flex;margin-right:.4em;line-height:0}
+html.so-claro #temaBt,html.so-claro .tema-bt{display:none!important}html.l2 .g-abas.g-cats{background:transparent!important;border:0!important;padding:0!important;gap:8px;width:100%}html.l2 .g-abas.g-cats button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 12px;border:1px solid var(--ds-border-strong,#cfd6e0)!important;border-radius:999px;background:var(--ds-surface,#fff)!important;color:var(--ds-text)!important;font:600 .92rem/1 Inter,system-ui,sans-serif;box-shadow:0 1px 2px rgba(15,23,42,.06);transition:border-color .15s,background .15s,box-shadow .15s}html.l2 .g-abas.g-cats button:hover{border-color:var(--ds-primary)!important;background:var(--ds-primary-soft,#eef4ff)!important}html.l2 .g-abas.g-cats button.act{background:var(--ds-primary)!important;border-color:var(--ds-primary)!important;color:#fff!important;box-shadow:0 2px 8px rgba(37,99,235,.28)!important}html.l2 .g-abas.g-cats .gc-ic{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--ds-surface-2,#f1f4f8);font-size:.95rem;line-height:1}html.l2 .g-abas.g-cats button.act .gc-ic{background:rgba(255,255,255,.2)}html.l2 .g-abas.g-cats button em{min-width:24px;height:24px;display:grid;place-items:center;padding:0 7px;border-radius:999px;background:var(--ds-surface-2,#eef1f5);color:var(--ds-text-2);font:700 .78rem/1 Inter,system-ui,sans-serif}html.l2 .g-abas.g-cats button.act em{background:rgba(255,255,255,.22);color:#fff}html.l2 .g-abas.g-cats button:first-child{padding-left:14px}html.l2 .g-abas.g-cats .cat-ord{height:40px;padding:0 14px!important;border:1px dashed var(--ds-border-strong,#b8c2cf)!important;background:transparent!important;color:var(--ds-text-2)!important;box-shadow:none}html.l2 .g-abas.g-cats button:focus-visible{outline:2px solid var(--ds-primary);outline-offset:2px}/* ===== Cartões de pedido (Design System: --oc-*) ===== */
+html.l2{--oc-r:12px;--oc-pad:12px;--oc-gap:10px;--oc-bg:var(--ds-surface);--oc-line:var(--ds-border);--oc-sh:0 1px 2px rgba(15,23,42,.06),0 3px 10px rgba(15,23,42,.05);--oc-sep:color-mix(in srgb,var(--ds-border) 75%,transparent);--oc-obs-bg:color-mix(in srgb,#f59e0b 8%,var(--ds-surface));--oc-obs-b:color-mix(in srgb,#f59e0b 32%,var(--ds-border))}
+html.l2 .oc-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px;align-items:start}
+html.l2 .oc-lista>.oc{max-width:440px}
+html.l2 .oc{display:flex;flex-direction:column;gap:var(--oc-gap);padding:var(--oc-pad);background:var(--oc-bg);border:1px solid var(--oc-line);border-radius:var(--oc-r);box-shadow:var(--oc-sh);cursor:pointer;min-width:0;font-family:Inter,system-ui,sans-serif;color:var(--ds-text);transition:border-color .15s,box-shadow .15s}
+html.l2 .oc:hover{border-color:color-mix(in srgb,var(--ds-primary) 45%,var(--oc-line));box-shadow:0 2px 4px rgba(15,23,42,.07),0 6px 16px rgba(15,23,42,.07)}
+html.l2 .oc:focus-visible{outline:2px solid var(--ds-primary);outline-offset:2px}
+html.l2 .oc.oc-lt{border-color:color-mix(in srgb,var(--ds-danger) 55%,var(--oc-line));box-shadow:inset 3px 0 0 var(--ds-danger),var(--oc-sh)}
+html.l2 .oc.oc-at{border-color:color-mix(in srgb,var(--ds-warning) 55%,var(--oc-line));box-shadow:inset 3px 0 0 var(--ds-warning),var(--oc-sh)}
+html.l2 .oc-h{display:flex;align-items:center;gap:10px;min-width:0}
+html.l2 .oc-tp{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;--c:#8b5cf6;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border:1px solid color-mix(in srgb,var(--c) 28%,transparent)}
+html.l2 .oc-entrega .oc-tp{--c:#f97316}html.l2 .oc-retirada .oc-tp{--c:#06b6d4}html.l2 .oc-local .oc-tp{--c:#8b5cf6}
+html.l2 .oc-tp svg.duo{width:19px;height:19px}
+html.l2 .oc-nt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+html.l2 .oc-nt b{font-size:1rem;font-weight:800;white-space:nowrap}
+html.l2 .oc-nt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.l2 .oc-hr{white-space:nowrap}
+html.l2 .oc-nt small{font-size:.78rem;color:var(--ds-text-2);font-weight:500}
+html.l2 .oc-st{flex:none;padding:3px 9px;border-radius:999px;font-size:.74rem;font-weight:700;white-space:nowrap;border:1px solid transparent}
+html.l2 .oc-st-preparo{background:var(--ds-warning-soft);color:var(--ds-warning-text);border-color:color-mix(in srgb,var(--ds-warning) 30%,transparent)}
+html.l2 .oc-st-pronto{background:var(--ds-success-soft);color:var(--ds-success-text);border-color:color-mix(in srgb,var(--ds-success) 30%,transparent)}
+html.l2 .oc-st-saiu{background:var(--ds-primary-soft);color:var(--ds-primary-text);border-color:color-mix(in srgb,var(--ds-primary) 30%,transparent)}
+html.l2 .oc-x{flex:none;width:30px;height:30px;min-height:0;padding:0;border-radius:8px;display:grid;place-items:center;border:1px solid var(--oc-line);background:var(--ds-surface);color:var(--ds-text-2);cursor:pointer}
+html.l2 .oc-x:hover{background:var(--ds-danger-soft);color:var(--ds-danger-text);border-color:color-mix(in srgb,var(--ds-danger) 40%,transparent)}
+html.l2 .oc-x svg.duo{width:15px;height:15px}
+html.l2 .oc-cli{padding-top:10px;border-top:1px solid var(--oc-sep)}
+html.l2 .oc-cli b{font-size:.98rem;font-weight:700;display:block;overflow-wrap:anywhere}
+html.l2 .oc-dd{list-style:none;margin:-4px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+html.l2 .oc-dd li,html.l2 .oc-tm{display:flex;align-items:flex-start;gap:8px;font-size:.86rem;color:var(--ds-text-2);line-height:1.35;min-width:0}
+html.l2 .oc-tx{min-width:0;overflow-wrap:anywhere}
+html.l2 .oc-ic{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;color:var(--c,#64748b);background:color-mix(in srgb,var(--c,#64748b) 12%,transparent)}
+html.l2 .oc-ic svg.duo{width:14px;height:14px}
+html.l2 .oc-obs{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:9px;background:var(--oc-obs-bg);border:1px solid var(--oc-obs-b);font-size:.86rem;line-height:1.35;color:var(--ds-text);overflow-wrap:anywhere;--c:#d97706}
+html.l2 .oc-obs>span:last-child{min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html.l2 .oc-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--oc-sep)}
+html.l2 .oc-tm{align-items:center;flex-wrap:wrap;--c:#14b8a6;font-size:.82rem}
+html.l2 .oc-tm .oc-min{color:var(--ds-text);font-weight:700}
+html.l2 .oc-al{margin-left:2px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--ds-warning-soft);color:var(--ds-warning-text)}
+html.l2 .oc-lt .oc-al{background:var(--ds-danger);color:#fff}html.l2 .oc-lt .oc-tm{--c:var(--ds-danger)}html.l2 .oc-lt .oc-min{color:var(--ds-danger-text)}
+html.l2 .oc-vl{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+html.l2 .oc-vl small{font-size:.74rem;color:var(--ds-text-2)}
+html.l2 .oc-vl b{font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:600px){html.l2 .oc-lista{grid-template-columns:1fr}}
+html.l2 .h-fil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}html.l2 .h-fil .ds-qk{margin:0}html.l2 .h-fil select{width:auto;min-width:180px}html.l2 .h-fil .tb-busca{margin:0;flex:1;min-width:220px}html.l2 .h-res{color:var(--ds-text-2);font-size:.85rem;margin:4px 0}html.l2 .h-dt{white-space:nowrap;font-variant-numeric:tabular-nums}html.l2 tr.h-ab td{background:var(--ds-primary-soft)}html.l2 tr.h-det td{background:var(--ds-surface-2);padding:10px 14px}html.l2 .pags button.act{background:var(--ds-primary-soft);border:2px solid var(--ds-primary);color:var(--ds-primary-text)}html.l2 .pags button.act i,html.l2 .pags button.act svg{color:var(--ds-primary)}html.l2 .ds-qk{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}html.l2 .ds-qk button{min-height:34px;padding:4px 12px;border-radius:var(--ds-r-pill,999px);border:1px solid var(--ds-border-strong);background:var(--ds-surface);color:var(--ds-text);font:inherit;font-size:var(--ds-fs-sm,.875rem);font-weight:500;cursor:pointer;line-height:1.2}html.l2 .ds-qk button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}html.l2 .ds-qk button:hover{border-color:var(--ds-primary);color:var(--ds-primary-text,var(--ds-primary))}html.l2 .tm-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}html.l2 .tm-grade button{border-radius:var(--ds-r-md,10px);min-height:48px;font-weight:700;font-size:1rem;display:flex;flex-direction:column;align-items:center;justify-content:center}html.l2 .tm-grade button.oc{background:var(--ds-warning-soft,color-mix(in srgb,var(--ds-warning) 14%,var(--ds-surface)));border-color:var(--ds-warning)}html.l2 .tm-grade small{font-size:.68rem;font-weight:600;color:var(--ds-text-2)}html.l2 .np-sug button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left}html.l2 .np-rep{border:1px solid var(--ds-border);border-radius:var(--ds-r-md,10px);padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:4px}html.l2 .np-rep>small{color:var(--ds-text-2)}html.l2 .np-rep label.off{opacity:.6}html.l2 .np-rep label.off b{color:var(--ds-danger)}html.l2 .dsi-l{display:inline-flex;align-items:center}html.l2 .dsi-w{display:inline-flex;margin-right:.4em;line-height:0}
 html.l2 .dsi-so .dsi-w{margin-right:0}
 /* botões: principal, secundário, sucesso, destrutivo */
 html.l2 .btn{font-family:var(--ds-font);font-weight:var(--ds-w-semi);border-radius:var(--ds-r-md);transition:background var(--ds-dur) var(--ds-ease),border-color var(--ds-dur),color var(--ds-dur),box-shadow var(--ds-dur);cursor:pointer;touch-action:manipulation}
@@ -1684,6 +1736,8 @@ if(!GARCOM&&(()=>{try{return localStorage.getItem('lg-perfil')==='garcom'&&local
 let db=null,mode='loading',downloads=null,online=true;
 const LS='legislagov-restaurante-v1';
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+/* 22/12/2026: no endereço próprio do comércio (ex.: casasaravalli.grsoftware.com.br) a raiz é o cardápio; o sistema fica em /sistema */
+const RAIZ_SIS=/^casasaravalli\./i.test(location.hostname)?'/sistema':'/';
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const DEV=lsGet('lg-dev')||(()=>{const d=uid();lsSet('lg-dev',d);return d})();
 function lsSave(){if(mode!=='local')return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('⚠️ Armazenamento do aparelho cheio')}}
@@ -1780,14 +1834,19 @@ function pedirChave(){if(GARCOM){if(!$('#lgLogin'))gEntrarTela();return}
   <label for="lgs">Senha</label><input id="lgs" type="password" autocomplete="current-password">
   <div id="lgcodw" hidden><label for="lgcod">Código que chegou no e-mail</label><input id="lgcod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 números" style="letter-spacing:.35em;font-weight:800;font-size:1.3rem;text-align:center"></div>
   <button class="lgl-bt" id="lgb" type="submit">Entrar</button><p id="lge" class="lgl-erro" role="alert"></p></form>
-  <div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app no celular</b><small>Abre direto pela tela inicial, como os outros apps.</small></div><button class="lgl-bx" id="lgApp" type="button">Baixar</button></div>
+  <div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app</b><small>No celular ou no computador: abre direto, como os outros apps, e se atualiza sozinho.</small></div><div class="lgl-bxs"><button class="lgl-bx" type="button" onclick="baixarApp('cel')">📱 Celular</button><button class="lgl-bx" type="button" onclick="baixarApp('pc')">💻 Computador</button></div></div>
   <p class="lgl-rod">GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'} · ${GARCOM?'App do garçom':'Caixa'}</p></div>`;
   document.body.appendChild(d);
-  $('#lgForm').onsubmit=e=>{e.preventDefault();entrarRest()};$('#lgApp').onclick=baixarApp;setTimeout(()=>$('#lgu').focus(),60)}
+  $('#lgForm').onsubmit=e=>{e.preventDefault();entrarRest()};setTimeout(()=>$('#lgu').focus(),60)}
 let instalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});
-function baixarApp(){if(instalar){instalar.prompt();instalar=null;return}
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  abrirModal(`<h2>Instalar no celular</h2><p>${ios?'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.':'No Chrome, toque nos <b>três pontinhos</b> e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.'}</p><button class="btn pri big" onclick="fecharModal()" style="width:100%">Entendi</button>`)}
+function baixarApp(tipo){const pc=tipo==='pc'||(!tipo&&!/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent));
+  if(instalar){instalar.prompt();instalar=null;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),edge=/Edg\//.test(navigator.userAgent);
+  abrirModal(pc?`<h2>💻 Instalar no computador</h2><ol style="line-height:1.7;padding-left:20px"><li>Abra este endereço no <b>Google Chrome</b> ou no <b>Edge</b>: <b>${esc(location.host+location.pathname)}</b></li>
+    <li>Clique no ícone de <b>instalar</b> (um monitor com uma setinha) no <b>canto direito da barra de endereço</b>.</li>
+    <li>Se não aparecer: ${edge?'menu <b>…</b> → <b>Aplicativos</b> → <b>Instalar este site como aplicativo</b>':'menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>'}.</li>
+    <li>Pronto: o app fica na área de trabalho e na barra de tarefas, abre em janela própria e <b>se atualiza sozinho</b>.</li></ol><button class="btn pri big" onclick="fecharModal()" style="width:100%">Entendi</button>`
+  :`<h2>📱 Instalar no celular</h2><p>${ios?'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.':'No Chrome, toque nos <b>três pontinhos</b> e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.'}</p><button class="btn pri big" onclick="fecharModal()" style="width:100%">Entendi</button>`)}
 /* marca deste aparelho (cada computador/celular tem a sua; o servidor libera até 3 por usuário) */
 function lgDev(){let d=lsGet('lg-dev','');if(!/^[A-Za-z0-9_-]{16,64}$/.test(d)){const a=new Uint8Array(18);crypto.getRandomValues(a);d=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');lsSet('lg-dev',d)}return d}
 async function entrarRest(){const b=$('#lgb'),u=$('#lgu').value.trim(),sn=$('#lgs').value;$('#lge').textContent='';
@@ -1834,7 +1893,7 @@ async function entrarPonte(){/* veio da Central (GR suporte): entra direto no co
   const q=new URLSearchParams(location.search),c=q.get('entrar');if(!c)return;history.replaceState(null,'',location.pathname);
   try{const r=await fetch('/api/entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ponte:c,tipo:TIPO})}),d=await r.json().catch(()=>({}));
     if(r.ok&&d.token){apiKey=d.token;lsSet('lg-tok',apiKey);lsSet('lg-nome',d.nome||'');lsSet('lg-perfil','adm');lsSet('lg-menus','');lsSet('lg-cli',d.cliente||'');lsSet('lg-unidade',d.unidade||'');const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);
-      ['lg-cache','lg-estado'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});window.__ponte=d.unidade||'';if(t!==TIPO){location.replace((t==='acougue'?'/acougue':'/'));return 'x'}}
+      ['lg-cache','lg-estado'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});window.__ponte=d.unidade||'';if(t!==TIPO){location.replace((t==='acougue'?'/acougue':RAIZ_SIS));return 'x'}}
     else alert(d.erro||'Não foi possível entrar por este link. Abra de novo pela Central.')}catch(e){alert('Sem internet para entrar pelo link da Central.')}}
 /* ===== PIN do aparelho: a senha é pedida uma vez; depois o app abre com 4 números (pedido de 03/12/2026, barbearia) ===== */
 /* ===== app de celular com PIN: o cliente tem um dono só, que entra com 4 números (padrão 1530; troca em Ajustes) ===== */
@@ -1848,7 +1907,7 @@ function plDesenha(){const el=$('#lgLogin');if(!el)return;
   el.innerHTML=`<div class="lgl-in"><div class="lgl-cab"><div class="lgent-logo">${LOGO_X()}</div><h2>Olá, ${esc(PL.info.nome||'')}!</h2><p>${esc(PL.info.loja||'')}<br>Digite o seu PIN de 4 números</p></div>
   <div class="lgl-card" style="padding:18px"><div class="pindots">${[0,1,2,3].map(i=>`<span class="${PL.p.length>i?'on':''}"></span>`).join('')}</div><p class="pin-er">${esc(PL.erro||'')}</p>
   <div class="pinpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="plTecla('${k}')" ${PL.ocup?'disabled':''}>${k}</button>`).join('')}</div></div>
-  ${appInstalado()?'':`<div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app no celular</b><small>Fica na tela inicial: toca no ícone e digita o PIN.</small></div><button class="lgl-bx" type="button" onclick="baixarApp()">Baixar</button></div>`}
+  ${appInstalado()?'':`<div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app</b><small>No celular ou no computador: toca no ícone e digita o PIN.</small></div><div class="lgl-bxs"><button class="lgl-bx" type="button" onclick="baixarApp('cel')">📱 Celular</button><button class="lgl-bx" type="button" onclick="baixarApp('pc')">💻 Computador</button></div></div>`}
   <p style="text-align:center;margin:6px 0"><button class="pin-lk" onclick="window.__semPin=1;const x=document.getElementById('lgLogin');if(x)x.remove();pedirChave()">Entrar com usuário e senha</button></p>
   <p class="lgl-rod">GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'} · App</p></div>`}
 async function plTecla(k){if(PL.ocup)return;if(k==='⌫'){PL.p=PL.p.slice(0,-1);return pinDots('#lgLogin',PL.p.length)||plDesenha()}if(PL.p.length>=4)return;PL.p+=k;PL.erro='';pinDots('#lgLogin',PL.p.length,'')||plDesenha();if(PL.p.length===4)entrarPinApp()}
@@ -1875,7 +1934,7 @@ function pinDesenha(){let o=document.getElementById('pinTr');if(!o){o=document.c
   o.innerHTML=`<div class="pin-in"><div class="lgent-logo">${LOGO_X()}</div><h2>${t}</h2><p class="mut">${esc(lsGet('lg-nome','')||'')}</p>
   <div class="pindots">${[0,1,2,3].map(i=>`<span class="${pinE.p.length>i?'on':''}"></span>`).join('')}</div><p class="pin-er">${esc(pinE.erro||'')}</p>
   <div class="pinpad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="pinTecla('${k}')">${k}</button>`).join('')}</div>
-  ${appInstalado()?'':`<div class="lgl-card lgl-app pin-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1;text-align:left"><b>Baixe o app no celular</b><small>Fica na tela inicial: toca no ícone e digita o PIN.</small></div><button class="lgl-bx" type="button" onclick="baixarApp()">Baixar</button></div>`}
+  ${appInstalado()?'':`<div class="lgl-card lgl-app pin-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1;text-align:left"><b>Baixe o app</b><small>No celular ou no computador: toca no ícone e digita o PIN.</small></div><div class="lgl-bxs"><button class="lgl-bx" type="button" onclick="baixarApp('cel')">📱 Celular</button><button class="lgl-bx" type="button" onclick="baixarApp('pc')">💻 Computador</button></div></div>`}
   ${pinE.modo==='abrir'&&lsGet(BIOK,'')?'<button class="pin-bio" onclick="bioEntrar()">👆 Entrar com a digital</button>':''}
   ${pinE.modo==='abrir'?'<button class="pin-lk" onclick="pinEsqueci()">Esqueci o PIN (entrar com a senha)</button>':'<button class="pin-lk" onclick="pinFechar()">Agora não</button>'}</div>`}
 const appInstalado=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
@@ -1934,7 +1993,7 @@ async function iniciar(){
       const r=await fetch('/api/ping').catch(()=>null);
       if(r&&r.ok){mode='api';
         const L=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)};
-        L('manifest',window.LG_BARB?(appC()?'/api/manifest-app?c='+encodeURIComponent(appC()):'/manifest-barbearia.json'):ACG?'/manifest-acougue.json':GARCOM?'/manifest-garcom.json':'/manifest.json');L('apple-touch-icon',window.LG_BARB?'https://central.legislagov.com.br/restaurante/barbearia-180.png':ACG?'https://central.legislagov.com.br/restaurante/acougue-180.png':'/apple-touch-icon.png');
+        L('manifest',window.LG_BARB?(appC()?'/api/manifest-app?c='+encodeURIComponent(appC()):'/manifest-barbearia.json'):ACG?'/manifest-acougue.json':GARCOM?'/manifest-garcom.json':(/^casasaravalli\./i.test(location.hostname)?'/manifest-sistema.json':'/manifest.json'));L('apple-touch-icon',window.LG_BARB?'https://central.legislagov.com.br/restaurante/barbearia-180.png':ACG?'https://central.legislagov.com.br/restaurante/acougue-180.png':'/apple-touch-icon.png');
         const M=document.createElement('meta');M.name='apple-mobile-web-app-capable';M.content='yes';document.head.appendChild(M);
         if(!apiKey){$('#loading').classList.add('hidden');pedirChave()}else pinTravar();
         setTimeout(()=>{if(apiKey&&!GARCOM&&BARB()&&!lsGet('lg-apppin','')&&!lsGet(PINK,'')&&!lsGet('lg-pinperg','')){lsSet('lg-pinperg','1');pinCriar()}},3000);
@@ -2046,7 +2105,7 @@ async function conferirVersao(){if(mode!=='api'||!VERSAO)return;try{const r=awai
 setTimeout(conferirVersao,20000);setInterval(conferirVersao,5*60000);
 addEventListener('load',()=>{try{const t=+lsGet('lg-atualizado','0');if(t&&Date.now()-t<15000){lsSet('lg-atualizado','');setTimeout(()=>toast('✅ Sistema atualizado'),1200)}}catch(e){}});
 function trocarLayout(){const novo=!window.L2;try{localStorage.setItem('lg-l2',novo?'1':'0')}catch(e){}
-  if(!novo&&/^\/novo(\/|$)/.test(location.pathname)){location.href='/'+location.search.replace(/[?&]entrar=[^&]*/,'').replace(/^&/,'?');return}location.reload()}
+  if(!novo&&/^\/novo(\/|$)/.test(location.pathname)){location.href=RAIZ_SIS+location.search.replace(/[?&]entrar=[^&]*/,'').replace(/^&/,'?');return}location.reload()}
 function trocarTema(){if(!window.TEMA_ESCURO)return;const t=document.documentElement.dataset.tema==='escuro'?'claro':'escuro';document.documentElement.dataset.tema=t;try{localStorage.setItem('lg-tema',t)}catch(e){}}
 function marcaTopo(){if(ACG&&(S.config||{}).segmento&&lsGet('lg-seg','')!==segK()){lsSet('lg-seg',segK());if((segK()==='papelaria')!==!!window.LG_PAP||(segK()==='barbearia')!==!!window.LG_BARB)setTimeout(()=>location.reload(),300)}const c=S.config||{},b=document.querySelector('.brand b'),sp=document.querySelector('.brand span');if(!b||!sp)return;const tipo=SEG().n;
   if(c.razao){b.textContent=c.razao;sp.textContent='GR '+tipo;document.title=c.razao+' — GR '+tipo}else{b.textContent='GR Software';sp.textContent=tipo}}
@@ -2180,6 +2239,7 @@ function vDelivery(){
   const pa=pedidosAbertos();
   let h=`<div class="row" style="margin-bottom:12px"><p style="color:var(--mut);margin:0;flex:1">Pedidos por telefone para retirar ou entregar — não ocupam mesa.</p><button class="btn acc" onclick="novoPedido()">➕ Novo pedido</button></div>`;
   if(!pa.length)return h+`<div class="card vazio">🥡<br>Nenhum pedido em aberto.<br><br><button class="btn acc" onclick="novoPedido()">➕ Cadastrar pedido</button></div>`;
+  if(window.L2)return h+`<div class="oc-lista">${pa.map(ocCard).join('')}</div>`;
   h+='<div class="plist">';
   pa.forEach(p=>{const t=totItens(p.itens),s=STATUS[p.status||'preparo'];
     h+=`<div class="pcard" style="flex-direction:column;gap:6px;cursor:pointer" onclick="abrirMesa('${p.id}')">
@@ -2189,6 +2249,30 @@ function vDelivery(){
     <div class="row"><small style="flex:1;color:var(--mut)">${(p.itens||[]).reduce((a,i)=>a+i.qtd,0)} itens · desde ${hr(p.aberta||p.criado)}${l2DelSt(p)}</small><b>${brl(t)}</b></div></div>`});
   return h+'</div>';
 }
+/* ===== Cartão de pedido (delivery/retirada) — layout novo, 17/12/2026: cabeçalho, cliente, dados com ícones, observação em caixa, rodapé com tempo e total ===== */
+let OCI_=null;const OCIf=()=>OCI_||(OCI_={
+  entrega:duo('<circle cx="6" cy="17" r="2.6"/><circle cx="18" cy="17" r="2.6"/>','<circle cx="6" cy="17" r="2.6"/><circle cx="18" cy="17" r="2.6"/><path d="M8.6 17h6.8M13 7h3l2.4 7.4M5 9h5l2 8"/>'),
+  retirada:duo('<path d="M5 8h14l-1.2 11.5a1.5 1.5 0 0 1-1.5 1.5H7.7a1.5 1.5 0 0 1-1.5-1.5z"/>','<path d="M5 8h14l-1.2 11.5a1.5 1.5 0 0 1-1.5 1.5H7.7a1.5 1.5 0 0 1-1.5-1.5zM9 8V6.5a3 3 0 0 1 6 0V8"/>'),
+  local:duo('<path d="M4 10h16v2.2H4z"/>','<path d="M3 10h18M5 10v9M19 10v9M8 10V6.5a4 4 0 0 1 8 0V10"/>'),
+  fone:duo('<path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 5 5l1.3-2 4 1.6V17a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>','<path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 5 5l1.3-2 4 1.6V17a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
+  end:duo('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/>','<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  pag:duo('<rect x="3" y="6" width="18" height="12.5" rx="2"/>','<rect x="3" y="6" width="18" height="12.5" rx="2"/><path d="M3 10h18M7 15h3"/>'),
+  obs:duo('<path d="M5 4h10l4 4v12H5z"/>','<path d="M5 4h10l4 4v12H5zM15 4v4h4M8.5 12h7M8.5 15.5h5"/>'),
+  relogio:duo('<circle cx="12" cy="12" r="8.2"/>','<circle cx="12" cy="12" r="8.2"/><path d="M12 7.8V12l3 2"/>'),
+  cel:duo('<rect x="7" y="3" width="10" height="18" rx="2"/>','<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>')});
+function ocCard(p){const OCI=OCIf(),t=totItens(p.itens),stt=p.status||'preparo',S2={preparo:'Em preparo',pronto:'Pronto',saiu:'Saiu p/ entrega'}[stt]||'Em preparo',
+  tipo=p.tipo==='entrega'?'entrega':p.tipo==='local'?'local':'retirada',TT={entrega:'Entrega',retirada:'Retirada',local:'No local'}[tipo],
+  ab=p.aberta||p.criado,min=ab?(Date.now()-new Date(ab).getTime())/60000:0,al=mesaAlerta(),nv=!ab||!al.on?'':min>=al.dv?'lt':min>=al.da?'at':'',
+  nIt=(p.itens||[]).reduce((a,i)=>a+i.qtd,0);
+  const li=(ic,txt,c)=>`<li><span class="oc-ic" style="--c:${c}">${ic}</span><span class="oc-tx">${txt}</span></li>`;
+  return `<article class="oc oc-${tipo} ${nv?'oc-'+nv:''}" role="button" tabindex="0" aria-label="Pedido ${p.num} de ${esc(p.cliente||'Cliente')}" onclick="abrirMesa('${p.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)abrirMesa('${p.id}')">
+    <div class="oc-h"><span class="oc-tp" title="${TT}">${OCI[tipo]}</span><span class="oc-nt"><b>Nº ${esc(String(p.num||''))}</b><small>${TT}${p.origem==='cardapio'?' · pelo cardápio':''}</small></span>
+      <span class="oc-st oc-st-${stt}">${S2}</span><button type="button" class="oc-x" title="Excluir pedido" aria-label="Excluir pedido ${esc(String(p.num||''))}" onclick="event.stopPropagation();cancelarMesa('${p.id}')">${duo('','<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
+    <div class="oc-cli"><b>${esc(p.cliente||'Cliente')}</b></div>
+    ${p.fone||(tipo==='entrega'&&p.endereco)||p.pagamento?`<ul class="oc-dd">${p.fone?li(OCI.fone,esc(fmtFone(p.fone)),'#10b981'):''}${tipo==='entrega'&&p.endereco?li(OCI.end,esc(p.endereco),'#ef4444'):''}${p.pagamento?li(OCI.pag,`${esc(p.pagamento)}${p.troco?' · troco para '+esc(p.troco):''}`,'#6366f1'):''}</ul>`:''}
+    ${p.obs?`<div class="oc-obs"><span class="oc-ic">${OCI.obs}</span><span>${esc(p.obs)}</span></div>`:''}
+    <div class="oc-f"><span class="oc-tm"><span class="oc-ic">${OCI.relogio}</span>${ab?`<span class="oc-hr">desde ${hr(ab)} · <b class="oc-min">${l2Tempo(ab)}</b></span>`:''}${nv?`<span class="oc-al">${nv==='lt'?'Atrasado':'Atenção'}</span>`:''}</span>
+      <span class="oc-vl"><small>${nIt} ${nIt===1?'item':'itens'}</small><b>${brl(t)}</b></span></div></article>`}
 function novoPedido(){
   if(!movAberto())return toast('Abra o movimento do dia primeiro (menu 🔐 Movimento).');
   if(ASS())return novoPedidoL2();
@@ -2692,7 +2776,10 @@ function imprimirJanela(back){const html=printHtml;
   <button class="btn" style="flex:1" onclick="${back?back:'fecharModal()'}">${back?'← Voltar':'Fechar'}</button></div>
   <p style="font-size:.8rem;color:var(--mut)">Se a impressão não abrir aqui dentro, use “Baixar” e imprima o arquivo.</p>`)}
 function bobina(){const v=lsGet('lg-bob','80');if(v==='58')return 58;if(v==='80')return 80;return Math.max(40,Math.min(120,Math.round(num(lsGet('lg-bobmm','80')))||80))}
-function aplicarBobina(){const w=bobina();document.documentElement.style.setProperty('--bob',w+'mm');document.documentElement.style.setProperty('--bobfs',(w<=58?10.5:w<=72?11.5:12.5)+'px')}
+/* área que a impressora térmica realmente imprime: bobina 80 mm → 72 mm úteis; 58 mm → 48 mm (18/12/2026, cupom cortado na Casa Saravalli) */
+/* 19/12: na Casa Saravalli o Chrome+driver imprimiu só ~65 mm dos 80 — usar 64 mm (58 mm → 46 mm) com folga à direita */
+function bobUtil(w){return w>=80?w-16:w>=58&&w<=60?46:Math.max(34,w-12)}
+function aplicarBobina(){const w=bobina();document.documentElement.style.setProperty('--bob',w+'mm');document.documentElement.style.setProperty('--bobu',bobUtil(w)+'mm');document.documentElement.style.setProperty('--bobfs',(w<=58?10.5:w<=72?11.5:12.5)+'px')}
 function doPrint(){if(qzPrinter()||impDireta()){fecharModal();enviarDireto(printHtml).then(ok=>{if(!ok)doPrintJanela()});return}doPrintJanela()}
 function doPrintJanela(){const a=$('#printArea');a.innerHTML=printHtml;aplicarBobina();
   // mede o cupom e cria a página do tamanho exato da bobina (largura escolhida em Ajustes, altura do conteúdo)
@@ -4226,7 +4313,7 @@ function vCardapio(){const c=cdp(),ps=prodList(),noc=ps.filter(p=>c.ids.includes
   <label class="chk" style="margin-top:12px"><input type="checkbox" ${c.ativo?'checked':''} onchange="salvarCdp({ativo:this.checked})"><span><b>Receber pedidos pelo cardápio</b> (só quando o movimento do dia está aberto)</span></label>
   <label class="chk"><input type="checkbox" ${c.genericas!==false?'checked':''} onchange="salvarCdp({genericas:this.checked})"><span><b>Usar foto ilustrativa</b> nos produtos que ainda não têm foto (aparece escrito “Ilustração”)</span></label>
   <label style="margin-top:12px">🎨 Cor do cardápio</label><div class="row" style="flex-wrap:wrap;gap:8px">${Object.entries(CDP_CORES).map(([k,v])=>`<button title="${k}" aria-label="Cor ${k}" onclick="salvarCdp({visual:{...(cdp().visual||{}),cor:'${k}'}})" style="width:38px;height:38px;border-radius:50%;border:3px solid ${((c.visual||{}).cor||'vermelho')===k?'var(--txt)':'transparent'};background:${v};cursor:pointer"></button>`).join('')}</div>
-  <label>Fundo</label><div class="row" style="flex-wrap:wrap;gap:6px">${[['auto','Igual ao celular do cliente'],['claro','Sempre claro'],['escuro','Sempre escuro']].map(([k,t])=>`<button class="btn ${((c.visual||{}).tema||'auto')===k?'pri':''}" onclick="salvarCdp({visual:{...(cdp().visual||{}),tema:'${k}'}})">${t}</button>`).join('')}</div>
+  ${window.TEMA_ESCURO?`<label>Fundo</label><div class="row" style="flex-wrap:wrap;gap:6px">\${[['auto','Igual ao celular do cliente'],['claro','Sempre claro'],['escuro','Sempre escuro']].map(([k,t])=>\`<button class="btn \${((c.visual||{}).tema||'auto')===k?'pri':''}" onclick="salvarCdp({visual:{...(cdp().visual||{}),tema:'\${k}'}})">\${t}</button>\`).join('')}</div>`:''}
   <small style="color:var(--mut);display:block;margin-top:6px">A foto do topo do cardápio é o logo salvo em Ajustes › Meu comércio.</small></div>
   <div class="card"><h3>⚙️ Como o cliente pode pedir</h3>${tg('retirada','🥡 Retirar no local')}${tg('local','🍽️ Comer no local')}${tg('entrega','🛵 Entrega (delivery)')}
   <div class="grid2"><div><label>Taxa de entrega R$</label><input inputmode="decimal" value="${c.taxa?String(c.taxa).replace('.',','):''}" placeholder="0,00" onchange="salvarCdp({taxa:Math.max(0,num(this.value))})"></div>
@@ -4397,7 +4484,7 @@ function pdfHtml(){const o=cdpPdf(),c=cdp(),cf=S.config||{},m=PDF_MODELOS[o.mode
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cardápio · ${esc(nome)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=${PDF_FONTES[m]}&display=swap" rel="stylesheet">
   <style>${PDF_CSS.base}${PDF_CSS[m]}</style></head><body data-esc="${+o.letra||1}" data-encher="${o.encher!==false&&pag?1:0}">
-  <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="close()">Fechar</button><small>Na janela de impressão, escolha “Salvar como PDF”, papel A4, e ligue “Gráficos de plano de fundo”.</small></div>
+  <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="window.close()">Fechar</button><small>Na janela de impressão, escolha “Salvar como PDF”, papel A4, e ligue “Gráficos de plano de fundo”.</small></div>
   ${m==='elegante'?'<div class="moldura"></div>':''}${secs.length?(pag?paginas:unica):'<div class="folha"><p>Nenhum produto para mostrar.</p></div>'}
   ${o.qr?`<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script><script>try{var q=qrcode(0,'M');q.addData(${JSON.stringify(linkCardapio())});q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){var z=document.querySelector('.qr');z&&z.remove()}<\/script>`:''}
   <script>(function(){function enc(){var b=document.body;b.classList.add('medir');var mm=document.createElement('div');mm.style.height='291mm';b.appendChild(mm);var lim=mm.getBoundingClientRect().height;mm.remove();
@@ -4437,13 +4524,13 @@ function gerarQrMesas(){const o=cdpQr(),c=cdp(),cf=S.config||{},link=linkCardapi
   .cm{margin:0;font-size:${8.5*z}pt;line-height:1.3;font-weight:600}.ms{background:#fff;color:${cor};font-weight:800;font-size:${14*z}pt;border-radius:${20*z}mm;padding:${.8*z}mm ${6*z}mm}.wa{font-size:${7*z}pt;opacity:.9}
   @media print{body{background:#fff}.barra{display:none}.pg{margin:0;box-shadow:none;break-after:page}}
   @media screen and (max-width:820px){.pg{zoom:.45}}</style></head><body>
-  <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="close()">Fechar</button><small>Papel A4, “Gráficos de plano de fundo” ligado. Recorte na linha tracejada.</small></div>
+  <div class="barra"><button class="pri" onclick="print()">🖨️ Imprimir / Salvar em PDF</button><button onclick="window.close()">Fechar</button><small>Papel A4, “Gráficos de plano de fundo” ligado. Recorte na linha tracejada.</small></div>
   ${pgs.join('')}
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script><script>try{var q=qrcode(0,'M');q.addData(${JSON.stringify(link)});q.make();var s=q.createSvgTag({cellSize:4,margin:0,scalable:true});document.querySelectorAll('.qr').forEach(function(e){e.innerHTML=s})}catch(e){document.querySelectorAll('.qr').forEach(function(e){e.innerHTML='<small style="color:#111">Sem internet para gerar o QR code. Tente de novo.</small>'})}<\/script></body></html>`;
   const w=window.open('','_blank');if(!w)return toast('Libere as janelas (pop-up) deste site para abrir o QR code.');w.document.open();w.document.write(html);w.document.close()}
 function gerarCardapioPdf(){const w=window.open('','_blank');if(!w)return toast('Libere as janelas (pop-up) deste site para abrir o cardápio.');w.document.open();w.document.write(pdfHtml());w.document.close()}
 function cartaoCardapioPdf(){const o=cdpPdf(),cats=pdfTodasCats();
-  const mod=k=>{const x=PDF_MODELOS[k];return `<button class="pdf-mod ${o.modelo===k?'act':''}" onclick="salvarPdfCfg({modelo:'${k}'${['lanchonete','burger','madeira','doceria'].includes(k)?',fotos:true':''})"><i style="background:${x.c[0]};border-color:${x.c[2]}"><s style="background:${x.c[1]}"></s><s style="background:${x.c[2]}"></s><s style="background:${x.c[2]};width:60%"></s></i><b>${x.n}</b><small>${x.d}</small></button>`};
+  const mod=k=>{const x=PDF_MODELOS[k];return `<button class="pdf-mod ${o.modelo===k?'act':''}" onclick="salvarPdfCfg({modelo:'${k}'${['lanchonete','burger','madeira','doceria'].includes(k)?',fotos:true':''}})"><i style="background:${x.c[0]};border-color:${x.c[2]}"><s style="background:${x.c[1]}"></s><s style="background:${x.c[2]}"></s><s style="background:${x.c[2]};width:60%"></s></i><b>${x.n}</b><small>${x.d}</small></button>`};
   const ck=(k,t)=>`<label class="chk"><input type="checkbox" ${o[k]?'checked':''} onchange="salvarPdfCfg({${k}:this.checked})"><span>${t}</span></label>`;
   return `<div class="card" style="margin-top:14px"><div class="row" style="flex-wrap:wrap"><h3 style="margin:0;flex:1">🖨️ Cardápio para imprimir (PDF)</h3><button class="btn pri" onclick="gerarCardapioPdf()">📄 Gerar cardápio em PDF</button></div>
   <p style="color:var(--mut)">Monta o cardápio impresso com os produtos cadastrados, separado por categoria (porções quentes e frias, bebidas por tipo), com preço, medida e descrição. Abre numa janela própria: é só tocar em <b>Imprimir</b> e escolher <b>Salvar como PDF</b>.</p>
@@ -4834,7 +4921,7 @@ function cartaoWhatsCfg(){if(GARCOM)return '';const sv=st.waSrv;if(mode==='api'&
   const ns=(sv&&sv.numeros)||[],wc=cfgX('whatsapp');
   return `<div class="card"><h3>💬 WhatsApp com robô</h3><p class="mut" style="margin-top:0">O atendente virtual da GR responde sozinho no <b>seu número</b>, entendendo o que a pessoa escreve: tira dúvidas do cardápio, preços, horário e endereço, manda o link para pedir e chama alguém da equipe quando precisa. O <b>WhatsApp Business continua no seu celular</b> — quando alguém da equipe responde pelo celular, o robô fica quieto naquela conversa por 2 horas.</p>
   ${ns.filter(n=>n.pausa).map(n=>`<div class="calc" style="margin:8px 0;border-color:#e0a100;background:#fff8e1">⏸️ <b>Robô pausado por segurança</b> até ${new Date(n.pausa.ate).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}.<br><small>${esc(n.pausa.motivo||'')} — Nesse tempo, responda pelo celular. Isso protege o seu número.</small></div>`).join('')}
-  ${ns.length?`<label class="chk"><input type="checkbox" ${wc.ativo!==false?'checked':''} onchange="salvarX('whatsapp',{ativo:this.checked})"><span><b>Robô respondendo</b> <small class="mut">(desmarque para pausar; o número continua conectado)</small></span></label>
+  ${ns.length?`<label class="chk"><input type="checkbox" ${wc.ativo!==false?'checked':''} onchange="salvarX('whatsapp',{ativo:this.checked})"><span><b>Robô respondendo sozinho</b> <small class="mut">(desmarque se quiser <b>só ver e responder as conversas</b> aqui no sistema ou pelo celular, sem respostas automáticas; o número continua conectado)</small></span></label>
   <label style="display:block;margin-top:10px"><b>O que o robô deve saber</b> <small class="mut">(entrega, taxa, formas de pagamento, promoções do dia… escreva do seu jeito)</small></label>
   <textarea rows="4" maxlength="2500" style="width:100%" placeholder="Ex.: Entregamos em Neves Paulista e Mirassol. Taxa de entrega R$ 5. Aceitamos Pix, cartão e dinheiro. Marmita só no almoço." onchange="salvarX('whatsapp',{sobre:this.value.trim()})">${esc(wc.sobre||'')}</textarea>
   <label style="display:block;margin-top:10px"><b>Saudação para quem diz “oi”</b> <small class="mut">(opcional; resposta pronta, sem custo de IA — use {link} para o cardápio)</small></label>
@@ -4847,13 +4934,18 @@ function cartaoWhatsCfg(){if(GARCOM)return '';const sv=st.waSrv;if(mode==='api'&
   ${mode!=='api'?'<p class="mut">Entre no sistema pela internet para conectar.</p>':!sv?'<p class="mut">Carregando…</p>':sv.erro?`<p class="mut">${esc(sv.erro)}</p>`:`
   ${ns.length?ns.map(n=>`<div class="row" style="align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0"><span style="font-size:1.6rem">✅</span><div style="flex:1"><b>${esc(n.numero||n.pid)}</b>${n.nome?' · '+esc(n.nome):''}<br><small class="mut">${n.coexistencia?'Conectado junto com o WhatsApp Business do celular':'Conectado'} desde ${new Date(n.em||Date.now()).toLocaleDateString('pt-BR')}</small></div><button class="btn" onclick="desligarWa('${esc(n.pid)}')">Desconectar</button></div>`).join('')
    :'<p><b>Nenhum número conectado ainda.</b></p>'}
-  ${sv.pronto?`<button class="btn ok" style="margin-top:6px" onclick="conectarWa()" ${st.waIndo?'disabled':''}>${st.waIndo?'⏳ Conectando…':'🔗 Conectar WhatsApp'}</button>
+  ${sv.pronto&&!waHostOk()?`<div class="calc" style="margin:8px 0;border-color:#e0a100;background:#fff8e1">⚠️ <b>Este app foi instalado por um endereço antigo</b> (${esc(location.host)}), que a Meta não aceita para conectar o WhatsApp.<br>Abra <b><a href="${waLinkSis()}" target="_blank" rel="noopener">${esc(waLinkSis().replace('https://',''))}</a></b> no Chrome, instale o app por lá e conecte de novo.</div>`:''}
+  ${sv.pronto&&waHostOk()?`<button class="btn ok" style="margin-top:6px" onclick="conectarWa()" ${st.waIndo?'disabled':''}>${st.waIndo?'⏳ Conectando…':'🔗 Conectar WhatsApp'}</button>
   <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Como funciona (tenha o celular do WhatsApp Business por perto)</summary><ol class="mut" style="font-size:.9rem;line-height:1.6">
    <li>Atualize o <b>WhatsApp Business</b> no celular.</li><li>Clique em <b>Conectar WhatsApp</b> e entre com o <b>Facebook</b> do dono do comércio.</li>
    <li>Escolha <b>conectar o WhatsApp Business que você já usa</b> e digite o número.</li><li>No celular chega uma mensagem do WhatsApp: toque nela e <b>leia o QR code</b> que aparece na tela do computador.</li>
    <li>Deixe o WhatsApp Business <b>aberto</b> uns minutos: as conversas e os contatos são sincronizados.</li></ol>
    <p class="mut" style="font-size:.85rem">Depois de conectar: grupos não são sincronizados, listas de transmissão ficam só para leitura e aparelhos conectados (WhatsApp Web) precisam ser ligados de novo. As mensagens que o robô envia são cobradas pela Meta; as que você manda pelo celular continuam grátis.</p></details>`
-  :'<p class="mut">A conexão ainda está sendo preparada pela GR Software. Fale com o suporte para ligar o robô no seu número.</p>'}`}</div>`}
+  :sv.pronto?'':'<p class="mut">A conexão ainda está sendo preparada pela GR Software. Fale com o suporte para ligar o robô no seu número.</p>'}`}</div>`}
+/* endereços liberados no app GR Software da Meta (Login do Facebook › Domínios permitidos para o SDK do JavaScript) */
+const WA_HOSTS=['restaurante.grsoftware.com.br','casasaravalli.grsoftware.com.br','acougue.grsoftware.com.br','papelaria.grsoftware.com.br'];
+const waHostOk=()=>WA_HOSTS.includes(location.hostname);
+const waLinkSis=()=>lsGet('lg-cli','')==='restaurante-1'?'https://casasaravalli.grsoftware.com.br/sistema':'https://'+(ACG?'acougue':'restaurante')+'.grsoftware.com.br/';
 function fbSdk(appId){return new Promise((ok,erro)=>{if(window.FB&&window.__fbOk)return ok(window.FB);
   window.fbAsyncInit=function(){FB.init({appId,autoLogAppEvents:true,xfbml:false,version:'v25.0'});window.__fbOk=1;ok(window.FB)};
   if(document.getElementById('fbsdk'))return;const s=document.createElement('script');s.id='fbsdk';s.async=true;s.defer=true;s.crossOrigin='anonymous';s.src='https://connect.facebook.net/pt_BR/sdk.js';
@@ -4863,10 +4955,10 @@ async function conectarWa(){const sv=st.waSrv;if(!sv||!sv.pronto)return;let FBx;
   let info=null,code=null,fim=false;
   const ouvir=ev=>{if(!/(^|\.)facebook\.com$/.test(new URL(ev.origin).hostname))return;let d;try{d=typeof ev.data==='string'?JSON.parse(ev.data):ev.data}catch(x){return}
     if(!d||d.type!=='WA_EMBEDDED_SIGNUP')return;
-    if(String(d.event||'').startsWith('FINISH')){info=d.data||{};tentar()}
+    if(String(d.event||'').startsWith('FINISH')){info=d.data||{};try{console.log('wa FINISH',JSON.stringify(info).slice(0,500))}catch(x){};tentar()}/* cadastro v5 da Meta (22/12/2026): não vem mais waba_id — o ID da conta vem em messaging_account_ids[0] */
     else if(d.event==='CANCEL'){const dd=d.data||{};fim=true;window.removeEventListener('message',ouvir);st.waIndo=0;render(true);toast(dd.error_message?'A Meta avisou: '+dd.error_message:'Conexão cancelada.')}};
   const tentar=async()=>{if(fim||!info||!code)return;fim=true;window.removeEventListener('message',ouvir);
-    try{const r=await apiFetch('/wa/conectar',{method:'POST',body:JSON.stringify({code,waba:info.waba_id,pid:info.phone_number_id||''})});
+    try{const r=await apiFetch('/wa/conectar',{method:'POST',body:JSON.stringify({code,waba:info.waba_id||(info.messaging_account_ids||[])[0]||'',pid:info.phone_number_id||''})});
       st.waIndo=0;if(r.status!==200){render(true);return abrirModal(`<h2>⚠️ Não deu para conectar</h2><p>${esc((r.body||{}).erro||'Tente de novo.')}</p><button class="btn" style="width:100%" onclick="fecharModal()">Fechar</button>`)}
       const b=r.body;st.waSrv=null;render(true);
       abrirModal(`<div style="text-align:center"><div style="font-size:3rem">🎉</div><h2>WhatsApp conectado!</h2><p><b>${esc(b.numero||'')}</b>${b.nome?' · '+esc(b.nome):''}</p>
