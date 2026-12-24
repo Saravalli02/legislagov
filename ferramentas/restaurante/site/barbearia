@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v139">
+<meta name="lg-versao" content="lg-v140">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -408,6 +408,11 @@ h2,h3{color:var(--txt)}
 table td,table th{border-color:var(--line)}
 #modalBg{background:#0b0f16b3}
 #lgLogin{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;border-top:6px solid var(--acc)}
+/* reserva: se o componente da GR (grsoftware.com.br/_gr/) não carregar, a entrada continua legível e funcionando */
+#lgLogin .gre-comercio .gre-in,#lgLogin .gre-comercio input{width:100%;min-height:44px;padding:0 12px;border:1px solid #c5ccd6;border-radius:10px;background:#fff;color:#101418;font:inherit;font-size:16px;box-sizing:border-box}
+#lgLogin .gre-comercio .gre-entrar{width:100%;min-height:46px;margin-top:12px;border:0;border-radius:10px;background:#1f4e79;color:#fff;font:600 16px/1 inherit;cursor:pointer}
+#lgLogin .gre-comercio .gre-erro:not(:empty){color:#b42318;font-weight:600;margin:8px 0 0}
+#lgLogin .gre-comercio{width:min(420px,calc(100% - 24px));margin:0 auto;padding:clamp(10px,3vh,32px) 0}#lgLogin .gre-comercio .lgl-app{margin-top:10px;display:flex;align-items:center;gap:12px;padding:10px 14px}#lgLogin .gre-comercio .lgl-ic{display:none}#lgLogin .gre-comercio .lgl-app b{font-size:14px}#lgLogin .gre-comercio .lgl-app small{display:block;font-size:12.5px;line-height:1.35}#lgLogin .gre-comercio .lgl-bxs{display:flex;gap:6px;flex:none}#lgLogin .gre-comercio .lgl-bx{font-size:13px;padding:7px 10px;min-height:0;height:auto;border-radius:8px}#lgLogin .gre-cartao{color:#101828}
 .lgl-in{max-width:620px;margin:0 auto;padding:34px 18px 40px}
 .lgl-cab{text-align:center;margin-bottom:22px}.lgl-cab h2{margin:12px 0 4px;font-size:1.4rem;display:block}.lgl-cab p{color:var(--mut);margin:0;font-size:1.05rem}
 .lgl-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 16px;margin-bottom:14px}
@@ -1829,13 +1834,15 @@ async function gEntPin(k){if(k==='←'){gEnt.id=null;gEnt.pin='';gEnt.erro='';re
 function pedirChave(){if(GARCOM){if(!$('#lgLogin'))gEntrarTela();return}
   if($('#lgLogin'))return;if(appC()&&!window.__semPin&&!window.__pinTent){window.__pinTent=1;pinLoginTalvez().then(ok=>{if(!ok)pedirChave()});return}$('#loading').classList.add('hidden');fecharModal();
   const d=document.createElement('div');d.id='lgLogin';
-  d.innerHTML=`<div class="lgl-in"><div class="lgl-cab"><div class="lgent-logo">${LOGO_X()}</div><h2>Entrar</h2><p>Use o usuário e a senha que você recebeu.</p></div>
-  <form class="lgl-card" id="lgForm"><label for="lgu">Usuário</label><input id="lgu" autocomplete="username" autocapitalize="none" spellcheck="false">
-  <label for="lgs">Senha</label><input id="lgs" type="password" autocomplete="current-password">
-  <div id="lgcodw" hidden><label for="lgcod">Código que chegou no e-mail</label><input id="lgcod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 números" style="letter-spacing:.35em;font-weight:800;font-size:1.3rem;text-align:center"></div>
-  <button class="lgl-bt" id="lgb" type="submit">Entrar</button><p id="lge" class="lgl-erro" role="alert"></p></form>
-  <div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app</b><small>No celular ou no computador: abre direto, como os outros apps, e se atualiza sozinho.</small></div><div class="lgl-bxs"><button class="lgl-bx" type="button" onclick="baixarApp('cel')">📱 Celular</button><button class="lgl-bx" type="button" onclick="baixarApp('pc')">💻 Computador</button></div></div>
-  <p class="lgl-rod">GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'} · ${GARCOM?'App do garçom':'Caixa'}</p></div>`;
+  const segN=ACG?(window.LG_SEGN||'Açougue'):'Restaurante', prodK=/açougue/i.test(segN)?'acougue':/mercado/i.test(segN)?'mercado':/restaurante/i.test(segN)?'restaurante':'comercio';
+  d.innerHTML=`<div class="lgl-in gre-comercio"><form class="gre-cartao" id="lgForm" data-gre-produto="${prodK}"><div data-gre="topo"></div>
+  <div class="gre-campo"><label for="lgu">Usuário</label><input class="gre-in" id="lgu" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+  <div class="gre-campo"><label for="lgs">Senha</label><div class="gre-senha"><input class="gre-in" id="lgs" type="password" data-olho="gre" autocomplete="current-password"><button class="gre-olho" data-gre-olho="#lgs"></button></div></div>
+  <div id="lgcodw" class="gre-campo" hidden><label for="lgcod">Código que chegou no e-mail</label><input class="gre-in" id="lgcod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 números" style="letter-spacing:.35em;font-weight:700;text-align:center"></div>
+  <p id="lge" class="gre-erro" role="alert"></p><button class="gre-entrar" id="lgb" type="submit">Entrar</button>
+  <p class="gre-dica">Use o usuário e a senha que você recebeu.</p><div data-gre="rodape"></div></form>
+  <div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app</b><small>Abre direto e se atualiza sozinho.</small></div><div class="lgl-bxs"><button class="lgl-bx" type="button" onclick="baixarApp('cel')">Celular</button><button class="lgl-bx" type="button" onclick="baixarApp('pc')">Computador</button></div></div></div>`;
+  if(!document.querySelector('script[data-gre-js]')){const sj=document.createElement('script');sj.src='https://grsoftware.com.br/_gr/gr-entrar.js?v=1';sj.dataset.greJs='1';document.head.appendChild(sj)}
   document.body.appendChild(d);
   $('#lgForm').onsubmit=e=>{e.preventDefault();entrarRest()};setTimeout(()=>$('#lgu').focus(),60)}
 let instalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});
