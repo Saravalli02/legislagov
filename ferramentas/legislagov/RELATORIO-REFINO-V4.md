@@ -254,7 +254,7 @@ Os 19 tamanhos: 3840, 2560 e 1920 px; 1920 com zoom de 125%, 150% e 200%; 1600, 
 | **8. Homologação** | No ar | homolog.grsoftware.com.br, usuário e porta próprios, dados fictícios, senha gerada no servidor, faixa com ramo e commit | c1a9b28 + 9521fb9; monitor/homolog.json: serviço ativo no último commit | Não testei a página pelo navegador daqui, porque a rede desta sessão não chega ao endereço | Ricardo abrir e seguir o HOMOLOGACAO.md |
 | **9. Testes finais** | Concluído | Ver tabela acima | — | Leitor de tela não testado | Teste manual com NVDA ou VoiceOver |
 | **10. Relatório** | Concluído | Este arquivo + página privada | — | — | — |
-| Publicação em produção | **Não feita** | — | — | Tudo o que está acima | Autorização específica do Ricardo |
+| Publicação em produção | **Feita em 24/12** (ver a terceira rodada) | — | — | — | — |
 
 ## LegislaGov na Amazon (pergunta das 9h18)
 
@@ -270,3 +270,86 @@ Os 19 tamanhos: 3840, 2560 e 1920 px; 1920 com zoom de 125%, 150% e 200%; 1600, 
 - **Sugestão** (não feita, precisa de autorização):
   - criar legislagov.grsoftware.com.br no Route 53 e uma linha no `dominios.txt`, para o site comercial também sair do servidor da Amazon;
   - depois, decidir se legislagov.com.br passa a redirecionar para lá e se o Render é desligado.
+
+# Terceira rodada: homologação final e publicação (24/12/2026)
+
+Pedido "Refinamento v4 — homologação final", com a frase "depois de tudo corrigido e certo pode publicar".
+Às 11h07, o Ricardo confirmou a publicação depois dos testes, incluindo o Comércio, e informou os clientes em uso:
+- **Pedro Cabeleireiro:** app da barbearia, todos os dias.
+- **Casa Saravalli:** só aos fins de semana.
+
+Isso ficou registrado nas instruções do projeto (`claude/clientes-ativos-e-atualizacoes.md`).
+
+| Etapa | Commit | Resultado |
+|---|---|---|
+| S1 · Janelas Nova emenda e Registrar manifestação | 84d435b | Duas seções lado a lado; 18 de 18 (cabem em 1366 × 768 e 1280 × 720 e gravam como antes) |
+| S2 · 11 entradas e capturas em 1366 × 768 | 02a73a1, 60006cd | 11 de 11 cabem sem rolagem interna, incluindo o Criar conta com o aviso de testes. HTTPS e AWS só quando é verdade, as 4 redes oficiais, nada deformado |
+| S3 · Acessibilidade | 87111f4 | axe-core 4.10.2: 0 violações em 28 telas e janelas do painel e nas 11 entradas. Teclado: 15 de 15 (foco preso na janela, Esc, seletor com teclado) |
+| S4 · Segurança da homologação | d79195f, main 9f65fd7 | Senha da porta separada; uma senha por usuário, válida por 7 dias e trocada sozinha. O serviço não enxerga o banco, as chaves nem o Caddy da produção. Monitor: 12 senhas aplicadas, sessões encerradas |
+| S5 · Endereços de homologação | e5bc156 | homolog, central-, saude-, comercio- (só telas), rural- e email-homolog. Todos ligados (monitor/homolog.json, 11h09). Versão e commit na faixa e em `/_homolog/versao` |
+| S6 · Inventário de hospedagem | b854eaa | `ferramentas/INVENTARIO-HOSPEDAGEM.md`. Tudo na AWS, menos legislagov.com.br e www (Render). Plano de saída do Render escrito e não executado |
+| S7 · Plano de publicação | 155d49f | `ferramentas/PLANO-PUBLICACAO-V4.md` |
+| S8 · Testes finais e publicação | 42dde91 (merge), 9fbf1cc, f9bf7c2 | Ver abaixo |
+
+## Testes finais (no código publicado)
+
+| Teste | Resultado |
+|---|---|
+| Central de configurações | 20 de 20 |
+| Responsável individual | 8 de 8 |
+| Janelas de cadastro | 18 de 18 |
+| Teclado | 15 de 15 |
+| axe no painel | 28 telas, 0 violações |
+| axe nas entradas | 11 de 11, 0 violações |
+| Registro de auditoria | 48 de 48 |
+| Requisitos das 11 entradas | 11 cabem |
+| Auditoria visual | 111 telas no tema claro e 111 no escuro, 0 achados |
+| Acessibilidade e tamanhos (`teste_acessibilidade.py`) | 7 telas × 10 tamanhos = 70 de 70 sem problema |
+
+**Não testado:** leitor de tela de verdade (NVDA ou VoiceOver). Por isso, não declaramos conformidade integral com a WCAG. O que existe são as evidências acima, automáticas e de teclado.
+
+## Publicação
+
+1. **LegislaGov e GR (11h39):**
+   - merge do ramo no `main` (42dde91); o servidor atualizou às 11h40;
+   - o monitor ficou sem alertas;
+   - neves.legislagov.com.br carrega os scripts novos e não mostra a faixa de homologação;
+   - a Central mostra a entrada nova;
+   - `grsoftware.com.br/_gr/gr-entrar.js` está no ar.
+2. **Caixa lg-v140 (11h45):**
+   - cópia de segurança dos 46 arquivos em `backup-20261224/`;
+   - SHA-256 conferido antes e depois de gravar;
+   - CloudFront invalidado;
+   - a tabela do caixa tinha 979 itens antes e depois.
+3. **Achado na conferência e corrigido (lg-v141, 9fbf1cc e f9bf7c2):**
+   - a entrada da papelaria e da barbearia dizia "GR Comércio";
+   - agora mostra "GR Papelaria" e "GR Barbearia" e a quem pedir a troca da senha;
+   - publicada do mesmo jeito.
+4. **App do Pedro:**
+   - barbearia.grsoftware.com.br/?c=barbearia-pedro abre o caixa da barbearia e `/api/ping` responde 200;
+   - nada foi lançado.
+   - O registro do service worker falha só no navegador embutido do aplicativo Claude, com a versão antiga e com a nova. Nos navegadores comuns isso não acontece.
+5. **Casa Saravalli:** o cardápio não mudou (57.183 bytes). Hoje, quinta-feira, a casa está fechada.
+
+**Como voltar:** está no plano de publicação.
+- LegislaGov e GR: `git revert -m 1 42dde91` e os dois commits seguintes.
+- Caixa: copiar de volta `backup-20261224/`.
+
+## Matriz da terceira rodada
+
+| Requisito | Situação | Evidência | Pendência |
+|---|---|---|---|
+| 1. Janelas de emenda e manifestação | Concluído | teste_janelas 18 de 18; capturas | — |
+| 2. 11 entradas com capturas individuais | Concluído | `logins11/*.png` (1366 × 768, zoom 100%) | — |
+| 3. Homologação: credenciais distintas e temporárias, isolamento | Concluído | homolog.sh; monitor/homolog.json | Ricardo pegar as senhas com `sudo legislagov-homolog-senha` |
+| 4. Acessibilidade | Concluído, sem leitor de tela | axe 0; teclado 15 de 15 | Teste com NVDA ou VoiceOver |
+| 5. Inventário de hospedagem | Concluído | INVENTARIO-HOSPEDAGEM.md | Decidir a saída do Render (plano pronto) |
+| 6. Endereços de homologação por sistema | Concluído | 6 endereços; versão e commit na faixa | Comércio só com telas. Caixa de teste separado: plano em PUBLICAR-lg-v141.md, precisa de autorização |
+| 7. Plano de publicação | Concluído | PLANO-PUBLICACAO-V4.md | — |
+| Publicação | Feita | Ver acima | — |
+
+**Conferência final (12h05):**
+- monitor sem alertas;
+- tabela do caixa com 979 itens, igual a antes;
+- barbearia do Pedro na lg-v141 (1.100.500 bytes), `/api/ping` 200;
+- papelaria com "GR Papelaria" e a dica de troca de senha.

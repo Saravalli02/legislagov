@@ -58,7 +58,7 @@ Para homologar o caixa de ponta a ponta, sem tocar na produção:
 4. O DNS `comercio-homolog` passaria do Lightsail para o CloudFront novo.
 
 ## Histórico
-- 24/12/2026 11:4x: lg-v140 publicada (cópia de segurança em `backup-20261224/`, 46 arquivos; tabela com 979 itens antes e depois).
+- 24/12/2026 11:45: lg-v140 publicada (cópia de segurança em `backup-20261224/`, 46 arquivos; tabela com 979 itens antes e depois).
 - Conferência depois da publicação: em papelaria e barbearia a entrada mostrava "GR Comércio" em vez do nome da loja.
   A lg-v141 corrige isso (produtos `papelaria` e `barbearia` no componente comum; `gr-entrar.js?v=2`) e,
   se um navegador ainda tiver o componente antigo, ele mostra "GR Comércio" em vez de ficar sem nome.
