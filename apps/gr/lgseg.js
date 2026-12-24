@@ -169,11 +169,13 @@ textarea.lgs-in{min-height:110px;resize:vertical}
   function bloco() { const d = document.createElement('div'); d.className = 'gr-siga'; d.style.cssText = 'margin:16px auto 4px;text-align:center;font:500 12.5px/2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:.88;max-width:420px'; d.innerHTML = HTML; return d }
   function poe() {
     document.querySelectorAll('input[type=password][autocomplete="current-password"]').forEach(function (i) {
+      if (i.closest('.gre-cartao')) return;   // tela no padrão novo (gr-entrar.js) já mostra as redes como ícones
       const f = i.closest('form'); if (!f || f.dataset.grSiga) return; f.dataset.grSiga = 1;
       const alvo = f.nextElementSibling && f.nextElementSibling.classList && f.nextElementSibling.classList.contains('gr-siga') ? null : f;
       if (alvo) alvo.insertAdjacentElement('afterend', bloco());
     });
     document.querySelectorAll('#lgLogin .lgl-rod').forEach(function (p) {
+      if (p.closest('.gre-cartao')) return;
       if (p.dataset.grSiga || /Carregando/.test(p.textContent)) return; p.dataset.grSiga = 1;
       const sib = p.parentNode && p.parentNode.querySelector('.gr-siga'); if (sib) return;
       p.insertAdjacentElement('beforebegin', bloco());

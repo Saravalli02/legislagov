@@ -521,17 +521,17 @@ function toast(t,m){const el=document.getElementById('toast');document.getElemen
 /* ---------------- Login ---------------- */
 function renderLogin(){
   root.innerHTML = `
-  <div class="login">
-    <form class="login-card" id="login-form" autocomplete="on">
-      <div class="login-logo"><img src="logo-legislagov.png" alt="LegislaGov — Gestão legislativa municipal"><span>Atendimento WhatsApp</span></div>
-      ${API.real?'':'<div class="demo-note">DEMONSTRAÇÃO · Abra pelo endereço oficial para usar com o WhatsApp de verdade. Aqui: ricardo (admin), ana.moreira (supervisora) ou carlos.dias (atendente), com qualquer senha.</div>'}
-      <div class="field"><label for="lg-user">Usuário</label><input id="lg-user" autocomplete="username" placeholder="Seu usuário" ${API.real?'':'value="ana.moreira"'}></div>
-      <div class="field"><label for="lg-pass">Senha</label><input id="lg-pass" type="password" autocomplete="current-password" placeholder="••••••••" ${API.real?'':'value="demonstracao"'}></div>
-      <p id="lg-err" class="erro" hidden></p>
-      <button class="btn-primary" id="lg-btn" type="submit">Entrar</button>
-      <div class="login-foot">Desenvolvido por <b>GR Software</b> · grsoftware.com.br<br><small>LegislaGov não é um software governamental.</small></div>
+  <div class="login gre-fundo">
+    <form class="gre-cartao" id="login-form" autocomplete="on"><div data-gre="topo"></div>
+      <div class="gre-campo"><label for="lg-user">Usuário</label><input class="gre-in" id="lg-user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Seu usuário" ${API.real?'':'value="ana.moreira"'}></div>
+      <div class="gre-campo"><label for="lg-pass">Senha</label><div class="gre-senha"><input class="gre-in" id="lg-pass" type="password" data-olho="gre" autocomplete="current-password" ${API.real?'':'value="demonstracao"'}><button class="gre-olho" data-gre-olho="#lg-pass"></button></div></div>
+      <p id="lg-err" class="gre-erro" role="alert" hidden></p>
+      <button class="gre-entrar" id="lg-btn" type="submit">Entrar</button>
+      <div data-gre="rodape"></div>
     </form>
   </div>`;
+  if(window.GREntrar) GREntrar.montar('#login-form',{produto:'atendimento', ambiente: API.real ? undefined : 'demo',
+    aviso: API.real ? undefined : '<b>Demonstração.</b> Abra pelo endereço oficial para usar com o WhatsApp de verdade. Aqui: ricardo (admin), ana.moreira (supervisora) ou carlos.dias (atendente), com qualquer senha.'});
   const err=document.getElementById('lg-err');
   document.getElementById('login-form').addEventListener('submit',async e=>{
     e.preventDefault(); err.hidden=true;
@@ -1401,6 +1401,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/atendimento
     .observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+<script src="/_gr/gr-entrar.js?v=1"></script>
+<style>.login.gre-fundo{min-height:100vh;display:flex;align-items:safe center;justify-content:center;padding:clamp(10px,3vh,32px) 12px;background:#f2f4f7}</style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 </body>
 </html>

@@ -199,7 +199,9 @@ html[data-tema=escuro] body.bloq header{background:var(--card);color:var(--txt)}
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 <style>@media (min-width:901px){html.grl-on body.login{padding-right:var(--grl-w)}}</style>
 <script src="/_gr/gr-login.js?v=2"></script>
-<script>GRLogin({alvo:"body.login #app",sistema:"GR Rural",frase:"Saídas, rotas, fiado e vendedoras da horta, no celular e no computador.",selo:"#fLogin"})</script>
+<script>GRLogin({alvo:"body.login #app",sistema:"GR Rural",frase:"Saídas, rotas, fiado e vendedoras da horta, no celular e no computador."})</script>
+<script src="/_gr/gr-entrar.js?v=1"></script>
+<style>.gre-rural-app{width:min(420px,100%);margin:10px auto 0}.gre-rural-app>*{margin:0!important}body.login #fLogin{margin-top:clamp(10px,3vh,32px)}body.login>header{display:none}@media (min-width:901px){body.login .gre-rural-app{display:none}}</style>
 </head>
 <body>
 <header>
@@ -522,11 +524,14 @@ function vLogin(){
     <p style="color:var(--sub);margin-top:0">Crie o <b>administrador</b> da horta. Ele tem acesso a tudo e cria os outros usuários.</p></div>
     <div class="card">${campo('pNome','Nome','text','name')}${campo('pUsu','Usuário (para entrar)','text','username')}${campo('pS1','Senha (mínimo 8 caracteres)','password','new-password')}${campo('pS2','Repita a senha','password','new-password')}
     <button class="btn" id="criarAdm" style="margin-top:14px">Criar e entrar</button><div id="logMsg" class="neg" style="margin-top:8px;font-size:14px"></div></div>${botaoBaixar()}`;
-  return `<div style="text-align:center;padding:20px 6px 4px"><div><img src="logo-gr.webp" alt="GR Rural" style="height:72px;width:auto"></div><h2 style="margin-bottom:4px">Entrar</h2><p style="color:var(--sub);margin-top:0">Use o usuário e a senha que você recebeu.</p></div>
-    ${entradaInfo.erro?`<div class="aviso">${esc(entradaInfo.erro)}</div>`:''}
-    <form class="card" id="fLogin" onsubmit="return false">${campo('lUsu','Usuário','text','username')}${campo('lSen','Senha','password','current-password')}
-    <div id="lCodW" hidden><label for="lCod">Código que chegou no e-mail</label><input id="lCod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 números" style="letter-spacing:.35em;font-weight:800;font-size:20px;text-align:center"></div>
-    <button class="btn" id="entrarBt" type="submit" style="margin-top:14px">Entrar</button><div id="logMsg" class="neg" style="margin-top:8px;font-size:14px"></div></form>${botaoBaixar()}`;
+  setTimeout(()=>{if(window.GREntrar)GREntrar.montar('#fLogin',{produto:'rural',instituicao:(entradaInfo&&entradaInfo.nome)||''})},0);
+  return `<form id="fLogin" class="gre-cartao gre-rural" data-gre-produto="rural" onsubmit="return false"><div data-gre="topo"></div>
+    ${entradaInfo.erro?`<p class="gre-erro" role="alert">${esc(entradaInfo.erro)}</p>`:''}
+    <div class="gre-campo"><label for="lUsu">Usuário</label><input class="gre-in" id="lUsu" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <div class="gre-campo"><label for="lSen">Senha</label><div class="gre-senha"><input class="gre-in" id="lSen" type="password" data-olho="gre" autocomplete="current-password"><button class="gre-olho" data-gre-olho="#lSen"></button></div></div>
+    <div id="lCodW" class="gre-campo" hidden><label for="lCod">Código que chegou no e-mail</label><input class="gre-in" id="lCod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 números" style="letter-spacing:.35em;font-weight:700;text-align:center"></div>
+    <p id="logMsg" class="gre-erro" role="alert"></p><button class="gre-entrar" id="entrarBt" type="submit">Entrar</button>
+    <p class="gre-dica">Use o usuário e a senha que você recebeu.</p><div data-gre="rodape"></div></form><div class="gre-rural-app">${botaoBaixar()}</div>`;
 }
 function ligarLogin(){
   const msg=t=>{const m=$('#logMsg');if(m)m.textContent=t};

@@ -13,18 +13,19 @@
 body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .entrar{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:14px}
 @media (min-width:901px){html.grl-on .entrar{padding-right:calc(var(--grl-w) + 20px)}}
-form,.ok-box{background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:28px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:13px;box-shadow:0 12px 32px rgba(15,23,42,.1)}
+form,.ok-box{gap:clamp(8px,1.4vh,13px)!important;background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:clamp(16px,3vh,26px) clamp(18px,2.2vw,28px);width:100%;max-width:440px;display:flex;flex-direction:column;gap:13px;box-shadow:0 12px 32px rgba(15,23,42,.1)}
 .marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.marca img{width:44px;height:auto}.marca b{color:var(--pri)}
 h1{margin:0;font-size:22px;line-height:1.25}
 .dica{margin:0;color:var(--sub);font-size:14px}
-label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
-label small{font-weight:400;color:var(--sub)}
-input[type=text],input[type=password],input[type=email],input:not([type]){height:46px;padding:0 13px;border:1px solid var(--linha);border-radius:10px;background:var(--papel);color:var(--tinta);font:inherit;font-size:16px}
+label{display:block;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--sub);margin-left:4px;font-size:12.5px}
+label>input,label>.senha{display:block;width:100%;margin-top:5px}
+input[type=text],input[type=password],input[type=email],input:not([type]){height:clamp(40px,5.6vh,46px);padding:0 13px;border:1px solid var(--linha);border-radius:10px;background:var(--papel);color:var(--tinta);font:inherit;font-size:16px}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
-.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:480px){.dois{grid-template-columns:1fr}}
-.senha{position:relative;display:block}.senha input{width:100%;padding-right:86px}
+.dois{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.dois>label{min-width:0}.dois input{width:100%;min-width:0}@media (max-width:480px){.dois{grid-template-columns:1fr}}
+.senha{position:relative;display:block}.senha input{width:100%;padding-right:78px}
 .ver{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:34px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--sub);font:600 13px/1 inherit;cursor:pointer}
-.chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+.chk{display:flex!important;flex-direction:row;align-items:flex-start;gap:10px;font-weight:400}.chk>input{margin-top:2px!important;width:20px!important}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
 .chk a{color:var(--foco)}
 .btn{height:50px;border:0;border-radius:12px;background:var(--pri);color:var(--pri-t);font:700 16px/1 inherit;cursor:pointer}
 .btn[disabled]{opacity:.6;cursor:wait}
@@ -38,7 +39,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 <body>
 <main class="entrar" id="tela">
 <form id="f" autocomplete="on" novalidate>
-  <span class="marca"><img src="../gr-emblema.webp" alt=""><span>GR <b>Comércio</b></span></span>
+  <div data-gre="topo"></div>
   <h1>Crie a sua conta</h1>
   <p class="dica">Preencha uma vez só. Depois a GR Software libera o acesso ao seu comércio e você entra com o usuário e a senha que escolher aqui.</p>
   <label>Nome completo<input id="nome" autocomplete="name" required maxlength="60"></label>
@@ -46,18 +47,22 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
     <label>CPF<input id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required></label>
     <label>E-mail <small>(opcional)</small><input id="email" type="email" autocomplete="email" maxlength="120"></label>
   </div>
-  <label>Usuário <small>para entrar no sistema (ex.: maria.silva)</small><input id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required></label>
-  <label>Senha <small>pelo menos 8 caracteres</small><span class="senha"><input id="senha" type="password" autocomplete="new-password" required><button type="button" class="ver" data-ver="senha">Mostrar</button></span></label>
-  <label>Repita a senha<span class="senha"><input id="senha2" type="password" autocomplete="new-password" required><button type="button" class="ver" data-ver="senha2">Mostrar</button></span></label>
+  <label>Usuário <small>para entrar (ex.: maria.silva)</small><input id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required></label>
+  <div class="dois">
+    <label>Senha <small>8 ou mais</small><span class="senha"><input id="senha" type="password" autocomplete="new-password" required><button type="button" class="ver" data-ver="senha">Mostrar</button></span></label>
+    <label>Repita a senha<span class="senha"><input id="senha2" type="password" autocomplete="new-password" required><button type="button" class="ver" data-ver="senha2">Mostrar</button></span></label>
+  </div>
   <label class="chk"><input id="aceite" type="checkbox"><span>Li e aceito os <a href="https://grsoftware.com.br/termos/" target="_blank" rel="noopener">Termos de uso</a> e a <a href="https://grsoftware.com.br/privacidade/" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
   <p class="msg" id="msg" role="alert"></p>
   <button class="btn" id="bt" type="submit">Criar conta</button>
   <p class="ja">Já tem conta? <a href="https://restaurante.grsoftware.com.br/">Entrar no restaurante</a> · <a href="https://acougue.grsoftware.com.br/">no comércio</a></p>
+  <div data-gre="rodape"></div>
 </form>
-<p class="dica">GR Software · grsoftware.com.br · Instagram @grsoftwarebr · Facebook GR Software</p>
 </main>
 <script src="/_gr/gr-login.js"></script>
-<script>GRLogin({alvo:"#tela",sistema:"GR Restaurante",frase:"Caixa, mesas, delivery e estoque do seu comércio num só lugar.",selo:"#f"})</script>
+<script>GRLogin({alvo:"#tela",sistema:"GR Restaurante",frase:"Caixa, mesas, delivery e estoque do seu comércio num só lugar."})</script>
+<script src="/_gr/gr-entrar.js?v=1"></script>
+<script>GREntrar.montar('#f',{produto:'comercio',cartao:false,sub:'Cadastro do comércio'})</script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -1,0 +1,114 @@
+/* GR Software — componente padrão das telas de entrada (24/12/2026)
+   Estrutura do cartão (de cima para baixo): Voltar ao site · GR Software · produto · instituição · aviso do ambiente ·
+   abas Entrar/Cadastrar · usuário · senha (com mostrar e "Esqueci") · Entrar · outras formas · segurança · redes · rodapé.
+   Feito para caber inteiro em 1280×720 e 1366×768 com zoom 100%: as medidas encolhem com a ALTURA da janela (vh),
+   não com a fonte. Em telas menores, ampliação ou mensagens extras a página rola normalmente (sem rolagem interna). */
+@font-face{font-family:"GR Inter";font-weight:400;font-display:swap;src:local("Inter"),local("Inter Regular"),url(gr-inter-400.woff) format("woff")}
+@font-face{font-family:"GR Inter";font-weight:500;font-display:swap;src:local("Inter Medium"),url(gr-inter-500.woff) format("woff")}
+@font-face{font-family:"GR Inter";font-weight:600;font-display:swap;src:local("Inter SemiBold"),url(gr-inter-600.woff) format("woff")}
+@font-face{font-family:"GR Inter";font-weight:700;font-display:swap;src:local("Inter Bold"),url(gr-inter-700.woff) format("woff")}
+
+.gre-cartao,[data-gre]{
+  --gre-fonte:"GR Inter",Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --gre-tinta:#101828;--gre-tinta-2:#475467;--gre-tinta-3:#667085;--gre-borda:#d0d5dd;--gre-borda-2:#e4e7ec;--gre-fundo:#fff;--gre-fundo-2:#f6f7f9;
+  --gre-acento:var(--gre-cor,#1d4f91);--gre-acento-txt:#fff;--gre-foco:#2f6bff;
+  --gre-alt-campo:clamp(38px,5.6vh,44px);--gre-alt-botao:clamp(40px,5.9vh,46px);--gre-esp:clamp(8px,1.45vh,14px)}
+.gre-cartao{box-sizing:border-box;width:min(420px,100%);margin:0 auto;padding:clamp(16px,3vh,28px) clamp(18px,2.2vw,30px) clamp(14px,2.4vh,22px);
+  background:var(--gre-fundo);color:var(--gre-tinta);border:1px solid var(--gre-borda-2);border-radius:16px;
+  box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -18px rgba(16,24,40,.18);
+  font:400 14px/1.45 var(--gre-fonte);-webkit-font-smoothing:antialiased;text-align:left}
+.gre-cartao{display:block!important;gap:0!important}
+.gre-cartao [hidden],[data-gre] [hidden]{display:none!important}
+.gre-cartao *,[data-gre] *,.gre-cartao *::before,.gre-cartao *::after{box-sizing:border-box}
+
+/* cabeçalho */
+.gre-voltar{display:inline-flex;align-items:center;gap:4px;margin:0 0 var(--gre-esp);font:500 13px/1.2 var(--gre-fonte);color:var(--gre-tinta-2);text-decoration:none;border-radius:6px;padding:2px 4px 2px 0}
+.gre-voltar:hover{color:var(--gre-tinta);text-decoration:underline}
+.gre-voltar svg{width:15px;height:15px}
+.gre-gr{display:flex;align-items:center;gap:8px;margin:0}
+.gre-gr img{height:20px;width:auto;display:block}
+.gre-gr span{font:600 10.5px/1 var(--gre-fonte);letter-spacing:.26em;color:var(--gre-tinta-2)}
+.gre-prod{display:flex;align-items:center;gap:12px;margin:var(--gre-esp) 0 0}
+.gre-prod img{width:clamp(36px,5.6vh,44px);height:clamp(36px,5.6vh,44px);border-radius:11px;flex:none;display:block;object-fit:contain}
+.gre-prod b{display:block;font:700 clamp(18px,2.6vh,21px)/1.15 var(--gre-fonte);letter-spacing:-.01em;color:var(--gre-tinta)}
+.gre-prod b em{font-style:normal;color:var(--gre-acento)}
+.gre-prod small{display:block;font:500 12.5px/1.3 var(--gre-fonte);color:var(--gre-tinta-3);margin-top:2px}
+.gre-inst{margin:6px 0 0;font:600 13px/1.35 var(--gre-fonte);color:var(--gre-tinta-2)}
+.gre-sep{height:1px;background:var(--gre-borda-2);margin:var(--gre-esp) 0;border:0}
+
+/* aviso do ambiente: só em demonstração ou homologação; compacto, em uma ou duas linhas */
+.gre-amb{display:flex;gap:8px;align-items:flex-start;margin:0 0 var(--gre-esp);padding:7px 10px;border-radius:9px;font:500 12.5px/1.4 var(--gre-fonte)}
+.gre-amb svg{width:15px;height:15px;flex:none;margin-top:1px}
+.gre-amb b{font-weight:700}
+.gre-amb.demo{background:#fffaeb;color:#7a2e0e;box-shadow:inset 0 0 0 1px #fedf89}
+.gre-amb.homologacao{background:#eff4ff;color:#1d3a8a;box-shadow:inset 0 0 0 1px #c7d7fe}
+
+/* abas Entrar / Cadastrar (controle segmentado) */
+.gre-abas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;margin:0 0 var(--gre-esp);background:var(--gre-fundo-2);border:1px solid var(--gre-borda-2);border-radius:11px}
+.gre-abas button{min-height:34px;border:0;border-radius:8px;background:transparent;font:600 13.5px/1 var(--gre-fonte);color:var(--gre-tinta-2);cursor:pointer}
+.gre-abas button[aria-selected=true],.gre-abas button.ativa{background:#fff;color:var(--gre-tinta);box-shadow:0 1px 2px rgba(16,24,40,.08),0 0 0 1px var(--gre-borda-2)}
+
+/* campos */
+.gre-campo{display:block;margin:0 0 var(--gre-esp)}
+.gre-campo>label,.gre-rot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 5px;font:600 13px/1.2 var(--gre-fonte);color:var(--gre-tinta)}
+.gre-rot a,.gre-rot button{font:500 12.5px/1.2 var(--gre-fonte);color:var(--gre-acento);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.gre-cartao .gre-in,.gre-cartao input.gre-in{display:block;width:100%;height:var(--gre-alt-campo);padding:0 12px;border:1px solid var(--gre-borda);border-radius:9px;background:#fff;color:var(--gre-tinta);font:500 15px/1 var(--gre-fonte);outline:0;transition:border-color .12s,box-shadow .12s}
+.gre-cartao .gre-in::placeholder{color:#98a2b3;font-weight:400}
+.gre-cartao .gre-in:focus{border-color:var(--gre-foco);box-shadow:0 0 0 3px rgba(47,107,255,.18)}
+.gre-cartao .gre-in[aria-invalid=true]{border-color:#d92d20;box-shadow:0 0 0 3px rgba(217,45,32,.12)}
+.gre-senha{position:relative}
+.gre-senha .gre-in{padding-right:44px}
+.gre-olho{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--gre-tinta-3);cursor:pointer}
+.gre-olho:hover{background:var(--gre-fundo-2);color:var(--gre-tinta)}
+.gre-olho svg{width:19px;height:19px}
+
+/* botões */
+.gre-entrar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:var(--gre-alt-botao);margin:2px 0 0;border:0;border-radius:10px;background:var(--gre-acento);color:var(--gre-acento-txt);font:600 15px/1 var(--gre-fonte);cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.gre-entrar:hover{filter:brightness(1.07)}
+.gre-entrar:disabled{opacity:.6;cursor:progress}
+.gre-sec{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;border:1px solid var(--gre-borda);border-radius:10px;background:#fff;color:var(--gre-tinta);font:600 14px/1.1 var(--gre-fonte);cursor:pointer;text-decoration:none}
+.gre-sec:hover{background:var(--gre-fundo-2)}
+.gre-ou{display:flex;align-items:center;gap:10px;margin:var(--gre-esp) 0 8px;font:600 11px/1 var(--gre-fonte);letter-spacing:.08em;text-transform:uppercase;color:var(--gre-tinta-3)}
+.gre-ou::before,.gre-ou::after{content:"";flex:1;height:1px;background:var(--gre-borda-2)}
+.gre-erro{min-height:0;margin:0 0 8px;font:600 13px/1.35 var(--gre-fonte);color:#b42318}
+.gre-erro:empty{display:none}
+.gre-link{display:block;margin:10px auto 0;text-align:center;font:500 13px/1.3 var(--gre-fonte);color:var(--gre-acento);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+
+/* dica curta abaixo do botão */
+.gre-dica{margin:10px 0 0;font:400 12.5px/1.45 var(--gre-fonte);color:var(--gre-tinta-3);text-align:center}
+.gre-dica a{color:var(--gre-acento);font-weight:600}
+
+/* rodapé: segurança · redes · institucional */
+.gre-rodape{margin-top:var(--gre-esp);padding-top:var(--gre-esp);border-top:1px solid var(--gre-borda-2);display:grid;gap:8px;justify-items:center;text-align:center}
+.gre-seg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.gre-seg span{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font:600 11.5px/1.4 var(--gre-fonte)}
+.gre-seg svg{width:13px;height:13px;flex:none}
+.gre-seg .ok{background:#ecfdf3;color:#067647;box-shadow:inset 0 0 0 1px #abefc6}
+.gre-seg .nuvem{background:var(--gre-fundo-2);color:var(--gre-tinta-2);box-shadow:inset 0 0 0 1px var(--gre-borda-2)}
+.gre-seg .alerta{background:#fef3f2;color:#b42318;box-shadow:inset 0 0 0 1px #fecdca}
+.gre-redes{display:flex;gap:6px;justify-content:center;margin:0;padding:0;list-style:none}
+.gre-redes a{position:relative;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:var(--gre-tinta-2);background:var(--gre-fundo-2);box-shadow:inset 0 0 0 1px var(--gre-borda-2);text-decoration:none;transition:background .12s,color .12s,transform .12s}
+.gre-redes a:hover{transform:translateY(-1px)}
+.gre-redes a[data-rede=instagram]:hover{color:#d62976}.gre-redes a[data-rede=facebook]:hover{color:#1877f2}.gre-redes a[data-rede=whatsapp]:hover{color:#128c7e}.gre-redes a[data-rede=site]:hover{color:var(--gre-acento)}
+.gre-redes svg{width:17px;height:17px}
+.gre-redes a::after{content:attr(data-dica);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 8px;border-radius:6px;background:#101828;color:#fff;font:500 11.5px/1.2 var(--gre-fonte);opacity:0;pointer-events:none;transition:opacity .12s}
+.gre-redes a:hover::after,.gre-redes a:focus-visible::after{opacity:1}
+.gre-inst-pe{margin:0;text-align:center;text-wrap:balance;font:400 11.5px/1.45 var(--gre-fonte);color:var(--gre-tinta-3)}
+.gre-inst-pe a{color:inherit;font-weight:600;text-decoration:none}
+.gre-inst-pe a:hover{text-decoration:underline}
+
+/* foco visível em tudo que é clicável */
+.gre-cartao a:focus-visible,[data-gre] a:focus-visible,.gre-cartao button:focus-visible,.gre-cartao input:focus-visible{outline:3px solid var(--gre-foco);outline-offset:2px}
+.gre-cartao .gre-in:focus-visible{outline:0}
+
+/* janelas baixas (1280×720 e menores): menos ar, mesmas fontes */
+@media (max-height:760px){.gre-cartao{border-radius:14px}.gre-rodape{gap:6px}.gre-amb{padding:6px 9px}}
+@media (max-height:640px){.gre-voltar{margin-bottom:6px}.gre-redes a{width:30px;height:30px}}
+@media (max-width:420px){.gre-cartao{border-radius:0;border-left:0;border-right:0;box-shadow:none}}
+
+/* tema escuro (só nos sistemas que já têm tema escuro: o cartão acompanha) */
+html[data-theme=dark] .gre-cartao.gre-acompanha-tema,html.escuro .gre-cartao.gre-acompanha-tema{--gre-tinta:#f2f4f7;--gre-tinta-2:#cdd5df;--gre-tinta-3:#98a2b3;--gre-borda:#475467;--gre-borda-2:#344054;--gre-fundo:#101828;--gre-fundo-2:#1d2939}
+html[data-theme=dark] .gre-acompanha-tema .gre-in,html.escuro .gre-acompanha-tema .gre-in{background:#0c111d}
+html[data-theme=dark] .gre-acompanha-tema .gre-abas button[aria-selected=true],html.escuro .gre-acompanha-tema .gre-abas button[aria-selected=true]{background:#344054;color:#fff}
+@media (prefers-reduced-motion:reduce){.gre-redes a,.gre-cartao .gre-in{transition:none}.gre-redes a:hover{transform:none}}
+@media print{.gre-redes,.gre-seg{display:none}}

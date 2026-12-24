@@ -129,7 +129,9 @@ h1{font-size:24px;margin:0 0 2px;letter-spacing:-.01em}
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 <style>@media (min-width:901px){html.grl-on body{padding-right:var(--grl-w)}}</style>
 <script src="/_gr/gr-login.js?v=2"></script>
-<script>GRLogin({alvo:".cx.entrada",sistema:"LegislaGov",frase:"E-mails oficiais da Câmara, criados e cuidados num só lugar.",selo:"#fEnt"})</script>
+<script>GRLogin({alvo:".cx.entrada",sistema:"LegislaGov",frase:"E-mails oficiais da Câmara, criados e cuidados num só lugar."})</script>
+<script src="/_gr/gr-entrar.js?v=1"></script>
+<style>.gre-email-app{width:min(420px,100%);margin:10px auto 0}@media (min-width:901px){.gre-email-app{display:none}}.cx.entrada{padding-top:clamp(10px,3vh,32px)}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -182,16 +184,15 @@ async function baixar(){
 function telaEntrada(){
   if(!E.entrada){api('entrada').then(r=>{E.entrada=r;render()}).catch(()=>{E.entrada={erro:true};render()});return '<div class="vazio">Carregando…</div>'}
   const pa=E.entrada.primeiroAcesso;
-  return `<div class="cx entrada"><div class="logo"><img src="icone-192.png" alt=""></div>
-  <h1>${pa?'Primeiro acesso':'Painel de e-mails'}</h1><p class="sub">${pa?'Crie o usuário LegislaGov, que cadastra os órgãos e os administradores de e-mail.':'Entre com o seu usuário e senha.'}</p>
-  ${E.entrada.erro?'<p class="faixa prep">Sem conexão com o servidor. Confira a internet e tente de novo.</p>':''}
-  <form class="cartao" id="fEnt" onsubmit="return false">
-    ${pa?'<label for="eNome">Nome</label><input id="eNome" autocomplete="name">':''}
-    <label for="eUsu">Usuário</label><input id="eUsu" autocomplete="username" autocapitalize="none" spellcheck="false">
-    <label for="eSen">Senha${pa?' (mínimo 8 caracteres)':''}</label><input id="eSen" type="password" autocomplete="${pa?'new-password':'current-password'}">
-    ${pa?'<label for="eSen2">Repita a senha</label><input id="eSen2" type="password" autocomplete="new-password">':''}
-    <button class="btn pri" id="eBt" type="submit">${pa?'Criar e entrar':'Entrar'}</button><div class="erro" id="eMsg"></div>
-  </form>${blocoBaixar()}<p class="rod">LegislaGov · legislagov.com.br</p></div>`;
+  setTimeout(()=>{if(window.GREntrar)GREntrar.montar('#fEnt',{produto:'email'})},0);
+  return `<div class="cx entrada"><form class="gre-cartao" id="fEnt" data-gre-produto="email" onsubmit="return false"><div data-gre="topo"></div>
+    ${E.entrada.erro?'<p class="gre-erro" role="alert">Sem conexão com o servidor. Confira a internet e tente de novo.</p>':''}
+    ${pa?'<p class="gre-inst" style="margin:0 0 10px">Primeiro acesso: crie o usuário LegislaGov, que cadastra os órgãos e os administradores de e-mail.</p><div class="gre-campo"><label for="eNome">Nome</label><input class="gre-in" id="eNome" autocomplete="name"></div>':''}
+    <div class="gre-campo"><label for="eUsu">Usuário</label><input class="gre-in" id="eUsu" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <div class="gre-campo"><label for="eSen">Senha${pa?' (mínimo 8 caracteres)':''}</label><div class="gre-senha"><input class="gre-in" id="eSen" type="password" data-olho="gre" autocomplete="${pa?'new-password':'current-password'}"><button class="gre-olho" data-gre-olho="#eSen"></button></div></div>
+    ${pa?'<div class="gre-campo"><label for="eSen2">Repita a senha</label><input class="gre-in" id="eSen2" type="password" data-olho="gre" autocomplete="new-password"></div>':''}
+    <p class="gre-erro" id="eMsg" role="alert"></p><button class="gre-entrar" id="eBt" type="submit">${pa?'Criar e entrar':'Entrar'}</button>
+    <div data-gre="rodape"></div></form><div class="gre-email-app">${blocoBaixar()}</div></div>`;
 }
 function ligarEntrada(){
   const b=$('#baixar');if(b)b.onclick=baixar;

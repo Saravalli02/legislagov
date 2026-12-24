@@ -447,7 +447,7 @@ html.grl-on #auth-screen .auth-card{box-shadow:none!important}
 </head>
 <body>
 
-<script>window.GRLogin&&GRLogin({alvo:'#auth-screen',sistema:'LegislaGov',selo:'#auth-screen .auth-card',banner:'<div class="lgb"><div class="lgb-topo"><img class="lgb-emb" src="app/app-192.png" alt="" width="52" height="52"><div><p class="lgb-nome">Legisla<span>Gov</span></p><p class="lgb-por">Sistema legislativo da GR Software</p></div></div><p class="lgb-frase">A Câmara inteira num só sistema.</p><p class="lgb-sub">Do protocolo à votação em plenário, com o site e o Portal da Transparência atualizados sozinhos.</p><div class="lgb-telas"><img src="img/lg-login-telas.webp" alt="" width="1400" height="1060" decoding="async"></div><ul class="lgb-mod"><li>Protocolo e tramitação</li><li>Sessões e votação</li><li>Assinatura gov.br</li><li>Comissões e pareceres</li><li>Ouvidoria e e-SIC</li><li>Licitações e contratos</li><li>Portal da Transparência</li><li>Site da Câmara</li></ul></div>'});</script>
+<script>window.GRLogin&&GRLogin({alvo:'#auth-screen',sistema:'LegislaGov',banner:'<div class="lgb"><div class="lgb-topo"><img class="lgb-emb" src="app/app-192.png" alt="" width="52" height="52"><div><p class="lgb-nome">Legisla<span>Gov</span></p><p class="lgb-por">Sistema legislativo da GR Software</p></div></div><p class="lgb-frase">A Câmara inteira num só sistema.</p><p class="lgb-sub">Do protocolo à votação em plenário, com o site e o Portal da Transparência atualizados sozinhos.</p><div class="lgb-telas"><img src="img/lg-login-telas.webp" alt="" width="1400" height="1060" decoding="async"></div><ul class="lgb-mod"><li>Protocolo e tramitação</li><li>Sessões e votação</li><li>Assinatura gov.br</li><li>Comissões e pareceres</li><li>Ouvidoria e e-SIC</li><li>Licitações e contratos</li><li>Portal da Transparência</li><li>Site da Câmara</li></ul></div>'});</script>
 <!-- ============ AUTENTICAÇÃO ============ -->
 <div class="auth-screen" id="auth-screen">
   <div class="auth-card">
@@ -3400,7 +3400,7 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.blo
 <script src="lgok-confirmar.js?v=1753eb0138"></script>
 <script src="lgf-financeiro.js?v=dfb962bfa3"></script>
 <script src="lgs-assinatura.js?v=1c48c95b97"></script>
-<script src="lgvr-vereador.js?v=c9e3b96f8b"></script>
+<script src="lgvr-vereador.js?v=7c044310ab"></script>
 <script src="lgcm-comissoes.js?v=bda67eab3e"></script>
 <script src="lgcg-cargos.js?v=0f8d60c30a"></script>
 <script src="lgcad-cadastro.js?v=0fdbf4082d"></script>
@@ -3425,7 +3425,38 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.blo
 <script src="lgsg-seguranca.js?v=b4af348c99"></script>
 <script src="lgsc-site.js?v=7b6fe667a0"></script>
 <script src="lgtr-treinamento.js?v=6612dfa3c0"></script>
-<script src="lgsit-situacao.js?v=96a9de390d"></script>
+<script src="lgsit-situacao.js?v=b00aed6fe5"></script>
 <script>/* botão verde "Fale com o desenvolvedor" */
 document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>{const S=window.LG_SYNC||{},e=S.eu||{};return{sistema:'camara',cliente:S.camaraNome||S.camara||'',nome:e.nome||''}},{lado:'esq'}));</script>
+<!-- GR Entrar (24/12/2026): tela de entrada no padrão comum da GR, compacta para 1280×720 e 1366×768 -->
+<link rel="stylesheet" href="/_gr/gr-entrar.css?v=a51b0718a6">
+<script src="/_gr/gr-entrar.js?v=ca8b4b5662"></script>
+<style id="gre-legislagov">
+html body #auth-screen{align-items:safe center!important;padding-top:clamp(10px,2vh,24px);padding-bottom:clamp(10px,2vh,24px);box-sizing:border-box}
+html body #auth-screen .auth-card.gre-cartao{position:relative;width:min(420px,calc(100vw - 24px))!important;max-width:420px!important;padding:clamp(14px,2.6vh,26px) clamp(18px,2.2vw,28px) clamp(12px,2vh,20px)!important;margin:0 auto!important;border-radius:16px!important;font-family:var(--gre-fonte)!important}
+html body #auth-screen .gre-cartao .lgcg-voltar{position:static!important;margin:0 0 4px!important;padding:2px 4px 2px 0!important;font-size:13px!important}
+html body #auth-screen .gre-cartao .auth-brand{display:block!important;margin:0!important;padding:0!important;text-align:left!important}
+html body #auth-screen .gre-cartao .gr-topo{display:inline-flex!important;align-items:center;gap:8px;height:auto!important;margin:0 0 clamp(6px,1.2vh,12px)!important;text-decoration:none}
+html body #auth-screen .gre-cartao .gr-topo img{height:20px!important;width:auto!important}
+html body #auth-screen .gre-cartao .gr-topo span{font:600 10.5px/1 var(--gre-fonte)!important;letter-spacing:.26em!important}
+html body #auth-screen .gre-cartao .auth-logo{display:block!important;height:clamp(46px,7.6vh,64px)!important;width:auto!important;max-width:100%!important;margin:0 0 clamp(8px,1.4vh,14px)!important;object-fit:contain}
+html body #auth-screen .gre-cartao .demo-alert{display:flex!important;gap:8px;margin:0 0 clamp(8px,1.4vh,14px)!important;padding:7px 10px!important;border-radius:9px!important;font:500 12.5px/1.4 var(--gre-fonte)!important;background:#fffaeb!important;color:#7a2e0e!important;border:0!important;box-shadow:inset 0 0 0 1px #fedf89!important;text-transform:none!important;letter-spacing:0!important}
+html body #auth-screen .gre-cartao .demo-alert::before{content:"";flex:none;width:15px;height:15px;margin-top:1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+html body #auth-screen .gre-cartao .auth-tabs{margin:0 0 clamp(8px,1.4vh,14px)!important;padding:4px!important;border-radius:11px!important;gap:4px}
+html body #auth-screen .gre-cartao .auth-tab{min-height:34px!important;height:34px!important;padding:0 10px!important;font:600 13.5px/1 var(--gre-fonte)!important;border-radius:8px!important}
+html body #auth-screen .gre-cartao .field-group{margin:0 0 clamp(8px,1.4vh,14px)!important}
+html body #auth-screen .gre-cartao .field-group>label{margin:0 0 5px!important;font:600 13px/1.2 var(--gre-fonte)!important}
+html body #auth-screen .gre-cartao .field-group input,html body #auth-screen .gre-cartao .field-group select{height:var(--gre-alt-campo)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:15px!important;border-radius:9px!important}
+html body #auth-screen .gre-cartao .auth-form>.btn-primary{height:var(--gre-alt-botao)!important;min-height:0!important;padding:0 16px!important;border-radius:10px!important;font:600 15px/1 var(--gre-fonte)!important}
+html body #auth-screen .gre-cartao .auth-hint{margin:8px 0 0!important}
+html body #auth-screen .gre-cartao .lg-marca-p{display:none!important}
+html body #auth-screen .gre-cartao .grl-selo{display:none!important}
+html body #auth-screen .gre-cartao [data-gre=rodape]{margin-top:clamp(10px,1.8vh,16px)}
+html[data-theme=dark] body #auth-screen .gre-cartao .demo-alert{background:#3a2a0a!important;color:#fde7b0!important;box-shadow:inset 0 0 0 1px #6b4d12!important}
+</style>
+<script>(function(){function por(){var c=document.querySelector('#auth-screen .auth-card');if(!c||!window.GREntrar){return setTimeout(por,120)}
+  if(!c.querySelector('[data-gre=rodape]')){var r=document.createElement('div');r.setAttribute('data-gre','rodape');c.appendChild(r)}
+  var nome=(window.LG_SYNC&&LG_SYNC.camaraNome)||'';GREntrar.montar(c,{produto:'legislagov'});
+  new MutationObserver(function(){var r=c.querySelector('[data-gre=rodape]');if(r&&r!==c.lastElementChild)c.appendChild(r)}).observe(c,{childList:true});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',por);else por();})();</script>
 </body></html>

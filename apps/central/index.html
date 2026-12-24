@@ -737,7 +737,8 @@ html.dens-c .tb td{padding-top:6px;padding-bottom:6px}html.dens-c .cf{padding-to
 </style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 <script src="/_gr/gr-login.js?v=2"></script>
-<script>GRLogin({alvo:".entrar",sistema:"GR Central",frase:"Clientes, sistemas e cobranças da GR num só painel.",selo:"#fe"})</script>
+<script>GRLogin({alvo:".entrar",sistema:"GR Central",frase:"Clientes, sistemas e cobranças da GR num só painel."})</script>
+<script src="/_gr/gr-entrar.js?v=1"></script>
 </head>
 <body>
 <div id="app"><p style="padding:30px;text-align:center;color:#5d6b7b">Carregando…</p></div>
@@ -2019,13 +2020,14 @@ function seletorTema(){return '';}
 function seletorTemaAntigo(){const t=document.documentElement.dataset.tema;return `<div class="tema" role="group" aria-label="Aparência"><button type="button" data-tema="claro" aria-pressed="${t==='claro'}">Claro</button><button type="button" data-tema="escuro" aria-pressed="${t==='escuro'}">Escuro</button></div>`}
 function ligarTema(){document.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.tema=b.dataset.tema;try{localStorage.setItem('lgc_tema',b.dataset.tema)}catch(e){}document.querySelectorAll('[data-tema]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tema===b.dataset.tema));const m=document.querySelector('meta[name=theme-color]');if(m)m.content=b.dataset.tema==='escuro'?'#06080d':'#f4f6f9'})}
 function telaEntrar(){
-  $('#app').innerHTML=`<div class="entrar">${seletorTema()}<form id="fe" autocomplete="on"><span class="marca"><img src="gr-emblema.webp" alt=""><span>GR <b>Central</b></span></span>
-    <h1>Área restrita</h1><p class="dica">No primeiro acesso, use o mesmo usuário e senha do painel da Câmara.</p>
-    <label>Usuário<input id="eu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-    <label>Senha<input id="es" type="password" autocomplete="current-password" required></label>
-    <p class="msg" id="em" role="alert">${esc(MSG)}</p>
-    <button class="btn pri" id="eb" type="submit">Entrar</button>
-    <p class="dica" style="text-align:center">Este site não é governamental.</p></form></div>`;
+  $('#app').innerHTML=`<div class="entrar">${seletorTema()}<form id="fe" class="gre-cartao" data-gre-produto="central" autocomplete="on"><div data-gre="topo"></div>
+    <div class="gre-campo"><label for="eu">Usuário</label><input class="gre-in" id="eu" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div class="gre-campo"><label for="es">Senha</label><div class="gre-senha"><input class="gre-in" id="es" type="password" data-olho="gre" autocomplete="current-password" required><button class="gre-olho" data-gre-olho="#es"></button></div></div>
+    <p class="gre-erro" id="em" role="alert">${esc(MSG)}</p>
+    <button class="gre-entrar" id="eb" type="submit">Entrar</button>
+    <p class="gre-dica">No primeiro acesso, use o mesmo usuário e senha do painel da Câmara.</p>
+    <div data-gre="rodape"></div></form></div>`;
+  if(window.GREntrar)GREntrar.montar('#fe',{produto:'central'});
   ligarTema();
   $('#fe').onsubmit=async e=>{e.preventDefault();const bt=$('#eb');bt.disabled=true;
     try{const r=await api('entrar',{metodo:'POST',corpo:{usuario:$('#eu').value.trim(),senha:$('#es').value,...(window.LGSEG?LGSEG.extra:{})}});if(window.LGSEG)LGSEG.limpar();TOKEN=r.token;try{localStorage.setItem('lgc_token',TOKEN)}catch(x){}MSG='';tela()}

@@ -403,6 +403,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         if DEMONSTRACAO:
             self.send_header("X-Robots-Tag", "noindex, nofollow")
+        if getattr(self, "_gr_comum", False):
+            self.send_header("Access-Control-Allow-Origin", "*")
         caminho = self.path.split("?", 1)[0]
         # páginas, scripts e estilos: o navegador sempre confere se há versão nova (evita sistema "pela metade" após atualização)
         if caminho.endswith((".html", "/", ".js", ".css", ".json")) or "." not in caminho.rsplit("/", 1)[-1]:
@@ -1116,10 +1118,11 @@ class Handler(SimpleHTTPRequestHandler):
         # tela de login da GR (banner, estilo e selo), igual em todos os endereços e sistemas: /_gr/...
         if caminho.startswith("/_gr/"):
             nome_g = caminho[len("/_gr/"):]
-            if not re.fullmatch(r"[\w\-]+\.(css|js|webp|png|svg)", nome_g):
+            if not re.fullmatch(r"[\w\-]+\.(css|js|webp|png|svg|woff)", nome_g):
                 self.send_error(404)
                 return
             self.directory = os.path.join(PASTA, "assets", "gr")
+            self._gr_comum = True   # peças da tela de login: os sistemas fora deste servidor (GR Comércio) também carregam
             self.path = "/" + nome_g + ("?" + self.path.split("?", 1)[1] if "?" in self.path else "")
             super().do_GET()
             return

@@ -1162,8 +1162,6 @@ pre.cnab{font:11px/1.35 ui-monospace,Consolas,monospace;background:var(--sf2);bo
    <label class="cp" for="lu">Usuário, e-mail ou CPF<input id="lu" type="text" value="" autocomplete="username" placeholder="Seu usuário"></label>
    <label class="cp" for="ls">Senha<input id="ls" type="password" value="" autocomplete="current-password" placeholder="Senha"></label><p class="lerr" id="lerr" role="alert" hidden></p>
    <button class="btn" data-ent="1">Entrar</button>
-   <div class="lou">OU ENTRE COM</div>
-   <button class="btn s" data-ent="1"><b style="color:#2563EB">G</b> Google</button>
    <p class="lgl"><button type="button" data-rec="1">Esqueci minha senha</button></p>
   </div>
   <div id="lgr" hidden>
@@ -1183,9 +1181,7 @@ pre.cnab{font:11px/1.35 ui-monospace,Consolas,monospace;background:var(--sf2);bo
    <button class="btn" data-env="1">Enviar cadastro</button>
    <div class="lav" id="lgok" hidden style="margin:.7rem 0 0">Cadastro enviado. No sistema real chega um e-mail com o link de confirmação (vale 48 horas). Os módulos já ficam pré-marcados pelo que você faz; a administração confere, libera e pode acrescentar ou tirar módulos.</div>
   </div>
-  <div class="lselo">🔒 Conexão segura · certificado SSL</div>
-  <div class="siga"><b>Siga a GR Software</b><span>Instagram @grsoftwarebr</span><span>Facebook GR Software</span><span>grsoftware.com.br</span>
-   <small>Desenvolvido por <b style="display:inline">GR Software</b> · grsoftware.com.br<br>O GR Saúde é um sistema privado da GR Software e não é um software governamental.</small></div>
+  <div data-gre="rodape"></div><!-- conexão segura (só em HTTPS), AWS, redes clicáveis e rodapé: /_gr/gr-entrar.js -->
  </div></div>
  <aside class="lgb">
   <div class="lbt"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#19e3d0"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#0b1a3a"/><path d="M26 12h12v14h14v12H38v14H26V38H12V26h14z" fill="none" stroke="url(#gc)" stroke-width="3.5" stroke-linejoin="round"/><path d="M14 32h10l4-7 6 14 4-7h12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>GR <span>Saúde</span></b><small>Sistema hospitalar da GR Software</small></div></div>
@@ -3613,5 +3609,7 @@ window.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('
   else{const up={};if(vaz(q.tel)&&v['Telefone do paciente'])up.tel=v['Telefone do paciente'];if(vaz(q.end)&&v['Endereço do paciente'])up.end=v['Endereço do paciente'];if(vaz(q.cns)&&v['Cartão SUS (CNS)'])up.cns=v['Cartão SUS (CNS)'];if(vaz(q.cpf)&&cpf)up.cpf=cpf;if(!q.d&&v['Nascimento'])up.d=v['Nascimento'];Object.assign(q,up)}
   VIAG[0][10]=q.p;rerender()},60)},true);
 </script>
+<script src="/_gr/gr-entrar.js?v=1"></script>
+<script>GREntrar.montar('.lcard',{produto:'saude',cartao:false});</script>
 </body>
 </html>
