@@ -83,6 +83,18 @@
     .lgkpi-faixa .lgt-btn{margin-left:auto;min-height:32px}
     .lgvr-kpis button{cursor:pointer;text-align:left;font:inherit}
     .lgvr-kpis button:focus-visible{outline:2px solid var(--ds-foco,#2f6bff);outline-offset:2px}
+    /* contraste WCAG 2.2 AA (4,5:1 para texto pequeno), medido no refino v4; só cores, mesma aparência */
+    .lgv31-tool .lgv31-badge{background:#c0392b!important}
+    #lgv10-count{background:#c8283f!important}
+    html[data-lgv31-layout="simples"] .lgvs-num{background:#d69e2e!important;color:#111!important}
+    .lgpl-ok{color:#17804a!important}
+    [data-theme=dark] .lgpl-ok{color:#4ed58f!important}
+    /* alvo de toque mínimo 24×24 px (WCAG 2.2, critério 2.5.8) */
+    .lg27-panel-title button{min-height:28px;padding:4px 8px!important;border-radius:6px}
+    #lgv31-burger{min-width:40px!important}
+    #lg28-calendar button[aria-label]{min-width:28px;min-height:28px}
+    /* com zoom alto (pouca altura), os botões da janela ficam lado a lado e sobra espaço para o formulário */
+    @media (max-height:480px){#lgt-modal-box .lgt-modal-rod{flex-direction:row!important;flex-wrap:wrap}#lgt-modal-box .lgt-modal-rod>.lgt-btn{flex:1 1 0;min-height:40px}}
     @media print{.lgtab-pag{display:none}table.lgtab tbody tr[hidden]{display:table-row!important}.lgtab-bt svg{display:none}}`;
   document.head.appendChild(css);
 })();

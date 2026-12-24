@@ -220,7 +220,7 @@
     #lgux-barra button.on{color:#fff;background:rgba(255,255,255,.07)}
     #lgux-barra svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     #lgux-barra span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    #lgux-barra .lgux-n{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e5484d;color:#fff;font-size:10.5px;line-height:17px;text-align:center}
+    #lgux-barra .lgux-n{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#c0392b;color:#fff;font-size:10.5px;line-height:17px;text-align:center}
     html.lgux-com-barra body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
     html.lgux-com-barra #lgapp-faixa{bottom:calc(76px + env(safe-area-inset-bottom))}
     html.lgux-com-barra #lgsync-status{bottom:calc(80px + env(safe-area-inset-bottom))}
