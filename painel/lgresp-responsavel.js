@@ -47,6 +47,7 @@
     h.push({ id: em.toString(36) + Math.random().toString(36).slice(2, 6), em, login: String(u.usuario).toLowerCase(), por: u.nome || u.usuario, materia: p.id, numero: p.numero || '', grupo: grupo(p), onde: s.onde,
       de: antes ? antes.nome : '', para: login ? (c.nome || login) : '', nota: String(nota || '').slice(0, 200) });
     try { localStorage.setItem(HIST, JSON.stringify(h.length > 3000 ? h.slice(h.length - 3000) : h)); } catch (e) { }
+    try { if (typeof window.renderMaterias === 'function') renderMaterias(); } catch (e) { }   // a lista de matérias mostra o responsável novo na hora
     window.lgtUI && lgtUI.log && lgtUI.log('Responsável na tramitação', `${p.numero || p.id} (${s.onde}): ${antes ? antes.nome : 'sem responsável'} → ${login ? c.nome : 'sem responsável'}`);
     return '';
   }
