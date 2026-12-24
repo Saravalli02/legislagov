@@ -5,7 +5,8 @@
    licitações e emendas de teste) para a pasta de dados da homologação, se ainda não houver banco.
    O pacote não tem sessões nem senhas: todas foram apagadas ao gerar o pacote.
 2. Roda o ambiente_local.py (cadastra a Câmara no banco geral e cria o usuário de cada cargo que faltar).
-3. Põe em TODOS os usuários a senha da homologação (LG_SENHA_TESTE, gerada no servidor) e tira a troca obrigatória.
+3. Tira a troca obrigatória de senha. As senhas de cada usuário são postas depois pelo homolog_senhas.py
+   (uma senha temporária diferente por usuário, trocada pelo homolog.sh a cada 7 dias).
 
 Recusa rodar fora de uma pasta de teste. Gerar o pacote (no computador de testes):
   python3 homolog_semear.py --empacotar <pasta de dados de teste>
@@ -37,8 +38,8 @@ def semear():
     senha = os.environ.get("LG_SENHA_TESTE", "")
     if not dados or dados.startswith("/var/lib/legislagov") or "dados_servidor" in dados or os.environ.get("LG_HOMOLOG") != "1":
         sys.exit("Só roda na homologação (LG_HOMOLOG=1 e pasta de dados própria).")
-    if len(senha) < 12:
-        sys.exit("Senha da homologação ausente.")
+    senha = senha or __import__("secrets").token_urlsafe(24)   # provisória e desconhecida: o homolog_senhas.py troca em seguida
+    os.environ["LG_SENHA_TESTE"] = senha
     banco = os.path.join(dados, "camaras", CAM + ".db")
     os.makedirs(os.path.dirname(banco), exist_ok=True)
     if not os.path.exists(banco) and os.path.exists(PACOTE):

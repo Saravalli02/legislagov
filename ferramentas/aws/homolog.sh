@@ -49,7 +49,6 @@ fi
 id lghomolog >/dev/null 2>&1 || useradd --system --home "$D" --shell /usr/sbin/nologin lghomolog
 mkdir -p /opt/lg-homolog "$D"; chown lghomolog:lghomolog /opt/lg-homolog "$D"; chmod 750 "$D"
 if [ ! -f "$ENV" ]; then
-  SENHA=$(head -c 64 /dev/urandom | tr -dc 'A-HJ-NP-Za-km-z2-9' | head -c 16)
   cat > "$ENV" <<EOF
 # Homologação: NÃO é produção. Só dados fictícios. Não colocar aqui chaves da produção.
 PORT=8090
@@ -61,17 +60,29 @@ LG_MONITOR=0
 LG_HOMOLOG=1
 DEMONSTRACAO=1
 HOMOLOG_RAMO=homolog
-LG_SENHA_TESTE=$SENHA
 EOF
-  anota "senha gerada"
+  anota "configuração criada"
 fi
+# 24/12/2026: nenhuma senha fica no arquivo que o serviço lê (antes: LG_SENHA_TESTE única para tudo)
+sed -i '/^LG_SENHA_TESTE=/d' "$ENV"
 chown root:lghomolog "$ENV"; chmod 640 "$ENV"
 RAMO=$(grep '^HOMOLOG_RAMO=' "$ENV" | cut -d= -f2); RAMO=${RAMO:-homolog}
 
+# credenciais TEMPORÁRIAS e DIFERENTES (24/12/2026): uma senha para a porta (navegador, usuário "homolog") e
+# uma senha para cada usuário de demonstração; valem 7 dias e são trocadas sozinhas (ou: sudo legislagov-homolog-senha --trocar)
+CONTAS=/etc/lg-homolog-contas.json
 cat > /usr/local/bin/legislagov-homolog-senha <<'EOS'
 #!/bin/bash
-# mostra a senha da homologação (navegador: usuário "homolog"; sistema: a mesma senha para todos os usuários de demonstração)
-grep '^LG_SENHA_TESTE=' /etc/lg-homolog.env | cut -d= -f2
+# mostra as credenciais da homologação (só o root lê). --trocar gera outras na hora.
+[ "$1" = "--trocar" ] && { rm -f /etc/lg-homolog-contas.json; bash /opt/legislagov/app/ferramentas/aws/homolog.sh >/dev/null 2>&1; }
+python3 - <<'PY'
+import json
+d = json.load(open("/etc/lg-homolog-contas.json"))
+print("Homologação: https://homolog.grsoftware.com.br/painel/  (válidas até", d["validade"], ")")
+print("Porta do navegador  usuário: homolog   senha:", d["portao"])
+for u, s in sorted(d["contas"].items(), key=lambda x: x[0].lower()):
+    print(f"  {u:12} {s}")
+PY
 EOS
 chmod 700 /usr/local/bin/legislagov-homolog-senha
 
@@ -102,7 +113,7 @@ ProtectSystem=strict
 ReadWritePaths=$D
 ProtectHome=true
 PrivateTmp=true
-InaccessiblePaths=/var/lib/legislagov /etc/legislagov.env
+InaccessiblePaths=/var/lib/legislagov /etc/legislagov.env -/etc/lg-homolog-contas.json -/etc/caddy
 [Install]
 WantedBy=multi-user.target
 EOF
@@ -135,6 +146,27 @@ if [ ! -f "$D/.semeado" ]; then
     && touch "$D/.semeado" && anota "dados fictícios criados" || anota "falha ao criar dados (ver $D/semear.log)"
 fi
 
+HOJE=$(date +%F)
+VALE=$(python3 -c "import json;print(json.load(open('$CONTAS'))['validade'])" 2>/dev/null)
+if [ -z "$VALE" ] || [[ "$VALE" < "$HOJE" ]] || [ ! -f "$D/.senhas-aplicadas" ] || [ "$CONTAS" -nt "$D/.senhas-aplicadas" ]; then
+  if [ -z "$VALE" ] || [[ "$VALE" < "$HOJE" ]]; then
+    ( umask 077; python3 - "$CONTAS" <<'PY'
+import json, secrets, sys, datetime
+alf = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"
+g = lambda n: "".join(secrets.choice(alf) for _ in range(n))
+us = ["Ricardo", "Geraldo", "diretora", "servidor", "procuradora", "presidente", "vereadora", "vereador2", "ouvidora", "pregoeiro", "contador", "tesoureira"]
+hoje = datetime.date.today()
+json.dump({"gerada": hoje.isoformat(), "validade": (hoje + datetime.timedelta(days=7)).isoformat(), "portao": g(20),
+           "contas": {u: g(4) + "-" + g(4) + "-" + g(4) for u in us}}, open(sys.argv[1], "w"), indent=1)
+PY
+    ); chmod 600 "$CONTAS"; chown root:root "$CONTAS"; anota "credenciais novas geradas (7 dias)"
+  fi
+  # cada usuário recebe a sua senha; as sessões abertas são encerradas
+  if python3 -c "import json,sys;json.dump({'contas':json.load(open('$CONTAS'))['contas']},sys.stdout)" | ( set -a; . "$ENV"; set +a; cd "$H/ferramentas/legislagov" && sudo -E -u lghomolog python3 homolog_senhas.py ) >> "$D/semear.log" 2>&1; then
+    touch "$D/.senhas-aplicadas"; chown lghomolog:lghomolog "$D/.senhas-aplicadas"; anota "senhas por usuário aplicadas"; systemctl restart lg-homolog
+  else anota "falha ao aplicar as senhas (ver semear.log)"; fi
+fi
+
 if [ "$antes" != "$depois" ] || ! systemctl is-active -q lg-homolog; then
   systemctl restart lg-homolog; anota "serviço reiniciado em $(git -C "$H" rev-parse --short HEAD)"
 fi
@@ -143,7 +175,7 @@ fi
 MEUIP=$(curl -s --max-time 6 https://checkip.amazonaws.com | tr -d '[:space:]')
 IP=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')
 if [ -n "$IP" ] && [ "$IP" = "$MEUIP" ]; then
-  SENHA=$(grep '^LG_SENHA_TESTE=' "$ENV" | cut -d= -f2)
+  SENHA=$(python3 -c "import json;print(json.load(open('$CONTAS'))['portao'])" 2>/dev/null)
   HASH=$(caddy hash-password --plaintext "$SENHA" 2>/dev/null)
   NOVO=$(mktemp)
   cat > "$NOVO" <<EOF
