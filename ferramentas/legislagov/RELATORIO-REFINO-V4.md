@@ -2,7 +2,8 @@
 
 Pedido de 24/12/2026 ("Refinamento completo do LegislaGov e padronização das telas de login").
 Ramo `refino-v4-gr`, feito a partir de `refino-legislagov` com o `main` do GitHub juntado (3f573e8).
-**Nada foi publicado em produção.** O `main` não foi alterado.
+**O refino não foi publicado em produção.** No `main` entrou só a infraestrutura da homologação (c1a9b28, autorizada em 24/12/2026).
+A segunda rodada (conclusão das pendências) e a matriz de acompanhamento estão no fim deste arquivo.
 
 ## Commits, um por fase
 
@@ -181,3 +182,91 @@ LG_SENHA_TESTE=<senha de teste> python3 teste_acessibilidade.py
 LG_SENHA_TESTE=<senha de teste> python3 inventario_campos.py
 LG_SENHA_TESTE=<senha de teste> python3 teste_auditoria.py http://127.0.0.1:8780 <pasta de dados de teste>
 ```
+
+
+---
+
+# Segunda rodada: conclusão das pendências e homologação (24/12/2026, tarde)
+
+Pedido "Conclusão das pendências e homologação". Mesmo ramo, com um commit por etapa:
+
+| Etapa | Commit |
+|---|---|
+| Homologação (código do ramo) | 9521fb9 |
+| Homologação (infraestrutura no `main`, autorizada) | c1a9b28 |
+| 1 · Central de configurações | 25189b9 |
+| 2 · Responsável individual | b6ef3a5, d7732a7 |
+| 3 · Painel da Procuradoria | caca0a2 |
+| 4 · Painel do Vereador | b1aa706 |
+| 5 · Auditoria visual | 338c0d3 |
+| 6 · Logins | 9c480d4 |
+| 7 · Comércio lg-v140 preparado | 5c516ab |
+| Roteiro da homologação | 1d830f9 |
+
+## Verificação de estado (10h35)
+
+Nada travado. O DNS de homolog.grsoftware.com.br está ativo (INSYNC) e o serviço de homologação roda o último commit. Nenhuma invalidação do CloudFront ficou pendente.
+
+Produção: o monitor não tem alertas e os sites respondem 200. O site do Comércio no ar é o de 22/12 (1.098.597 bytes): foi só lido, nada gravado.
+
+## Testes finais (código final, servidor local com dados fictícios)
+
+| Teste | Resultado |
+|---|---|
+| Permissões e navegação: 11 perfis, todas as telas do menu (`tperfis`) | 0 erros (Ricardo: 109 telas) |
+| Regressão do protocolo: lote, etiqueta, guia, parecidas, bloqueio de senha (`t1`) | passou |
+| Registro de auditoria (`teste_auditoria.py`) | 48 de 48 |
+| Central de configurações (`teste_configuracoes.py`) | 20 de 20 |
+| Responsável individual (`teste_responsavel.py`) | 8 de 8 |
+| Indicadores levam à lista certa (Ouvidoria e Licitações) | 7 de 7 |
+| Aviso de alterações não salvas | 5 de 5 |
+| Autenticação nos 7 sistemas: envio, erro e olho da senha (`teste_logins`) | 7 de 7 + LegislaGov |
+| Requisitos das 11 telas de entrada (`teste_logins_requisitos.py`) | 10 cabem; o Criar conta rola (formulário longo) |
+| Auditoria visual: 111 telas em tema claro e escuro (`auditoria_paineis.py`) | 0 achados nos dois temas |
+| Responsividade e acessibilidade: 10 telas em 19 tamanhos (`teste_acessibilidade.py`) | 190 de 190 sem problema |
+| Janelas de cadastro (altura em 1366 × 768) | protocolo 727, contrato 637, propositura 750, manifestação 789, emenda 896 px (com os botões fixos no rodapé) |
+
+Os 19 tamanhos: 3840, 2560 e 1920 px; 1920 com zoom de 125%, 150% e 200%; 1600, 1440 e 1366 px; 1366 com zoom de 125%, 150% e 200%; 1280 px e 1280 com zoom de 200%; 1024 px; tablets de 820 e 768 px; celulares de 390 e 360 px.
+
+## Matriz de acompanhamento (todas as rodadas)
+
+| Requisito | Situação | Implementação | Evidência | Pendência | Próxima ação |
+|---|---|---|---|---|---|
+| "há 9.476 dias" | Concluído | Data com o ano; datas antigas lidas com o ano provável | Fase 1, 018dd8b | Registros antigos continuam sem o ano gravado | Autorizar a correção dos registros antigos |
+| Menu em blocos, recolher, só ícones, duotone | Concluído | lgux-facil.js | 6c646ac; capturas do menu | — | — |
+| Componente comum de login | Concluído | assets/gr/gr-entrar.* em 11 telas | 560fa4a, 9c480d4; teste_logins_requisitos | Criar conta (Comércio) rola em 720 px | Dividir o cadastro em dois passos, se quiser |
+| Recuperação de senha | Parcial (honesto) | Fluxo real no LegislaGov, GR Saúde (modelo) e Aulas; nos outros, a quem pedir | 9c480d4 | Central, Rural, E-mail, Clínicas, Comércio sem fluxo automático | Decidir se esses sistemas terão recuperação por e-mail (precisa do envio ligado) |
+| Google na entrada | Concluído onde existe | Só o LegislaGov, só com a chave ligada | lgcad-cadastro.js | Outros sistemas sem Google | Decidir se querem Google |
+| HTTPS verdadeiro e AWS só em texto | Concluído | selos() confere https e isSecureContext | gr-entrar.js | — | — |
+| Janela Protocolar documento | Concluído | 7 seções em 3 colunas | c2353cc; 1180 × 725 px | 727 px em 1280 × 720 (rolagem pequena, botões fixos) | — |
+| Redução de digitação | Parcial | Sugestões de nome, setor e objeto; inventário de 114 campos | 329fa94; inventario_campos.py | Outros campos analisados sem mudança, por envolverem decisão ou numeração oficial | Escolher na lista quais mais simplificar |
+| Painel do cargo ao entrar | Concluído | lgAreaDoCargo e ordem da escolha | cc1b08f | — | — |
+| Indicadores clicáveis | Concluído | Ouvidoria, Licitações, Secretaria, Procuradoria, Vereador | 7 de 7 + itens 3 e 4 | — | — |
+| Tabelas: ordenar, páginas, cabeçalho fixo | Concluído | lgtab-tabelas.js | 25 telas testadas | — | — |
+| Aviso de alterações não salvas | Concluído | Janelas e Central | 5 de 5; 20 de 20 | — | — |
+| **1. Central de configurações** | Concluído | Menu interno, busca, switch, radio, checkbox, seletor pesquisável, condicionais, Salvar/Descartar, resumo, histórico com usuário, data e hora; institucional, permissões e preferências separadas | 25189b9; 20 de 20 (inclui o servidor recusando apagar o histórico) | Listas (assuntos da Ouvidoria, tipos de emenda, menus do site, unidades) continuam nas telas próprias, com link na Central | Trazer as listas para a Central, se quiser |
+| **2. Responsável individual** | Concluído | Secretaria e Procuradoria, "Aguardando atribuição", histórico, sem atribuir nada sozinho; o registro oficial não muda | b6ef3a5, d7732a7; 8 de 8 | Comissões, Presidência e Plenário: "Não se aplica" (competência institucional) | Confirmar se alguma dessas etapas deve ter distribuição interna |
+| **3. Painel da Procuradoria** | Concluído | 8 blocos e contadores, tabelas compactas, "Assumir" | caca0a2; capturas | — | — |
+| **4. Painel do Vereador** | Concluído | 8 contadores, Minhas matérias com etapa, 7 blocos | b1aa706; capturas | — | — |
+| **5. Auditoria visual de todos os painéis** | Concluído | Cores, rótulos, rolagem lateral, janelas altas | 338c0d3; 111 telas × 2 temas, 0 achados | Emenda (896 px) e manifestação (789 px) ainda passam da altura em 768 px | Dividir esses formulários em etapas, se quiser |
+| **6. Telas de login** | Concluído | Ver linhas acima | 9c480d4 | Ver recuperação e Google | — |
+| **7. Comércio para o S3** | Preparado, **não publicado** | lg-v140, lista com SHA-256, estilo de reserva, plano de publicação e de volta | 5c516ab; PUBLICAR-lg-v140.md | Depende de o refino estar no `main` antes | Autorizar: 1) merge no `main`; 2) publicação do caixa |
+| **8. Homologação** | No ar | homolog.grsoftware.com.br, usuário e porta próprios, dados fictícios, senha gerada no servidor, faixa com ramo e commit | c1a9b28 + 9521fb9; monitor/homolog.json: serviço ativo no último commit | Não testei a página pelo navegador daqui, porque a rede desta sessão não chega ao endereço | Ricardo abrir e seguir o HOMOLOGACAO.md |
+| **9. Testes finais** | Concluído | Ver tabela acima | — | Leitor de tela não testado | Teste manual com NVDA ou VoiceOver |
+| **10. Relatório** | Concluído | Este arquivo + página privada | — | — | — |
+| Publicação em produção | **Não feita** | — | — | Tudo o que está acima | Autorização específica do Ricardo |
+
+## LegislaGov na Amazon (pergunta das 9h18)
+
+- **O sistema LegislaGov está na Amazon, como os outros.**
+  - O painel, o banco de dados e o site das Câmaras rodam no servidor Lightsail `legislagov-sp-1` (54.20.142.200).
+  - Endereços: neves.legislagov.com.br, teste.legislagov.com.br, central, rural e email.
+  - Banco: 1,62 MB.
+  - Cópias: diária no servidor, externa no depósito `legislagov-backup-sp` com teste de restauração diário, e fotos (snapshots) do servidor.
+  - O monitor confere tudo a cada 10 minutos.
+- **Só o endereço principal legislagov.com.br (site comercial) não está na Amazon.**
+  - Ele aponta para o Render (IP 216.24.57.1), o mesmo serviço antigo da lista de gastos: "Site legislagov.com.br (Render)".
+  - O DNS do domínio legislagov.com.br não está no Route 53; só o grsoftware.com.br está.
+- **Sugestão** (não feita, precisa de autorização):
+  - criar legislagov.grsoftware.com.br no Route 53 e uma linha no `dominios.txt`, para o site comercial também sair do servidor da Amazon;
+  - depois, decidir se legislagov.com.br passa a redirecionar para lá e se o Render é desligado.
