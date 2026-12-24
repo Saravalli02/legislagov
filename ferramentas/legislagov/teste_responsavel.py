@@ -1,0 +1,33 @@
+import sys,json; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); import telas
+from playwright.sync_api import sync_playwright
+R={}
+def ok(n,c,x=''): R[n]=bool(c); print(('ok  ' if c else 'FALHOU ')+n, x)
+with sync_playwright() as p:
+    b,pg=telas.entrar(p,'diretora','claro'); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.set_viewport_size({'width':1366,'height':900})
+    pg.evaluate("document.getElementById('lgp-escolha')?.remove()"); pg.wait_for_timeout(800)
+    info=pg.evaluate("""(()=>{const l=(window.lgvrAPI?lgvrAPI.listaProt():[]); return l.map(p=>({id:p.id,n:p.numero,g:LGSit.de(p).grupo,onde:LGSit.de(p).onde}))})()""")
+    gs={}; [gs.setdefault(x['g'],[]).append(x) for x in info]; print({k:len(v) for k,v in gs.items()})
+    sec=(gs.get('secretaria') or gs.get('procuradoria'))[0]; outro=next((x for k,v in gs.items() if k not in ('secretaria','procuradoria') for x in v),None)
+    pg.evaluate("document.querySelector('.lgv31-item[data-v31=materias]').click()"); pg.wait_for_timeout(600)
+    cel=pg.evaluate(f"(()=>{{const tr=document.querySelector('tr[data-lgsit=\"{sec['id']}\"]');return tr?tr.querySelector('.lgsit-onde').innerText:''}})()")
+    ok('tabela mostra Aguardando atribuição', 'Aguardando atribuição' in cel, cel.replace('\n',' | '))
+    pg.evaluate(f"abrirDetalheCam('{sec['id']}')"); pg.wait_for_timeout(700)
+    t=pg.inner_text('#lgresp-det'); ok('detalhe: setor e Aguardando atribuição', 'Aguardando atribuição' in t and 'setor responsável continua' in t)
+    pg.click('#lgresp-det .lgsel input'); pg.wait_for_timeout(200)
+    nomes=pg.evaluate("[...document.querySelectorAll('#lgresp-det li[role=option] b')].map(b=>b.textContent)"); ok('seletor lista só gente do setor', len(nomes)>=1 and not any(n in ('Carlos Andrade','Lúcia Martins','Helena Duarte') for n in nomes), str(nomes))
+    pg.keyboard.type(nomes[0][:4]); pg.keyboard.press('ArrowDown'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+    pg.click('#lgresp-det .lgresp-ok'); pg.wait_for_timeout(600)
+    t=pg.inner_text('#lgresp-det'); ok('atribuído e no histórico', nomes[0] in t and 'Histórico de responsáveis (1)' in t, t[:120].replace('\n',' | '))
+    pg.screenshot(path='/tmp/resp-detalhe.png', full_page=False)
+    st=pg.evaluate(f"(JSON.parse(localStorage.getItem('legislagov_materias_v1')||'null'))") 
+    prot=pg.evaluate(f"JSON.stringify(lgvrAPI.listaProt().find(p=>p.id==='{sec['id']}'))")
+    ok('matéria (registro oficial) não mudou', 'responsavel' not in prot and 'lgresp' not in prot)
+    if outro:
+        pg.evaluate(f"abrirDetalheCam('{outro['id']}')"); pg.wait_for_timeout(600); t=pg.inner_text('#lgresp-det')
+        ok('etapa sem distribuição interna: Não se aplica', 'Não se aplica' in t, outro['onde'])
+    pg.wait_for_timeout(2500); b.close()
+    b,pg=telas.entrar(p,'vereadora','claro'); pg.wait_for_timeout(1200)
+    ok('vereador não pode atribuir', pg.evaluate(f"!LGResp.pode(lgvrAPI.listaProt().find(p=>p.id==='{sec['id']}'))") and pg.evaluate(f"(LGResp.atual(lgvrAPI.listaProt().find(p=>p.id==='{sec['id']}'))||{{}}).nome")==nomes[0])
+    b.close()
+    ok('sem erros de JavaScript', not errs, str(errs[:2]))
+print(sum(R.values()),'de',len(R))

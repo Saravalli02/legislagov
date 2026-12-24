@@ -119,7 +119,7 @@
       return `<tr class="clickable" tabindex="0" data-lgsit="${esc(p.id)}">
         <td class="lgsit-num"><b>${esc(p.numero)}</b><small>${esc(tipoNome(p))}</small></td>
         <td class="lgsit-em"><span>${esc(p.ementa)}</span><small>${esc(p.autor || 'Autor não informado')}</small></td>
-        <td class="lgsit-onde" data-ordem="${esc(s.onde)}"><span>${esc(s.onde)}</span><small>${esc(txtDesde(d))}</small></td>
+        <td class="lgsit-onde" data-ordem="${esc(s.onde)}"><span>${esc(s.onde)}</span><small>${esc(txtDesde(d))}</small>${(() => { const r = window.LGResp ? LGResp.rotulo(p) : ''; return r ? `<small class="lgresp-t${/^Aguardando/.test(r) ? ' aguarda' : ''}">${esc(r)}</small>` : ''; })()}</td>
         <td class="lgsit-st">${chip(p, true)}</td>
         <td class="lgsit-pz" data-ordem="${peso(p)}">${prazoChip(p) || '<span class="lgsit-sem">—</span>'}</td></tr>`;
     }).join('');
@@ -188,6 +188,9 @@
     let hist = document.getElementById('lgsit-perm');
     if (!hist) { box.insertAdjacentHTML('afterend', '<details id="lgsit-perm" class="lgsit-perm"><summary>Tempo de cada passo da tramitação</summary><div></div></details>'); hist = document.getElementById('lgsit-perm'); }
     hist.querySelector('div').innerHTML = tabelaPassos(p);
+    // 24/12/2026: responsável individual nesta etapa (organização do setor; não muda a tramitação)
+    if (window.LGResp) { let rb = document.getElementById('lgresp-det'); if (!rb) { box.insertAdjacentHTML('afterend', '<div id="lgresp-det"></div>'); rb = document.getElementById('lgresp-det'); }
+      rb.innerHTML = LGResp.bloco(p); LGResp.ligar(rb, p, () => faixaOnde(id)); }
     const tag = document.getElementById('cd-tag'); if (tag) { tag.className = 'lgsit lgsit-' + s.fase; tag.textContent = s.rotulo; }
   }
   function instalarDetalhe() {
@@ -462,6 +465,7 @@
       <div><small>Onde está agora</small><b>${esc(s.onde)}</b></div><div><small>Situação</small>${chip(p)}<span class="lgsit-det2">${esc(s.detalhe)}</span></div>
       <div><small>Desde</small><b>${d ? esc(d.toLocaleDateString('pt-BR')) : '—'}</b><span class="lgsit-det2">${esc(txtDesde(d))}</span></div>
       <div><small>${esc(rotuloPrazo(pz))}</small>${prazoChip(p) || '<b>Sem prazo nesta etapa</b>'}</div></div>
+      ${window.LGResp ? LGResp.bloco(p) : ''}
       <details class="lgsit-perm"><summary>Tempo de cada passo da tramitação</summary><div>${tabelaPassos(p)}</div></details>`);
   }
 
