@@ -15,6 +15,8 @@
   if (window.GREntrar) return;
   // de onde este arquivo veio: '/_gr/' no nosso servidor ou 'https://grsoftware.com.br/_gr/' nos sistemas hospedados fora dele (GR Comércio)
   const BASE = (function () { const src = (document.currentScript && document.currentScript.src) || ''; const m = /^(.*\/_gr\/)gr-entrar\.js/.exec(src); return window.GREntrarBase || (m ? m[1] : '/_gr/'); })();
+  /* homologação: faixa com ramo e commit (só em homolog.*) */
+  if (/^homolog\./.test(location.hostname)) { const h = document.createElement('script'); h.src = BASE + 'homolog.js'; (document.head || document.documentElement).appendChild(h); }
   const A = c => c && c.startsWith('/_gr/') ? BASE + c.slice(5) : c;
   const MARCA = {
     empresa: 'GR Software', site: 'https://grsoftware.com.br/',

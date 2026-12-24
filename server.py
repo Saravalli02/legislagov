@@ -390,6 +390,24 @@ def excesso(ip, camara):
     return False
 
 
+_versao_homolog = {}
+
+
+def versao_homolog():
+    """Ramo, commit e data do código em uso na homologação (lido do git uma vez por processo)."""
+    if not _versao_homolog:
+        import subprocess
+        def g(*a):
+            try:
+                return subprocess.run(["git", "-C", PASTA, *a], capture_output=True, text=True, timeout=5).stdout.strip()
+            except Exception:
+                return ""
+        _versao_homolog.update(ambiente="homologação", dados="fictícios", ramo=os.environ.get("HOMOLOG_RAMO", "homolog"),
+                               commit=g("rev-parse", "--short", "HEAD"), data=g("log", "-1", "--format=%cd", "--date=format:%d/%m/%Y %H:%M"),
+                               titulo=g("log", "-1", "--format=%s")[:120])
+    return dict(_versao_homolog)
+
+
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".webp": "image/webp"}
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
@@ -1102,6 +1120,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self._barrado():
             return
+        if os.environ.get("LG_HOMOLOG") == "1" and self.path.split("?")[0] == "/_homolog/versao":   # 24/12/2026: só na homologação
+            return self._json(200, versao_homolog())
         if lgwhats.rota(self, "GET", camara_do_host):
             return
         if lgrural.rota(self, "GET"):
