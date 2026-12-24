@@ -190,30 +190,24 @@
     novos = [];
     const opc = (sel) => setores().map(s => `<option ${s === sel ? 'selected' : ''}>${esc(s)}</option>`).join('');
     const tipoIni = res ? res.type : 'Documento recebido';
-    UI().abrirModal(`<form class="lgt-form lgpr-form" id="lgpr-f" novalidate>
+    UI().abrirModal(`<form class="lgt-form lgpr-form lgpr-form-largo" id="lgpr-f" novalidate>
       <div class="lgt-modal-cab"><h2 id="lgt-modal-t">${res ? 'Usar o número reservado ' + esc(numero(res)) : 'Protocolar documento'}</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
-      <div class="lgt-campos lgpr-campos">
-        <fieldset class="lgpr-tipos" ${res ? 'disabled' : ''}><legend>1. O que é?</legend>
-          <div class="lgpr-grade">${TIPOS.map(([t, d]) => `<label class="lgpr-tile"><input type="radio" name="tipo" value="${esc(t)}" ${t === tipoIni ? 'checked' : ''}><span><b>${esc(t)}</b><small>${esc(d)}</small></span></label>`).join('')}
+      <div class="lgt-campos lgpr-campos lgpr-grade-form">
+        <fieldset class="lgpr-tipos lgpr-sec lgpr-sec-tipo" ${res ? 'disabled' : ''}><legend><span class="lgpr-n">1</span>Tipo de documento</legend>
+          <div class="lgpr-grade">${TIPOS.map(([t, d]) => `<label class="lgpr-tile" title="${esc(d)}"><input type="radio" name="tipo" value="${esc(t)}" ${t === tipoIni ? 'checked' : ''}><span><b>${esc(t)}</b><small>${esc(d)}</small></span></label>`).join('')}
             ${res && !TIPOS.some(x => x[0] === res.type) ? `<label class="lgpr-tile"><input type="radio" name="tipo" value="${esc(res.type)}" checked><span><b>${esc(res.type)}</b></span></label>` : ''}</div>
           <label class="lgpr-outro" hidden>Qual tipo?<input name="tipoOutro" maxlength="50" placeholder="Ex.: Convite, Notificação, Contrato"></label>
         </fieldset>
-        <fieldset><legend>2. De onde veio e para quem vai?</legend>
+        <div class="lgpr-col">
+        <fieldset class="lgpr-sec"><legend><span class="lgpr-n">2</span>Origem e destino</legend>
           <div class="lgpr-2col">
             <label>Veio de<select name="from"><option value="${FORA}">Pessoa ou órgão de fora</option>${opc(res ? res.from : '')}</select></label>
             <label>Vai para<select name="to" id="lgpr-to-novo">${opc(res ? res.to : 'Secretaria')}</select></label>
           </div>
-          ${campoPessoa('lgpr-ps-novo', res ? res.to : 'Secretaria', '')}
-          ${campoPrazo('lgpr-pz-novo')}
-          <label class="lgpr-pessoa">Nome de quem trouxe ou enviou<input name="pessoa" maxlength="120" autocomplete="off" placeholder="Ex.: Maria Aparecida, Prefeitura Municipal, Sabesp"></label>
+          <label class="lgpr-pessoa">Nome de quem trouxe ou enviou<input name="pessoa" maxlength="120" autocomplete="off" placeholder="Ex.: Maria Aparecida, Prefeitura, Sabesp"></label>
           <label class="lgpr-pessoa">Telefone ou e-mail para retorno (opcional)<input name="contato" maxlength="120" autocomplete="off" inputmode="email"></label>
         </fieldset>
-        <fieldset><legend>3. Do que se trata?</legend>
-          <label>Assunto<input name="subject" id="lgpr-assunto" required maxlength="200" value="${res && res.subject !== '(número reservado)' ? esc(res.subject) : ''}" placeholder="Ex.: Pedido de cópia da ata da sessão de 10/11"></label>
-          <div class="lgpx-campo-acao"><button type="button" class="lgt-mini" id="lgpr-ementas">Escolher ementa pronta</button></div>
-          <label>Detalhes (opcional)<textarea name="description" rows="3" maxlength="4000" placeholder="Informações que ajudam quem vai receber">${res ? esc(res.description || '') : ''}</textarea></label>
-        </fieldset>
-        <fieldset><legend>4. Anexos</legend>
+        <fieldset class="lgpr-sec"><legend><span class="lgpr-n">5</span>Anexos</legend>
           <div class="lgpr-anexar">
             <label class="lgt-btn">Escolher arquivo<input type="file" id="lgpr-arq" multiple accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.jpg,.jpeg,.png" hidden></label>
             <label class="lgt-btn lgpr-foto">Tirar foto do documento<input type="file" id="lgpr-cam" accept="image/*" capture="environment" hidden></label>
@@ -221,12 +215,27 @@
           <ul class="lgpr-anexos" id="lgpr-anexos" aria-live="polite"></ul>
           <p class="lgpr-dica">Até 10 MB por arquivo. Pode protocolar sem anexo e anexar depois.</p>
         </fieldset>
-        ${res ? '' : `<details class="lgpr-mais"><summary>Registrar documento antigo (com número já conhecido)</summary>
-          <div class="lgpr-2col"><label>Número<input name="manual" type="number" min="1" inputmode="numeric" placeholder="Ex.: 37"></label><label>Ano<input name="ano" type="number" min="2000" max="2100" value="${new Date().getFullYear()}"></label></div>
-          <p class="lgpr-dica">Use só para documentos que já tinham número antes do sistema. O sistema avisa se o número já existe.</p></details>
-        <details class="lgpr-mais"><summary>Protocolar vários iguais de uma vez</summary>
-          <label>Quantidade<input name="qtd" type="number" min="1" max="50" value="1" inputmode="numeric"></label>
-          <p class="lgpr-dica">Cada um recebe o próximo número, com o mesmo assunto, origem, destino e anexos. Use, por exemplo, para várias indicações do mesmo pedido em ruas diferentes e depois ajuste cada uma pelo andamento.</p></details>`}
+        </div>
+        <div class="lgpr-col">
+        <fieldset class="lgpr-sec"><legend><span class="lgpr-n">3</span>Responsável e prazo</legend>
+          ${campoPessoa('lgpr-ps-novo', res ? res.to : 'Secretaria', '')}
+          ${campoPrazo('lgpr-pz-novo')}
+        </fieldset>
+        ${res ? '' : `<fieldset class="lgpr-sec"><legend><span class="lgpr-n">6</span>Situações especiais</legend><details class="lgpr-mais"><summary>Registrar documento antigo (número já conhecido)</summary>
+            <div class="lgpr-2col"><label>Número<input name="manual" type="number" min="1" inputmode="numeric" placeholder="Ex.: 37"></label><label>Ano<input name="ano" type="number" min="2000" max="2100" value="${new Date().getFullYear()}"></label></div>
+            <p class="lgpr-dica">Só para documentos que já tinham número antes do sistema. O sistema avisa se o número já existe.</p></details>
+          <details class="lgpr-mais"><summary>Protocolar vários iguais de uma vez</summary>
+            <label>Quantidade<input name="qtd" type="number" min="1" max="50" value="1" inputmode="numeric"></label>
+            <p class="lgpr-dica">Cada um recebe o próximo número, com o mesmo assunto, origem, destino e anexos.</p></details></fieldset>`}
+        </div>
+        <div class="lgpr-col">
+        <fieldset class="lgpr-sec"><legend><span class="lgpr-n">4</span>Assunto</legend>
+          <label class="lgpr-rot-acao"><span>Assunto</span><button type="button" class="lgt-mini" id="lgpr-ementas">Escolher ementa pronta</button><input name="subject" id="lgpr-assunto" required maxlength="200" value="${res && res.subject !== '(número reservado)' ? esc(res.subject) : ''}" placeholder="Ex.: Pedido de cópia da ata da sessão de 10/11"></label>
+          <label>Informações complementares (opcional)<textarea name="description" rows="2" maxlength="4000" placeholder="O que ajuda quem vai receber">${res ? esc(res.description || '') : ''}</textarea></label>
+        </fieldset>
+        <section class="lgpr-sec lgpr-resumo" aria-labelledby="lgpr-resumo-t"><h3 id="lgpr-resumo-t"><span class="lgpr-n">${res ? 6 : 7}</span>Confirmação</h3><dl id="lgpr-resumo" aria-live="polite"></dl>
+          <p class="lgpr-dica">Número, data e hora: o sistema dá na hora de protocolar.</p></section>
+        </div>
         <p class="lgpr-erro" id="lgpr-erro" role="alert"></p>
       </div>
       <div class="lgt-modal-rod"><button type="button" class="lgt-btn" onclick="lgtFechar()">Cancelar</button><button type="submit" class="lgt-btn primario lgpr-grande" id="lgpr-ok">${res ? 'Protocolar com este número' : 'Protocolar'}</button></div>
@@ -237,12 +246,19 @@
     f.from.onchange = quemFora; f.querySelectorAll('input[name=tipo]').forEach(i => i.onchange = tipoOutro);
     if (res && res.from) f.from.value = res.from;
     quemFora(); tipoOutro(); ligarPrazo('lgpr-pz-novo'); ligarPessoa('lgpr-ps-novo', '#lgpr-to-novo');
+    const resumo = () => { const t = f.querySelector('input[name=tipo]:checked'), tp = t ? (t.value === 'Outro' ? (f.tipoOutro.value || 'Outro') : t.value) : '—';
+      const de = f.from.value === FORA ? ((f.pessoa.value || '').trim() || 'Pessoa ou órgão de fora') : f.from.value, ps = $('#lgpr-ps-novo'), pz = $('#lgpr-pz-novo');
+      const linhas = [['Tipo', tp], ['De', de], ['Para', f.to.value + (ps && ps.value ? ' · ' + ps.options[ps.selectedIndex].text : '')], ['Prazo', pz ? pz.options[pz.selectedIndex].text : 'Sem prazo'],
+        ['Assunto', (f.subject.value || '').trim() || '— (obrigatório)'], ['Anexos', novos.length ? novos.length + ' arquivo(s)' : 'Nenhum']];
+      $('#lgpr-resumo').innerHTML = linhas.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join(''); };
+    f.addEventListener('input', resumo); f.addEventListener('change', resumo); setTimeout(resumo, 0);
+    window.__lgprResumo = resumo;
     const anexar = async files => {
       for (const file of files) {
         if (file.size > 10 * 1024 * 1024) { aviso(file.name + ': o limite é 10 MB.', 'erro'); continue; }
         novos.push({ nome: file.name || 'foto.jpg', tipo: file.type, tamanho: file.size, url: await lerArquivo(file) });
       }
-      desenharAnexos();
+      desenharAnexos(); if (window.__lgprResumo) __lgprResumo();
     };
     $('#lgpr-arq').onchange = e => { anexar([...e.target.files]); e.target.value = ''; };
     $('#lgpr-cam').onchange = e => { anexar([...e.target.files].map((x, i) => new File([x], `foto-documento-${novos.length + i + 1}.jpg`, { type: x.type }))); e.target.value = ''; };
@@ -615,6 +631,54 @@
   .lgpr-campos input:not([type=radio]):not([type=file]),.lgpr-campos select{height:46px!important;font-size:16px!important}
   .lgpr-campos textarea{font-size:16px!important}
   .lgpr-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  /* janela de protocolo larga (refino v4): 900 a 1200 px conforme a tela, seções em 3 colunas, 2 em telas médias e 1 no celular */
+  #lgt-modal-box:has(.lgpr-form-largo){width:min(1180px,100%)}
+  .lgt-modal:has(.lgpr-form-largo){padding:clamp(8px,2vh,24px) 14px}
+  .lgpr-form-largo .lgt-modal-cab{padding:10px 20px}
+  .lgpr-form-largo .lgpr-rot-acao .lgt-mini{min-height:0;height:28px;padding:0 10px;font-size:12.5px}
+  .lgpr-grade-form{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px 16px!important;padding:14px 20px!important;align-items:start}
+  .lgpr-grade-form>.lgpr-sec-tipo,.lgpr-grade-form>.lgpr-erro{grid-column:1/-1}
+  .lgpr-grade-form>.lgpr-erro:empty{display:none}
+  .lgpr-sec{margin:0!important;padding:10px 12px 12px!important;border:1px solid var(--lg28-stroke)!important;border-radius:12px!important;background:var(--lg28-panel);min-width:0;display:flex;flex-direction:column;gap:10px}
+  .lgpr-sec>legend,.lgpr-sec>h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;padding:0 4px;font:650 13.5px/1.2 var(--ds-fonte,Inter,sans-serif)!important;color:var(--lg28-ink)!important;float:none}
+  .lgpr-sec>h3{padding:0}
+  .lgpr-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:color-mix(in srgb,#1f4e79 14%,transparent);color:#1f4e79;font:700 11.5px/1 var(--ds-fonte,Inter,sans-serif)}
+  .lgpr-sec-tipo .lgpr-grade{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .lgpr-sec-tipo .lgpr-tile span{min-height:52px;padding:7px 10px}
+  .lgpr-sec-tipo .lgpr-tile b{font-size:13.5px}.lgpr-sec-tipo .lgpr-tile small{font-size:11.5px;line-height:1.3}
+  .lgpr-sec .lgpr-2col{gap:10px}
+  .lgpr-sec label small{font-weight:400;color:var(--lg28-muted)}
+  .lgpr-sec .lgpr-quem,.lgpr-sec .lgpr-prazo{grid-template-columns:1fr!important}
+  .lgpr-rot-acao{display:grid!important;grid-template-columns:1fr auto;align-items:center;row-gap:6px}
+  .lgpr-rot-acao>input{grid-column:1/-1}
+  .lgpr-rot-acao .lgt-mini{justify-self:end}
+  .lgpr-sec textarea{min-height:64px}
+  .lgpr-resumo dl{margin:0;display:grid;gap:4px}
+  .lgpr-resumo dl>div{display:grid;grid-template-columns:72px 1fr;gap:8px;font-size:13px;line-height:1.35}
+  .lgpr-resumo dt{color:var(--lg28-muted);font-weight:600}.lgpr-resumo dd{margin:0;color:var(--lg28-ink);font-weight:600;overflow-wrap:anywhere}
+  .lgpr-form-largo .lgt-modal-rod{position:sticky;bottom:0;background:var(--lg28-panel);border-radius:0 0 16px 16px;padding:10px 20px}
+  .lgpr-form-largo .lgpr-mais summary{font-size:12.5px}
+
+  .lgpr-form-largo .lgpr-sec input:not([type=checkbox]):not([type=radio]):not([type=file]),.lgpr-form-largo .lgpr-sec select{height:38px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:14px!important}
+  .lgpr-form-largo .lgpr-sec textarea{font-size:14px!important;padding:8px 10px!important}
+  .lgpr-form-largo .lgpr-sec label{gap:5px!important;font-size:12.5px!important}
+  .lgpr-form-largo .lgpr-anexar{display:flex!important;flex-wrap:wrap;gap:8px}
+  .lgpr-form-largo .lgpr-anexar .lgt-btn{min-height:34px!important;height:34px;padding:0 12px!important;font-size:13px!important;display:inline-flex;align-items:center}
+  .lgpr-form-largo .lgpr-dica{margin:0!important;font-size:12px!important;line-height:1.4}
+  .lgpr-form-largo .lgpr-quem .checkbox,.lgpr-form-largo .lgpr-quem label:has(input[type=checkbox]){font-size:12.5px!important}
+
+  .lgpr-grade-form>.lgpr-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  @media (max-width:1100px){.lgpr-grade-form>.lgpr-col{display:contents}}
+  .lgpr-form-largo .lgpr-anexos:empty{display:none!important}
+  .lgpr-form-largo .lgpr-mais{margin:0!important;padding:0!important;border:0!important}
+  .lgpr-form-largo .lgpr-mais summary{padding:3px 0!important;margin:0!important}
+  .lgpr-form-largo .lgpr-mais[open]{display:flex;flex-direction:column;gap:8px}
+  .lgpr-resumo dl{grid-template-columns:1fr 1fr;column-gap:12px!important;row-gap:6px!important}
+  .lgpr-resumo dl>div{grid-template-columns:1fr!important;gap:0!important}
+  .lgpr-resumo dt{font-size:11.5px}.lgpr-resumo dd{font-size:13px}
+  @media (max-height:860px){.lgpr-sec-tipo .lgpr-tile small{display:none}.lgpr-sec-tipo .lgpr-tile span{min-height:38px;justify-content:center}}
+  @media (max-width:1100px){.lgpr-grade-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}.lgpr-sec-tipo .lgpr-grade{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (max-width:720px){.lgpr-grade-form{grid-template-columns:1fr!important;padding:12px!important}.lgpr-sec-tipo .lgpr-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .lgpr-tile{position:relative;cursor:pointer}.lgpr-tile input{position:absolute;opacity:0;inset:0;cursor:pointer}
   .lgpr-tile span{display:flex;flex-direction:column;gap:2px;min-height:64px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--lg28-stroke);background:var(--lg28-panel)}
   .lgpr-tile b{font-size:14px}.lgpr-tile small{font-size:12px;color:var(--lg28-muted);font-weight:500}
