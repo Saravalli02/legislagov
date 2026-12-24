@@ -15,7 +15,11 @@ body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 Inter,sys
 @media (min-width:901px){html.grl-on .entrar{padding-right:calc(var(--grl-w) + 20px)}}
 form,.ok-box{gap:clamp(8px,1.4vh,13px)!important;background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:clamp(16px,3vh,26px) clamp(18px,2.2vw,28px);width:100%;max-width:440px;display:flex;flex-direction:column;gap:13px;box-shadow:0 12px 32px rgba(15,23,42,.1)}
 .marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.marca img{width:44px;height:auto}.marca b{color:var(--pri)}
-h1{margin:0;font-size:22px;line-height:1.25}
+h1{margin:0;font-size:20px;line-height:1.2}
+/* 24/12/2026: cabe em 1366 × 768 sem rolar (campos em pares, espaços menores na altura baixa) */
+#f .msg:empty{display:none}
+@media (max-height:820px){main.entrar,.entrar{padding-top:10px!important;padding-bottom:10px!important}#f{gap:8px!important}#f input:not([type=checkbox]){min-height:40px!important;height:40px}#f .btn{min-height:44px}}
+@media (max-width:560px){.dois{grid-template-columns:1fr!important}}
 .dica{margin:0;color:var(--sub);font-size:14px}
 label{display:block;font-weight:600;font-size:14px}
 label small{font-weight:400;color:var(--sub);margin-left:4px;font-size:12.5px}
@@ -41,13 +45,15 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 <form id="f" autocomplete="on" novalidate>
   <div data-gre="topo"></div>
   <h1>Crie a sua conta</h1>
-  <p class="dica">Preencha uma vez só. Depois a GR Software libera o acesso ao seu comércio e você entra com o usuário e a senha que escolher aqui.</p>
-  <label>Nome completo<input id="nome" autocomplete="name" required maxlength="60"></label>
+  <p class="dica">A GR Software libera o acesso e você entra com o usuário e a senha daqui.</p>
   <div class="dois">
+    <label>Nome completo<input id="nome" autocomplete="name" required maxlength="60"></label>
     <label>CPF<input id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required></label>
-    <label>E-mail <small>(opcional)</small><input id="email" type="email" autocomplete="email" maxlength="120"></label>
   </div>
-  <label>Usuário <small>para entrar (ex.: maria.silva)</small><input id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required></label>
+  <div class="dois">
+    <label>E-mail <small>(opcional)</small><input id="email" type="email" autocomplete="email" maxlength="120"></label>
+    <label>Usuário <small>para entrar</small><input id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required placeholder="ex.: maria.silva"></label>
+  </div>
   <div class="dois">
     <label>Senha <small>8 ou mais</small><span class="senha"><input id="senha" type="password" autocomplete="new-password" required><button type="button" class="ver" data-ver="senha">Mostrar</button></span></label>
     <label>Repita a senha<span class="senha"><input id="senha2" type="password" autocomplete="new-password" required><button type="button" class="ver" data-ver="senha2">Mostrar</button></span></label>
