@@ -15,11 +15,13 @@ with sync_playwright() as p:
             if W==1366:
                 pg.screenshot(path=f'/tmp/janela-{nome}.png')
                 if nome=='emenda':
+                    pg.evaluate("(()=>{const k='lgei_v1';const d=JSON.parse(localStorage.getItem(k)||'null');if(!d||!d.emendas)return;const n=d.emendas.filter(e=>e.entidade!=='Associação Fictícia de Teste');if(n.length!==d.emendas.length){d.emendas=n;localStorage.setItem(k,JSON.stringify(d))}})()")  # apaga as emendas fictícias de rodadas anteriores, para o saldo não acabar
                     pg.fill('#lgt-modal-box [name=valor]','5000'); pg.fill('#lgt-modal-box [name=entidade]','Associação Fictícia de Teste'); pg.fill('#lgt-modal-box [name=objeto]','Objeto fictício de teste')
                     pg.evaluate("(()=>{const f=document.querySelector('#lgt-modal-box form');const t=f.tipo;const o=[...t.options].find(o=>!/sa[uú]de/i.test(o.text));if(o)t.value=o.value;t.dispatchEvent(new Event('change',{bubbles:true}))})()")
                     antes=pg.evaluate("(JSON.parse(localStorage.getItem('lgei_v1'))||{emendas:[]}).emendas.length")
                     pg.click('#lgt-modal-box .lgt-modal-rod .primario'); pg.wait_for_timeout(900)
                     ok('emenda grava como antes', pg.evaluate("(JSON.parse(localStorage.getItem('lgei_v1'))||{emendas:[]}).emendas.length")==antes+1, pg.evaluate("document.querySelector('#lgt-modal-box .lgt-erro')?.textContent||''"))
+                    pg.evaluate("(()=>{const k='lgei_v1';const d=JSON.parse(localStorage.getItem(k)||'null');if(!d||!d.emendas)return;const n=d.emendas.filter(e=>e.entidade!=='Associação Fictícia de Teste');if(n.length!==d.emendas.length){d.emendas=n;localStorage.setItem(k,JSON.stringify(d))}})()")
                 else:
                     pg.fill('#lgt-modal-box [name=assunto]','Assunto fictício de teste'); pg.fill('#lgt-modal-box [name=texto]','Relato fictício para teste da janela.')
                     antes=pg.evaluate("(JSON.parse(localStorage.getItem('lgo_v1'))||{itens:[]}).itens.length")
