@@ -314,6 +314,14 @@ def camara_do_host(host):
             pass
         _dominios.update(lido=time.time(), mapa=mapa, planos=planos)
     h = (host or "").split(":")[0].lower()
+    # 24/12/2026: na HOMOLOGAÇÃO cada sistema tem o seu endereço <sistema>-homolog.grsoftware.com.br
+    # (só com LG_HOMOLOG=1; na produção nada muda e esses endereços nem chegam a este processo)
+    if os.environ.get("LG_HOMOLOG") == "1":
+        m = re.match(r"^(central|saude|rural|email|gr|entrada|portfolio)-homolog\.", h)
+        if m:
+            modo = {"saude": "clinica"}.get(m.group(1), m.group(1))
+            return (os.environ.get("LG_CAMARA_PADRAO", "teste") if modo not in ("central", "clinica", "rural", "email", "gr", "entrada", "portfolio") else
+                    {"central": "central", "clinica": "clinica", "rural": "rural", "email": "email", "gr": "gr", "entrada": "*", "portfolio": "prefeitura-neves-sp"}[modo], modo)
     return _dominios["mapa"].get(h) or (os.environ.get("LG_CAMARA_PADRAO", "teste"), "site")
 
 
@@ -430,6 +438,33 @@ class Handler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     # ---------------------------------------------------------------- banco de dados (LG_BANCO=1)
+    def _comercio_homolog(self):
+        """Homologação VISUAL do caixa do GR Comércio em comercio-homolog.grsoftware.com.br (24/12/2026).
+        Serve as páginas do ramo; o caixa de verdade depende do servidor do Comércio na Amazon (Lambda), que não tem
+        cópia de homologação, então toda chamada /api/ responde 503 com o aviso (nada chega à produção)."""
+        if os.environ.get("LG_HOMOLOG") != "1" or not (self.headers.get("Host") or "").lower().startswith("comercio-homolog."):
+            return False
+        caminho = self.path.split("?")[0]
+        if caminho.startswith("/api/"):
+            self._json(503, {"ok": False, "erro": "Homologação visual do caixa: o servidor do Comércio não tem cópia de teste. Nada foi enviado."})
+            return True
+        if caminho == "/_homolog/versao":
+            return False
+        if caminho.startswith("/_gr/"):
+            return False
+        nome = caminho.strip("/") or "index.html"
+        pasta = os.path.join(PASTA, "ferramentas", "restaurante", "site")
+        arq = os.path.normpath(os.path.join(pasta, nome))
+        if not arq.startswith(pasta + os.sep) or not os.path.isfile(arq):
+            self.send_error(404); return True
+        tipo = {".png": "image/png", ".json": "application/json", ".js": "text/javascript", ".woff": "font/woff", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg"}.get(os.path.splitext(arq)[1], "text/html; charset=utf-8")
+        with open(arq, "rb") as f:
+            corpo = f.read()
+        self.send_response(200); self.send_header("Content-Type", tipo); self.send_header("Content-Length", str(len(corpo))); self.send_header("Cache-Control", "no-store"); self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(corpo)
+        return True
+
     def _json(self, cod, dados, cookie=None, extras=None):
         if getattr(self, "_fila", None) is not None:   # dentro da trava do banco: envia depois
             self._fila.append((self._json, (cod, dados), {"cookie": cookie, "extras": extras if extras is not None else getattr(self, "_cookies_extras", None)}))
@@ -1122,6 +1157,8 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if os.environ.get("LG_HOMOLOG") == "1" and self.path.split("?")[0] == "/_homolog/versao":   # 24/12/2026: só na homologação
             return self._json(200, versao_homolog())
+        if self._comercio_homolog():
+            return
         if lgwhats.rota(self, "GET", camara_do_host):
             return
         if lgrural.rota(self, "GET"):
@@ -1264,6 +1301,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if self._barrado():
+            return
+        if self._comercio_homolog():
             return
         if lgwhats.rota(self, "POST", camara_do_host):
             return

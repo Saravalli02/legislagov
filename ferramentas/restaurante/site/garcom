@@ -1842,7 +1842,7 @@ function pedirChave(){if(GARCOM){if(!$('#lgLogin'))gEntrarTela();return}
   <p id="lge" class="gre-erro" role="alert"></p><button class="gre-entrar" id="lgb" type="submit">Entrar</button>
   <p class="gre-dica">Use o usuário e a senha que você recebeu.</p><div data-gre="rodape"></div></form>
   <div class="lgl-card lgl-app"><div class="lgl-ic">${LOGO_X()}</div><div style="flex:1"><b>Baixe o app</b><small>Abre direto e se atualiza sozinho.</small></div><div class="lgl-bxs"><button class="lgl-bx" type="button" onclick="baixarApp('cel')">Celular</button><button class="lgl-bx" type="button" onclick="baixarApp('pc')">Computador</button></div></div></div>`;
-  if(!document.querySelector('script[data-gre-js]')){const sj=document.createElement('script');sj.src='https://grsoftware.com.br/_gr/gr-entrar.js?v=1';sj.dataset.greJs='1';document.head.appendChild(sj)}
+  if(!document.querySelector('script[data-gre-js]')){const sj=document.createElement('script');sj.src=(/-homolog\.grsoftware\.com\.br$/.test(location.hostname)?'/_gr/':'https://grsoftware.com.br/_gr/')+'gr-entrar.js?v=1';sj.dataset.greJs='1';document.head.appendChild(sj)}
   document.body.appendChild(d);
   $('#lgForm').onsubmit=e=>{e.preventDefault();entrarRest()};setTimeout(()=>$('#lgu').focus(),60)}
 let instalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e});

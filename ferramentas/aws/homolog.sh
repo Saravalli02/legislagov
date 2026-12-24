@@ -174,12 +174,18 @@ fi
 # endereço com HTTPS e senha do navegador; só quando o DNS já aponta para cá
 MEUIP=$(curl -s --max-time 6 https://checkip.amazonaws.com | tr -d '[:space:]')
 IP=$(getent ahostsv4 "$HOST" | awk 'NR==1{print $1}')
+# 24/12/2026: um endereço por sistema da homologação (o servidor escolhe o sistema pelo nome); só entram os que já apontam para cá
+HOSTS="$HOST"
+for x in central saude comercio rural email; do
+  hx="$x-homolog.grsoftware.com.br"; ix=$(getent ahostsv4 "$hx" | awk 'NR==1{print $1}')
+  [ -n "$ix" ] && [ "$ix" = "$MEUIP" ] && HOSTS="$HOSTS, $hx"
+done
 if [ -n "$IP" ] && [ "$IP" = "$MEUIP" ]; then
   SENHA=$(python3 -c "import json;print(json.load(open('$CONTAS'))['portao'])" 2>/dev/null)
   HASH=$(caddy hash-password --plaintext "$SENHA" 2>/dev/null)
   NOVO=$(mktemp)
   cat > "$NOVO" <<EOF
-$HOST {
+$HOSTS {
 	encode gzip
 	basicauth {
 		homolog $HASH
@@ -198,13 +204,14 @@ EOF
     anota "bloco do Caddy inválido; homologação fora do Caddy"; rm -f "$NOVO" /etc/caddy/homolog.caddy; /usr/local/bin/legislagov-caddy || true; estado; exit 0
   fi
   # o hash muda a cada geração: só troca o arquivo se a senha mudou
-  if [ ! -f /etc/caddy/homolog.caddy ] || ! grep -q "^# senha $(echo -n "$SENHA" | sha256sum | cut -c1-12)" /etc/caddy/homolog.caddy; then
-    { echo "# senha $(echo -n "$SENHA" | sha256sum | cut -c1-12)"; cat "$NOVO"; } > /etc/caddy/homolog.caddy
+  MARCA="# senha $(echo -n "$SENHA" | sha256sum | cut -c1-12) $(echo -n "$HOSTS" | sha256sum | cut -c1-8)"
+  if [ ! -f /etc/caddy/homolog.caddy ] || ! grep -qxF "$MARCA" /etc/caddy/homolog.caddy; then
+    { echo "$MARCA"; cat "$NOVO"; } > /etc/caddy/homolog.caddy
     chmod 640 /etc/caddy/homolog.caddy; chown root:caddy /etc/caddy/homolog.caddy 2>/dev/null
     # confere a configuração completa (produção + homologação) ANTES de o gerador do Caddy recarregar
     JUNTO=$(mktemp); { grep -v '^import /etc/caddy/homolog.caddy' /etc/caddy/Caddyfile; echo "import /etc/caddy/homolog.caddy"; } > "$JUNTO"
     if caddy validate --adapter caddyfile --config "$JUNTO" >/dev/null 2>&1; then
-      /usr/local/bin/legislagov-caddy || true; systemctl reload caddy || true; anota "endereço $HOST ligado"
+      /usr/local/bin/legislagov-caddy || true; systemctl reload caddy || true; anota "endereços ligados: $HOSTS"
     else rm -f /etc/caddy/homolog.caddy; anota "configuração completa do Caddy não validou; homologação não entrou"; fi
     rm -f "$JUNTO"
   fi

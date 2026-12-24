@@ -41,7 +41,7 @@ def sha(n):
 def dependencias(html):
     """Endereços de fora usados pela página e se o arquivo correspondente existe no repositório."""
     out = []
-    for u in sorted(set(re.findall(r"https://grsoftware\.com\.br/_gr/([\w\-.]+)", html))):
+    for u in sorted(set(re.findall(r"https://grsoftware\.com\.br/_gr/([\w\-.]+)", html)) | ({"gr-entrar.js"} if "gr-entrar.js" in html else set())):
         out.append({"url": "https://grsoftware.com.br/_gr/" + u, "arquivo": "assets/gr/" + u, "existe": os.path.exists(os.path.join(RAIZ, "assets", "gr", u))})
     css = os.path.join(RAIZ, "assets", "gr", "gr-entrar.css")
     if os.path.exists(css):   # fontes e imagens que o gr-entrar.css e o gr-entrar.js pedem (relativas a /_gr/)

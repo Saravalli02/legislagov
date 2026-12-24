@@ -24,4 +24,26 @@ with lgapi._trava:
         c.execute("DELETE FROM sessoes")
     except Exception:
         pass
-print(f"senhas temporárias aplicadas: {n} · sem acesso: {sem} · sessões encerradas")
+# GR Central da homologação: Ricardo e Geraldo entram com a MESMA senha temporária que receberam no LegislaGov
+# da homologação (na produção a Central usa a senha do painel de Neves Paulista, que aqui não existe)
+nc = 0
+try:
+    import time, lgcentral
+    cc = lgcentral._db()
+    for login, nome in lgcentral.SOCIOS.items():
+        s = contas.get(login.capitalize()) or contas.get(login)
+        if not s:
+            continue
+        h = lgapi.hash_senha(s)
+        if cc.execute("SELECT 1 FROM ct_usuarios WHERE usuario=?", (login,)).fetchone():
+            cc.execute("UPDATE ct_usuarios SET senha=? WHERE usuario=?", (h, login))
+        else:
+            cc.execute("INSERT INTO ct_usuarios(id, usuario, nome, senha, criado) VALUES(?,?,?,?,?)", ("ct-" + login, login, nome, h, time.time()))
+        nc += 1
+    try:
+        cc.execute("DELETE FROM ct_sess")
+    except Exception:
+        pass
+except Exception as e:
+    print("Central:", repr(e)[:120])
+print(f"senhas temporárias aplicadas: {n} · sem acesso: {sem} · Central: {nc} · sessões encerradas")
