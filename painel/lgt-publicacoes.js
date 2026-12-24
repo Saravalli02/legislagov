@@ -427,7 +427,7 @@
   /* 24/12/2026: janela que passa da altura da tela ganha largura e três colunas (sem reduzir o zoom); botões fixos no rodapé */
   function ajustarAltura() {
     const box = $('#lgt-modal-box'); if (!box || $('#lgt-modal').hidden) return;
-    box.classList.remove('lgt-largo'); if (box.querySelector('.lgpr-form-largo')) return;
+    box.classList.remove('lgt-largo'); if (box.querySelector('.lgpr-form-largo, .lgdc-form')) return;
     if (innerWidth >= 1100 && box.scrollHeight > innerHeight * 0.92 && box.querySelector('.lgt-campos')) box.classList.add('lgt-largo');
   }
   addEventListener('resize', () => { clearTimeout(ajustarAltura.t); ajustarAltura.t = setTimeout(ajustarAltura, 150); });
@@ -443,6 +443,22 @@
 
   /* ---------------- estilos (seguem o layout escolhido: Moderno ou Simples) ---------------- */
   const css = document.createElement('style'); css.id = 'lgt-style'; css.textContent = `
+  /* janelas em duas seções lado a lado (emenda impositiva, manifestação): cabem em 1366 × 768 sem reduzir o zoom */
+  #lgt-modal-box:has(.lgdc-form){width:min(1160px,100%)}
+  .lgdc-form .lgt-campos{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 24px;align-items:start;padding-top:14px;padding-bottom:12px}
+  .lgdc-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;align-content:start;min-width:0}
+  .lgdc-col>.cheio,.lgdc-col>fieldset,.lgdc-col>.lgdc-h{grid-column:1/-1}
+  .lgdc-col+.lgdc-col{border-left:1px solid var(--lg28-stroke);padding-left:24px}
+  .lgdc-h{margin:0 0 2px;font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--lg28-muted)}
+  .lgdc-form textarea{min-height:0}.lgdc-form textarea[name=just]{height:62px}
+  @media (max-height:740px){.lgt-modal:has(.lgdc-form){padding-top:8px;padding-bottom:8px}}
+  .lgdc-form fieldset.lgt-campos{border:0;margin:0;min-width:0}
+  .lgdc-form .lgei-autores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+  .lgdc-form .lgei-autores legend{grid-column:1/-1}.lgdc-form .lgei-autores small{grid-column:1/-1}
+  .lgdc-form .lgei-autores label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;font-size:13px}
+  .lgdc-form .lgei-docs li{padding:3px 0}
+  @media (max-height:820px){.lgdc-form .lgt-campos label>span{margin-bottom:2px}.lgdc-form .lgt-campos input:not([type=checkbox]):not([type=radio]),.lgdc-form .lgt-campos select{min-height:38px;height:38px}}
+  @media (max-width:1100px){.lgdc-form .lgt-campos{grid-template-columns:1fr 1fr;gap:14px}.lgdc-col{display:contents}.lgdc-col+.lgdc-col{border:0;padding:0}}
   #lgt-modal-box.lgt-largo{width:min(1160px,100%)}
   #lgt-modal-box.lgt-largo .lgt-campos{grid-template-columns:repeat(6,minmax(0,1fr))}
   #lgt-modal-box.lgt-largo .lgt-campos>*{grid-column:span 2}

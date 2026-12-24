@@ -121,11 +121,11 @@
     const ro = !pode || prazoFechado;
     const aut = e ? e.autores : [vidPadrao || (eu && eu.id) || ''].filter(Boolean);
     const docs = e ? (e.docs || []).slice() : [];
-    UI().abrirModal(`<form class="lgt-form lgei-form" novalidate><div class="lgt-modal-cab"><h2 id="lgt-modal-t">${e ? `Emenda impositiva ${esc(e.numero)}/${e.ano}` : 'Nova emenda impositiva'}</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
+    UI().abrirModal(`<form class="lgt-form lgei-form lgdc-form" novalidate><div class="lgt-modal-cab"><h2 id="lgt-modal-t">${e ? `Emenda impositiva ${esc(e.numero)}/${e.ano}` : 'Nova emenda impositiva'}</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
       <fieldset ${ro ? 'disabled' : ''} class="lgt-campos">
         ${prazoFechado ? `<p class="lgt-p cheio"><b>O prazo de cadastro terminou em ${dBR(c.prazo)}.</b> Só a Secretaria pode alterar.</p>` : ''}
+        <div class="lgdc-col lgdc-a"><h3 class="lgdc-h">Dados da emenda</h3>
         <label class="cheio"><span>Vincular a matéria protocolada (opcional)</span><input name="vinc" list="lgei-docs" placeholder="Busque por número, tipo ou ano" value="${e && e.vinculo ? esc(e.vinculo.numero) : ''}" autocomplete="off"><datalist id="lgei-docs">${(A() ? A().listaProt() : []).filter(p => !(c && (c.subtipos || []).length) || (c.subtipos || []).includes(A().tipoDe(p))).slice(0, 300).map(p => `<option value="${esc(p.numero)}">${esc(String(p.ementa || '').slice(0, 90))}</option>`).join('')}</datalist></label>
-        <fieldset class="cheio lgei-autores"><legend>Autor(es) *</legend>${vereadores().map(v => `<label><input type="checkbox" name="aut" value="${v.id}" ${aut.includes(v.id) ? 'checked' : ''} ${!gestor() && eu && v.id === eu.id && !e ? 'disabled' : ''}> ${esc(v.nome)}</label>`).join('')}<small>Mais de um autor = emenda conjunta: o valor é dividido igualmente entre eles para o controle do saldo.</small></fieldset>
         <label><span>Tipo *</span><select name="tipo">${d.tipos.filter(t => t.ativo !== false || (e && e.tipo === t.id)).map(t => `<option value="${t.id}" ${e && e.tipo === t.id ? 'selected' : ''}>${esc(t.titulo)}</option>`).join('')}</select></label>
         <label><span>Valor (R$) *</span><input name="valor" inputmode="decimal" value="${e ? esc(String(e.valor).replace('.', ',')) : ''}" placeholder="0,00"></label>
         <label class="cheio"><span>Entidade beneficiada *</span><input name="entidade" maxlength="160" value="${e ? esc(e.entidade) : ''}" list="lgei-ents"><datalist id="lgei-ents">${[...new Set(d.emendas.map(x => x.entidade).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
@@ -133,9 +133,12 @@
         <label class="lgei-cnes"><span>CNES *</span><input name="cnes" maxlength="7" inputmode="numeric" value="${e ? esc(e.cnes || '') : ''}"></label>
         <label class="cheio"><span>Objeto *</span><input name="objeto" maxlength="200" value="${e ? esc(e.objeto) : ''}" placeholder="Ex.: Aquisição de equipamentos para a sala de vacinação"></label>
         <label class="cheio"><span>Justificativa</span><textarea name="just" rows="3">${e ? esc(e.justificativa || '') : ''}</textarea></label>
+        </div><div class="lgdc-col lgdc-b"><h3 class="lgdc-h">Autoria e documentos</h3>
+        <fieldset class="cheio lgei-autores"><legend>Autor(es) *</legend>${vereadores().map(v => `<label><input type="checkbox" name="aut" value="${v.id}" ${aut.includes(v.id) ? 'checked' : ''} ${!gestor() && eu && v.id === eu.id && !e ? 'disabled' : ''}> ${esc(v.nome)}</label>`).join('')}<small>Mais de um autor = emenda conjunta: o valor é dividido igualmente entre eles para o controle do saldo.</small></fieldset>
         <div class="cheio lgei-saldo" id="lgei-saldo" aria-live="polite"></div>
         <div class="cheio"><b>Documentos da entidade</b><ul class="lgei-docs">${DOCS.map(([k, n]) => `<li data-doc="${k}"><span>${esc(n)}</span><span class="lgei-doc-st"></span><label class="lgt-mini">Anexar<input type="file" data-up="${k}" accept=".pdf,.jpg,.jpeg,.png" hidden></label></li>`).join('')}</ul></div>
         ${gestor() ? `<label class="cheio lgou-anon"><input type="checkbox" name="publica" ${e && e.publica ? 'checked' : ''}> Mostrar esta emenda no site da Câmara (liberada pelo gestor)</label>` : ''}
+        </div>
       </fieldset>
       <p class="lgt-erro" role="alert"></p>
       <div class="lgt-modal-rod">${e && pode && !prazoFechado ? '<button type="button" class="lgt-btn perigo" id="lgei-del">Remover</button>' : ''}<button type="button" class="lgt-btn" onclick="lgtFechar()">${ro ? 'Fechar' : 'Cancelar'}</button>${ro ? '' : `<button type="submit" class="lgt-btn primario">${e ? 'Salvar' : 'Cadastrar emenda'}</button>`}</div></form>`);

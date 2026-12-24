@@ -185,10 +185,15 @@
   window.lgouNova = function (tipoIni) {
     if (!trata()) return UI().aviso('Só a Ouvidoria registra manifestações.', 'erro');
     const esic = tipoIni === 'esic';
-    UI().abrirModal(`<form class="lgt-form" novalidate><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Registrar ${esic ? 'pedido de informação' : 'manifestação'}</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
+    UI().abrirModal(`<form class="lgt-form lgdc-form lgou-nova" novalidate><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Registrar ${esic ? 'pedido de informação' : 'manifestação'}</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
       <div class="lgt-campos">
+        <div class="lgdc-col lgdc-a"><h3 class="lgdc-h">A manifestação</h3>
         <label><span>Tipo *</span><select name="categoria">${TIPOS.map(t => `<option ${(esic ? t === 'Pedido de informação' : t === 'Reclamação') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         <label><span>Como chegou *</span><select name="canal">${Object.entries(CANAIS).filter(([k]) => !['site', 'esic'].includes(k)).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
+        ${assuntosCfg().length ? `<label class="cheio"><span>Assunto da Ouvidoria</span><select name="tema"><option value="">—</option>${assuntosCfg().map(a => `<option>${esc(a.nome)}</option>`).join('')}</select></label>` : ''}
+        <label class="cheio"><span>Assunto *</span><input name="assunto" maxlength="160"></label>
+        <label class="cheio"><span>Relato *</span><textarea name="texto" rows="6" placeholder="Escreva o que a pessoa relatou, com datas, locais e envolvidos. Manifestação verbal deve ser reduzida a termo (Lei 13.460, art. 10, § 4º)."></textarea></label>
+        </div><div class="lgdc-col lgdc-b"><h3 class="lgdc-h">Quem se manifesta</h3>
         <label class="cheio lgou-anon"><input type="checkbox" name="anonimo"> Denúncia anônima (sem identificação)</label>
         <label><span>Nome</span><input name="nome" maxlength="120" autocomplete="off"></label>
         <label><span>Telefone</span><input name="telefone" maxlength="40" inputmode="tel" autocomplete="off"></label>
@@ -196,11 +201,9 @@
         <label><span>Bairro</span><input name="bairro" maxlength="80" autocomplete="off" list="lgou-bairros"><datalist id="lgou-bairros">${[...new Set(dados().itens.map(x => x.bairro).filter(Boolean))].map(b => `<option value="${esc(b)}">`).join('')}</datalist></label>
         ${regioes().length ? `<label><span>Região</span><select name="regiao"><option value="">—</option>${regioes().map(r => `<option>${esc(r)}</option>`).join('')}</select></label>` : ''}
         <label class="cheio"><span>Endereço da ocorrência (opcional)</span><input name="endereco" maxlength="160" autocomplete="off"></label>
-        ${assuntosCfg().length ? `<label class="cheio"><span>Assunto da Ouvidoria</span><select name="tema"><option value="">—</option>${assuntosCfg().map(a => `<option>${esc(a.nome)}</option>`).join('')}</select></label>` : ''}
-        <label class="cheio"><span>Assunto *</span><input name="assunto" maxlength="160"></label>
-        <label class="cheio"><span>Relato *</span><textarea name="texto" rows="6" placeholder="Escreva o que a pessoa relatou, com datas, locais e envolvidos. Manifestação verbal deve ser reduzida a termo (Lei 13.460, art. 10, § 4º)."></textarea></label>
         <label class="cheio lgou-anon"><input type="checkbox" name="sigilo" checked> Preservar a identidade (ela não sai da Ouvidoria nos encaminhamentos)</label>
         <label class="cheio lgou-anon"><input type="checkbox" name="publicavel"> A pessoa autorizou mostrar a manifestação no site, sem os dados pessoais (depende da moderação da Ouvidoria)</label>
+        </div>
       </div><p class="lgt-erro" role="alert"></p><div class="lgt-modal-rod"><button type="button" class="lgt-btn" onclick="lgtFechar()">Cancelar</button><button type="submit" class="lgt-btn primario">Registrar e gerar protocolo</button></div></form>`);
     const f = $('#lgt-modal form');
     f.anonimo.onchange = () => { ['nome', 'telefone', 'email'].forEach(k => { f[k].disabled = f.anonimo.checked; if (f.anonimo.checked) f[k].value = ''; }); if (f.anonimo.checked) f.categoria.value = 'Denúncia'; };
