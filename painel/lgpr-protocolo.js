@@ -84,6 +84,9 @@
   const chipPrazo = pz => pz ? `<span class="lgav-chip c-${pz.cor}">${ic('prazo')}${esc(pz.txt)}</span>` : '';
   window.lgprSemaforo = semaforo;
   window.lgprComPrazo = () => registros().map(r => ({ r, pz: semaforo(r) })).filter(x => x.pz);
+  /* 24/12/2026: painéis dos setores (Procuradoria, Vereador) — só leitura */
+  window.lgprDoSetor = re => registros().filter(r => !['concluido', 'reservado', 'rascunho'].includes(r.status) && (re.test(r.to || '') || (r.toLogin && re.test(r.toLogin))))
+    .map(r => ({ id: r.id, numero: numero(r), tipo: r.type, assunto: r.subject || '', de: r.from === 'Externo' ? (r.pessoa || 'Externo') : (r.from || ''), para: r.to || '', desde: r.createdAt, pz: semaforo(r), aguardaRecebimento: !!r.recebimento }));
   window.lgprListaSetores = () => setores().filter(s => !/^Externo/i.test(s));
   const ic = n => (window.lgv31Icon ? lgv31Icon(n) : '');
 

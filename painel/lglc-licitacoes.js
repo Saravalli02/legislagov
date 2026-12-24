@@ -483,6 +483,9 @@
     el.innerHTML = cab('Contratos que acompanho', 'Você foi designado gestor ou fiscal destes contratos (Lei 14.133/2021, art. 117)') + regra('O fiscal acompanha a execução, anota as ocorrências e avisa o gestor sobre o que passar da competência dele. Use “Registrar ocorrência” dentro do contrato.') +
       `<div class="lgt-tabela-wrap"><table class="lgt-tabela"><thead><tr><th>Contrato</th><th>Contratado</th><th>Vigência</th><th>Sua função</th></tr></thead><tbody>${l.map(c => `<tr class="lgou-linha" onclick="lglcContrato('${c.id}')"><td><b>${esc(c.numero)}</b><small>${esc(c.objeto)}</small></td><td>${esc((c.contratado || {}).nome || '')}</td><td>${dBR(c.inicio)} a ${dBR(fimContrato(c))}</td><td>${String(c.gestor || '').toLowerCase() === meuLogin() ? 'Gestor' : ''}${String(c.fiscal || '').toLowerCase() === meuLogin() ? ' Fiscal' : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="lgt-vazio"><b>Nenhum contrato com você.</b></td></tr>'}</tbody></table></div>`;
   }
+  /* 24/12/2026: painel da Procuradoria — processos com parecer pedido e ainda não dado (só leitura) */
+  window.lglcPareceresPendentes = () => dados().processos.filter(p => { const x = (p.etapas || {}).parecer || {}; return x.pedido && !x.feito; })
+    .map(p => { const x = p.etapas.parecer; const dias = Math.floor((new Date() - new Date(x.pedido)) / 864e5); return { id: p.id, numero: p.numero, objeto: p.objeto, pedido: x.pedido, por: x.pedidoPor || '', dias, cor: dias > 10 ? 'vermelho' : dias > 5 ? 'amarelo' : 'verde' }; });
   function tPareceres(el) {
     const l = dados().processos.filter(p => ((p.etapas || {}).parecer || {}).pedido);
     el.innerHTML = cab('Pareceres de licitação', 'Análise jurídica dos processos de contratação (Lei 14.133/2021, art. 53 e art. 72, III)') + regra('A Procuradoria analisa a legalidade do processo (edital, minuta de contrato, contratação direta) e registra a conclusão com o parecer anexado. Abra o processo e use “Dar parecer”.') +

@@ -184,3 +184,31 @@ table.lgsit-tab small { display: block; margin-top: 3px; font-size: var(--ds-fs-
 .lgsit-modelo small { font-size: var(--ds-fs-min); color: var(--ds-texto-2); }
 @media (max-width: 900px) { .lgsit-faixa { grid-template-columns: 1fr 1fr; } .lgsit-onde, .lgsit-st, .lgsit-pz { width: auto; } }
 @media (max-width: 640px) { .lgsit-faixa { grid-template-columns: 1fr; } .lgsit-passos li { grid-template-columns: 1fr; } .lgsit-pt { text-align: left; } }
+
+/* ---------- Painéis departamentais em blocos (24/12/2026: Procuradoria e Vereador) ---------- */
+.lgpm-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 18px; }
+.lgpm-kpis button { display: grid; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ds-borda); background: var(--ds-superficie); color: var(--ds-texto); font: inherit; cursor: pointer; min-height: 72px; }
+.lgpm-kpis button b { font-size: 24px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.lgpm-kpis button span { font-size: 13px; color: var(--ds-texto-2); line-height: 1.3; }
+.lgpm-kpis button:hover { border-color: var(--ds-acento); }
+.lgpm-kpis button:focus-visible { outline: 2px solid var(--ds-foco, #2f6bff); outline-offset: 2px; }
+.lgpm-kpis button.alerta { border-color: #c0392b; } .lgpm-kpis button.alerta b { color: #b42318; }
+.lgpm-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; margin-bottom: 18px; }
+.lgpm-b { border: 1px solid var(--ds-borda); border-radius: 12px; background: var(--ds-superficie); padding: 14px 16px 10px; min-width: 0; scroll-margin-top: 80px; }
+.lgpm-b:focus { outline: none; } .lgpm-b.lgpm-real { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-acento) 35%, transparent); }
+.lgpm-b header { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--ds-borda); margin-bottom: 4px; }
+.lgpm-b header h2 { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.lgpm-b header p { margin: 0; font-size: 13px; color: var(--ds-texto-2); }
+.lgpm-b header .lgt-mini { justify-self: start; margin-top: 4px; }
+.lgpm-n { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 11px; background: color-mix(in srgb, var(--ds-acento) 14%, transparent); font-size: 12.5px; font-weight: 700; }
+.lgpm-tab table { width: 100%; }
+.lgpm-t td { padding: 9px 6px !important; vertical-align: top; font-size: 13.5px; border-bottom: 1px solid var(--ds-borda); }
+.lgpm-t tr:last-child td { border-bottom: 0; }
+.lgpm-t td small { display: block; color: var(--ds-texto-2); font-size: 12.5px; line-height: 1.35; }
+.lgpm-t td:nth-child(2) { width: 34%; } .lgpm-acao { width: 1%; white-space: nowrap; text-align: right; }
+.lgpm-mais { margin: 6px 0 4px; }
+.lgpm-ativ { margin: 6px 0 4px; }
+.lgpm-etapas { display: flex; gap: 3px; margin-top: 6px; } .lgpm-etapas i { flex: 1; height: 6px; border-radius: 3px; background: var(--ds-borda); }
+.lgpm-etapas i.feito { background: #17804a; } .lgpm-etapas i.atual { background: var(--ds-acento); }
+@media (max-width: 1100px) { .lgpm-grade { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .lgpm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

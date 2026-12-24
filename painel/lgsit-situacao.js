@@ -284,35 +284,67 @@
     criarView('lgsit-proc'); gotoShared('lgsit-proc'); if (window.lgv31Mark) lgv31Mark('procMesa'); scrollTo(0, 0);
     desenharProc();
   }
+  /* 24/12/2026 (item 3): painel inicial da Procuradoria em blocos, com contadores que levam ao bloco,
+     tabelas compactas e ações rápidas que já existiam (abrir a matéria, assumir a análise). Só dados reais. */
+  const dataBR = d => d ? d.toLocaleDateString('pt-BR') : '—';
+  function blocosProc() {
+    const R = window.LGResp;
+    const analise = lista().filter(p => p.status === 'analise').sort((a, b) => peso(a) - peso(b));
+    const elaboracao = analise.filter(p => R && R.atual(p)), aguardando = analise.filter(p => !(R && R.atual(p)));
+    const docs = window.lgprDoSetor ? lgprDoSetor(/procuradoria/i) : [];
+    const licit = window.lglcPareceresPendentes ? lglcPareceresPendentes() : [];
+    const comissoes = lista().filter(p => p.status === 'comissao').sort((a, b) => peso(a) - peso(b));
+    const comPrazo = [...analise.map(p => ({ k: 'm', p, cor: (prazo(p) || {}).cor, vence: (prazo(p) || {}).vence })),
+      ...docs.filter(d => d.pz).map(d => ({ k: 'd', d, cor: d.pz.cor, vence: d.pz.vence })), ...licit.map(l => ({ k: 'l', l, cor: l.cor }))];
+    const proximos = comPrazo.filter(x => x.cor === 'amarelo'), vencidos = comPrazo.filter(x => x.cor === 'vermelho');
+    const ativ = lista().flatMap(p => (p.timeline || []).filter(t => /procuradoria|jur[ií]dic|parecer/i.test(t.label || '')).map(t => ({ p, t, d: lerData(t.date) })))
+      .filter(x => x.d).sort((a, b) => b.d - a.d).slice(0, 8);
+    return { aguardando, elaboracao, proximos, vencidos, licit, docs, comissoes, ativ };
+  }
+  let procMais = {};
   function desenharProc() {
     const v = document.getElementById('view-lgsit-proc'); if (!v) return;
     const u = usuario() || {}; const nome = String(u.nome || '').split(' ')[0];
-    const pareceres = lista().filter(p => p.status === 'analise').sort((a, b) => peso(a) - peso(b));
-    const comissoes = lista().filter(p => p.status === 'comissao').sort((a, b) => peso(a) - peso(b));
-    const venc = pareceres.filter(p => { const z = prazo(p); return z && z.cor === 'vermelho'; }).length;
+    const B = blocosProc(); const R = window.LGResp; const eu = String(u.usuario || '').toLowerCase();
     let pend = ''; try { pend = window.lgavCardPendencias ? lgavCardPendencias() : ''; } catch (e) { }
-    const atalho = (k, t, s) => `<button type="button" class="lgsit-atalho" data-ir="${k}"><b>${esc(t)}</b><small>${esc(s)}</small></button>`;
+    const KP = [['aguardando', 'Pareceres aguardando emissão', B.aguardando.length], ['elaboracao', 'Pareceres em elaboração', B.elaboracao.length], ['proximos', 'Prazos próximos', B.proximos.length],
+      ['vencidos', 'Pendências vencidas', B.vencidos.length], ['licit', 'Licitações aguardando análise', B.licit.length], ['docs', 'Documentos recebidos', B.docs.length],
+      ['comissoes', 'Matérias nas comissões', B.comissoes.length], ['ativ', 'Atividades recentes', B.ativ.length]];
+    const linhaMat = (p, acao) => { const s = de(p), r = R && R.atual(p);
+      return `<tr class="clickable" tabindex="0" data-lgsit="${esc(p.id)}"><td><b>${esc(p.numero)}</b><small>${esc(String(p.ementa || '').slice(0, 90))}</small><small>${esc(p.autor || '')}${r ? ' · responsável: ' + esc(r.nome) : ''}</small></td>
+        <td>${prazoChip(p) || '<span class="lgsit-sem">sem prazo</span>'}<small>${esc(s.onde)}</small></td><td class="lgpm-acao">${acao || ''}</td></tr>`; };
+    const assumir = p => R && R.pode(p) && R.candidatos(p).some(c => String(c.usuario).toLowerCase() === eu) ? `<button type="button" class="lgt-mini" data-assumir="${esc(p.id)}">Assumir</button>` : '';
+    const linhaPrazo = x => x.k === 'm' ? linhaMat(x.p) : x.k === 'd'
+      ? `<tr class="clickable" tabindex="0" data-doc="${esc(x.d.id)}"><td><b>${esc(x.d.numero)}</b><small>${esc(x.d.assunto)}</small><small>de ${esc(x.d.de)}</small></td><td><span class="lgav-chip c-${esc(x.d.pz.cor)}">${esc(x.d.pz.txt || '')}</span><small>Documento</small></td><td></td></tr>`
+      : `<tr class="clickable" tabindex="0" data-lic="${esc(x.l.id)}"><td><b>${esc(x.l.numero)}</b><small>${esc(x.l.objeto)}</small></td><td><span class="lgav-chip c-${esc(x.l.cor)}">aguardando há ${x.l.dias} dia(s)</span><small>Licitação</small></td><td></td></tr>`;
+    const tabela = (k, linhas, vazio) => { const max = procMais[k] ? 999 : 5; const n = linhas.length;
+      return `<div class="lgpm-tab"><table class="docket lgsit-tab lgpm-t" data-lgtab="nao"><tbody>${n ? linhas.slice(0, max).join('') : `<tr><td class="lgsit-vazio">${esc(vazio)}</td></tr>`}</tbody></table>
+        ${n > 5 ? `<button type="button" class="lgt-mini lgpm-mais" data-mais="${k}">${procMais[k] ? 'Mostrar menos' : `Ver todas (${n})`}</button>` : ''}</div>`; };
+    const bloco = (k, titulo, desc, corpo, extra) => `<section class="lgpm-b" id="lgpm-${k}" tabindex="-1" aria-labelledby="lgpm-${k}-t"><header><h2 id="lgpm-${k}-t">${esc(titulo)} <span class="lgpm-n">${(KP.find(x => x[0] === k) || [])[2] ?? ''}</span></h2><p>${esc(desc)}</p>${extra || ''}</header>${corpo}</section>`;
     v.innerHTML = `<div class="letterhead"><div><div class="kicker">Procuradoria Jurídica</div><h1>${nome ? 'Olá, ' + esc(nome) : 'Procuradoria'}</h1>
-        <div class="date">Pareceres jurídicos, prazos e conferências que dependem da Procuradoria.</div></div></div>
+        <div class="date">O que depende da Procuradoria hoje: pareceres, prazos, licitações e documentos.</div></div></div>
+      <div class="lgpm-kpis" role="navigation" aria-label="Resumo da Procuradoria">${KP.map(([k, t, n]) => `<button type="button" data-kp="${k}" class="${k === 'vencidos' && n ? 'alerta' : ''}"><b>${n}</b><span>${esc(t)}</span></button>`).join('')}</div>
       ${pend}
-      <section class="lgsit-mesa" aria-labelledby="lgsit-proc-t">
-        <div class="lgsit-mesa-cab"><div><h2 id="lgsit-proc-t">Pareceres jurídicos a emitir</h2>
-          <p>${pareceres.length ? `${pareceres.length} matéria(s) aguardando parecer${venc ? ` · <b class="lgsit-alerta">${venc} com prazo vencido</b>` : ''}. Abra a matéria para anexar o parecer.` : 'Nenhuma matéria aguardando parecer jurídico agora.'}</p></div></div>
-        <div class="lgsit-rolagem"><table class="docket lgsit-tab">${cabecalho}<tbody>${linhas(pareceres, { vazio: 'Nenhum parecer jurídico pendente.' })}</tbody></table></div>
-      </section>
-      <div class="lgsit-atalhos">
-        ${atalho('ouvPedidos', 'Pedidos da Ouvidoria', 'Manifestações que pedem análise jurídica')}
-        ${atalho('lcPareceres', 'Pareceres de licitação', 'Processos de contratação aguardando parecer')}
-        ${atalho('procMao', 'Assinaturas à mão', 'Documentos assinados à mão para conferir')}
-        ${atalho('prazos', 'Prazos da Câmara', 'Todas as etapas com prazo e semáforo')}
+      <div class="lgpm-grade">
+        ${bloco('aguardando', 'Pareceres aguardando emissão', 'Matérias na Procuradoria sem ninguém cuidando ainda. Abra para analisar, ou assuma.', tabela('aguardando', B.aguardando.map(p => linhaMat(p, assumir(p))), 'Nenhuma matéria aguardando parecer.'))}
+        ${bloco('elaboracao', 'Pareceres em elaboração', 'Matérias com responsável na Procuradoria. O parecer é anexado na matéria.', tabela('elaboracao', B.elaboracao.map(p => linhaMat(p)), 'Nenhum parecer em elaboração.'))}
+        ${bloco('vencidos', 'Pendências vencidas', 'Matérias, documentos e licitações com o prazo da Procuradoria vencido.', tabela('vencidos', B.vencidos.map(linhaPrazo), 'Nada vencido.'))}
+        ${bloco('proximos', 'Prazos próximos', 'Vencem nos próximos dias.', tabela('proximos', B.proximos.map(linhaPrazo), 'Nenhum prazo perto de vencer.'))}
+        ${bloco('licit', 'Processos de licitação aguardando análise', 'Pedidos de parecer jurídico (Lei 14.133/2021, art. 53).', tabela('licit', B.licit.map(l => linhaPrazo({ k: 'l', l })), 'Nenhum pedido de parecer de licitação.'), '<button type="button" class="lgt-mini" data-ir="lcPareceres">Todos os pareceres de licitação</button>')}
+        ${bloco('docs', 'Documentos recebidos', 'Protocolos destinados à Procuradoria e ainda em aberto.', tabela('docs', B.docs.map(d => `<tr class="clickable" tabindex="0" data-doc="${esc(d.id)}"><td><b>${esc(d.numero)}</b><small>${esc(d.assunto)}</small><small>de ${esc(d.de)}${d.aguardaRecebimento ? ' · aguardando recebimento' : ''}</small></td><td>${d.pz ? `<span class="lgav-chip c-${esc(d.pz.cor)}">${esc(d.pz.txt || '')}</span>` : '<span class="lgsit-sem">sem prazo</span>'}<small>${esc(d.desde ? new Date(d.desde).toLocaleDateString('pt-BR') : '')}</small></td><td></td></tr>`), 'Nenhum documento em aberto para a Procuradoria.'), '<button type="button" class="lgt-mini" data-ir="protocolo">Protocolo</button>')}
+        ${bloco('comissoes', 'Matérias nas comissões', 'Para acompanhar: já têm parecer jurídico e aguardam a comissão.', tabela('comissoes', B.comissoes.map(p => linhaMat(p)), 'Nenhuma matéria nas comissões.'))}
+        ${bloco('ativ', 'Atividades recentes', 'Últimos registros da Procuradoria na tramitação.', `<ol class="lgsit-passos lgpm-ativ">${B.ativ.map(x => `<li data-lgsit-li="${esc(x.p.id)}"><span class="lgsit-pd">${esc(dataBR(x.d))}</span><span class="lgsit-pl"><b>${esc(x.p.numero)}</b> · ${esc(x.t.label)}</span></li>`).join('') || '<li><span class="lgsit-pl">Nenhum registro recente.</span></li>'}</ol>`)}
       </div>
-      ${secaoPareceres()}
-      <section class="lgsit-mesa" aria-labelledby="lgsit-proc-c">
-        <div class="lgsit-mesa-cab"><div><h2 id="lgsit-proc-c">Matérias nas comissões</h2><p>Para acompanhar: já têm o parecer jurídico e aguardam o parecer da comissão.</p></div></div>
-        <div class="lgsit-rolagem"><table class="docket lgsit-tab">${cabecalho}<tbody>${linhas(comissoes, { vazio: 'Nenhuma matéria nas comissões agora.' })}</tbody></table></div>
-      </section>`;
+      <div class="lgsit-atalhos">${[['ouvPedidos', 'Pedidos da Ouvidoria', 'Manifestações que pedem análise jurídica'], ['procMao', 'Assinaturas à mão', 'Documentos assinados à mão para conferir'], ['prazos', 'Prazos da Câmara', 'Todas as etapas com prazo e semáforo']].map(([k, t, d]) => `<button type="button" class="lgsit-atalho" data-ir="${k}"><b>${esc(t)}</b><small>${esc(d)}</small></button>`).join('')}</div>
+      ${secaoPareceres()}`;
     ligarLinhas(v); ligarPareceres(v, desenharProc);
     v.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => window.lgv31Go && lgv31Go(b.dataset.ir));
+    v.querySelectorAll('[data-kp]').forEach(b => b.onclick = () => { const el = document.getElementById('lgpm-' + b.dataset.kp); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.focus({ preventScroll: true }); el.classList.add('lgpm-real'); setTimeout(() => el.classList.remove('lgpm-real'), 1400); } });
+    v.querySelectorAll('[data-mais]').forEach(b => b.onclick = () => { procMais[b.dataset.mais] = !procMais[b.dataset.mais]; desenharProc(); });
+    v.querySelectorAll('[data-assumir]').forEach(b => b.onclick = e => { e.stopPropagation(); const p = lista().find(x => x.id === b.dataset.assumir); const m = p && R.atribuir(p, eu); if (m) return window.lgtUI && lgtUI.aviso(m, 'erro'); window.lgtUI && lgtUI.aviso('Você assumiu a análise.'); desenharProc(); });
+    v.querySelectorAll('tr[data-doc]').forEach(tr => { const f = () => window.lgprVer && lgprVer(tr.dataset.doc); tr.onclick = f; tr.onkeydown = e => { if (e.key === 'Enter') f(); }; });
+    v.querySelectorAll('tr[data-lic]').forEach(tr => { const f = () => { window.lglcAbrir && lglcAbrir('pareceres'); setTimeout(() => window.lglcProcesso && lglcProcesso(tr.dataset.lic), 60); }; tr.onclick = f; tr.onkeydown = e => { if (e.key === 'Enter') f(); }; });
+    v.querySelectorAll('[data-lgsit-li]').forEach(li => { li.style.cursor = 'pointer'; li.onclick = () => abrirMateria(li.dataset.lgsitLi); });
   }
   window.lgsitMesaProcuradoria = mesaProcuradoria;
 
