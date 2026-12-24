@@ -18,7 +18,7 @@
   const usuario = () => { try { return typeof usuarioAtual !== 'undefined' ? usuarioAtual : null; } catch (e) { return null; } };
   const loginDe = u => String((u && (u.email || u.usuario)) || '').toLowerCase();
   const pad = n => String(n).padStart(2, '0');
-  const agoraTL = () => { const d = new Date(); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const agoraTL = () => { const d = new Date(); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };   // com o ano (24/12/2026): sem ele a data virava 2001
   const hojeBR = () => new Date().toLocaleDateString('pt-BR');
   const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const ler = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };

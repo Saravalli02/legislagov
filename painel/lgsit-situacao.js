@@ -60,11 +60,23 @@
   const chip = (p, comDetalhe) => { const s = de(p); return `<span class="lgsit lgsit-${s.fase}">${esc(s.rotulo)}</span>${comDetalhe ? `<small class="lgsit-det">${esc(s.detalhe)}</small>` : ''}`; };
 
   /* data das linhas do tempo: "10/12/2026, 19:46:00", "10/12/2026 19:46" ou ISO */
+  /* Até 24/12/2026 parte dos andamentos era gravada sem o ano ("17/12 19:01", lgvrAPI.agoraTL). O navegador lia
+     "10/12 19:01" como 12 de outubro de 2001 (ano padrão do Chrome) e a tela mostrava "há 9.000 dias".
+     Aqui o ano é deduzido só para exibir (o mais recente que não fica no futuro); o registro gravado não muda. */
   function lerData(t) {
-    if (!t) return null; const m = /(\d{2})\/(\d{2})\/(\d{4})(?:[ ,]+(\d{1,2}):(\d{2}))?/.exec(String(t));
+    if (!t) return null; const s = String(t);
+    let m = /(\d{2})\/(\d{2})\/(\d{4})(?:[ ,]+(\d{1,2}):(\d{2}))?/.exec(s);
     if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0));
-    const d = new Date(t); return isNaN(d) ? null : d;
+    m = /^(\d{1,2})\/(\d{1,2})(?:[ ,]+(\d{1,2}):(\d{2}))?$/.exec(s.trim());
+    if (m) {
+      const agora = new Date(); let d = new Date(agora.getFullYear(), +m[2] - 1, +m[1], +(m[3] || 0), +(m[4] || 0));
+      if (d.getTime() > agora.getTime() + 36e5) d = new Date(agora.getFullYear() - 1, +m[2] - 1, +m[1], +(m[3] || 0), +(m[4] || 0));
+      return isNaN(d) ? null : d;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}/.test(s)) return null;   // só ISO; texto solto não vira data
+    const d = new Date(s); return isNaN(d) ? null : d;
   }
+  window.lgDataTL = lerData;
   function desde(p) {
     let d = null; try { const pz = window.lgavPrazoDe && lgavPrazoDe(p); if (pz && pz.desde) d = new Date(pz.desde); } catch (e) { }
     if (!d) { const tl = p.timeline || []; d = lerData(tl.length ? tl[tl.length - 1].date : p.data); }
