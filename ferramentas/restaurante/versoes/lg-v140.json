@@ -3,8 +3,8 @@
  "arquivos": [
   {
    "nome": "acougue",
-   "bytes": 1100258,
-   "sha256": "9f495c1c293333e7f6c9da659cc0aa12a0057aa06be20a2244484ffae510e543"
+   "bytes": 1100272,
+   "sha256": "929d825b1e75cc14ef93f0308f61c71e490a8af64a1cd12ff384f63d675cb490"
   },
   {
    "nome": "acougue-180.png",
@@ -33,8 +33,8 @@
   },
   {
    "nome": "barbearia",
-   "bytes": 1100344,
-   "sha256": "431d4d01bd8a98c81feab34adc8744fdb060a371a3e3ae081a90f453b991e967"
+   "bytes": 1100358,
+   "sha256": "ee2ac65487d3d4d959dcca291447934b27313c0a2f5dce08dea5eaa9f5cc6845"
   },
   {
    "nome": "barbearia-180.png",
@@ -63,8 +63,8 @@
   },
   {
    "nome": "garcom",
-   "bytes": 1100258,
-   "sha256": "9f495c1c293333e7f6c9da659cc0aa12a0057aa06be20a2244484ffae510e543"
+   "bytes": 1100272,
+   "sha256": "929d825b1e75cc14ef93f0308f61c71e490a8af64a1cd12ff384f63d675cb490"
   },
   {
    "nome": "icon-192.png",
@@ -98,8 +98,8 @@
   },
   {
    "nome": "index.html",
-   "bytes": 1100258,
-   "sha256": "9f495c1c293333e7f6c9da659cc0aa12a0057aa06be20a2244484ffae510e543"
+   "bytes": 1100272,
+   "sha256": "929d825b1e75cc14ef93f0308f61c71e490a8af64a1cd12ff384f63d675cb490"
   },
   {
    "nome": "manifest-acougue.json",
@@ -128,8 +128,8 @@
   },
   {
    "nome": "novo",
-   "bytes": 1100258,
-   "sha256": "9f495c1c293333e7f6c9da659cc0aa12a0057aa06be20a2244484ffae510e543"
+   "bytes": 1100272,
+   "sha256": "929d825b1e75cc14ef93f0308f61c71e490a8af64a1cd12ff384f63d675cb490"
   },
   {
    "nome": "reserva",

@@ -431,6 +431,15 @@
     if (innerWidth >= 1100 && box.scrollHeight > innerHeight * 0.92 && box.querySelector('.lgt-campos')) box.classList.add('lgt-largo');
   }
   addEventListener('resize', () => { clearTimeout(ajustarAltura.t); ajustarAltura.t = setTimeout(ajustarAltura, 150); });
+  /* 24/12/2026 (acessibilidade): com a janela aberta, Tab e Shift+Tab circulam só dentro dela (WCAG 2.4.3 / 2.1.2) */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return; const m = $('#lgt-modal'); if (!m || m.hidden) return;
+    const box = $('#lgt-modal-box'); const f = [...box.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"]),[contenteditable=true]')]
+      .filter(x => !x.disabled && x.getAttribute('tabindex') !== '-1' && x.offsetParent !== null && getComputedStyle(x).visibility !== 'hidden');
+    if (!f.length) return; const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && (i <= 0 || !box.contains(document.activeElement))) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (i === f.length - 1 || !box.contains(document.activeElement))) { e.preventDefault(); f[0].focus(); }
+  }, true);
   function abrirModal(html) { sujo = false; focoAnterior = document.activeElement; setTimeout(ajustarAltura, 0); setTimeout(ajustarAltura, 120); $('#lgt-modal-box').innerHTML = html; $('#lgt-modal').hidden = false; document.documentElement.classList.add('lgt-travado'); setTimeout(() => $('#lgt-modal-box').querySelector('input,select,textarea,button')?.focus(), 30); }
   function fecharModal() { sujo = false; $('#lgt-modal').hidden = true; $('#lgt-modal-box').innerHTML = ''; document.documentElement.classList.remove('lgt-travado'); focoAnterior?.focus?.(); }
   window.lgtFechar = fecharModal;
@@ -457,6 +466,7 @@
   .lgdc-form .lgei-autores legend{grid-column:1/-1}.lgdc-form .lgei-autores small{grid-column:1/-1}
   .lgdc-form .lgei-autores label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;font-size:13px}
   .lgdc-form .lgei-docs li{padding:3px 0}
+  .lgdc-form .lgei-autores input[type=checkbox],.lgdc-form .lgou-anon input[type=checkbox]{width:22px;height:22px;margin:1px;flex:none}
   @media (max-height:820px){.lgdc-form .lgt-campos label>span{margin-bottom:2px}.lgdc-form .lgt-campos input:not([type=checkbox]):not([type=radio]),.lgdc-form .lgt-campos select{min-height:38px;height:38px}}
   @media (max-width:1100px){.lgdc-form .lgt-campos{grid-template-columns:1fr 1fr;gap:14px}.lgdc-col{display:contents}.lgdc-col+.lgdc-col{border:0;padding:0}}
   #lgt-modal-box.lgt-largo{width:min(1160px,100%)}
