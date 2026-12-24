@@ -36,6 +36,9 @@
     dois_tercos: n => Math.ceil(2 * n / 3),
   };
   const QUORUNS = { simples: 'Maioria simples', absoluta: 'Maioria absoluta', dois_tercos: 'Dois terços', veto: 'Veto (maioria absoluta para derrubar)' };
+  const TIPOS_VOT = { nominal: 'Nominal', simbolica: 'Simbólica', secreta: 'Secreta' };
+  const TURNOS = { unico: 'Turno único', '1': '1ª discussão (1º turno)', '2': '2ª discussão (2º turno)' };
+  const TRIBUNA = { expediente: 'Oradores do Expediente', explicacoes: 'Explicações Pessoais' };
   const ESTADOS = { agendada: 'Agendada', convocada: 'Convocada', aberta: 'Em andamento', encerrada: 'Encerrada' };
   const EST_CLS = { agendada: 'av', convocada: 'an', aberta: 'vo', encerrada: 'ok' };
 
@@ -94,11 +97,14 @@
   }
   function apurar(s, it) {
     const n = totalVer(); const votos = it.votos || {}; const conta = v => Object.values(votos).filter(x => x === v).length;
-    const sim = conta('Sim'), nao = conta('Não'), abst = conta('Abstenção');
+    let sim = conta('Sim'), nao = conta('Não'), abst = conta('Abstenção');
+    if (it.tipoVot === 'secreta') { const u = it.urna || {}; sim = u.Sim || 0; nao = u['Não'] || 0; abst = u['Abstenção'] || 0; }
+    if (it.tipoVot === 'simbolica') { const x = it.simbolica || {}; sim = +x.sim || 0; nao = +x.nao || 0; abst = +x.abst || 0; }
     let aprovado = null, regra = '', precisa = 0, empate = false;
     if (it.quorum === 'simples') { regra = 'mais votos “sim” que “não”'; if (sim > nao) aprovado = true; else if (nao > sim) aprovado = false; else { empate = true; aprovado = it.desempate ? it.desempate === 'Sim' : null; } }
     else { precisa = it.quorum === 'dois_tercos' ? REGRAS.dois_tercos(n) : REGRAS.absoluta(n); regra = `${precisa} votos “sim” de ${n}`; aprovado = sim >= precisa; }
-    return { sim, nao, abst, aprovado, regra, precisa, empate, faltam: quemVota(s, it).filter(id => !votos[id]) };
+    const votou = it.tipoVot === 'secreta' ? (it.votaram || {}) : votos;
+    return { sim, nao, abst, aprovado, regra, precisa, empate, faltam: it.tipoVot === 'simbolica' ? [] : quemVota(s, it).filter(id => !votou[id]) };
   }
   const rotVoto = (it, v) => it.quorum === 'veto' ? ({ Sim: 'Derrubar o veto', 'Não': 'Manter o veto', 'Abstenção': 'Abstenção' })[v] : v;
 
@@ -151,6 +157,7 @@
     if (s.status === 'agendada' || abaPauta) centro = telaPauta(s, o);
     else if (s.status === 'encerrada') centro = telaAta(s, o) + listaItens(s, o);
     else centro = itemAtual(s, o) + listaItens(s, o);
+    if (['convocada', 'aberta'].includes(s.status)) centro += telaTribuna(s, o) + telaRoteiro(s, o);
     return cabS + `<div class="lgpl-grade"><div class="lgpl-centro">${centro}</div>${presenca}</div>`;
   }
   const ini = n => String(n).split(' ').filter(x => x.length > 1).map(x => x[0]).slice(0, 2).join('').toUpperCase();
@@ -172,7 +179,7 @@
   function telaPauta(s, o) {
     const el = elegiveis(s);
     const linha = (it, i) => { const p = prot(it.pid); if (!p) return ''; return `<li class="lgpl-pi"><span class="lgpl-ord">${i + 1}</span><div><b>${esc(p.numero)}${ehVeto(p) ? ' <span class="lgvr-tag t-er">Veto</span>' : ''}</b><span>${esc(p.ementa)}</span><small>${esc(p.autor || '')} · ${it.fase === 'expediente' ? 'Expediente' : 'Ordem do Dia'}</small></div>
-      ${o ? `<div class="lgpl-pi-ac"><select aria-label="Quórum" onchange="lgplQuorum('${s.id}',${i},this.value)">${Object.entries(QUORUNS).filter(([k]) => ehVeto(p) ? k === 'veto' : k !== 'veto').map(([k, nn]) => `<option value="${k}" ${it.quorum === k ? 'selected' : ''}>${nn}</option>`).join('')}</select><button class="lgt-mini" type="button" aria-label="Subir" onclick="lgplMover('${s.id}',${i},-1)">↑</button><button class="lgt-mini" type="button" aria-label="Descer" onclick="lgplMover('${s.id}',${i},1)">↓</button><button class="lgt-mini perigo" type="button" onclick="lgplTirar('${s.id}',${i})">Tirar</button></div>` : `<small>${QUORUNS[it.quorum]}</small>`}</li>`; };
+      ${o ? `<div class="lgpl-pi-ac"><select aria-label="Tipo de votação" onchange="lgplTipoVot('${s.id}',${i},this.value)">${Object.entries(TIPOS_VOT).map(([k, nn]) => `<option value="${k}" ${(it.tipoVot || 'nominal') === k ? 'selected' : ''}>${nn}</option>`).join('')}</select><select aria-label="Turno" onchange="lgplTurno('${s.id}',${i},this.value)">${Object.entries(TURNOS).map(([k, nn]) => `<option value="${k}" ${(it.turno || 'unico') === k ? 'selected' : ''}>${nn}</option>`).join('')}</select><select aria-label="Quórum" onchange="lgplQuorum('${s.id}',${i},this.value)">${Object.entries(QUORUNS).filter(([k]) => ehVeto(p) ? k === 'veto' : k !== 'veto').map(([k, nn]) => `<option value="${k}" ${it.quorum === k ? 'selected' : ''}>${nn}</option>`).join('')}</select><button class="lgt-mini" type="button" aria-label="Subir" onclick="lgplMover('${s.id}',${i},-1)">↑</button><button class="lgt-mini" type="button" aria-label="Descer" onclick="lgplMover('${s.id}',${i},1)">↓</button><button class="lgt-mini perigo" type="button" onclick="lgplTirar('${s.id}',${i})">Tirar</button></div>` : `<small>${QUORUNS[it.quorum]} · votação ${TIPOS_VOT[it.tipoVot || 'nominal'].toLowerCase()}${it.turno && it.turno !== 'unico' ? ' · ' + TURNOS[it.turno] : ''}</small>`}</li>`; };
     return `<div class="lgt-card"><div class="lgvr-card-cab"><h3>${ic('lista')} Pauta da sessão (${s.itens.length})</h3>${s.status === 'convocada' ? '<span class="lgvr-sub">Mudanças na pauta depois da convocação ficam registradas</span>' : ''}</div>
       ${s.itens.length ? `<ol class="lgpl-pauta">${s.itens.map(linha).join('')}</ol>` : '<p class="lgt-p">Nenhuma matéria na pauta ainda.</p>'}
       ${o ? `<label class="cheio lgpl-exp"><span class="lgt-rot">Expediente (leitura de ofícios, correspondências e comunicações)</span><textarea rows="2" onchange="lgplExpediente('${s.id}',this.value)" placeholder="Ex.: Leitura do Ofício nº 120/2026 da Prefeitura…">${esc(s.expediente || '')}</textarea></label>` : ''}</div>
@@ -185,6 +192,8 @@
   window.lgplTirar = (sid, i) => mexer(sid, s => { s.itens.splice(i, 1); }, 'Matéria retirada da pauta');
   window.lgplMover = (sid, i, dlt) => mexer(sid, s => { const j = i + dlt; if (j < 0 || j >= s.itens.length) return; [s.itens[i], s.itens[j]] = [s.itens[j], s.itens[i]]; });
   window.lgplQuorum = (sid, i, q) => mexer(sid, s => { s.itens[i].quorum = q; });
+  window.lgplTipoVot = (sid, i, t) => mexer(sid, s => { s.itens[i].tipoVot = t; }, 'Tipo de votação alterado: ' + (TIPOS_VOT[t] || t));
+  window.lgplTurno = (sid, i, t) => mexer(sid, s => { s.itens[i].turno = t; }, 'Turno de votação: ' + (TURNOS[t] || t));
   window.lgplExpediente = (sid, t) => mexer(sid, s => { s.expediente = t.trim(); });
 
   /* ---- nova sessão ---- */
@@ -267,6 +276,15 @@
         ${o ? `<div class="lgt-acoes"><button class="lgt-btn" type="button" onclick="lgplItem('${s.id}',${prox},'discussao')">Colocar em discussão</button><button class="lgt-btn primario" type="button" onclick="lgplItem('${s.id}',${prox},'votacao')">${ic('votacao')} Abrir votação</button><button class="lgt-btn" type="button" onclick="lgplItem('${s.id}',${prox},'adiado')">Adiar</button></div>` : ''}</div>`;
     }
     const it = s.itens[idx], p = prot(it.pid), r = apurar(s, it), vota = quemVota(s, it);
+    if (it.status === 'votacao' && it.tipoVot === 'simbolica') return `<div class="lgt-card lgpl-agora lgpl-votando"><span class="lgpl-kicker"><i class="lgpl-ao-vivo"></i> Votação simbólica · item ${idx + 1} de ${s.itens.length}</span><h3>${esc(p.numero)}</h3><p class="lgpl-ementa">${esc(p.ementa)}</p>
+      <p class="lgpl-regra">${QUORUNS[it.quorum]}: ${esc(r.regra)}${it.turno && it.turno !== 'unico' ? ' · ' + TURNOS[it.turno] : ''}. O Presidente pede que os favoráveis permaneçam como estão e anuncia o resultado; registre a contagem.</p>
+      ${o ? `<div class="lgpl-simb">${[['sim', rotVoto(it, 'Sim')], ['nao', rotVoto(it, 'Não')], ['abst', 'Abstenções']].map(([k, nn]) => `<label><span>${esc(nn)}</span><input type="number" min="0" max="${totalVer()}" inputmode="numeric" value="${(it.simbolica || {})[k] || 0}" onchange="lgplSimbolica('${s.id}',${idx},'${k}',this.value)"></label>`).join('')}</div>
+      <div class="lgt-acoes"><button class="lgt-btn primario" type="button" onclick="lgplProclamar('${s.id}',${idx})">Proclamar o resultado</button></div>` : `<div class="lgpl-placar"><div class="sim"><b>${r.sim}</b><span>${esc(rotVoto(it, 'Sim'))}</span></div><div class="nao"><b>${r.nao}</b><span>${esc(rotVoto(it, 'Não'))}</span></div></div>`}</div>`;
+    if (it.status === 'votacao' && it.tipoVot === 'secreta') { const vt = it.votaram || {}; return `<div class="lgt-card lgpl-agora lgpl-votando"><span class="lgpl-kicker"><i class="lgpl-ao-vivo"></i> Votação secreta · item ${idx + 1} de ${s.itens.length}</span><h3>${esc(p.numero)}</h3><p class="lgpl-ementa">${esc(p.ementa)}</p>
+      <p class="lgpl-regra">${QUORUNS[it.quorum]}: ${esc(r.regra)}. O voto de cada vereador não fica registrado: o servidor guarda só quem votou e a contagem, mostrada ao proclamar.</p>
+      <div class="lgpl-placar"><div class="falta"><b>${Object.keys(vt).length}</b><span>Já votaram</span></div><div class="falta"><b>${r.faltam.length}</b><span>Faltam votar</span></div></div>
+      <ul class="lgpl-votos">${vota.map(id => `<li class="v-${vt[id] ? 'sim' : 'pend'}"><b>${esc(nomeVer(id))}</b><span>${vt[id] ? 'Votou' : 'Aguardando'}</span></li>`).join('')}</ul>
+      ${o ? `<div class="lgt-acoes"><button class="lgt-btn primario" type="button" onclick="lgplProclamar('${s.id}',${idx})">Encerrar votação e proclamar o resultado</button></div>` : ''}</div>`; }
     if (it.status === 'discussao') return `<div class="lgt-card lgpl-agora"><span class="lgpl-kicker">Em discussão · item ${idx + 1}</span><h3>${esc(p.numero)}</h3><p class="lgpl-ementa">${esc(p.ementa)}</p><p class="lgt-p">${esc(p.autor || '')} · ${QUORUNS[it.quorum]}</p>
       ${o ? `<div class="lgt-acoes"><button class="lgt-btn primario" type="button" onclick="lgplItem('${s.id}',${idx},'votacao')">${ic('votacao')} Encerrar discussão e abrir votação</button><button class="lgt-btn" type="button" onclick="lgplItem('${s.id}',${idx},'adiado')">Adiar</button></div>` : ''}</div>`;
     return `<div class="lgt-card lgpl-agora lgpl-votando"><span class="lgpl-kicker"><i class="lgpl-ao-vivo"></i> Em votação · item ${idx + 1} de ${s.itens.length}</span><h3>${esc(p.numero)}${ehVeto(p) ? ' · veto ' + esc(p.veto.tipo) : ''}</h3><p class="lgpl-ementa">${esc(p.ementa)}</p>
@@ -280,6 +298,7 @@
     if (acao === 'votacao') { const n = totalVer(), pr = presentes(s).length, min = REGRAS.deliberar(n); if (pr < min) return UI().aviso(`Sem quórum para votar: são necessários ${min} vereadores presentes (há ${pr}).`, 'erro'); it.votos = {}; it.inicioVotacao = new Date().toISOString(); }
     it.status = acao; salvar(d); desenhar();
   };
+  window.lgplSimbolica = function (sid, idx, k, v) { if (!exigeOperador()) return; const d = dados(); const it = sessaoPorId(d, sid).itens[idx]; it.simbolica = it.simbolica || {}; it.simbolica[k] = Math.max(0, Math.min(totalVer(), parseInt(v, 10) || 0)); salvar(d); };
   window.lgplVotoMesa = function (sid, idx, vid, voto) {
     if (!voto || !exigeOperador()) return; const d = dados(); const s = sessaoPorId(d, sid); const it = s.itens[idx]; if (!it || it.status !== 'votacao') return;
     it.votos[vid] = voto; (it.porMesa = it.porMesa || {})[vid] = true; salvar(d); desenhar();
@@ -294,18 +313,37 @@
     const it = s.itens.find(i => i.status === 'votacao'); if (!it) return UI().aviso('Não há votação aberta agora.', 'erro');
     if (!(s.presenca || {})[a.v.id]) return UI().aviso('Registre sua presença antes de votar.', 'erro');
     if (!quemVota(s, it).includes(a.v.id)) return UI().aviso('Nesta votação o Presidente só vota em caso de empate.', 'erro');
+    if (it.tipoVot === 'simbolica') return UI().aviso('Votação simbólica: o resultado é anunciado pelo Presidente no Plenário.', 'erro');
+    if (it.tipoVot === 'secreta') {
+      if ((it.votaram || {})[a.v.id]) return UI().aviso('Você já votou. Na votação secreta o voto não pode ser mudado.', 'erro');
+      return UI().confirmar ? UI().confirmar(`Confirmar o voto secreto: ${rotVoto(it, voto)}? Depois de enviado, não pode ser mudado e ninguém vê o que você votou.`, () => votoSecreto(sid, s.itens.indexOf(it), voto)) : votoSecreto(sid, s.itens.indexOf(it), voto);
+    }
     it.votos[a.v.id] = voto; if (it.porMesa) delete it.porMesa[a.v.id]; salvar(d);
     UI().aviso(`Voto registrado: ${rotVoto(it, voto)}. Você pode mudar até o Presidente encerrar a votação.`); A().redesenhar(); desenhar();
   };
+  async function votoSecreto(sid, idx, voto) {
+    try {
+      const r = await fetch('/api/plenario/voto-secreto', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-LG': '1' }, body: JSON.stringify({ sessao: sid, item: idx, voto }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) return UI().aviso(d.erro || 'Não foi possível registrar o voto.', 'erro');
+      if (d.valor) try { localStorage.setItem(KEY, d.valor); } catch (e) { }
+      UI().aviso('Voto secreto registrado.'); A().redesenhar(); desenhar();
+    } catch (e) { UI().aviso('Sem conexão com o servidor. O voto não foi registrado; tente de novo.', 'erro'); }
+  }
   window.lgplProclamar = function (sid, idx) {
     if (!exigeOperador()) return; const d = dados(); const s = sessaoPorId(d, sid); const it = s.itens[idx]; const p = prot(it.pid); const r = apurar(s, it);
     const fim = desempate => {
       const dd = dados(); const ss = sessaoPorId(dd, sid); const ii = ss.itens[idx]; if (desempate) ii.desempate = desempate;
       const rr = apurar(ss, ii); const pp = prot(ii.pid); const pres = comp().presidente;
-      const nominal = comp().vereadores.map(v => ({ id: v.id, nome: v.nome, voto: ii.votos[v.id] ? rotVoto(ii, ii.votos[v.id]) : !(ss.presenca || {})[v.id] ? 'Ausente' : v.id === pres && ii.quorum === 'simples' ? (ii.desempate ? 'Desempate: ' + rotVoto(ii, ii.desempate) : 'Presidente (não vota)') : 'Não votou' }));
+      const nominal = ii.tipoVot === 'simbolica' ? [] : comp().vereadores.map(v => ({ id: v.id, nome: v.nome, voto: ii.tipoVot === 'secreta' ? (!(ss.presenca || {})[v.id] ? 'Ausente' : (ii.votaram || {})[v.id] ? 'Votou (secreto)' : 'Não votou') : ii.votos[v.id] ? rotVoto(ii, ii.votos[v.id]) : !(ss.presenca || {})[v.id] ? 'Ausente' : v.id === pres && ii.quorum === 'simples' ? (ii.desempate ? 'Desempate: ' + rotVoto(ii, ii.desempate) : 'Presidente (não vota)') : 'Não votou' }));
       const ausentes = totalVer() - presentes(ss).length;
       if (ii.quorum === 'veto') { const derr = A().aplicarVeto(pp, { rejeicao: rr.sim, manutencao: rr.nao, abst: rr.abst + ausentes, sessao: `${ss.titulo} de ${dataBR(ss.quando)}`, nominal }); ii.resultado = derr ? 'Veto rejeitado (derrubado)' : 'Veto mantido'; }
-      else { A().aplicarVotacao(pp, { favor: rr.sim, contra: rr.nao, abst: rr.abst + ausentes, desempate: ii.desempate ? (ii.desempate === 'Sim' ? 'Favorável' : 'Contrário') : '', sessao: `${ss.titulo} de ${dataBR(ss.quando)}`, nominal, quorum: QUORUNS[ii.quorum] }, rr.aprovado); ii.resultado = rr.aprovado ? 'Aprovado' : 'Rejeitado'; }
+      else if (ii.turno === '1' && rr.aprovado) {   // 1º turno aprovado: a matéria continua para a 2ª discussão (não vai ao Executivo ainda)
+        pp.turnos = Object.assign({}, pp.turnos, { 1: { data: new Date().toISOString(), favor: rr.sim, contra: rr.nao, abst: rr.abst + ausentes, sessao: `${ss.titulo} de ${dataBR(ss.quando)}`, tipo: TIPOS_VOT[ii.tipoVot || 'nominal'] } });
+        pp.timeline.push({ date: A().agoraTL(), label: `Aprovado em 1º turno (${rr.sim} a ${rr.nao}, votação ${TIPOS_VOT[ii.tipoVot || 'nominal'].toLowerCase()}) — ${ss.titulo} de ${dataBR(ss.quando)}; segue para a 2ª discussão` });
+        A().persistirProt('Aprovado em 1º turno', pp); ii.resultado = 'Aprovado em 1º turno';
+      }
+      else { A().aplicarVotacao(pp, { favor: rr.sim, contra: rr.nao, abst: rr.abst + ausentes, desempate: ii.desempate ? (ii.desempate === 'Sim' ? 'Favorável' : 'Contrário') : '', sessao: `${ss.titulo} de ${dataBR(ss.quando)}`, nominal, quorum: QUORUNS[ii.quorum], tipoVotacao: TIPOS_VOT[ii.tipoVot || 'nominal'], turno: ii.turno && ii.turno !== 'unico' ? TURNOS[ii.turno] : '' }, rr.aprovado); ii.resultado = (rr.aprovado ? 'Aprovado' : 'Rejeitado') + (ii.turno === '2' ? ' em 2º turno' : ii.turno === '1' ? ' em 1º turno' : ''); }
       ii.placar = { sim: rr.sim, nao: rr.nao, abst: rr.abst, ausentes }; ii.nominal = nominal; ii.status = 'votado'; ii.fimVotacao = new Date().toISOString();
       salvar(dd); publicarTransparencia(ss, 'resultado'); UI().aviso(`${pp.numero}: ${ii.resultado.toUpperCase()} (${rr.sim} × ${rr.nao}).`); desenhar();
     };
@@ -323,7 +361,7 @@
   function listaItens(s, o) {
     if (!s.itens.length) return '';
     return `<div class="lgt-card"><div class="lgvr-card-cab"><h3>${ic('lista')} Pauta (${s.itens.length})</h3></div><ol class="lgpl-pauta">${s.itens.map((it, i) => { const p = prot(it.pid); if (!p) return ''; const st = { aguardando: ['Aguardando', 'av'], discussao: ['Em discussão', 'an'], votacao: ['Em votação', 'vo'], votado: [it.resultado || 'Votado', /rejeitado|mantido/i.test(it.resultado || '') && !/veto rejeitado/i.test(it.resultado || '') ? 'er' : 'ok'], adiado: ['Adiado', 'av'], retirado: ['Retirado', 'er'] }[it.status] || ['', ''];
-      return `<li class="lgpl-pi"><span class="lgpl-ord">${i + 1}</span><div><b>${esc(p.numero)}</b><span>${esc(p.ementa)}</span><small>${it.fase === 'expediente' ? 'Expediente' : 'Ordem do Dia'} · ${QUORUNS[it.quorum]}${it.placar ? ` · ${it.placar.sim} × ${it.placar.nao}${it.placar.abst ? ', ' + it.placar.abst + ' abst.' : ''}` : ''}</small></div><span class="lgvr-tag t-${st[1]}">${esc(st[0])}</span>${o && s.status === 'aberta' && it.status === 'adiado' ? `<button class="lgt-mini" type="button" onclick="lgplItem('${s.id}',${i},'aguardando')">Voltar à pauta</button>` : ''}</li>`; }).join('')}</ol></div>`;
+      return `<li class="lgpl-pi"><span class="lgpl-ord">${i + 1}</span><div><b>${esc(p.numero)}</b><span>${esc(p.ementa)}</span><small>${it.fase === 'expediente' ? 'Expediente' : 'Ordem do Dia'} · ${QUORUNS[it.quorum]}${it.placar ? ` · ${it.placar.sim} × ${it.placar.nao}${it.placar.abst ? ', ' + it.placar.abst + ' abst.' : ''}` : ''}</small></div><span class="lgvr-tag t-${st[1]}">${esc(st[0])}</span>${o && s.status === 'aberta' && it.status === 'adiado' ? `<button class="lgt-mini" type="button" onclick="lgplItem('${s.id}',${i},'aguardando')">Voltar à pauta</button>` : ''}${o && s.status === 'aberta' && ['aguardando', 'discussao'].includes(it.status) ? `<button class="lgt-mini" type="button" onclick="lgplVista('${s.id}',${i})">Pedido de vista</button>` : ''}${o && it.status === 'votado' && /^Aprovado/.test(it.resultado || '') && it.resultado !== 'Aprovado em 1º turno' ? `<button class="lgt-mini" type="button" onclick="lgplRedacao('${it.pid}')">${(p.redacaoFinal || {}).aprovadaEm ? 'Redação final ✓' : 'Redação final'}</button>` : ''}${it.vista ? `<small class="lgpl-vista">Vista: ${esc(nomeVer(it.vista.vid))}${it.vista.prazo ? ' até ' + esc(dataBR(it.vista.prazo + 'T12:00')) : ''}</small>` : ''}</li>`; }).join('')}</ol></div>`;
   }
   window.lgplEncerrar = function (sid) {
     if (!exigeOperador()) return; const s = sessaoPorId(dados(), sid); const abertos = s.itens.filter(i => ['discussao', 'votacao'].includes(i.status)).length;
@@ -331,6 +369,84 @@
     const pend = s.itens.filter(i => i.status === 'aguardando').length;
     const go = () => { const d = dados(); const x = sessaoPorId(d, sid); x.itens.forEach(i => { if (i.status === 'aguardando') i.status = 'adiado'; }); x.status = 'encerrada'; x.encerramento = new Date().toISOString(); x.ata = { texto: gerarAta(x), status: 'rascunho' }; salvar(d); UI().aviso('Sessão encerrada. Confira a ata gerada.'); desenhar(); };
     UI().confirmar ? UI().confirmar(`Encerrar a ${s.titulo}?${pend ? ` ${pend} item(ns) não apreciado(s) ficam adiados e continuam na Ordem do Dia.` : ''}`, go) : go();
+  };
+
+  /* ---- pedido de vista ---- */
+  window.lgplVista = function (sid, idx) {
+    if (!exigeOperador()) return; const s0 = sessaoPorId(dados(), sid); const p = prot(s0.itens[idx].pid);
+    UI().abrirModal(`<form class="lgt-form" novalidate><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Pedido de vista · ${esc(p ? p.numero : '')}</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div><div class="lgt-campos">
+      <label><span>Vereador que pediu vista *</span><select name="vid">${comp().vereadores.map(v => `<option value="${v.id}">${esc(v.nome)}</option>`).join('')}</select></label>
+      <label><span>Devolver até</span><input type="date" name="prazo"></label>
+      <label class="cheio lgou-anon"><input type="checkbox" name="votado"> O pedido de vista foi submetido a votação e aprovado pelo Plenário</label>
+      <p class="lgt-p cheio">O prazo e a necessidade de votação do pedido seguem o Regimento Interno. A matéria sai desta sessão e volta à Ordem do Dia depois da vista.</p></div>
+      <p class="lgt-erro" role="alert"></p><div class="lgt-modal-rod"><button type="button" class="lgt-btn" onclick="lgtFechar()">Cancelar</button><button type="submit" class="lgt-btn primario">Registrar</button></div></form>`);
+    const f = $('#lgt-modal form');
+    f.onsubmit = e => { e.preventDefault(); UI().fecharModal();
+      mexer(sid, (s) => { const it = s.itens[idx]; it.status = 'adiado'; it.vista = { vid: f.vid.value, prazo: f.prazo.value, votado: f.votado.checked, data: new Date().toISOString() }; const pp = prot(it.pid); if (pp) { pp.timeline.push({ date: A().agoraTL(), label: `Pedido de vista do(a) vereador(a) ${nomeVer(f.vid.value)}${f.prazo.value ? ' até ' + dataBR(f.prazo.value + 'T12:00') : ''}${f.votado.checked ? ' (aprovado pelo Plenário)' : ''} — ${s.titulo}` }); A().persistirProt('Pedido de vista', pp); } }, 'Pedido de vista registrado'); };
+  };
+
+  /* ---- tribuna: inscrições e sorteio da ordem ---- */
+  function telaTribuna(s, o) {
+    const t = s.tribuna || {}; const agora = Date.now();
+    const bloco = k => { const x = t[k] || {}; const aberta = x.abre && agora >= new Date(x.abre) && (!x.fecha || agora < new Date(x.fecha)); const insc = Object.entries(x.inscritos || {}).sort((a, b) => String(a[1]).localeCompare(String(b[1]))); const ordem = x.ordem || [];
+      return `<div class="lgpl-trib"><div class="lgvr-card-cab"><h4>${TRIBUNA[k]}</h4><span class="lgvr-tag t-${aberta ? 'ok' : x.abre ? 'av' : 'an'}">${aberta ? 'Inscrições abertas' + (x.fecha ? ' até ' + hora(x.fecha) : '') : x.abre && agora < new Date(x.abre) ? 'Abre às ' + hora(x.abre) : x.abre ? 'Inscrições encerradas' : 'Sem inscrições'}</span></div>
+        ${ordem.length ? `<ol class="lgpl-ordem">${ordem.map(v => `<li>${esc(nomeVer(v))}</li>`).join('')}</ol><small>Ordem sorteada às ${hora(x.sorteadoEm)}.</small>` : insc.length ? `<ul class="lgpl-insc">${insc.map(([v, h]) => `<li>${esc(nomeVer(v))} <small>${hora(h)}</small></li>`).join('')}</ul>` : '<p class="lgt-p">Ninguém inscrito.</p>'}
+        ${o ? `<div class="lgt-acoes">${aberta ? `<button class="lgt-mini" type="button" onclick="lgplTribPrazo('${s.id}','${k}',0)">Encerrar inscrições</button>` : `<button class="lgt-mini" type="button" onclick="lgplTribPrazo('${s.id}','${k}',10)">Abrir por 10 min</button><button class="lgt-mini" type="button" onclick="lgplTribPrazo('${s.id}','${k}',30)">Abrir por 30 min</button>`}${insc.length > 1 && !ordem.length ? `<button class="lgt-mini primario" type="button" onclick="lgplSortear('${s.id}','${k}')">Sortear a ordem</button>` : ''}${o ? `<select aria-label="Inscrever pela Mesa" onchange="lgplTribInscrever('${s.id}','${k}',this.value)"><option value="">Inscrever pela Mesa…</option>${comp().vereadores.filter(v => !(x.inscritos || {})[v.id]).map(v => `<option value="${v.id}">${esc(v.nome)}</option>`).join('')}</select>` : ''}</div>` : ''}</div>`; };
+    return `<div class="lgt-card"><div class="lgvr-card-cab"><h3>${ic('usuarios')} Uso da tribuna</h3></div><div class="lgpl-trib-g">${bloco('expediente')}${bloco('explicacoes')}</div></div>`;
+  }
+  window.lgplTribPrazo = (sid, k, min) => mexer(sid, s => { s.tribuna = s.tribuna || {}; const x = s.tribuna[k] = s.tribuna[k] || {}; const ag = new Date();
+    if (!min) { x.fecha = ag.toISOString(); return; } x.abre = ag.toISOString(); x.fecha = new Date(ag.getTime() + min * 60000).toISOString(); x.ordem = []; x.inscritos = x.inscritos || {}; });
+  window.lgplTribInscrever = (sid, k, vid) => { if (!vid) return; mexer(sid, s => { s.tribuna = s.tribuna || {}; const x = s.tribuna[k] = s.tribuna[k] || {}; x.inscritos = x.inscritos || {}; x.inscritos[vid] = new Date().toISOString(); }); };
+  window.lgplSortear = (sid, k) => mexer(sid, s => { const x = (s.tribuna || {})[k]; if (!x) return; const l = Object.keys(x.inscritos || {});
+    for (let i = l.length - 1; i > 0; i--) { const r = new Uint32Array(1); crypto.getRandomValues(r); const j = r[0] % (i + 1); [l[i], l[j]] = [l[j], l[i]]; }
+    x.ordem = l; x.sorteadoEm = new Date().toISOString(); x.fecha = x.fecha && new Date(x.fecha) < new Date() ? x.fecha : new Date().toISOString(); }, 'Ordem da tribuna sorteada');
+  // vereador se inscreve (o servidor aceita só a própria inscrição)
+  window.lgplMinhaInscricao = function (sid, k) {
+    const a = A().atual(); if (!a || !A().podeEditar()) return; const d = dados(); const s = sessaoPorId(d, sid); const x = ((s && s.tribuna) || {})[k] || {};
+    const ab = x.abre && Date.now() >= new Date(x.abre) && (!x.fecha || Date.now() < new Date(x.fecha)); if (!ab) return UI().aviso('As inscrições não estão abertas.', 'erro');
+    s.tribuna[k].inscritos = s.tribuna[k].inscritos || {}; if (s.tribuna[k].inscritos[a.v.id]) delete s.tribuna[k].inscritos[a.v.id]; else s.tribuna[k].inscritos[a.v.id] = new Date().toISOString();
+    salvar(d); UI().aviso(s.tribuna[k].inscritos[a.v.id] ? 'Inscrição feita.' : 'Inscrição cancelada.'); A().redesenhar(); desenhar();
+  };
+
+  /* ---- roteiro do Presidente e dos Secretários ---- */
+  function roteiroPadrao(s) {
+    const exp = s.itens.filter(i => i.fase === 'expediente').map(i => prot(i.pid)).filter(Boolean), ord = s.itens.filter(i => i.fase !== 'expediente').map(i => prot(i.pid)).filter(Boolean);
+    return `ABERTURA\n"Sob a proteção de Deus, declaro aberta a ${s.titulo}." Peço ao(à) Secretário(a) que faça a chamada dos Senhores Vereadores.\n\nVERIFICAÇÃO DE QUÓRUM\n"Há número legal. Passemos à leitura da ata da sessão anterior."\n\nEXPEDIENTE\n${s.expediente ? s.expediente + '\n' : ''}${exp.map((p, k) => `${k + 1}. Leitura: ${p.numero} — ${p.ementa}`).join('\n') || '—'}\n\nORADORES DO EXPEDIENTE\nChamar os inscritos na ordem da lista.\n\nORDEM DO DIA\n${ord.map((p, k) => `${k + 1}. ${p.numero} — ${p.ementa}\n   "Em discussão." (aguardar inscrições) "Encerrada a discussão. Em votação."`).join('\n') || '—'}\n\nEXPLICAÇÕES PESSOAIS\nChamar os inscritos na ordem da lista.\n\nENCERRAMENTO\n"Nada mais havendo a tratar, declaro encerrada a presente sessão."`;
+  }
+  function telaRoteiro(s, o) {
+    const r = s.roteiro || {}; const a = A().atual(); const souPres = a && a.v.id === comp().presidente;
+    if (!o) return '';
+    return `<details class="lgt-card lgpl-roteiro" ${souPres && marcaMenu === 'presSessao' && s.status === 'aberta' ? 'open' : ''}><summary><b>${ic('lista')} Roteiro da sessão</b> <small>Presidente e Secretários</small></summary>
+      <div class="lgpl-rot-g"><label><span class="lgt-rot">Roteiro do Presidente</span><textarea rows="12" onchange="lgplRoteiro('${s.id}','presidente',this.value)">${esc(r.presidente || roteiroPadrao(s))}</textarea></label>
+      <label><span class="lgt-rot">Roteiro do(a) Secretário(a)</span><textarea rows="12" onchange="lgplRoteiro('${s.id}','secretario',this.value)">${esc(r.secretario || 'Chamada dos vereadores; leitura da ata anterior; leitura do Expediente; registro das inscrições na tribuna; leitura das matérias da Ordem do Dia quando o Presidente pedir.')}</textarea></label></div>
+      <div class="lgt-acoes"><button class="lgt-mini" type="button" onclick="lgplRoteiro('${s.id}','presidente','')">Refazer o roteiro do Presidente com a pauta</button><button class="lgt-mini" type="button" onclick="lgplRoteiroLer('${s.id}')">Abrir em tela cheia para leitura</button></div></details>`;
+  }
+  window.lgplRoteiro = (sid, quem, t) => mexer(sid, s => { s.roteiro = s.roteiro || {}; s.roteiro[quem] = t.trim(); });
+  window.lgplRoteiroLer = sid => { const s = sessaoPorId(dados(), sid); if (s) documento(`Roteiro — ${s.titulo}`, ((s.roteiro || {}).presidente || roteiroPadrao(s)) + '\n\n— SECRETÁRIO(A) —\n' + ((s.roteiro || {}).secretario || '')); };
+
+  /* ---- emendas e redação final (consolidação assistida) ---- */
+  const TIPOS_EMENDA = ['Aditiva', 'Modificativa', 'Supressiva', 'Substitutiva', 'Aglutinativa', 'De redação', 'Modificativa/Impositiva'];
+  window.lgplRedacao = function (pid) {
+    const p = prot(pid); if (!p || !exigeOperador()) return;
+    const em = p.emendas || []; const rf = p.redacaoFinal || {};
+    UI().abrirModal(`<form class="lgt-form lgpl-red" novalidate><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Redação final · ${esc(p.numero)}</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
+      <div class="lgt-campos">
+        <div class="cheio"><b>Emendas (${em.length})</b>${em.length ? `<ol class="lgpl-em">${em.map((e, k) => `<li><b>Emenda ${k + 1} — ${esc(e.tipo)}</b>${e.dispositivo ? ' ao ' + esc(e.dispositivo) : ''} · ${esc(e.autor || '')} · <i>${esc(e.resultado || 'aprovada')}</i><br><small>${esc(e.texto)}</small></li>`).join('')}</ol>` : '<p class="lgt-p">Nenhuma emenda cadastrada.</p>'}
+          <details><summary>Cadastrar emenda aprovada</summary><div class="lgpl-em-nova"><select name="etipo">${TIPOS_EMENDA.map(t => `<option>${t}</option>`).join('')}</select><input name="edisp" placeholder="Dispositivo (ex.: art. 2º, § 1º)"><input name="eautor" placeholder="Autor"><textarea name="etexto" rows="3" placeholder="Texto da emenda"></textarea><select name="eres"><option>aprovada</option><option>rejeitada</option><option>prejudicada</option></select><button type="button" class="lgt-mini" id="lgpl-em-add">Incluir emenda</button></div></details></div>
+        <label class="cheio"><span>Texto aprovado, com as emendas incorporadas</span><textarea name="texto" rows="14">${esc(rf.texto || [p.texto || p.ementa, ...em.filter(e => (e.resultado || 'aprovada') === 'aprovada').map((e, k) => `\n[Emenda ${k + 1} — ${e.tipo}${e.dispositivo ? ' ao ' + e.dispositivo : ''}: ${e.texto}]`)].join('\n'))}</textarea></label>
+        <p class="lgt-p cheio"><small>Consolidação assistida: o sistema junta o texto original e as emendas aprovadas (entre colchetes) para você ajustar cada dispositivo. A redação final aprovada fica registrada na tramitação e é usada no autógrafo.</small></p>
+        ${rf.aprovadaEm ? `<p class="lgt-p cheio"><span class="lgvr-tag t-ok">Aprovada em ${esc(dataBR(rf.aprovadaEm))}</span> por ${esc(rf.por || '')}</p>` : ''}
+      </div><p class="lgt-erro" role="alert"></p>
+      <div class="lgt-modal-rod"><button type="button" class="lgt-btn" onclick="lgtFechar()">Fechar</button><button type="button" class="lgt-btn" id="lgpl-red-salvar">Salvar rascunho</button><button type="submit" class="lgt-btn primario">Aprovar redação final</button></div></form>`);
+    const f = $('#lgt-modal form');
+    const gravarP = (fn, rot) => { const pp = prot(pid); fn(pp); A().persistirProt(rot, pp); };
+    $('#lgpl-em-add').onclick = () => { if (!f.etexto.value.trim()) { f.querySelector('.lgt-erro').textContent = 'Escreva o texto da emenda.'; return; }
+      gravarP(pp => { pp.emendas = (pp.emendas || []).concat([{ tipo: f.etipo.value, dispositivo: f.edisp.value.trim(), autor: f.eautor.value.trim(), texto: f.etexto.value.trim(), resultado: f.eres.value, data: new Date().toISOString() }]); pp.timeline.push({ date: A().agoraTL(), label: `Emenda ${f.etipo.value.toLowerCase()} ${f.eres.value}${f.edisp.value.trim() ? ' (' + f.edisp.value.trim() + ')' : ''}` }); }, 'Emenda registrada');
+      UI().fecharModal(); lgplRedacao(pid); };
+    $('#lgpl-red-salvar').onclick = () => { gravarP(pp => { pp.redacaoFinal = Object.assign({}, pp.redacaoFinal, { texto: f.texto.value, rascunho: true }); }, 'Redação final (rascunho)'); UI().aviso('Rascunho da redação final salvo.'); };
+    f.onsubmit = e => { e.preventDefault(); if (!f.texto.value.trim()) { f.querySelector('.lgt-erro').textContent = 'O texto não pode ficar vazio.'; return; }
+      gravarP(pp => { pp.redacaoFinal = { texto: f.texto.value, aprovadaEm: new Date().toISOString(), por: (operador() || {}).nome || '', emendas: (pp.emendas || []).length }; pp.timeline.push({ date: A().agoraTL(), label: `Redação final aprovada${(pp.emendas || []).length ? ' com ' + pp.emendas.filter(x => (x.resultado || 'aprovada') === 'aprovada').length + ' emenda(s) incorporada(s)' : ''}` }); }, 'Redação final aprovada');
+      UI().fecharModal(); UI().aviso('Redação final aprovada e registrada na tramitação.'); desenhar(); };
   };
 
   /* ---- ata ---- */
@@ -414,8 +530,13 @@
       if (!meu) acao = `<button class="lgt-btn primario lgpl-grande" type="button" data-edita onclick="lgplMinhaPresenca('${s.id}')">${ic('assinar')} Registrar minha presença</button>`;
       else acao = `<p class="lgpl-ok">${ic('assinar')} Presença registrada às ${hora(meu.hora)}</p>`;
     }
+    const trib = ['convocada', 'aberta'].includes(s.status) && meu ? Object.entries(TRIBUNA).map(([k, nn]) => { const x = (s.tribuna || {})[k] || {}; const ab = x.abre && Date.now() >= new Date(x.abre) && (!x.fecha || Date.now() < new Date(x.fecha)); const eu = (x.inscritos || {})[a.v.id]; const pos = (x.ordem || []).indexOf(a.v.id);
+      return ab || eu || pos >= 0 ? `<div class="lgpl-vtrib"><b>${nn}</b>${pos >= 0 ? ` <span class="lgvr-tag t-ok">Você é o ${pos + 1}º a falar</span>` : ab ? `<button type="button" class="lgt-mini ${eu ? '' : 'primario'}" data-edita onclick="lgplMinhaInscricao('${s.id}','${k}')">${eu ? 'Cancelar inscrição' : 'Inscrever-me para falar'}</button>${x.fecha ? ` <small>até ${hora(x.fecha)}</small>` : ''}` : eu ? ' <small>Inscrito(a) · aguardando o sorteio da ordem</small>' : ''}</div>` : ''; }).join('') : '';
     let voto = '';
-    if (s.status === 'aberta' && it) {
+    if (s.status === 'aberta' && it && it.tipoVot === 'simbolica') voto = `<div class="lgpl-vvoto"><span class="lgpl-kicker"><i class="lgpl-ao-vivo"></i> Votação simbólica</span><h4>${esc((prot(it.pid) || {}).numero || '')}</h4><p class="lgt-p">O Presidente conduz a votação no Plenário e anuncia o resultado.</p></div>`;
+    else if (s.status === 'aberta' && it && it.tipoVot === 'secreta') { const p = prot(it.pid); const ja = (it.votaram || {})[a.v.id]; const vota = quemVota(s, it).includes(a.v.id);
+      voto = `<div class="lgpl-vvoto"><span class="lgpl-kicker"><i class="lgpl-ao-vivo"></i> Votação secreta</span><h4>${esc(p ? p.numero : '')}</h4><p>${esc(p ? p.ementa : '')}</p>${!meu ? '<p class="lgt-p">Registre sua presença para votar.</p>' : !vota ? '<p class="lgt-p">O Presidente vota só se houver empate.</p>' : ja ? '<p class="lgpl-ok">Seu voto secreto foi registrado. Ninguém vê o que você votou.</p>' : `<div class="lgpl-botoes" role="group" aria-label="Seu voto secreto">${['Sim', 'Não', 'Abstenção'].map(v => `<button type="button" data-edita class="lgpl-bv b-${v === 'Sim' ? 'sim' : v === 'Não' ? 'nao' : 'abs'}" onclick="lgplVotar('${s.id}','${v}')">${esc(rotVoto(it, v))}</button>`).join('')}</div><small>O voto secreto não pode ser mudado depois de enviado.</small>`}</div>`; }
+    else if (s.status === 'aberta' && it) {
       const p = prot(it.pid); const meuVoto = it.votos[a.v.id]; const vota = quemVota(s, it).includes(a.v.id);
       voto = `<div class="lgpl-vvoto"><span class="lgpl-kicker"><i class="lgpl-ao-vivo"></i> Em votação agora</span><h4>${esc(p ? p.numero : '')}${ehVeto(p) ? ' · veto' : ''}</h4><p>${esc(p ? p.ementa : '')}</p>
         ${!meu ? '<p class="lgt-p">Registre sua presença para votar.</p>' : !vota ? '<p class="lgt-p">Nesta votação (maioria simples) o Presidente vota só se houver empate.</p>' :
@@ -424,7 +545,7 @@
     }
     return `<div class="lgt-card lgpl-vcard ${s.status === 'aberta' ? 'aovivo' : ''}"><div class="lgvr-card-cab"><h3>${ic('votacao')} ${esc(s.titulo)}</h3><span class="lgvr-tag t-${EST_CLS[s.status]}">${s.status === 'convocada' ? 'Você foi convocado(a)' : ESTADOS[s.status]}</span></div>
       <p class="lgt-p">${esc(dataLonga(s.quando))} às ${hora(s.quando)} · ${esc(s.local)} · ${presentes(s).length} de ${totalVer()} presentes</p>
-      ${acao}${voto}${pauta ? `<details ${s.status !== 'aberta' ? 'open' : ''}><summary>Pauta (${s.itens.length})</summary><ol class="lgpl-vpauta">${pauta}</ol></details>` : ''}
+      ${acao}${trib}${voto}${pauta ? `<details ${s.status !== 'aberta' ? 'open' : ''}><summary>Pauta (${s.itens.length})</summary><ol class="lgpl-vpauta">${pauta}</ol></details>` : ''}
       <div class="lgt-acoes">${pres ? `<button class="lgt-btn" type="button" onclick="lgplAbrir('pres')">Conduzir a sessão</button>` : ''}<button class="lgt-btn" type="button" onclick="lgplVerConvocacao('${s.id}')">Convocação</button></div></div>`;
   };
 
@@ -445,6 +566,13 @@
     return out;
   };
   window.lgplDados = () => dados();
+  const cssx = document.createElement('style'); cssx.id = 'lgpl-extra'; cssx.textContent = `
+    .lgpl-pi-ac select{max-width:150px}.lgpl-simb{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.lgpl-simb label{display:grid;gap:4px;font-weight:600}.lgpl-simb input{width:90px;height:var(--ds-alt-campo,40px);border:1px solid var(--ds-borda-campo,#8b95a1);border-radius:var(--ds-raio-p,6px);padding:0 8px;font:inherit;background:var(--ds-superficie,#fff);color:inherit}
+    .lgpl-trib-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.lgpl-trib{border:1px solid var(--ds-borda,#dde2e7);border-radius:var(--ds-raio,9px);padding:10px 12px}.lgpl-trib h4{margin:0;font-size:var(--ds-fs-2,14px)}
+    .lgpl-ordem,.lgpl-insc{margin:8px 0;padding-left:20px}.lgpl-vtrib{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.lgpl-vista{display:block;color:var(--ds-texto-2,#5b6670)}
+    .lgpl-roteiro summary{cursor:pointer;padding:4px 0}.lgpl-rot-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}.lgpl-rot-g label{display:grid;gap:4px}.lgpl-rot-g textarea{width:100%;font:inherit;border:1px solid var(--ds-borda-campo,#8b95a1);border-radius:var(--ds-raio-p,6px);padding:8px;background:var(--ds-superficie,#fff);color:inherit}
+    .lgpl-em{margin:6px 0;padding-left:20px}.lgpl-em-nova{display:grid;gap:6px;margin-top:6px}.lgpl-red textarea{width:100%}`;
+  document.head.appendChild(cssx);
   window.lgplPresentes = presentes;
 
   /* atualiza as telas quando outra aba (telão, outro usuário no mesmo computador) muda a sessão */

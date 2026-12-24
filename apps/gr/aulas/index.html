@@ -75,21 +75,20 @@ async function api(a,corpo){const t=ls.get('gr-aulas-sess');const r=await fetch(
 /* entrada: e-mail + senha; no primeiro acesso, e-mail + código de licença + senha nova */
 function entrada(m,aviso){modo=m||modo;$('#topd').innerHTML='<a class="pl" href="../">← Voltar ao site</a>';
   const pri=modo==='primeiro';
-  $('#app').innerHTML=`<div class="ent"><div class="cx"><div class="lg"><img src="../gr-emblema.webp" alt=""></div>
-  <h1>Bem-vindo às Videoaulas</h1><p class="sb">Área exclusiva para quem comprou um sistema GR.</p>
-  <div class="abas" role="tablist"><button type="button" role="tab" class="${pri?'':'on'}" aria-selected="${!pri}" data-m="entrar">Entrar</button><button type="button" role="tab" class="${pri?'on':''}" aria-selected="${pri}" data-m="primeiro">Primeiro acesso</button></div>
-  <form id="fe">${pri?`<p class="dica">Use o <b style="color:#fff">e-mail da compra</b> e o <b style="color:#fff">código de licença</b> que chegou nele, e crie a sua senha. Nas próximas vezes você entra só com e-mail e senha.</p>
-    <label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required>
-    <label for="cd">Código de licença</label><input id="cd" class="cod" autocomplete="off" spellcheck="false" maxlength="14" placeholder="GR-XXXX-XXXX" required>
-    <label for="s1">Crie uma senha</label><input id="s1" type="password" autocomplete="new-password" minlength="6" placeholder="Pelo menos 6 caracteres" required>
-    <label for="s2">Repita a senha</label><input id="s2" type="password" autocomplete="new-password" minlength="6" required>
-    <button class="bt" id="bo">Criar senha e entrar</button>`
-   :`<label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required>
-    <label for="s1">Senha</label><input id="s1" type="password" autocomplete="current-password" required>
-    <button class="bt" id="bo">Entrar</button>`}
-  <div class="msg" id="mg" role="status">${aviso?esc(aviso):''}</div></form>
-  ${pri?'':'<button type="button" class="lk" id="esq">Esqueci a minha senha</button>'}
-  <p class="comprar">Ainda não comprou? <a href="../#produtos">Conheça os sistemas</a></p></div></div>`;
+  $('#app').innerHTML=`<div class="ent gre-fundo"><form class="gre-cartao" id="fe" data-gre-produto="aulas"><div data-gre="topo"></div>
+  <div class="gre-abas" role="tablist"><button type="button" role="tab" aria-selected="${!pri}" data-m="entrar">Entrar</button><button type="button" role="tab" aria-selected="${pri}" data-m="primeiro">Primeiro acesso</button></div>
+  ${pri?`<p class="gre-dica" style="margin:0 0 10px;text-align:left">Use o <b>e-mail da compra</b> e o <b>código de licença</b> que chegou nele, e crie a sua senha. Nas próximas vezes você entra só com e-mail e senha.</p>
+    <div class="gre-campo"><label for="em">E-mail</label><input class="gre-in" id="em" type="email" autocomplete="email" required></div>
+    <div class="gre-campo"><label for="cd">Código de licença</label><input class="gre-in cod" id="cd" autocomplete="off" spellcheck="false" maxlength="14" placeholder="GR-XXXX-XXXX" required></div>
+    <div class="gre-campo"><label for="s1">Crie uma senha</label><div class="gre-senha"><input class="gre-in" id="s1" type="password" data-olho="gre" autocomplete="new-password" minlength="6" placeholder="Pelo menos 6 caracteres" required><button class="gre-olho" data-gre-olho="#s1"></button></div></div>
+    <div class="gre-campo"><label for="s2">Repita a senha</label><input class="gre-in" id="s2" type="password" data-olho="gre" autocomplete="new-password" minlength="6" required></div>
+    <button class="gre-entrar" id="bo">Criar senha e entrar</button>`
+   :`<div class="gre-campo"><label for="em">E-mail</label><input class="gre-in" id="em" type="email" autocomplete="email" required></div>
+    <div class="gre-campo"><label class="gre-rot" for="s1">Senha<button type="button" id="esq">Esqueci a minha senha</button></label><div class="gre-senha"><input class="gre-in" id="s1" type="password" data-olho="gre" autocomplete="current-password" required><button class="gre-olho" data-gre-olho="#s1"></button></div></div>
+    <button class="gre-entrar" id="bo">Entrar</button>`}
+  <div class="msg gre-dica" id="mg" role="status">${aviso?esc(aviso):''}</div>
+  <p class="gre-dica">Ainda não comprou? <a href="../#produtos">Conheça os sistemas</a></p><div data-gre="rodape"></div></form></div>`;
+  (function m(){window.GREntrar?GREntrar.montar('#fe',{produto:'aulas'}):setTimeout(m,60)})();
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>entrada(b.dataset.m));
   const es=$('#esq');if(es)es.onclick=()=>entrada('primeiro','Para criar uma senha nova, use o mesmo código de licença da compra.');
   const em=$('#em');em.value=ls.get('gr-aulas-email')||'';(em.value?($('#cd')||$('#s1')):em).focus();
@@ -121,6 +120,8 @@ function painel(){const cs=P.cursos,c=cs.find(x=>x.sistema===cur);
     try{const d=await api('ativar',{email:P.email,codigo:$('#mc').value,senha:$('#ms').value});ls.set('gr-aulas-sess',d.token);await abrir()}catch(er){m.className='msg err';m.textContent=er.message}}}
 (ls.get('gr-aulas-sess')?abrir():entrada(new URLSearchParams(location.search).has('primeiro')?'primeiro':'entrar'));
 </script>
+<script src="/_gr/gr-entrar.js?v=1"></script>
+<style>.ent.gre-fundo{min-height:calc(100vh - 64px);display:flex;align-items:safe center;justify-content:center;padding:clamp(10px,3vh,28px) 12px}.gre-cartao .msg.err{color:#b42318;font-weight:600}.gre-cartao .msg:empty{display:none}</style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
 </body>
 </html>

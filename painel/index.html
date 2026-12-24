@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<script src="../assets/sincronia.js?v=202612102005"></script>
-<script src="../assets/carregando.js?v=202612102005"></script>
+<script src="../assets/sincronia.js?v=0363e0f020"></script>
+<script src="../assets/carregando.js?v=c81c3b7f8e"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="app/app-192.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="LegislaGov">
-<script src="app/instalar.js?v=202612102005" defer></script>
+<script src="app/instalar.js?v=71fe8474cb" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LegislaGov — Câmara Municipal</title>
 <link rel="icon" type="image/png" href="logo-legislagov.png">
@@ -267,13 +267,13 @@ html.lg-sincronizado .sync-flag { display:none; } /* dados no servidor: não é 
   .proto-num { font-family: var(--font-mono); font-size: 13px; color: var(--brass); white-space: nowrap; padding-right: 18px; width: 108px; }
   .proto-ementa { padding-right: 18px; color: var(--ink); }
   .proto-ementa .type { display: block; font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; }
-  .tag { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 4px 9px; border-radius: 2px; white-space: nowrap; }
-  .tag-analise { background: rgba(77,86,74,.14); color: var(--ink-soft); }
-  .tag-comissao { background: rgba(109,127,99,.16); color: var(--sage); }
-  .tag-votacao { background: rgba(163,116,47,.16); color: var(--brass); }
-  .tag-aguardando { background: rgba(140,59,46,.13); color: var(--brick); }
-  .tag-concluido { background: rgba(43,71,53,.14); color: var(--primary); }
-  .tag-rejeitado { background: rgba(140,59,46,.13); color: var(--brick); }
+  .tag { display: inline-block; font-size: var(--ds-fs-min); font-weight: 600; padding: 4px 9px; border-radius: var(--ds-raio-pilula); white-space: nowrap; }
+  .tag-analise { background: var(--ds-aviso-bg); color: var(--ds-aviso); }
+  .tag-comissao { background: var(--ds-aviso-bg); color: var(--ds-aviso); }
+  .tag-votacao { background: var(--ds-roxo-bg); color: var(--ds-roxo); }
+  .tag-aguardando { background: var(--ds-ciano-bg); color: var(--ds-ciano); }
+  .tag-concluido { background: var(--ds-ok-bg); color: var(--ds-ok); }
+  .tag-rejeitado { background: var(--ds-erro-bg); color: var(--ds-erro); }
   .see-all { display: inline-block; margin-top: 18px; }
 
   .filter-tabs { display: flex; gap: 4px; margin-bottom: 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -432,21 +432,22 @@ input::placeholder,textarea::placeholder {color:#8498b4!important;}
 /* tabela de logs sem fundo verde */
 .admin-card .docket tbody tr:hover { background:#141b29!important; }
 
-body.nao-master .so-master,body.nao-master [data-v31="linhaTempo"]{display:none!important}
+body.nao-master .so-master,body.nao-master [data-v31="linhaTempo"],body.nao-master [data-v31="trilha"]{display:none!important}
 </style>
 <script src="https://grsoftware.com.br/lgseg.js" defer></script>
-<script src="../assets/boasvindas.js?v=202612102005" defer></script>
-<link rel="stylesheet" href="/_gr/gr-login.css?v=202612102005">
-<script src="/_gr/gr-login.js?v=202612102005"></script>
+<script src="../assets/boasvindas.js?v=35397f0022" defer></script>
+<link rel="stylesheet" href="/_gr/gr-login.css?v=b68587829e">
+<script src="/_gr/gr-login.js?v=f93d6b9e3b"></script>
 <style>
 /* login no estilo GR: formulário à esquerda, banner da GR à direita */
 @media (min-width:901px){html.grl-on .auth-screen{padding-right:calc(var(--grl-w) + 20px);box-sizing:border-box}}
 html.grl-on #auth-screen .auth-card{box-shadow:none!important}
 </style>
+<link rel="stylesheet" href="lg-ds.css?v=5399fc23af">
 </head>
 <body>
 
-<script>window.GRLogin&&GRLogin({alvo:'#auth-screen',sistema:'LegislaGov',selo:'#auth-screen .auth-card',banner:'<div class="lgb"><div class="lgb-topo"><img class="lgb-emb" src="app/app-192.png" alt="" width="52" height="52"><div><p class="lgb-nome">Legisla<span>Gov</span></p><p class="lgb-por">Sistema legislativo da GR Software</p></div></div><p class="lgb-frase">A Câmara inteira num só sistema.</p><p class="lgb-sub">Do protocolo à votação em plenário, com o site e o Portal da Transparência atualizados sozinhos.</p><div class="lgb-telas"><img src="img/lg-login-telas.webp" alt="" width="1400" height="1060" decoding="async"></div><ul class="lgb-mod"><li>Protocolo e tramitação</li><li>Sessões e votação</li><li>Assinatura gov.br</li><li>Comissões e pareceres</li><li>Ouvidoria e e-SIC</li><li>Licitações e contratos</li><li>Portal da Transparência</li><li>Site da Câmara</li></ul></div>'});</script>
+<script>window.GRLogin&&GRLogin({alvo:'#auth-screen',sistema:'LegislaGov',banner:'<div class="lgb"><div class="lgb-topo"><img class="lgb-emb" src="app/app-192.png" alt="" width="52" height="52"><div><p class="lgb-nome">Legisla<span>Gov</span></p><p class="lgb-por">Sistema legislativo da GR Software</p></div></div><p class="lgb-frase">A Câmara inteira num só sistema.</p><p class="lgb-sub">Do protocolo à votação em plenário, com o site e o Portal da Transparência atualizados sozinhos.</p><div class="lgb-telas"><img src="img/lg-login-telas.webp" alt="" width="1400" height="1060" decoding="async"></div><ul class="lgb-mod"><li>Protocolo e tramitação</li><li>Sessões e votação</li><li>Assinatura gov.br</li><li>Comissões e pareceres</li><li>Ouvidoria e e-SIC</li><li>Licitações e contratos</li><li>Portal da Transparência</li><li>Site da Câmara</li></ul></div>'});</script>
 <!-- ============ AUTENTICAÇÃO ============ -->
 <div class="auth-screen" id="auth-screen">
   <div class="auth-card">
@@ -789,7 +790,7 @@ html.grl-on #auth-screen .auth-card{box-shadow:none!important}
           <button class="filter-tab" data-filter="aguardando_exec">Aguardando Executivo</button>
           <button class="filter-tab" data-filter="concluido">Concluídas</button>
         </div>
-        <input class="search-input" type="text" placeholder="Buscar por número ou ementa" id="search-input">
+        <input class="search-input" type="search" placeholder="Buscar por número ou ementa" id="search-input" aria-label="Buscar matérias">
       </div>
       <table class="docket" id="cam-materias-docket"></table>
     </section>
@@ -847,8 +848,8 @@ html.grl-on #auth-screen .auth-card{box-shadow:none!important}
         </div>
         <div class="admin-card">
           <h2>Novo usuário municipal</h2><p class="admin-sub">Cadastro real pela API (disponível ao administrador).</p>
-          <div class="admin-control-row"><div class="field-group"><label>Nome</label><input id="api-user-name" type="text" placeholder="Nome completo"></div><div class="field-group"><label>E-mail</label><input id="api-user-email" type="email" placeholder="usuario@municipio.gov.br"></div></div>
-          <div class="admin-control-row"><div class="field-group"><label>Senha inicial</label><input id="api-user-password" type="password" placeholder="Mínimo 6 caracteres"></div><div class="field-group"><label>Órgão</label><select id="api-user-orgao"><option value="cam">Câmara</option><option value="ambos">Administrador da Câmara</option></select></div><button class="btn-primary" onclick="criarUsuarioApi()">Criar</button></div>
+          <div class="admin-control-row"><div class="field-group"><label for="api-user-name">Nome</label><input id="api-user-name" type="text" placeholder="Nome completo"></div><div class="field-group"><label for="api-user-email">E-mail</label><input id="api-user-email" type="email" placeholder="usuario@municipio.gov.br"></div></div>
+          <div class="admin-control-row"><div class="field-group"><label for="api-user-password">Senha inicial</label><input id="api-user-password" type="password" placeholder="Mínimo 6 caracteres"></div><div class="field-group"><label for="api-user-orgao">Órgão</label><select id="api-user-orgao"><option value="cam">Câmara</option><option value="ambos">Administrador da Câmara</option></select></div><button class="btn-primary" onclick="criarUsuarioApi()">Criar</button></div>
           <p class="admin-status" id="api-admin-message">—</p>
         </div>
       </div>
@@ -1249,14 +1250,37 @@ function getAuditLogs() {
   try { const srv = JSON.parse(localStorage.getItem('lg_registro_srv_v1') || '[]'); a = a.concat(srv.map(x => ({ id: 'srv-' + x.id, _t: new Date(x.quando).getTime(), data: new Date(x.quando).toLocaleString('pt-BR'), usuario: x.usuario, email: x.usuario, municipio: municipioAtual, acao: x.acao + ' (servidor)', detalhes: (x.detalhe || '—') + (x.ip ? ' · endereço ' + x.ip : '') }))); } catch (e) { }
   return a.sort((x, y) => y._t - x._t);
 }
+// Registro de auditoria (11/12/2026): a tela só informa o que aconteceu; o servidor grava com o usuário da sessão,
+// a hora do servidor e sem permitir alteração (POST /api/auditoria). Sem conexão, o evento espera numa fila local
+// (lgsync_audit_fila, que não é sincronizada) e é reenviado depois. Ninguém regrava legislagov_audit_v1.
+const AUDIT_FILA = 'lgsync_audit_fila';
+function lerFilaAuditoria() { try { return JSON.parse(localStorage.getItem(AUDIT_FILA)) || []; } catch (e) { return []; } }
+function gravarFilaAuditoria(f) { try { localStorage.setItem(AUDIT_FILA, JSON.stringify(f.slice(-500))); } catch (e) {} }
+let enviandoAuditoria = false;
+async function enviarAuditoria() {
+  if (enviandoAuditoria) return; const fila = lerFilaAuditoria(); if (!fila.length) return;
+  if (!(window.LG_SYNC && LG_SYNC.ativo)) return;   // prévia local, sem servidor: o registro é do servidor
+  enviandoAuditoria = true; const lote = fila.slice(0, 50);
+  try {
+    const r = await fetch('/api/auditoria', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-LG': '1' }, body: JSON.stringify({ eventos: lote }) });
+    if (r.ok || r.status === 422) {   // 422: o servidor recusou eventos inválidos e anotou a recusa no registro dele
+      const ids = new Set(lote.map(x => x.id)); gravarFilaAuditoria(lerFilaAuditoria().filter(x => !ids.has(x.id)));
+      if (r.status === 422) console.warn('LegislaGov: o servidor recusou eventos de auditoria inválidos.');
+    } else if (r.status === 401 || r.status === 403) {
+      // sem sessão: os eventos esperam a próxima entrada
+    } else console.warn('LegislaGov: o registro de auditoria não foi gravado agora; vai tentar de novo.', r.status);
+  } catch (e) { console.warn('LegislaGov: sem conexão para o registro de auditoria; vai tentar de novo.'); }
+  finally { enviandoAuditoria = false; if (lerFilaAuditoria().length && lerFilaAuditoria().length < fila.length) setTimeout(enviarAuditoria, 300); }
+}
+setInterval(enviarAuditoria, 30000); window.addEventListener('online', () => enviarAuditoria());
 function registrarLog(acao, detalhes) {
-  const logs = getAuditLocal();
-  logs.unshift({ id: Date.now() + '-' + Math.random().toString(36).slice(2,7), data: new Date().toLocaleString('pt-BR'), usuario: usuarioAtual ? usuarioAtual.nome : 'Sistema', email: usuarioAtual ? usuarioAtual.email : 'sistema', municipio: municipioAtual, acao, detalhes: detalhes || '—' });
-  try { localStorage.setItem(AUDIT_KEY, JSON.stringify(logs.slice(0, 500))); } catch (e) {}
+  const fila = lerFilaAuditoria();
+  fila.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), acao: String(acao || '').slice(0, 200), detalhes: String(detalhes || '—').slice(0, 2000) });
+  gravarFilaAuditoria(fila); setTimeout(enviarAuditoria, 0);
 }
 async function renderAdmin() {
   carregarAdministracaoApi();
-  const logs = getAuditLogs().filter(l => l.municipio === municipioAtual);
+  const logs = getAuditLogs().filter(l => l.servidor || String(l.id || '').startsWith('srv-') || l.municipio === municipioAtual);
   const total = document.getElementById('admin-log-total'); const usersEl = document.getElementById('admin-user-total');
   if (total) total.textContent = logs.length;
   if (usersEl) {
@@ -1954,8 +1978,8 @@ const w=window.open('','_blank');if(!w){alert('Permita pop-ups.');return;}w.docu
 @media print{body>*:not(#lgv7print){display:none!important}#lgv7print{display:block!important;color:#111!important;background:white!important;padding:20mm!important}}#lgv7print{display:none}
 </style>
 <div id="lgv7tools"><button onclick="lgv7Open('editor')">✎ Editor de documentos</button><button onclick="lgv7Open('ia')">✦ LegislaIA</button></div>
-<div id="lgv7editor" class="lgv7shade"><div class="lgv7panel"><button class="lgv7close" onclick="lgv7Close('editor')" aria-label="Fechar">×</button><h2>Editor de documentos · LegislaGov</h2><p class="lgv7small">Rascunhos salvos neste navegador. Não é um editor completo de arquivos DOCX/XLSX enviados.</p><input id="lgv7title" placeholder="Título do documento (ex.: Parecer Jurídico 01/2026)" value="Novo documento"><div class="lgv7bar"><button onclick="lgv7Fmt('bold')"><b>Negrito</b></button><button onclick="lgv7Fmt('italic')"><i>Itálico</i></button><button onclick="lgv7Fmt('underline')"><u>Sublinhado</u></button><button onclick="lgv7Fmt('insertUnorderedList')">Lista</button><button onclick="lgv7Fmt('insertOrderedList')">Numeração</button><button onclick="lgv7Fmt('justifyCenter')">Centralizar</button><button onclick="lgv7Fmt('justifyLeft')">Esquerda</button></div><div class="lgv7paper" id="lgv7content" contenteditable="true" aria-label="Conteúdo do documento"><h2>CÂMARA MUNICIPAL</h2><p>Digite aqui seu documento...</p></div><div class="lgv7bar" style="align-items:center;flex-wrap:wrap"><label class="lgv7btn" style="cursor:pointer">📂 Importar documento <input type="file" id="lgv8import" accept=".txt,.html,.htm,.doc,.docx,.pdf,.odt,.rtf" style="display:none" onchange="lgv8Import(this)"></label><button onclick="lgv8Sign('gov')">Assinar com GOV.BR</button><button onclick="lgv8Sign('token')">Assinar com token A3</button></div><p id="lgv8importinfo" class="lgv7small">TXT e HTML: importação editável. DOCX: extração de texto quando disponível. PDF: prévia/download; não é convertido em texto editável automaticamente. Assinaturas requerem serviço oficial ou integração certificada.</p><div class="lgv7bar"><button onclick="lgv7Save()">Salvar rascunho</button><button onclick="lgv7Load()">Abrir rascunho</button><button onclick="lgv7Word()">Baixar Word (.doc)</button><button onclick="lgv7Print()">Imprimir / PDF</button></div><p id="lgv7status" class="lgv7small"></p></div></div>
-<div id="lgv7ia" class="lgv7shade"><div class="lgv7panel" style="max-width:620px"><button class="lgv7close" onclick="lgv7Close('ia')" aria-label="Fechar">×</button><h2>✦ LegislaIA</h2><p class="lgv7small">Assistente de ajuda local nesta versão. Responde com base em orientações cadastradas; ainda não é uma IA generativa conectada à internet.</p><input id="lgv7question" placeholder="Ex.: Como encaminhar um expediente?" onkeydown="if(event.key==='Enter')lgv7Ask()"><div class="lgv7bar"><button onclick="lgv7Ask()">Perguntar</button><button onclick="lgv7Quick('Como criar um protocolo?')">Protocolos</button><button onclick="lgv7Quick('Como enviar um documento?')">Enviar arquivos</button><button onclick="lgv7Quick('Como assinar um documento?')">Assinaturas</button></div><div class="lgv7answer" id="lgv7answer" role="status">Olá! Sou a LegislaIA, assistente de ajuda do LegislaGov. Pergunte sobre protocolos, expedientes, documentos, usuários ou assinaturas.</div></div></div>
+<div id="lgv7editor" class="lgv7shade"><div class="lgv7panel"><button class="lgv7close" onclick="lgv7Close('editor')" aria-label="Fechar">×</button><h2>Editor de documentos · LegislaGov</h2><p class="lgv7small">Rascunhos salvos neste navegador. Não é um editor completo de arquivos DOCX/XLSX enviados.</p><input id="lgv7title" aria-label="Título do documento" placeholder="Título do documento (ex.: Parecer Jurídico 01/2026)" value="Novo documento"><div class="lgv7bar"><button onclick="lgv7Fmt('bold')"><b>Negrito</b></button><button onclick="lgv7Fmt('italic')"><i>Itálico</i></button><button onclick="lgv7Fmt('underline')"><u>Sublinhado</u></button><button onclick="lgv7Fmt('insertUnorderedList')">Lista</button><button onclick="lgv7Fmt('insertOrderedList')">Numeração</button><button onclick="lgv7Fmt('justifyCenter')">Centralizar</button><button onclick="lgv7Fmt('justifyLeft')">Esquerda</button></div><div class="lgv7paper" id="lgv7content" contenteditable="true" aria-label="Conteúdo do documento"><h2>CÂMARA MUNICIPAL</h2><p>Digite aqui seu documento...</p></div><div class="lgv7bar" style="align-items:center;flex-wrap:wrap"><label class="lgv7btn" style="cursor:pointer">📂 Importar documento <input type="file" id="lgv8import" accept=".txt,.html,.htm,.doc,.docx,.pdf,.odt,.rtf" style="display:none" onchange="lgv8Import(this)"></label><button onclick="lgv8Sign('gov')">Assinar com GOV.BR</button><button onclick="lgv8Sign('token')">Assinar com token A3</button></div><p id="lgv8importinfo" class="lgv7small">TXT e HTML: importação editável. DOCX: extração de texto quando disponível. PDF: prévia/download; não é convertido em texto editável automaticamente. Assinaturas requerem serviço oficial ou integração certificada.</p><div class="lgv7bar"><button onclick="lgv7Save()">Salvar rascunho</button><button onclick="lgv7Load()">Abrir rascunho</button><button onclick="lgv7Word()">Baixar Word (.doc)</button><button onclick="lgv7Print()">Imprimir / PDF</button></div><p id="lgv7status" class="lgv7small"></p></div></div>
+<div id="lgv7ia" class="lgv7shade"><div class="lgv7panel" style="max-width:620px"><button class="lgv7close" onclick="lgv7Close('ia')" aria-label="Fechar">×</button><h2>✦ LegislaIA</h2><p class="lgv7small">Assistente de ajuda local nesta versão. Responde com base em orientações cadastradas; ainda não é uma IA generativa conectada à internet.</p><input id="lgv7question" aria-label="Pergunta para o assistente" placeholder="Ex.: Como encaminhar um expediente?" onkeydown="if(event.key==='Enter')lgv7Ask()"><div class="lgv7bar"><button onclick="lgv7Ask()">Perguntar</button><button onclick="lgv7Quick('Como criar um protocolo?')">Protocolos</button><button onclick="lgv7Quick('Como enviar um documento?')">Enviar arquivos</button><button onclick="lgv7Quick('Como assinar um documento?')">Assinaturas</button></div><div class="lgv7answer" id="lgv7answer" role="status">Olá! Sou a LegislaIA, assistente de ajuda do LegislaGov. Pergunte sobre protocolos, expedientes, documentos, usuários ou assinaturas.</div></div></div>
 <div id="lgv7print"></div>
 <script>
 function lgv7Open(which){document.getElementById('lgv7'+which).style.display='flex'}
@@ -2452,7 +2476,7 @@ html[data-lgv31-font="grande"] body{zoom:1.12}
 .lgv33-area-menu button:hover,.lgv33-area-menu button[aria-checked="true"]{background:rgba(255,255,255,.07)}
 .lgv33-area-menu button.lgv33-bloq{opacity:.55;cursor:not-allowed}.lgv33-area-menu button.lgv33-bloq .lgv33-area-ic{background:rgba(255,255,255,.08)!important;color:#c9ccd2!important}
 .lgv35-site{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;margin:0 0 8px;border-radius:10px;border:1px solid rgba(226,170,28,.45);background:rgba(226,170,28,.1);color:var(--v31-side-ink,#e8e9eb)!important;text-decoration:none;font-weight:600;font-size:13.5px}
-.lg-marca-p{margin:12px 0 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--lg28-muted,#8e9198)}.lg-marca a{color:inherit;text-decoration:none}.lg-marca a:hover{text-decoration:underline}.lg-marca b{font-weight:800;color:var(--lg28-ink,#f2f3f5)}.lg-marca b i{font-style:normal;color:#2bb3e8}.lg-marca-aviso{display:block;margin-top:3px;font-size:10.5px;opacity:.85}
+.lg-marca-p{margin:12px 0 0;text-align:center;font-size:var(--ds-fs-min);line-height:1.5;color:var(--lg28-muted,#8e9198)}.lg-marca a{color:inherit;text-decoration:none}.lg-marca a:hover{text-decoration:underline}.lg-marca b{font-weight:800;color:var(--lg28-ink,#f2f3f5)}.lg-marca b i{font-style:normal;color:#2bb3e8}.lg-marca-aviso{display:block;margin-top:3px;font-size:var(--ds-fs-min)}
 /* logo da GR Software em cima do logo LegislaGov (tela de entrada) */
 #auth-screen .auth-brand{flex-direction:column!important;align-items:center!important;gap:12px!important}
 #auth-screen .gr-topo{display:inline-flex;align-items:center;gap:9px;padding:5px 12px 5px 8px;border-radius:999px;text-decoration:none;color:#334155;transition:background .15s}
@@ -2486,19 +2510,19 @@ html[data-lg-plano=protocolo] #lgv35-site{display:none!important}
 
 /* =================== LAYOUT SIMPLES (claro, sóbrio) =================== */
 :root[data-lgv31-layout="simples"][data-lg27-theme]{
- --lg28-bg:#f4f6f8;--lg28-panel:#ffffff;--lg28-ink:#1f2933;--lg28-muted:#5b6670;--lg28-stroke:#dde2e7;--lg28-side:#ffffff;--lg28-glow:transparent;--lg28-head:#f4f6f8;--lg28-inset:#f8f9fb;--lg28-text:#1f2933;--lg28-softcard:#ffffff;--lg28-primary:#1f4e79;
- --v31-side:#ffffff;--v31-side-ink:#1f2933;--v31-side-muted:#5b6670;--v31-side-hover:#f1f4f7;--v31-side-active:#e8eff6;--v31-side-active-ink:#1f4e79;--v31-side-bar:#1f4e79;--v31-side-line:#e3e7ec;
- --v31-accent:#1f4e79;--v31-accent-ink:#ffffff;
- --primary:#1f4e79!important;--primary-deep:#173b5c!important;--brass:#1f4e79!important;--brass-soft:#9fb6cc!important;--line:#dde2e7!important;--line-strong:#c3cad2!important;--paper:#f4f6f8!important;--paper-raised:#fff!important;--ink:#1f2933!important;--ink-soft:#5b6670!important;
+ --lg28-bg:var(--ds-fundo);--lg28-panel:var(--ds-superficie);--lg28-ink:var(--ds-texto);--lg28-muted:var(--ds-texto-2);--lg28-stroke:var(--ds-borda);--lg28-side:var(--ds-superficie);--lg28-glow:transparent;--lg28-head:var(--ds-fundo);--lg28-inset:var(--ds-superficie-2);--lg28-text:var(--ds-texto);--lg28-softcard:var(--ds-superficie);--lg28-primary:var(--ds-acento);
+ --v31-side:var(--ds-superficie);--v31-side-ink:var(--ds-texto);--v31-side-muted:var(--ds-texto-2);--v31-side-hover:#f1f4f7;--v31-side-active:var(--ds-selecionado);--v31-side-active-ink:var(--ds-acento);--v31-side-bar:var(--ds-acento);--v31-side-line:var(--ds-borda);
+ --v31-accent:var(--ds-acento);--v31-accent-ink:var(--ds-superficie);
+ --primary:var(--ds-acento)!important;--primary-deep:#173b5c!important;--brass:var(--ds-acento)!important;--brass-soft:#9fb6cc!important;--line:var(--ds-borda)!important;--line-strong:#c3cad2!important;--paper:var(--ds-fundo)!important;--paper-raised:var(--ds-superficie)!important;--ink:var(--ds-texto)!important;--ink-soft:var(--ds-texto-2)!important;
  color-scheme:light}
 html[data-lgv31-layout="simples"] *{box-shadow:none!important;text-shadow:none!important}
-html[data-lgv31-layout="simples"] body,html[data-lgv31-layout="simples"] #app,html[data-lgv31-layout="simples"] #app main{background:#f4f6f8!important;color:#1f2933!important}
-html[data-lgv31-layout="simples"] h1,html[data-lgv31-layout="simples"] h2,html[data-lgv31-layout="simples"] .lg27-welcome h1{color:#1f2933!important}
-html[data-lgv31-layout="simples"] .lg28-topbar{background:#fff!important;border-bottom:1px solid #dde2e7!important;color:#1f2933!important}
-html[data-lgv31-layout="simples"] .lg28-crest{background:transparent!important;border:0!important;color:#1f4e79!important}
-html[data-lgv31-layout="simples"] .lg28-search{background:#f4f6f8!important;border:1px solid #dde2e7!important;color:#5b6670!important}
-html[data-lgv31-layout="simples"] .lg28-search input{color:#1f2933!important}
-html[data-lgv31-layout="simples"] .lgv31-tool{border-color:#dde2e7;color:#1f2933;background:#fff}
+html[data-lgv31-layout="simples"] body,html[data-lgv31-layout="simples"] #app,html[data-lgv31-layout="simples"] #app main{background:var(--ds-fundo)!important;color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] h1,html[data-lgv31-layout="simples"] h2,html[data-lgv31-layout="simples"] .lg27-welcome h1{color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] .lg28-topbar{background:var(--ds-superficie)!important;border-bottom:1px solid var(--ds-borda)!important;color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] .lg28-crest{background:transparent!important;border:0!important;color:var(--ds-acento)!important}
+html[data-lgv31-layout="simples"] .lg28-search{background:var(--ds-fundo)!important;border:1px solid var(--ds-borda)!important;color:var(--ds-texto-2)!important}
+html[data-lgv31-layout="simples"] .lg28-search input{color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] .lgv31-tool{border-color:var(--ds-borda);color:var(--ds-texto);background:var(--ds-superficie)}
 html[data-lgv31-layout="simples"] .lgv31-tool:hover{background:#eef1f4}
 /* cartões e painéis: fundo branco, borda fina, sem brilho */
 html[data-lgv31-layout="simples"] .lg27-stat,
@@ -2516,30 +2540,30 @@ html[data-lgv31-layout="simples"] .table-wrap,
 html[data-lgv31-layout="simples"] .matter-row,
 html[data-lgv31-layout="simples"] .notification-item,
 html[data-lgv31-layout="simples"] .comissao-card,
-html[data-lgv31-layout="simples"] .integration-card{background:#fff!important;background-image:none!important;border:1px solid #dde2e7!important;border-radius:8px!important;color:#1f2933!important}
+html[data-lgv31-layout="simples"] .integration-card{background:var(--ds-superficie)!important;background-image:none!important;border:1px solid var(--ds-borda)!important;border-radius:8px!important;color:var(--ds-texto)!important}
 /* lista de documentos da matéria: no tema claro ficava escura (regra do tema grafite) */
-html[data-lgv31-layout="simples"] .doc-row{background:#f7f9fb!important;border:1px solid #dde2e7!important;box-shadow:none!important;color:#1f2933!important}
-html[data-lgv31-layout="simples"] .doc-row a{color:#1f4e79!important}
+html[data-lgv31-layout="simples"] .doc-row{background:#f7f9fb!important;border:1px solid var(--ds-borda)!important;box-shadow:none!important;color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] .doc-row a{color:var(--ds-acento)!important}
 html[data-lgv31-layout="simples"] .lg27-stat{min-height:0!important;padding:14px 16px!important}
-html[data-lgv31-layout="simples"] .lg27-stat strong{font-size:24px!important;color:#1f2933!important}
-html[data-lgv31-layout="simples"] .lg27-stat small{color:#5b6670!important}
+html[data-lgv31-layout="simples"] .lg27-stat strong{font-size:24px!important;color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] .lg27-stat small{color:var(--ds-texto-2)!important}
 html[data-lgv31-layout="simples"] .lg27-stat-icon,
-html[data-lgv31-layout="simples"] .lg27-action-icon{background:#eef2f6!important;border:0!important;color:#1f4e79!important;background-image:none!important}
+html[data-lgv31-layout="simples"] .lg27-action-icon{background:#eef2f6!important;border:0!important;color:var(--ds-acento)!important;background-image:none!important}
 html[data-lgv31-layout="simples"] .lg27-actions button{min-height:96px!important}
-html[data-lgv31-layout="simples"] .lg27-actions button:hover{border-color:#1f4e79!important}
-html[data-lgv31-layout="simples"] .lg27-actions button strong{color:#1f2933!important}
+html[data-lgv31-layout="simples"] .lg27-actions button:hover{border-color:var(--ds-acento)!important}
+html[data-lgv31-layout="simples"] .lg27-actions button strong{color:var(--ds-texto)!important}
 html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-welcome{border-left:4px solid #c9a55a!important}
-html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-actions button .lg27-action-icon,html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-actions button svg,html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-panel-title svg,html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-stat svg{color:#1f4e79!important;stroke:#1f4e79!important;background:transparent!important}
+html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-actions button .lg27-action-icon,html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-actions button svg,html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-panel-title svg,html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-stat svg{color:var(--ds-acento)!important;stroke:var(--ds-acento)!important;background:transparent!important}
 html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-stat-icon{background:#eef2f6!important}
-html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-panel-title h2{color:#1f2933!important}
-html[data-lgv31-layout="simples"] .lg27-welcome p,html[data-lgv31-layout="simples"] .lg27-row span{color:#5b6670!important}
-html[data-lgv31-layout="simples"] .lg27-row strong{color:#1f4e79!important}
+html[data-lgv31-layout="simples"] #view-lgv14-inicio .lg27-panel-title h2{color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] .lg27-welcome p,html[data-lgv31-layout="simples"] .lg27-row span{color:var(--ds-texto-2)!important}
+html[data-lgv31-layout="simples"] .lg27-row strong{color:var(--ds-acento)!important}
 html[data-lgv31-layout="simples"] .lg27-panel-title{border-bottom:1px solid #e9edf1!important;background:transparent!important}
-html[data-lgv31-layout="simples"] .lg27-panel-title button{color:#1f4e79!important}
+html[data-lgv31-layout="simples"] .lg27-panel-title button{color:var(--ds-acento)!important}
 html[data-lgv31-layout="simples"] .lg27-row{border-color:#e9edf1!important}
-html[data-lgv31-layout="simples"] .lg27-section-heading{color:#1f2933!important}
-html[data-lgv31-layout="simples"] .comissao-card *,html[data-lgv31-layout="simples"] .integration-card *:not(input):not(button){color:#1f2933!important}
-html[data-lgv31-layout="simples"] .comissao-card [class*=sub],html[data-lgv31-layout="simples"] .comissao-card small,html[data-lgv31-layout="simples"] .integration-card p{color:#5b6670!important}
+html[data-lgv31-layout="simples"] .lg27-section-heading{color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] .comissao-card *,html[data-lgv31-layout="simples"] .integration-card *:not(input):not(button){color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] .comissao-card [class*=sub],html[data-lgv31-layout="simples"] .comissao-card small,html[data-lgv31-layout="simples"] .integration-card p{color:var(--ds-texto-2)!important}
 html[data-lgv31-layout="simples"] .demo-alert{background:#fbf6e9!important;border:1px solid #e8d9b0!important;color:#5c4a1c!important}
 /* menos informação na tela inicial */
 html[data-lgv31-layout="simples"] .lg27-assistant,
@@ -2551,22 +2575,22 @@ html[data-lgv31-layout="simples"] .lg28-heading-bolt{display:none!important}
 html[data-lgv31-layout="simples"] .lg27-section-heading:has(+ .lg27-links){display:none!important}
 /* botões */
 html[data-lgv31-layout="simples"] .btn-primary,
-html[data-lgv31-layout="simples"] #lgv9-overlay button.primary{background:#1f4e79!important;background-image:none!important;color:#fff!important;border:1px solid #1f4e79!important;border-radius:6px!important}
+html[data-lgv31-layout="simples"] #lgv9-overlay button.primary{background:var(--ds-acento)!important;background-image:none!important;color:var(--ds-acento-texto)!important;border:1px solid var(--ds-acento)!important;border-radius:6px!important}
 html[data-lgv31-layout="simples"] .btn-primary:hover{background:#173b5c!important}
 html[data-lgv31-layout="simples"] .btn-ghost,
 html[data-lgv31-layout="simples"] .filter-tab,
-html[data-lgv31-layout="simples"] .expediente-tab{background:#fff!important;color:#1f2933!important;border:1px solid #cdd3da!important;border-radius:6px!important}
+html[data-lgv31-layout="simples"] .expediente-tab{background:var(--ds-superficie)!important;color:var(--ds-texto)!important;border:1px solid var(--ds-borda-campo)!important;border-radius:6px!important}
 html[data-lgv31-layout="simples"] .filter-tab.active,
-html[data-lgv31-layout="simples"] .expediente-tab.active{background:#1f4e79!important;border-color:#1f4e79!important;color:#fff!important}
+html[data-lgv31-layout="simples"] .expediente-tab.active{background:var(--ds-acento)!important;border-color:var(--ds-acento)!important;color:var(--ds-acento-texto)!important}
 /* formulários */
 html[data-lgv31-layout="simples"] input:not([type=checkbox]):not([type=radio]),
 html[data-lgv31-layout="simples"] select,
-html[data-lgv31-layout="simples"] textarea{background:#fff!important;color:#1f2933!important;border:1px solid #cdd3da!important;border-radius:6px!important}
-html[data-lgv31-layout="simples"] label,html[data-lgv31-layout="simples"] .kicker,html[data-lgv31-layout="simples"] .date,html[data-lgv31-layout="simples"] .note,html[data-lgv31-layout="simples"] .admin-sub{color:#5b6670!important}
+html[data-lgv31-layout="simples"] textarea{background:var(--ds-superficie)!important;color:var(--ds-texto)!important;border:1px solid var(--ds-borda-campo)!important;border-radius:6px!important}
+html[data-lgv31-layout="simples"] label,html[data-lgv31-layout="simples"] .kicker,html[data-lgv31-layout="simples"] .date,html[data-lgv31-layout="simples"] .note,html[data-lgv31-layout="simples"] .admin-sub{color:var(--ds-texto-2)!important}
 /* tabelas */
-html[data-lgv31-layout="simples"] table{background:#fff!important;color:#1f2933!important}
-html[data-lgv31-layout="simples"] th{background:#eef1f4!important;color:#1f2933!important}
-html[data-lgv31-layout="simples"] td,html[data-lgv31-layout="simples"] th{border-color:#e3e7ec!important}
+html[data-lgv31-layout="simples"] table{background:var(--ds-superficie)!important;color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] th{background:#eef1f4!important;color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] td,html[data-lgv31-layout="simples"] th{border-color:var(--ds-borda)!important}
 /* janelas (agenda, protocolo, mensagens, editor, IA, permissões) */
 html[data-lgv31-layout="simples"] #lgv9-overlay,
 html[data-lgv31-layout="simples"] #lgv10-panel,
@@ -2577,12 +2601,12 @@ html[data-lgv31-layout="simples"] #lgv9-overlay > div,
 html[data-lgv31-layout="simples"] #lgv10-panel > div,
 html[data-lgv31-layout="simples"] #lgv11-overlay > div,
 html[data-lgv31-layout="simples"] #lgv13-permissions > div,
-html[data-lgv31-layout="simples"] .lgv7panel{background:#fff!important;color:#1f2933!important;border:1px solid #dde2e7!important;border-radius:10px!important}
+html[data-lgv31-layout="simples"] .lgv7panel{background:var(--ds-superficie)!important;color:var(--ds-texto)!important;border:1px solid var(--ds-borda)!important;border-radius:10px!important}
 html[data-lgv31-layout="simples"] #lgv9-overlay > div *:not(button):not(input):not(select):not(textarea),
 html[data-lgv31-layout="simples"] #lgv10-panel > div *:not(button):not(input):not(select):not(textarea),
 html[data-lgv31-layout="simples"] #lgv11-overlay > div *:not(button):not(input):not(select):not(textarea),
 html[data-lgv31-layout="simples"] #lgv13-permissions > div *:not(button):not(input):not(select):not(textarea),
-html[data-lgv31-layout="simples"] .lgv7panel *:not(button):not(input):not(select):not(textarea){color:#1f2933!important;border-color:#e3e7ec!important}
+html[data-lgv31-layout="simples"] .lgv7panel *:not(button):not(input):not(select):not(textarea){color:var(--ds-texto)!important;border-color:var(--ds-borda)!important}
 html[data-lgv31-layout="simples"] #lgv9-overlay > div div,
 html[data-lgv31-layout="simples"] #lgv10-panel > div div,
 html[data-lgv31-layout="simples"] #lgv11-overlay > div div,
@@ -2592,13 +2616,13 @@ html[data-lgv31-layout="simples"] #lgv10-panel button,
 html[data-lgv31-layout="simples"] #lgv11-overlay button,
 html[data-lgv31-layout="simples"] #lgv13-permissions button,
 html[data-lgv31-layout="simples"] .lgv7panel button,
-html[data-lgv31-layout="simples"] .lgv7panel .lgv7btn{background:#fff!important;color:#1f2933!important;border:1px solid #cdd3da!important;border-radius:6px!important;background-image:none!important}
+html[data-lgv31-layout="simples"] .lgv7panel .lgv7btn{background:var(--ds-superficie)!important;color:var(--ds-texto)!important;border:1px solid var(--ds-borda-campo)!important;border-radius:6px!important;background-image:none!important}
 html[data-lgv31-layout="simples"] #lgv9-overlay button:hover,
 html[data-lgv31-layout="simples"] #lgv10-panel button:hover,
 html[data-lgv31-layout="simples"] #lgv11-overlay button:hover,
-html[data-lgv31-layout="simples"] .lgv7panel button:hover{border-color:#1f4e79!important;color:#1f4e79!important}
-html[data-lgv31-layout="simples"] .lgv7paper{background:#fff!important;color:#1f2933!important;border:1px solid #dde2e7!important}
-html[data-lgv31-layout="simples"] #notification-toast,html[data-lgv31-layout="simples"] .notification-toast{background:#fff!important;color:#1f2933!important;border:1px solid #dde2e7!important}
+html[data-lgv31-layout="simples"] .lgv7panel button:hover{border-color:var(--ds-acento)!important;color:var(--ds-acento)!important}
+html[data-lgv31-layout="simples"] .lgv7paper{background:var(--ds-superficie)!important;color:var(--ds-texto)!important;border:1px solid var(--ds-borda)!important}
+html[data-lgv31-layout="simples"] #notification-toast,html[data-lgv31-layout="simples"] .notification-toast{background:var(--ds-superficie)!important;color:var(--ds-texto)!important;border:1px solid var(--ds-borda)!important}
 
 
 /* filtros e busca */
@@ -2645,13 +2669,13 @@ aside.sidebar .logout-btn:hover{background:var(--v31-side-hover)!important}
 html[data-lgv31-layout="simples"] 
 @media(max-width:600px){.lgf-abas{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.lgf-abas button{flex:0 0 auto!important;white-space:nowrap}}
 /* celular no tema claro: barra de atalhos e aviso de instalar o app também claros */
-html[data-lgv31-layout="simples"] #lgux-barra{background:rgba(255,255,255,.97)!important;border-top:1px solid #dde2e7!important}
-html[data-lgv31-layout="simples"] #lgux-barra button{color:#5b6670!important}
-html[data-lgv31-layout="simples"] #lgux-barra button.on{color:#1f4e79!important;background:#e8eff6!important}
-html[data-lgv31-layout="simples"] #lgapp-faixa{background:#fff!important;border:1px solid #dde2e7!important;color:#1f2933!important;box-shadow:0 10px 30px rgba(31,41,51,.14)!important}
-html[data-lgv31-layout="simples"] #lgapp-faixa .sim{background:#1f4e79!important;color:#fff!important}
-html[data-lgv31-layout="simples"] #lgapp-faixa .nao{color:#5b6670!important}
-html[data-lgv31-layout="simples"] .lgapp-bt{background:#fff!important;border-color:#cdd3da!important;color:#1f2933!important}
+html[data-lgv31-layout="simples"] #lgux-barra{background:rgba(255,255,255,.97)!important;border-top:1px solid var(--ds-borda)!important}
+html[data-lgv31-layout="simples"] #lgux-barra button{color:var(--ds-texto-2)!important}
+html[data-lgv31-layout="simples"] #lgux-barra button.on{color:var(--ds-acento)!important;background:var(--ds-selecionado)!important}
+html[data-lgv31-layout="simples"] #lgapp-faixa{background:var(--ds-superficie)!important;border:1px solid var(--ds-borda)!important;color:var(--ds-texto)!important;box-shadow:0 10px 30px rgba(31,41,51,.14)!important}
+html[data-lgv31-layout="simples"] #lgapp-faixa .sim{background:var(--ds-acento)!important;color:var(--ds-acento-texto)!important}
+html[data-lgv31-layout="simples"] #lgapp-faixa .nao{color:var(--ds-texto-2)!important}
+html[data-lgv31-layout="simples"] .lgapp-bt{background:var(--ds-superficie)!important;border-color:var(--ds-borda-campo)!important;color:var(--ds-texto)!important}
 </style>
 <div id="lgv31-scrim" onclick="lgv31Menu(false)"></div>
 <div id="lgv31-pop" role="dialog" aria-label="Aparência do sistema">
@@ -2774,7 +2798,8 @@ const AREAS={
    ['acessos','Áreas e acessos','acessos',()=>window.lgtAbrir&&lgtAbrir('acessos'),'gestor']
   ]],
   ['Ajuda',[
-   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()]
+   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()],
+   ['configuracoes','Configurações','config',()=>window.lgcfgAbrir&&lgcfgAbrir()]
   ]]
  ]},
  legislativo:{nome:'Administrativo',desc:'Secretaria: protocolo, matérias, sessões e expedientes',icone:'materias',inicio:'inicio',menu:[
@@ -2795,6 +2820,12 @@ const AREAS={
    ['plenario','Sessão plenária','votacao',()=>window.lgplAbrir&&lgplAbrir('adm')],
    ['comissoes','Comissões','comissoes',()=>gotoV('cam','comissoes')]
   ]],
+  ['Emendas impositivas',[
+   ['eiPainel','Emendas impositivas','moeda',()=>window.lgeiAbrir&&lgeiAbrir('painel')],
+   ['eiDefinicoes','Definições gerais','config',()=>window.lgeiAbrir&&lgeiAbrir('definicoes')],
+   ['eiTipos','Tipos de emendas','lista',()=>window.lgeiAbrir&&lgeiAbrir('tipos')],
+   ['eiRelatorios','Relatórios de emendas','relatorio',()=>window.lgeiAbrir&&lgeiAbrir('relatorios')]
+  ]],
   ['Documentos',[
    ['editor','Editor de documentos','editor',()=>lgv7Open('editor')],
    ['livro','Livro de leis','livro',()=>window.lgfxAbrir&&lgfxAbrir('livro')]
@@ -2814,11 +2845,13 @@ const AREAS={
   ]],
   ['Gestão',[
    ['admin','Administração','admin',()=>gotoShared('admin'),'admin'],
+   ['trilha','Trilha de auditoria','admin',()=>window.lgauAbrir&&lgauAbrir(),'admin'],
    ['linhaTempo','Linha do tempo','calendario',()=>window.lgltAbrir&&lgltAbrir(),'admin'],
    ['usuariosProto','Usuários (protocolo)','usuarios',()=>window.lgtAbrir&&lgtAbrir('uproto'),'secretaria']
   ]],
   ['Ajuda',[
-   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()]
+   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()],
+   ['configuracoes','Configurações','config',()=>window.lgcfgAbrir&&lgcfgAbrir()]
   ]]
  ]},
  transparencia:{nome:'Portal da Transparência',desc:'Documentos do Portal da Transparência',icone:'transp',inicio:'pendencias',menu:[
@@ -2833,7 +2866,8 @@ const AREAS={
    ['webmail','Webmail','webmail',null,'ext:webmail']
   ]],
   ['Ajuda',[
-   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()]
+   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()],
+   ['configuracoes','Configurações','config',()=>window.lgcfgAbrir&&lgcfgAbrir()]
   ]]
  ]},
  vereador:{nome:'Vereador',desc:'Proposituras, comissões, assinaturas e pauta',icone:'vereador',inicio:'verInicio',menu:[
@@ -2846,6 +2880,7 @@ const AREAS={
    ['verSessoes','Sessões e pauta','sessoes',()=>window.lgvrAbrir&&lgvrAbrir('sessoes')],
    ['verMaterias','Acompanhar matérias','protocolo',()=>window.lgvrAbrir&&lgvrAbrir('materias')],
    ['verRespostas','Respostas da Prefeitura','expedientes',()=>window.lgfxAbrir&&lgfxAbrir('respostas')],
+   ['eiMinhas','Minhas emendas impositivas','moeda',()=>window.lgeiAbrir&&lgeiAbrir('minhas')],
    ['expedientes','Expedientes','expedientes',()=>gotoShared('expedientes')]
   ]],
   ['Presidência',[
@@ -2860,7 +2895,8 @@ const AREAS={
    ['webmail','Webmail','webmail',null,'ext:webmail']
   ]],
   ['Ajuda',[
-   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()]
+   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()],
+   ['configuracoes','Configurações','config',()=>window.lgcfgAbrir&&lgcfgAbrir()]
   ]]
  ]},
  financeiro:{nome:'Financeiro',desc:'Dotações, empenhos e contratos',icone:'moeda',inicio:'finGeral',menu:[
@@ -2882,7 +2918,8 @@ const AREAS={
    ['webmail','Webmail','webmail',null,'ext:webmail']
   ]],
   ['Ajuda',[
-   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()]
+   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()],
+   ['configuracoes','Configurações','config',()=>window.lgcfgAbrir&&lgcfgAbrir()]
   ]]
  ]},
  licitacoes:{nome:'Licitações e Contratos',desc:'Planejamento, processos de contratação, contratos, atas e fornecedores',icone:'contrato',inicio:'lcInicio',menu:[
@@ -2906,7 +2943,8 @@ const AREAS={
    ['webmail','Webmail','webmail',null,'ext:webmail']
   ]],
   ['Ajuda',[
-   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()]
+   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()],
+   ['configuracoes','Configurações','config',()=>window.lgcfgAbrir&&lgcfgAbrir()]
   ]]
  ]},
  ouvidoria:{nome:'Ouvidoria',desc:'Manifestações, e-SIC, ofícios, pedidos aos setores e relatórios',icone:'ouvidoria',inicio:'ouvInicio',menu:[
@@ -2923,14 +2961,15 @@ const AREAS={
   ]],
   ['Gestão',[
    ['ouvRelatorios','Relatórios','relatorio',()=>window.lgouAbrir&&lgouAbrir('relatorios')],
-   ['ouvConfig','Prazos','prazo',()=>window.lgouAbrir&&lgouAbrir('config')]
+   ['ouvConfig','Prazos, assuntos e regiões','prazo',()=>window.lgouAbrir&&lgouAbrir('config')]
   ]],
   ['Comunicação',[
    ['mensagens','Mensagens','mensagens',()=>lgv10Open('inbox')],
    ['webmail','Webmail','webmail',null,'ext:webmail']
   ]],
   ['Ajuda',[
-   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()]
+   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()],
+   ['configuracoes','Configurações','config',()=>window.lgcfgAbrir&&lgcfgAbrir()]
   ]]
  ]},
  site:{nome:'Portal de Publicações',desc:'Notícias, fotos, vereadores e menus do site',icone:'site',inicio:'siteNoticias',menu:[
@@ -2944,11 +2983,14 @@ const AREAS={
    ['siteVereadores','Vereadores e Mesa','vereador',()=>window.lgscAbrir&&lgscAbrir('vereadores')]
   ]],
   ['Estrutura',[
+   ['siteParticipe','Enquetes, formulários e perguntas','lista',()=>window.lgspAbrir&&lgspAbrir('enquetes')],
+   ['siteEstat','Estatísticas do site','relatorio',()=>window.lgspAbrir&&lgspAbrir('estatisticas')],
    ['siteMenus','Menus do site','lista',()=>window.lgscAbrir&&lgscAbrir('menus')],
    ['siteConfig','Endereços e responsáveis','config',()=>window.lgscAbrir&&lgscAbrir('config')]
   ]],
   ['Ajuda',[
-   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()]
+   ['treinamento','Treinamento','ajuda',()=>window.lgtrAbrir&&lgtrAbrir()],
+   ['configuracoes','Configurações','config',()=>window.lgcfgAbrir&&lgcfgAbrir()]
   ]]
  ]}
 };
@@ -2971,13 +3013,14 @@ if(window.lgPlano==='protocolo'){
   ['Documentos',[pega('expedientes'),pega('editor'),pega('oficios')]],
   ['Comunicação',[pega('mensagens'),pega('webmail')]],
   ['Consultas',[pega('relatorios')]],
-  ['Gestão',[pega('admin'),pega('linhaTempo'),pega('usuarios','Usuários'),pega('acessos'),pega('usuariosProto')]],
+  ['Gestão',[pega('admin'),pega('trilha'),pega('linhaTempo'),pega('usuarios','Usuários'),pega('acessos'),pega('usuariosProto')]],
   ['Ajuda',[pega('treinamento')]]
  ].map(([g,it])=>[g,it.filter(Boolean)]).filter(([,it])=>it.length);
 }
 const areasPermitidas=()=>{try{return window.lgtAreasPermitidas?lgtAreasPermitidas():['legislativo']}catch(e){return ['legislativo']}};
 let AREA='legislativo';
-function areaAtual(){const ok=areasPermitidas();let a='legislativo';try{a=sessionStorage.getItem('lg_area')||'legislativo'}catch(e){}return ok.includes(a)?a:(ok[0]||'legislativo');}
+function lgAreaDoCargo(){let pf='';try{pf=(typeof usuarioAtual!=='undefined'&&usuarioAtual&&usuarioAtual.perfil)||''}catch(e){}return {licitacao:'licitacoes',financeiro:'financeiro',ouvidoria:'ouvidoria',ouvidor:'ouvidoria',procurador:'procuradoria',transparencia:'transparencia',site:'site',vereador:'vereador'}[pf]||'';}window.lgAreaDoCargo=lgAreaDoCargo;
+function areaAtual(){const ok=areasPermitidas();let a='';try{a=sessionStorage.getItem('lg_area')||''}catch(e){}if(ok.includes(a))return a;/* 24/12/2026: cada cargo começa no painel do seu trabalho (antes: o primeiro da lista; o pregoeiro caía na Transparência) */const PREF=lgAreaDoCargo();return PREF&&ok.includes(PREF)?PREF:(ok.includes('legislativo')?'legislativo':(ok[0]||'legislativo'));}
 
 function buildMenu(){
  const aside=document.querySelector('aside.sidebar'); if(!aside||document.querySelector('nav.lgv31-nav'))return;
@@ -3175,7 +3218,7 @@ html[data-lgv31-layout] :is(body,#v32) .lg28-crest{display:none!important}
 .lgv32-crumb b{font-size:17px;font-weight:650;color:var(--lg28-ink,#f2f3f5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-lgv31-layout] :is(body,#v32) .lg28-search{display:flex!important;align-items:center;gap:8px;height:38px;width:260px;padding:0 12px!important;border-radius:9px!important;font-size:0!important;color:var(--lg28-muted)!important}
 html[data-lgv31-layout="moderno"] :is(body,#v32) .lg28-search{background:#131417!important;border:1px solid #25282d!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) .lg28-search{background:#f4f6f8!important;border:1px solid #e3e7ec!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) .lg28-search{background:var(--ds-fundo)!important;border:1px solid var(--ds-borda)!important}
 html[data-lgv31-layout] :is(body,#v32) .lg28-search input{flex:1;min-width:0;border:0!important;background:transparent!important;font-size:13.5px!important;color:var(--lg28-ink)!important;outline:none!important;box-shadow:none!important;padding:0!important}
 html[data-lgv31-layout] :is(body,#v32) .lg28-search kbd{font-size:10.5px!important;padding:2px 6px;border-radius:5px;border:1px solid var(--lg28-stroke);color:var(--lg28-muted);background:transparent}
 .lgv32-search-ic{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;color:var(--lg28-muted,#8a8f97)}
@@ -3183,15 +3226,15 @@ html[data-lgv31-layout] :is(body,#v32) .lg28-search kbd{font-size:10.5px!importa
 html[data-lgv31-layout] :is(body,#v32) .lgv31-tool{height:38px;border-radius:9px;font-size:13px;font-weight:500}
 html[data-lgv31-layout="moderno"] :is(body,#v32) .lgv31-tool{background:#131417;border-color:#25282d;color:#e8e9eb}
 html[data-lgv31-layout="moderno"] :is(body,#v32) .lgv31-tool:hover{background:#1b1d21;border-color:#33373d}
-html[data-lgv31-layout="simples"] :is(body,#v32) .lgv31-tool{background:#fff;border-color:#e3e7ec;color:#2b3036}
-html[data-lgv31-layout="simples"] :is(body,#v32) .lgv31-tool:hover{background:#f4f6f8;border-color:#d6d2c8}
+html[data-lgv31-layout="simples"] :is(body,#v32) .lgv31-tool{background:var(--ds-superficie);border-color:var(--ds-borda);color:#2b3036}
+html[data-lgv31-layout="simples"] :is(body,#v32) .lgv31-tool:hover{background:var(--ds-fundo);border-color:#d6d2c8}
 .lgv31-tool .lgv31-ic{width:18px;height:18px;flex-basis:18px}
 .lgv32-sep{width:1px;height:26px;background:var(--lg28-stroke,#2a2d33);margin:0 2px}
 .lgv32-me{display:flex;align-items:center;gap:10px;height:40px;padding:0 4px 0 2px;border:0;background:transparent;color:var(--lg28-ink);cursor:pointer;border-radius:10px;font:inherit}
 .lgv32-me:hover{background:rgba(127,127,127,.1)}
 .lgv32-me .av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;letter-spacing:.02em}
 html[data-lgv31-layout="moderno"] .lgv32-me .av{background:#1f2933;color:#7fd3f7;border:1px solid #2c3640}
-html[data-lgv31-layout="simples"] .lgv32-me .av{background:#1f4e79;color:#fff}
+html[data-lgv31-layout="simples"] .lgv32-me .av{background:var(--ds-acento);color:var(--ds-acento-texto)}
 .lgv32-me .nm{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}
 .lgv32-me .nm b{font-size:13px;font-weight:600}
 .lgv32-me .nm small{font-size:11px;color:var(--lg28-muted)}
@@ -3200,7 +3243,7 @@ html[data-lgv31-layout="simples"] .lgv32-me .av{background:#1f4e79;color:#fff}
 #lgv32-usermenu{display:none;position:fixed;z-index:10061;top:60px;right:16px;min-width:230px;border-radius:12px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 #lgv32-usermenu.open{display:block}
 html[data-lgv31-layout="moderno"] #lgv32-usermenu{background:#121316;border:1px solid #26292e;color:#e8e9eb}
-html[data-lgv31-layout="simples"] #lgv32-usermenu{background:#fff;border:1px solid #e3e7ec;color:#1f2933}
+html[data-lgv31-layout="simples"] #lgv32-usermenu{background:var(--ds-superficie);border:1px solid var(--ds-borda);color:var(--ds-texto)}
 #lgv32-usermenu .hd{padding:10px 12px 8px;border-bottom:1px solid var(--lg28-stroke);margin-bottom:4px}
 #lgv32-usermenu .hd b{display:block;font-size:13.5px}
 #lgv32-usermenu .hd small{font-size:12px;color:var(--lg28-muted)}
@@ -3211,15 +3254,15 @@ html[data-lgv31-layout="simples"] #lgv32-usermenu{background:#fff;border:1px sol
 /* ---------- menu lateral: acabamento ---------- */
 html[data-lgv31-layout] :is(body,#v32) aside.sidebar{padding:16px 12px!important}
 html[data-lgv31-layout] :is(body,#v32) aside.sidebar .brand{border-bottom:1px solid var(--v31-side-line)!important;padding:2px 8px 16px!important;margin:0 0 6px!important}
-.lgv31-group{font-size:10.5px!important;letter-spacing:.1em!important;font-weight:600!important;padding:16px 12px 6px!important}
+.lgv31-group{font-size:var(--ds-fs-min)!important;letter-spacing:.1em!important;font-weight:600!important;padding:16px 12px 6px!important}
 .lgv31-item{font-size:13.5px!important;font-weight:500;min-height:38px!important;padding:7px 12px!important;border-radius:8px!important;color:var(--v31-side-ink)!important;opacity:.86}
 .lgv31-item:hover{opacity:1}
 .lgv31-item.active{opacity:1;font-weight:600!important}
 .lgv31-item .lgv31-ic{width:18px;height:18px;flex-basis:18px}
 html[data-lgv31-layout] :is(body,#v32) aside.sidebar .user-chip{padding:6px 6px 10px!important;background:transparent!important;border:0!important}
 html[data-lgv31-layout] :is(body,#v32) aside.sidebar .user-avatar{background:#1d1f23!important;color:#e8e9eb!important;border:1px solid #2c2f34!important}
-html[data-lgv31-layout] :is(body,#v32) aside.sidebar .logout-btn{background:transparent!important;border:1px solid var(--v31-side-line)!important;color:#c9ccd1!important;border-radius:8px!important;height:38px}
-html[data-lgv31-layout] :is(body,#v32) aside.sidebar .logout-btn:hover{background:rgba(255,255,255,.05)!important;color:#fff!important}
+html[data-lgv31-layout] :is(body,#v32) aside.sidebar .logout-btn{background:transparent!important;border:1px solid var(--v31-side-line)!important;color:var(--v31-side-ink)!important;border-radius:8px!important;height:38px}
+html[data-lgv31-layout] :is(body,#v32) aside.sidebar .logout-btn:hover{background:var(--v31-side-hover)!important;color:var(--v31-side-ink)!important}
 nav.lgv31-nav::-webkit-scrollbar{width:6px}nav.lgv31-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:3px}
 
 /* ---------- abas internas (submenus das telas) ---------- */
@@ -3227,7 +3270,7 @@ html[data-lgv31-layout] :is(body,#v32) :is(.filter-tabs,#exp-tabs,.expediente-ta
 html[data-lgv31-layout] :is(body,#v32) :is(.filter-tab,.expediente-tab){border:0!important;border-radius:7px!important;padding:7px 13px!important;font-size:13px!important;font-weight:500!important;background:transparent!important;color:var(--lg28-muted)!important;box-shadow:none!important}
 html[data-lgv31-layout] :is(body,#v32) :is(.filter-tab,.expediente-tab):hover{color:var(--lg28-ink)!important;background:rgba(127,127,127,.1)!important}
 html[data-lgv31-layout="moderno"] :is(body,#v32) :is(.filter-tab,.expediente-tab).active{background:#23262b!important;color:#fff!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) :is(.filter-tab,.expediente-tab).active{background:#1f4e79!important;color:#fff!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) :is(.filter-tab,.expediente-tab).active{background:var(--ds-acento)!important;color:var(--ds-acento-texto)!important}
 @media(max-width:900px){html[data-lgv31-layout] :is(body,#v32) :is(.filter-tabs,#exp-tabs,.expediente-tabs){flex-wrap:nowrap!important;overflow-x:auto;width:100%}}
 /* abas das janelas (mensagens) */
 html[data-lgv31-layout] :is(body,#v32) #lgv10-panel :is(.lgv10-tabs button,[data-tab]){border-radius:7px!important}
@@ -3241,20 +3284,20 @@ html[data-lgv31-layout] :is(body,#v32) .lg27-actions button strong{font-weight:6
 
 
 /* ---------- Moderno: preto neutro (sem tons de azul) ---------- */
-:root[data-lgv31-layout="moderno"][data-lg27-theme]{--lg28-bg:#08090a;--lg28-panel:#121315;--lg28-ink:#eceef1;--lg28-muted:#9097a1;--lg28-stroke:#25272b;--lg28-side:#0b0c0e;--lg28-glow:transparent;--lg28-head:#16171a;--lg28-inset:#0e0f11;--lg28-text:#eceef1;--lg28-softcard:#131417;--paper:#08090a!important;--paper-raised:#121315!important;--line:#25272b!important;--line-strong:#33363b!important}
-html[data-lgv31-layout="moderno"] body,html[data-lgv31-layout="moderno"] #app,html[data-lgv31-layout="moderno"] #app main{background:#08090a!important}
+:root[data-lgv31-layout="moderno"][data-lg27-theme]{--lg28-bg:var(--ds-fundo);--lg28-panel:var(--ds-superficie);--lg28-ink:var(--ds-texto);--lg28-muted:var(--ds-texto-2);--lg28-stroke:var(--ds-borda);--lg28-side:#0b0c0e;--lg28-glow:transparent;--lg28-head:#16171a;--lg28-inset:var(--ds-superficie-2);--lg28-text:var(--ds-texto);--lg28-softcard:#131417;--paper:var(--ds-fundo)!important;--paper-raised:var(--ds-superficie)!important;--line:var(--ds-borda)!important;--line-strong:#33363b!important}
+html[data-lgv31-layout="moderno"] body,html[data-lgv31-layout="moderno"] #app,html[data-lgv31-layout="moderno"] #app main{background:var(--ds-fundo)!important}
 html[data-lgv31-layout="moderno"] :is(body,#v32) :is(#lgv9-overlay,#lgv10-panel,#lgv11-overlay,#lgv13-permissions,.lgv7shade){background:rgba(0,0,0,.7)!important}
-html[data-lgv31-layout="moderno"] :is(body,#v32) :is(#lgv9-overlay > div,#lgv10-panel > div,#lgv11-overlay > div,#lgv13-permissions > div,.lgv7panel){background:#121315!important;border:1px solid #2a2c30!important;border-radius:14px!important;color:#eceef1!important;box-shadow:0 30px 80px rgba(0,0,0,.6)!important}
+html[data-lgv31-layout="moderno"] :is(body,#v32) :is(#lgv9-overlay > div,#lgv10-panel > div,#lgv11-overlay > div,#lgv13-permissions > div,.lgv7panel){background:var(--ds-superficie)!important;border:1px solid #2a2c30!important;border-radius:14px!important;color:var(--ds-texto)!important;box-shadow:0 30px 80px rgba(0,0,0,.6)!important}
 html[data-lgv31-layout="moderno"] :is(body,#v32) :is(#lgv9-overlay,#lgv10-panel,#lgv11-overlay,#lgv13-permissions,.lgv7panel) :is(div,section,article,li,p,label,small,span):not(.lgv31-badge){border-color:#2a2c30!important}
 html[data-lgv31-layout="moderno"] :is(body,#v32) :is(#lgv9-overlay > div,#lgv10-panel > div,#lgv11-overlay > div,.lgv7panel) :is(div,section,article):not(.lgv7paper){background-color:transparent!important}
-html[data-lgv31-layout="moderno"] :is(body,#v32) :is(#lgv9-overlay,#lgv10-panel,#lgv11-overlay,#lgv13-permissions,.lgv7panel) :is(input,select,textarea){background:#0d0e10!important;border:1px solid #2c2f34!important;color:#eceef1!important;border-radius:8px!important}
+html[data-lgv31-layout="moderno"] :is(body,#v32) :is(#lgv9-overlay,#lgv10-panel,#lgv11-overlay,#lgv13-permissions,.lgv7panel) :is(input,select,textarea){background:#0d0e10!important;border:1px solid var(--ds-borda-campo)!important;color:var(--ds-texto)!important;border-radius:8px!important}
 html[data-lgv31-layout="moderno"] :is(body,#v32) :is(#lgv9-overlay,#lgv10-panel,#lgv11-overlay,#lgv13-permissions,.lgv7panel) button,html[data-lgv31-layout="moderno"] :is(body,#v32) .lgv7panel .lgv7btn{background:#1a1b1e!important;background-image:none!important;border:1px solid #2f3237!important;color:#e6e8eb!important;border-radius:8px!important}
 html[data-lgv31-layout="moderno"] :is(body,#v32) :is(#lgv9-overlay,#lgv10-panel,#lgv11-overlay,#lgv13-permissions,.lgv7panel) button:hover{background:#232529!important;border-color:#43474e!important}
 html[data-lgv31-layout="moderno"] :is(body,#v32) :is(.demo-alert,.integration-banner){background:#141517!important;border:1px solid #2a2c30!important;color:#c6cad0!important}
-html[data-lgv31-layout="moderno"] :is(body,#v32) #app :is(input,select,textarea){background:#0e0f11!important;border-color:#2a2d31!important;color:#eceef1!important}
-html[data-lgv31-layout="moderno"] :is(body,#v32) #app :is(.btn-ghost){background:#16171a!important;border-color:#2c2f34!important;color:#e6e8eb!important}
+html[data-lgv31-layout="moderno"] :is(body,#v32) #app :is(input,select,textarea){background:var(--ds-superficie-2)!important;border-color:var(--ds-borda-campo)!important;color:var(--ds-texto)!important}
+html[data-lgv31-layout="moderno"] :is(body,#v32) #app :is(.btn-ghost){background:#16171a!important;border-color:var(--ds-borda-campo)!important;color:#e6e8eb!important}
 html[data-lgv31-layout="moderno"] :is(body,#v32) #app :is(table,th){background:transparent!important}
-html[data-lgv31-layout="moderno"] :is(body,#v32) #app th{color:#9097a1!important;border-color:#25272b!important}
+html[data-lgv31-layout="moderno"] :is(body,#v32) #app th{color:var(--ds-texto-2)!important;border-color:var(--ds-borda)!important}
 html[data-lgv31-layout="moderno"] :is(body,#v32) #app td{border-color:#1d1f22!important}
 
 /* ---------- títulos das telas: sem a linha repetida da instituição ---------- */
@@ -3283,7 +3326,7 @@ html[data-lgv31-layout] :is(body,#v32) aside.sidebar .brand{padding:0 8px 12px!i
 <div id="lgv32-usermenu" role="menu" aria-label="Conta"></div>
 <script id="lgv32-logic">
 (function(){
-const TITLES={lcInicio:'Licitações e Contratos',lcPca:'Plano de Contratações Anual',lcProcessos:'Processos de contratação',lcContratos:'Contratos',lcAtas:'Atas de registro de preços',lcFornecedores:'Fornecedores',lcRelatorios:'Relatórios de contratações',lcFiscalizar:'Contratos que acompanho',lcPareceres:'Pareceres de licitação',ouvInicio:'Ouvidoria',ouvManif:'Manifestações',ouvEsic:'Pedidos de informação (e-SIC)',ouvPedEnviados:'Pedidos aos setores',ouvOficios:'Ofícios da Ouvidoria',ouvRelatorios:'Relatórios da Ouvidoria',ouvConfig:'Prazos da Ouvidoria',ouvPedidos:'Pedidos da Ouvidoria',tribuna:'Tribuna Livre',procPareceres:'Pareceres jurídicos',procMao:'Assinaturas à mão',relatorios:'Relatórios',linhaTempo:'Linha do tempo',siteVideos:'TV Câmara (YouTube)',livro:'Livro de leis',verLivro:'Livro de leis',oficios:'Ofícios e respostas da Prefeitura',ouvidoria:'Ouvidoria e e-SIC',relatorio:'Relatório mensal',calendario:'Calendário de publicações',pntp:'Nota de transparência (PNTP)',verRespostas:'Respostas da Prefeitura',pendencias:'Minhas pendências',prazos:'Prazos da tramitação',verInicio:'Painel do Vereador',verProposituras:'Minhas proposituras',verAssinar:'Para assinar',treinamento:'Ajuda e treinamento',usuariosProto:'Usuários para protocolos',finMaterias:'Acompanhar matérias',siteNoticias:'Matérias e notícias',siteFotos:'Fotos e destaques da capa',siteVereadores:'Vereadores e Mesa',siteMenus:'Menus do site',siteConfig:'Endereços e responsáveis',verComissoes:'Minhas comissões',verSessoes:'Sessões e pauta',verMaterias:'Acompanhar matérias',presDespacho:'Despachar proposições',presPauta:'Ordem do Dia',presSessao:'Sessão plenária',plenario:'Sessão plenária',presAutografos:'Autógrafos e promulgação',presAtos:'Atos da Presidência',inicio:'Início',materias:'Matérias',sessoes:'Sessões e agenda',comissoes:'Comissões',expedientes:'Expedientes',protocolo:'Protocolo',editor:'Editor de documentos',mensagens:'Mensagens',avisos:'Notificações',ia:'LegislaIA',admin:'Administração',usuarios:'Vereadores, Presidente e usuários',_x:'Usuários e permissões',config:'Configurações',melhorias:'Sugestões e melhorias',transp:'Portal da Transparência',noticiasSite:'Notícias do site',acessos:'Áreas e acessos',finGeral:'Financeiro · Visão geral',finDotacoes:'Dotações orçamentárias',finEmpenhos:'Empenhos',finPagamentos:'Liquidação e pagamento',finContratos:'Contratos',finCredores:'Credores',finParametros:'Parâmetros financeiros'};
+const TITLES={configuracoes:'Configurações',lgcfg:'Configurações',trilha:'Trilha de auditoria',siteParticipe:'Participação no site',siteEstat:'Estatísticas do site',eiPainel:'Emendas impositivas',eiMinhas:'Minhas emendas impositivas',eiDefinicoes:'Emendas impositivas · Definições gerais',eiTipos:'Tipos de emendas',eiRelatorios:'Relatórios de emendas impositivas',lcInicio:'Licitações e Contratos',lcPca:'Plano de Contratações Anual',lcProcessos:'Processos de contratação',lcContratos:'Contratos',lcAtas:'Atas de registro de preços',lcFornecedores:'Fornecedores',lcRelatorios:'Relatórios de contratações',lcFiscalizar:'Contratos que acompanho',lcPareceres:'Pareceres de licitação',ouvInicio:'Ouvidoria',ouvManif:'Manifestações',ouvEsic:'Pedidos de informação (e-SIC)',ouvPedEnviados:'Pedidos aos setores',ouvOficios:'Ofícios da Ouvidoria',ouvRelatorios:'Relatórios da Ouvidoria',ouvConfig:'Configurações da Ouvidoria',ouvPedidos:'Pedidos da Ouvidoria',tribuna:'Tribuna Livre',procPareceres:'Pareceres jurídicos',procMao:'Assinaturas à mão',relatorios:'Relatórios',linhaTempo:'Linha do tempo',siteVideos:'TV Câmara (YouTube)',livro:'Livro de leis',verLivro:'Livro de leis',oficios:'Ofícios e respostas da Prefeitura',ouvidoria:'Ouvidoria e e-SIC',relatorio:'Relatório mensal',calendario:'Calendário de publicações',pntp:'Nota de transparência (PNTP)',verRespostas:'Respostas da Prefeitura',pendencias:'Minhas pendências',prazos:'Prazos da tramitação',verInicio:'Painel do Vereador',verProposituras:'Minhas proposituras',verAssinar:'Para assinar',treinamento:'Ajuda e treinamento',usuariosProto:'Usuários para protocolos',finMaterias:'Acompanhar matérias',siteNoticias:'Matérias e notícias',siteFotos:'Fotos e destaques da capa',siteVereadores:'Vereadores e Mesa',siteMenus:'Menus do site',siteConfig:'Endereços e responsáveis',verComissoes:'Minhas comissões',verSessoes:'Sessões e pauta',verMaterias:'Acompanhar matérias',presDespacho:'Despachar proposições',presPauta:'Ordem do Dia',presSessao:'Sessão plenária',plenario:'Sessão plenária',presAutografos:'Autógrafos e promulgação',presAtos:'Atos da Presidência',inicio:'Início',materias:'Matérias',sessoes:'Sessões e agenda',comissoes:'Comissões',expedientes:'Expedientes',protocolo:'Protocolo',editor:'Editor de documentos',mensagens:'Mensagens',avisos:'Notificações',ia:'LegislaIA',admin:'Administração',usuarios:'Vereadores, Presidente e usuários',_x:'Usuários e permissões',config:'Configurações',melhorias:'Sugestões e melhorias',transp:'Portal da Transparência',noticiasSite:'Notícias do site',acessos:'Áreas e acessos',finGeral:'Financeiro · Visão geral',finDotacoes:'Dotações orçamentárias',finEmpenhos:'Empenhos',finPagamentos:'Liquidação e pagamento',finContratos:'Contratos',finCredores:'Credores',finParametros:'Parâmetros financeiros'};
 const ic=(n)=>window.lgv31Icon?lgv31Icon(n):'';
 function me(){try{return typeof usuarioAtual!=='undefined'?usuarioAtual:null}catch(e){return null}}
 function ini(n){return String(n||'?').split(' ').filter(Boolean).map(p=>p[0]).slice(0,2).join('').toUpperCase()}
@@ -3327,66 +3370,106 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="lgv50-claro">
 /* tema claro (padrão): tela de entrada e logotipo também claros */
 html[data-lgv31-layout="simples"] img.official-logo{content:url(logo-legislagov-claro.png)}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen{background:#f4f6f8!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-card{background:#fff!important;border:1px solid #dde2e7!important;box-shadow:0 20px 60px rgba(31,41,51,.10)!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-brand{border-bottom:1px solid #e3e7ec!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen{background:var(--ds-fundo)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-card{background:var(--ds-superficie)!important;border:1px solid var(--ds-borda)!important;box-shadow:0 20px 60px rgba(31,41,51,.10)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-brand{border-bottom:1px solid var(--ds-borda)!important}
 html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .demo-alert{background:#fff8e6!important;border:1px solid #ecd9a4!important;color:#6b5314!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-tabs{background:#eef1f4!important;border:1px solid #e3e7ec!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-tab{color:#5b6670!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-tab.current{background:#fff!important;color:#1f2933!important;border:1px solid #dde2e7!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen :is(label,.auth-hint,p,small){color:#5b6670!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-hint strong{color:#1f2933!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen :is(input,select){background:#fff!important;border:1px solid #cdd3da!important;color:#1f2933!important;font-size:17px!important;min-height:50px}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-tabs{background:#eef1f4!important;border:1px solid var(--ds-borda)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-tab{color:var(--ds-texto-2)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-tab.current{background:var(--ds-superficie)!important;color:var(--ds-texto)!important;border:1px solid var(--ds-borda)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen :is(label,.auth-hint,p,small){color:var(--ds-texto-2)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .auth-hint strong{color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen :is(input,select){background:var(--ds-superficie)!important;border:1px solid var(--ds-borda-campo)!important;color:var(--ds-texto)!important;font-size:17px!important;min-height:50px}
 html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen :is(input,select)::placeholder{color:#8a949e!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen :is(input,select):focus{border-color:#1f4e79!important;box-shadow:0 0 0 3px rgba(31,78,121,.15)!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .btn-primary{background:#1f4e79!important;color:#fff!important;min-height:52px;font-size:17px!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen :is(input,select):focus{border-color:var(--ds-acento)!important;box-shadow:0 0 0 3px rgba(31,78,121,.15)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .btn-primary{background:var(--ds-acento)!important;color:var(--ds-acento-texto)!important;min-height:52px;font-size:17px!important}
 html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .btn-primary:hover{background:#173b5c!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen a{color:#1f4e79!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .lgux-rodape b,html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen h1,html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen h2{color:#1f2933!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen a{color:var(--ds-acento)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen .lgux-rodape b,html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen h1,html[data-lgv31-layout="simples"] :is(body,#v32) #auth-screen h2{color:var(--ds-texto)!important}
 html[data-lgv31-layout="simples"] .lgp-topo img{content:url(logo-legislagov-claro.png)}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha{background:#f4f6f8!important;color:#1f2933!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha h1{color:#1f2933!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-sub,html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-rodape{color:#5b6670!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-sair{border-color:#cdd3da!important;color:#1f2933!important;background:#fff!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card{background:#fff!important;border-color:#dde2e7!important;color:#1f2933!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:hover,html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:focus-visible{border-color:#1f4e79!important;background:#fff!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-ic{background:#e8eff6!important;border-color:#e8eff6!important;color:#1f4e79!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-tx small{color:#5b6670!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha{background:var(--ds-fundo)!important;color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha h1{color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-sub,html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-rodape{color:var(--ds-texto-2)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-sair{border-color:var(--ds-borda-campo)!important;color:var(--ds-texto)!important;background:var(--ds-superficie)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card{background:var(--ds-superficie)!important;border-color:var(--ds-borda)!important;color:var(--ds-texto)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:hover,html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:focus-visible{border-color:var(--ds-acento)!important;background:var(--ds-superficie)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-ic{background:var(--ds-selecionado)!important;border-color:var(--ds-selecionado)!important;color:var(--ds-acento)!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-tx small{color:var(--ds-texto-2)!important}
 html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-st{color:#2f855a!important}html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-st.n-consulta{color:#975a16!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card.bloq:hover{background:#fff!important;border-color:#c3cad2!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-tx b{color:#1f2933!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card.bloq:hover{background:var(--ds-superficie)!important;border-color:#c3cad2!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-tx b{color:var(--ds-texto)!important}
 html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-st.n-edicao{color:#2f855a!important}
 html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-st.n-nenhum{color:#c53030!important}
 html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-msg{color:#c53030!important}
-html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):hover,html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):focus-visible{border-color:#1f4e79!important;background:#fff!important}
+html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):hover,html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.bloq):focus-visible{border-color:var(--ds-acento)!important;background:var(--ds-superficie)!important}
 </style>
 
-<script src="../assets/transparencia-catalogo.js?v=202612102005"></script>
-<script src="lgt-publicacoes.js?v=202612102005"></script>
-<script src="lgok-confirmar.js?v=202612102005"></script>
-<script src="lgf-financeiro.js?v=202612102005"></script>
-<script src="lgs-assinatura.js?v=202612102005"></script>
-<script src="lgvr-vereador.js?v=202612102005"></script>
-<script src="lgcm-comissoes.js?v=202612102005"></script>
-<script src="lgcg-cargos.js?v=202612102005"></script>
-<script src="lgcad-cadastro.js?v=202612102005"></script>
-<script src="lgux-facil.js?v=202612102005"></script>
-<script src="../assets/leis-comum.js?v=202612102005"></script>
-<script src="../assets/tv.js?v=202612102005"></script>
-<script src="lgpl-plenario.js?v=202612102005"></script>
-<script src="lgfx-funcoes.js?v=202612102005"></script>
-<script src="lgou-ouvidoria.js?v=202612102005"></script>
-<script src="lglc-licitacoes.js?v=202612102005"></script>
-<script src="lgav-avisos.js?v=202612102005"></script>
-<script src="../assets/qr.js?v=202612102005"></script>
-<script src="lgpr-protocolo.js?v=202612102005"></script>
-<script src="lgrl-relatorios.js?v=202612102005"></script>
-<script src="lglt-linha-tempo.js?v=202612102005"></script>
-<script src="lgct-conta.js?v=202612102005"></script>
-<script src="lgsg-seguranca.js?v=202612102005"></script>
-<script src="lgsc-site.js?v=202612102005"></script>
-<script src="lgtr-treinamento.js?v=202612102005"></script>
-<script src="lgsit-situacao.js?v=202612102005"></script>
+<script src="../assets/transparencia-catalogo.js?v=7d836e0eda"></script>
+<script src="lgt-publicacoes.js?v=16ac886f82"></script>
+<script src="lgok-confirmar.js?v=1753eb0138"></script>
+<script src="lgf-financeiro.js?v=dfb962bfa3"></script>
+<script src="lgs-assinatura.js?v=1c48c95b97"></script>
+<script src="lgvr-vereador.js?v=8fd3f2402c"></script>
+<script src="lgcm-comissoes.js?v=bda67eab3e"></script>
+<script src="lgcg-cargos.js?v=0f8d60c30a"></script>
+<script src="lgcad-cadastro.js?v=0fdbf4082d"></script>
+<script src="lgux-facil.js?v=37537474c5"></script>
+<script src="../assets/leis-comum.js?v=70b39d6281"></script>
+<script src="../assets/tv.js?v=bef262a4d8"></script>
+<script src="lgpl-plenario.js?v=a12b599201"></script>
+<script src="lgfx-funcoes.js?v=adf113c50b"></script>
+<script src="lgou-ouvidoria.js?v=eedb30a50f"></script>
+<script src="lglc-licitacoes.js?v=06ff03aa2c"></script>
+<script src="lgav-avisos.js?v=d839cf51ce"></script>
+<script src="../assets/qr.js?v=97460c8f46"></script>
+<script src="lgpr-protocolo.js?v=b18e97d902"></script>
+<script src="lgpx-produtividade.js?v=f2938cb09c"></script>
+<script src="lgei-emendas.js?v=93764bdd7b"></script>
+<script src="lgof-oficio-email.js?v=21bdd0e090"></script>
+<script src="lgsp-participe.js?v=cb5b9c3351"></script>
+<script src="lgau-auditoria.js?v=969d69a0bb"></script>
+<script src="lgrl-relatorios.js?v=54e8e60cea"></script>
+<script src="lglt-linha-tempo.js?v=95889dc214"></script>
+<script src="lgct-conta.js?v=482ad55603"></script>
+<script src="lgsg-seguranca.js?v=b4af348c99"></script>
+<script src="lgsc-site.js?v=7b6fe667a0"></script>
+<script src="lgtr-treinamento.js?v=6612dfa3c0"></script>
+<script src="lgsit-situacao.js?v=3338ca0230"></script>
+<script src="lgtab-tabelas.js?v=618b14dee3"></script>
+<script src="lgcfg-configuracoes.js?v=8ecc912b34"></script>
+<script src="lgresp-responsavel.js?v=9f9ba76c2f"></script>
+<script src="/_gr/homolog.js?v=f9b713790a"></script>
 <script>/* botão verde "Fale com o desenvolvedor" */
 document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>{const S=window.LG_SYNC||{},e=S.eu||{};return{sistema:'camara',cliente:S.camaraNome||S.camara||'',nome:e.nome||''}},{lado:'esq'}));</script>
+<!-- GR Entrar (24/12/2026): tela de entrada no padrão comum da GR, compacta para 1280×720 e 1366×768 -->
+<link rel="stylesheet" href="/_gr/gr-entrar.css?v=a51b0718a6">
+<script src="/_gr/gr-entrar.js?v=133b4c5444"></script>
+<style id="gre-legislagov">
+html body #auth-screen{align-items:safe center!important;padding-top:clamp(10px,2vh,24px);padding-bottom:clamp(10px,2vh,24px);box-sizing:border-box}
+html body #auth-screen .auth-card.gre-cartao{position:relative;width:min(420px,calc(100vw - 24px))!important;max-width:420px!important;padding:clamp(14px,2.6vh,26px) clamp(18px,2.2vw,28px) clamp(12px,2vh,20px)!important;margin:0 auto!important;border-radius:16px!important;font-family:var(--gre-fonte)!important}
+html body #auth-screen .gre-cartao .lgcg-voltar{position:static!important;margin:0 0 4px!important;padding:2px 4px 2px 0!important;font-size:13px!important}
+html body #auth-screen .gre-cartao .auth-brand{display:block!important;margin:0!important;padding:0!important;text-align:left!important}
+html body #auth-screen .gre-cartao .gr-topo{display:inline-flex!important;align-items:center;gap:8px;height:auto!important;margin:0 0 clamp(6px,1.2vh,12px)!important;text-decoration:none}
+html body #auth-screen .gre-cartao .gr-topo img{height:20px!important;width:auto!important}
+html body #auth-screen .gre-cartao .gr-topo span{font:600 10.5px/1 var(--gre-fonte)!important;letter-spacing:.26em!important}
+html body #auth-screen .gre-cartao .auth-logo{display:block!important;height:clamp(46px,7.6vh,64px)!important;width:auto!important;max-width:100%!important;margin:0 0 clamp(8px,1.4vh,14px)!important;object-fit:contain}
+html body #auth-screen .gre-cartao .demo-alert{display:flex!important;gap:8px;margin:0 0 clamp(8px,1.4vh,14px)!important;padding:7px 10px!important;border-radius:9px!important;font:500 12.5px/1.4 var(--gre-fonte)!important;background:#fffaeb!important;color:#7a2e0e!important;border:0!important;box-shadow:inset 0 0 0 1px #fedf89!important;text-transform:none!important;letter-spacing:0!important}
+html body #auth-screen .gre-cartao .demo-alert::before{content:"";flex:none;width:15px;height:15px;margin-top:1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+html body #auth-screen .gre-cartao .auth-tabs{margin:0 0 clamp(8px,1.4vh,14px)!important;padding:4px!important;border-radius:11px!important;gap:4px}
+html body #auth-screen .gre-cartao .auth-tab{min-height:34px!important;height:34px!important;padding:0 10px!important;font:600 13.5px/1 var(--gre-fonte)!important;border-radius:8px!important}
+html body #auth-screen .gre-cartao .field-group{margin:0 0 clamp(8px,1.4vh,14px)!important}
+html body #auth-screen .gre-cartao .field-group>label{margin:0 0 5px!important;font:600 13px/1.2 var(--gre-fonte)!important}
+html body #auth-screen .gre-cartao .field-group input,html body #auth-screen .gre-cartao .field-group select{height:var(--gre-alt-campo)!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:15px!important;border-radius:9px!important}
+html body #auth-screen .gre-cartao .auth-form>.btn-primary{height:var(--gre-alt-botao)!important;min-height:0!important;padding:0 16px!important;border-radius:10px!important;font:600 15px/1 var(--gre-fonte)!important}
+html body #auth-screen .gre-cartao .auth-hint{margin:8px 0 0!important}
+html body #auth-screen .gre-cartao .lg-marca-p{display:none!important}
+html body #auth-screen .gre-cartao .grl-selo{display:none!important}
+html body #auth-screen .gre-cartao [data-gre=rodape]{margin-top:clamp(10px,1.8vh,16px)}
+html[data-theme=dark] body #auth-screen .gre-cartao .demo-alert{background:#3a2a0a!important;color:#fde7b0!important;box-shadow:inset 0 0 0 1px #6b4d12!important}
+</style>
+<script>(function(){function por(){var c=document.querySelector('#auth-screen .auth-card');if(!c||!window.GREntrar){return setTimeout(por,120)}
+  if(!c.querySelector('[data-gre=rodape]')){var r=document.createElement('div');r.setAttribute('data-gre','rodape');c.appendChild(r)}
+  var nome=(window.LG_SYNC&&LG_SYNC.camaraNome)||'';GREntrar.montar(c,{produto:'legislagov'});
+  new MutationObserver(function(){var r=c.querySelector('[data-gre=rodape]');if(r&&r!==c.lastElementChild)c.appendChild(r)}).observe(c,{childList:true});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',por);else por();})();</script>
 </body></html>

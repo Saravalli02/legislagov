@@ -19,6 +19,7 @@ Rotas:
   POST /api/publico/enviar         envios do site (ouvidoria, e-SIC, fale conosco, inscrições)
 """
 import base64
+import datetime
 import hashlib
 import hmac
 import json
@@ -47,9 +48,9 @@ LOCAIS = re.compile(r"^(site_(tema|fonte|cookies|contraste)|lg_contraste|lgv31_.
                     r"lg_camara_session_v3|lg_camara_lembrar|lgsync_.*)$")
 # o site (sem login) pode ler
 PUBLICAS = re.compile(r"^(lg_seed_perfis_v2|lgv_camara_v1|lgv11_agenda_v1|lgt_site_noticias_v1|lgt_transp_v1|lgt_publicadores_v1|lgt_site_cfg_v1|"
-                      r"lgs_site_[a-z]+_v1|lgpl_v1|lgll_v1|legislagov_protocolos_v2_.*|lgo_v1)$")
+                      r"lgs_site_[a-z]+_v1|lgpl_v1|lgll_v1|legislagov_protocolos_v2_.*|lgo_v1|lgo_votos_v1|lgei_v1|lgsite_votos_v1)$")
 # o site pode acrescentar itens (não pode ler o conteúdo completo)
-ENVIO_PUBLICO = {"lgo_v1", "site_mensagens", "site_inscricoes", "lgc_inscricoes_v1", "lgtl_v1"}
+ENVIO_PUBLICO = {"lgo_v1", "site_mensagens", "site_inscricoes", "lgc_inscricoes_v1", "lgtl_v1", "lgo_votos_v1", "lgsite_votos_v1", "lgsite_form_v1", "lgsite_news_v1"}
 # só administrador / Procuradoria gravam
 SO_GESTOR = {"lgt_areas_v1", "lg_ips_confiaveis_v1"}
 CAMPOS_PESSOAIS = {"nome", "email", "telefone", "cpf", "endereco", "anexo", "anexos", "arquivo", "contato", "ip", "origemIp"}
@@ -73,6 +74,18 @@ CREATE TABLE IF NOT EXISTS dados(camara TEXT NOT NULL, chave TEXT NOT NULL, valo
 CREATE TABLE IF NOT EXISTS historico(id INTEGER PRIMARY KEY AUTOINCREMENT, camara TEXT, chave TEXT, versao INTEGER, valor TEXT, quando TEXT, por TEXT);
 CREATE TABLE IF NOT EXISTS registro(id INTEGER PRIMARY KEY AUTOINCREMENT, camara TEXT, quando TEXT, usuario TEXT, acao TEXT, detalhe TEXT, ip TEXT);
 CREATE TABLE IF NOT EXISTS contador(nome TEXT PRIMARY KEY, valor INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS auditoria(id INTEGER PRIMARY KEY AUTOINCREMENT, camara TEXT NOT NULL, quando TEXT NOT NULL, usuario_id TEXT,
+    login TEXT NOT NULL, nome TEXT, perfil TEXT, acao TEXT NOT NULL, detalhe TEXT, ip TEXT, id_local TEXT, hash TEXT NOT NULL,
+    UNIQUE(camara, login, id_local));
+CREATE TRIGGER IF NOT EXISTS auditoria_sem_alterar BEFORE UPDATE ON auditoria BEGIN SELECT RAISE(ABORT, 'auditoria: registro não pode ser alterado'); END;
+CREATE TRIGGER IF NOT EXISTS auditoria_sem_apagar BEFORE DELETE ON auditoria BEGIN SELECT RAISE(ABORT, 'auditoria: registro não pode ser apagado'); END;
+CREATE TABLE IF NOT EXISTS alteracoes(id INTEGER PRIMARY KEY AUTOINCREMENT, camara TEXT NOT NULL, chave TEXT NOT NULL, versao INTEGER,
+    quando TEXT NOT NULL, por TEXT, mudancas TEXT NOT NULL);
+CREATE TRIGGER IF NOT EXISTS alteracoes_sem_alterar BEFORE UPDATE ON alteracoes BEGIN SELECT RAISE(ABORT, 'alteracoes: registro não pode ser alterado'); END;
+CREATE TRIGGER IF NOT EXISTS alteracoes_sem_apagar BEFORE DELETE ON alteracoes BEGIN SELECT RAISE(ABORT, 'alteracoes: registro não pode ser apagado'); END;
+CREATE INDEX IF NOT EXISTS ix_alt ON alteracoes(camara, quando);
+CREATE TABLE IF NOT EXISTS visitas(camara TEXT NOT NULL, dia TEXT NOT NULL, pagina TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(camara, dia, pagina));
+CREATE TABLE IF NOT EXISTS visitantes(camara TEXT NOT NULL, dia TEXT NOT NULL, h TEXT NOT NULL, PRIMARY KEY(camara, dia, h));
 CREATE TABLE IF NOT EXISTS arquivos(camara TEXT NOT NULL, id TEXT NOT NULL, tipo TEXT, tamanho INTEGER, publico INTEGER DEFAULT 0,
     criado TEXT, por TEXT, acesso TEXT, PRIMARY KEY(camara, id));
 CREATE TABLE IF NOT EXISTS redefinir(token TEXT PRIMARY KEY, usuario_id TEXT NOT NULL, camara TEXT NOT NULL, expira REAL NOT NULL, usado REAL);
@@ -130,6 +143,8 @@ def _cam(camara):
     os.makedirs(PASTA_CAMARAS, exist_ok=True)
     c = _abrir(os.path.join(PASTA_CAMARAS, camara + ".db"))
     c.executescript(ESQUEMA_CAMARA)
+    import lgassina
+    lgassina.preparar(c)
     _cons[camara] = c
     return c
 
@@ -1157,6 +1172,32 @@ def _mascara_email(e):
     return (n[:2] + "•••@" + d) if d else ""
 
 
+_desbloqueio_falhas = {}
+
+
+def conferir_senha_sessao(camara, u, senha, token, ip):
+    """Tela bloqueada por inatividade: confere a senha de quem já está com a sessão aberta, sem abrir outra.
+    5 erros seguidos encerram a sessão (a pessoa entra de novo pela tela de entrada)."""
+    if ip_bloqueado(ip, camara):
+        return False, "Muitas tentativas erradas a partir desta internet. Tente de novo em 1 hora.", True
+    r = _cam(camara).execute("SELECT senha FROM usuarios WHERE id=?", (u["id"],)).fetchone()
+    if not r or not str(r["senha"]).startswith("pbkdf2$"):
+        return False, "Esta conta entra pelo Google ou ainda não tem senha. Saia e entre de novo.", True
+    if confere_senha(str(senha or ""), r["senha"]):
+        _desbloqueio_falhas.pop(token, None)
+        registrar(camara, u.get("usuario", ""), "Tela desbloqueada", "depois de inatividade", ip)
+        return True, "", False
+    n = _desbloqueio_falhas.get(token, 0) + 1
+    _desbloqueio_falhas[token] = n
+    _falha_ip(ip, camara)
+    registrar(camara, u.get("usuario", ""), "Desbloqueio recusado", f"senha errada ({n})", ip)
+    if n >= 5:
+        _desbloqueio_falhas.pop(token, None)
+        encerrar(token, camara)
+        return False, "Senha errada 5 vezes. Por segurança, a sessão foi encerrada.", True
+    return False, f"Senha incorreta. Depois de 5 erros a sessão é encerrada (restam {5 - n}).", False
+
+
 def login(camara, usuario, senha, ip):
     if ip_bloqueado(ip, camara):
         return None, "Muitas tentativas erradas a partir desta internet. Tente de novo em 1 hora."
@@ -1757,12 +1798,46 @@ class Quem:
         return self.edita("ouvidoria") or (self.edita("legislativo") and not tem_ouvidor(self.camara))
 
 
+HIST_CFG, HIST_RESP = "lgcfg_hist_v1", "lgresp_hist_v1"
+
+
+def historico_ok(antigo, novo, login):
+    """Histórico que só cresce (24/12/2026): o que já estava continua igual e na mesma ordem; cada registro novo
+    leva o login de quem está gravando e a hora do servidor (até 10 min de diferença). Só se descartam os mais
+    antigos quando a lista passa de 3.000 registros."""
+    antigo = antigo if isinstance(antigo, list) else []
+    if not isinstance(novo, list) or len(novo) > 3200:
+        return False, "valor inválido"
+    j = min(len(antigo), len(novo))
+    while j and novo[:j] != antigo[len(antigo) - j:]:
+        j -= 1
+    if j < len(antigo) and len(antigo) < 3000:
+        return False, "o histórico não pode ser apagado nem alterado"
+    novos = novo[j:]
+    if len(novos) > 60:
+        return False, "registros demais de uma vez"
+    agora = time.time()
+    for x in novos:
+        if not isinstance(x, dict) or str(x.get("login") or "").lower() != login:
+            return False, "cada registro leva o usuário que gravou"
+        try:
+            if abs(float(x.get("em") or 0) / 1000 - agora) > 600:
+                return False, "hora do registro fora do horário do servidor"
+        except Exception:
+            return False, "valor inválido"
+        if len(json.dumps(x, ensure_ascii=False)) > 4000:
+            return False, "registro grande demais"
+    return True, ""
+
+
 def _regra(chave, q):
     """True/False: pode gravar a informação inteira. 'votos' / 'manuais': confere o que mudou."""
-    if chave in (ALERTAS, REGISTRO_SRV):
-        return False   # só o servidor escreve
+    if chave in (ALERTAS, REGISTRO_SRV, "lgo_votos_v1", "lgsite_votos_v1"):
+        return False   # só o servidor escreve (lgo_votos_v1: concordo/discordo do site, um voto por internet)
     if chave == AUDITORIA:
-        return "auditoria" if q.edita_algo else False   # todos acrescentam; ninguém apaga nem muda
+        return "auditoria" if q.login else False   # todos acrescentam pela tabela de auditoria; ninguém apaga nem muda
+    if chave in (HIST_CFG, HIST_RESP):
+        return "historico" if q.login else False   # 24/12/2026: histórico de configurações e de responsáveis, só acrescenta
     if eh_chave_protocolo(chave):
         # protocolo travado: nem o administrador muda o que foi protocolado (só andamentos)
         return "protocolo" if (q.adm or q.edita_algo) else False
@@ -1777,6 +1852,8 @@ def _regra(chave, q):
     if chave in ("lgtl_v1", "lgs_site_tribuna_v1"):   # Tribuna Livre: Secretaria (legislativo) aprova e publica a agenda
         return q.edita("legislativo", "site") or q.presidente
     if chave in ("lgt_site_noticias_v1", "lgt_site_cfg_v1") or re.fullmatch(r"lgs_site_[a-z]+_v1", chave):
+        return q.edita("site")
+    if chave in ("lgsite_form_v1", "lgsite_news_v1"):   # respostas de formulários e cadastro de notícias (dados pessoais)
         return q.edita("site")
     if chave == "lgt_transp_v1":
         # quem não publica na Transparência só atualiza a lista automática de matérias (origem "legislativo")
@@ -1797,6 +1874,8 @@ def _regra(chave, q):
         return q.edita("legislativo") or q.presidente
     if chave == "lgpl_v1":
         return True if (q.edita("legislativo") or q.presidente) else ("votos" if q.vereador and q.edita("vereador") else False)
+    if chave == "lgei_v1":   # emendas impositivas: Secretaria/Presidente tudo; vereador só as emendas de que é autor
+        return True if (q.edita("legislativo") or q.presidente) else ("emendas" if q.vereador and q.edita("vereador") else False)
     if chave == "lgs_manuais_v1":
         return "manuais" if q.edita_algo else False
     return q.edita_algo
@@ -1818,13 +1897,96 @@ def _difs(a, b, caminho=()):
         yield caminho
 
 
+def _no_caminho(obj, caminho):
+    for k in caminho:
+        try:
+            obj = obj[k]
+        except Exception:
+            return None
+    return obj
+
+
 def _so_proprio_voto(antigo, novo, vid):
-    """Vereador (sem ser Presidente nem da Mesa) só mexe na própria presença e no próprio voto."""
+    """Vereador (sem ser Presidente nem da Mesa) só mexe na própria presença, no próprio voto e na própria inscrição na tribuna.
+    Voto de item em votação secreta só pelo servidor (/api/plenario/voto-secreto), nunca pelo registro nominal."""
     for c in _difs(antigo, novo):
-        ok = any(c[i] in ("votos", "presenca", "porMesa") and len(c) > i + 1 and c[i + 1] == vid for i in range(len(c)))
+        ok = False
+        for i in range(len(c)):
+            if c[i] in ("votos", "presenca", "porMesa", "inscritos") and len(c) > i + 1 and c[i + 1] == vid:
+                if c[i] == "votos":
+                    it = _no_caminho(novo, c[:i]) or _no_caminho(antigo, c[:i]) or {}
+                    if isinstance(it, dict) and it.get("tipoVot") in ("secreta", "simbolica"):
+                        return False
+                ok = True
+                break
         if not ok:
             return False
     return True
+
+
+def _so_minhas_emendas(antigo, novo, vid):
+    """Vereador: só cria, altera ou remove emendas impositivas em que é autor; não mexe em tipos nem nas definições."""
+    a, b = (antigo if isinstance(antigo, dict) else {}), (novo if isinstance(novo, dict) else {})
+    for k in set(a) | set(b):
+        if k not in ("emendas", "removidas") and a.get(k) != b.get(k):
+            return False
+    ea = {x.get("id"): x for x in a.get("emendas") or [] if isinstance(x, dict)}
+    eb = {x.get("id"): x for x in b.get("emendas") or [] if isinstance(x, dict)}
+    for i in set(ea) | set(eb):
+        x, y = ea.get(i), eb.get(i)
+        if x == y:
+            continue
+        if (x and vid not in (x.get("autores") or [])) or (y and vid not in (y.get("autores") or [])):
+            return False
+        if y and x and y.get("publica") != x.get("publica"):
+            return False
+        if y and not x and y.get("publica"):
+            return False
+    return True
+
+
+def voto_secreto(camara, u, d):
+    """Registra o voto secreto: guarda só quem votou e a contagem (sem ligar o voto à pessoa)."""
+    voto = d.get("voto")
+    if voto not in ("Sim", "Não", "Abstenção"):
+        return "Voto inválido.", None
+    q = Quem(camara, u)
+    v = q.vereador
+    if not v or not q.edita("vereador"):
+        return "Só vereadores votam.", None
+    vid = v.get("id")
+    c = _cam(camara)
+    with _trava:
+        r = c.execute("SELECT valor FROM dados WHERE camara=? AND chave='lgpl_v1'", (camara,)).fetchone()
+        try:
+            dd = json.loads(r["valor"]) if r else {}
+        except Exception:
+            dd = {}
+        s = next((x for x in dd.get("sessoes") or [] if isinstance(x, dict) and x.get("id") == d.get("sessao")), None)
+        if not s or s.get("status") != "aberta":
+            return "A sessão não está aberta.", None
+        itens = s.get("itens") or []
+        try:
+            it = itens[int(d.get("item"))]
+        except Exception:
+            return "Item não encontrado.", None
+        if it.get("status") != "votacao" or it.get("tipoVot") != "secreta":
+            return "Não há votação secreta aberta neste item.", None
+        if vid not in (s.get("presenca") or {}):
+            return "Registre sua presença antes de votar.", None
+        comp = q.comp
+        if vid == comp.get("presidente") and it.get("quorum") == "simples":
+            return "Nesta votação o Presidente só vota em caso de empate.", None
+        votaram = it.setdefault("votaram", {})
+        if vid in votaram:
+            return "Você já votou. Na votação secreta o voto não pode ser mudado.", None
+        votaram[vid] = True
+        urna = it.setdefault("urna", {})
+        urna[voto] = int(urna.get(voto, 0)) + 1
+        txt = json.dumps(dd, ensure_ascii=False)
+    ok, valor, versao = gravar(camara, "lgpl_v1", txt, None, u.get("usuario") or "")
+    registrar(camara, u.get("usuario", ""), "Voto secreto registrado", f"sessão {d.get('sessao')} item {d.get('item')}", "")
+    return "", valor
 
 
 def _so_automaticos(antigo, novo):
@@ -1883,8 +2045,12 @@ def pode_gravar_valor(camara, chave, u, valor_txt):
     antigo = q._ler(chave)
     if r == "votos":
         return (_so_proprio_voto(antigo, novo, q.vereador["id"]), "o vereador só registra a própria presença e o próprio voto")
+    if r == "emendas":
+        return (_so_minhas_emendas(antigo, novo, q.vereador["id"]), "o vereador só cadastra e altera as emendas impositivas de que é autor")
     if r == "auditoria":
         return (isinstance(novo, list), "valor inválido")
+    if r == "historico":
+        return historico_ok(antigo, novo, q.login)
     if r == "transp_leg":
         return (_so_automaticos(antigo, novo), "só quem publica na Transparência altera os documentos")
     if r == "manuais":
@@ -1918,29 +2084,267 @@ def pode_ler(camara, chave, u, q=None):
         return True if q.ouvidoria else "publico"
     if chave == "lgou_pedidos_v1":
         return True if (q.ouvidoria or q.edita_algo) else None
+    if chave in ("lgsite_form_v1", "lgsite_news_v1"):
+        return True if q.edita("site") else None
     return True
 
 
 # ---------------------------------------------------------------- dados
-def mesclar_auditoria(camara, valor_txt, u):
-    """Junta as ações novas ao registro existente. Nada é apagado; quem fez é carimbado pelo servidor."""
+# ---------------------------------------------------------------- auditoria (11/12/2026)
+# O servidor registra os eventos das telas na tabela "auditoria" do banco da Câmara:
+# · autoria vem da sessão (nunca do que o navegador manda); data e hora vêm do servidor;
+# · só acrescenta: o próprio banco recusa UPDATE e DELETE (gatilhos) e cada linha leva o resumo da anterior (hash encadeado);
+# · cada Câmara tem o seu banco; o evento vai para a Câmara da sessão;
+# · eventos inválidos são recusados e a recusa fica no registro do servidor; falha ao gravar também.
+# O histórico antigo (legislagov_audit_v1 na tabela dados) fica como estava e continua aparecendo para quem pode ler.
+RE_ID_LOCAL = re.compile(r"\d{10,14}-[a-z0-9]{3,10}")
+AUD_MAX_LOTE = 50
+AUD_MAX_HORA = 600
+_aud_ritmo = {}
+
+
+def _aud_texto(v, n):
+    t = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", str(v if v is not None else "")).strip()
+    return t[:n]
+
+
+def auditoria_validar(ev):
+    """(evento limpo, None) ou (None, motivo). Só acao, detalhes e id local vêm do navegador."""
+    if not isinstance(ev, dict):
+        return None, "evento não é um objeto"
+    acao = _aud_texto(ev.get("acao"), 200)
+    if not acao:
+        return None, "evento sem ação"
+    if len(str(ev.get("acao") or "")) > 400:
+        return None, "ação longa demais"
+    det = ev.get("detalhes", ev.get("detalhe", ""))
+    if isinstance(det, (dict, list)):
+        det = json.dumps(det, ensure_ascii=False)
+    det = _aud_texto(det, 2000)
+    idl = str(ev.get("id") or "")
+    if idl and not RE_ID_LOCAL.fullmatch(idl):
+        return None, "identificador do evento inválido"
+    return {"acao": acao, "detalhe": det, "id_local": idl or None}, None
+
+
+def auditoria_registrar(camara, u, eventos, ip="", ignorar_ids=()):
+    """Grava os eventos da sessão u. Devolve (aceitos, repetidos, recusados). Levanta erro se o banco falhar."""
+    if not u or not u.get("usuario"):
+        raise PermissionError("sem sessão")
+    if not isinstance(eventos, list):
+        registrar(camara, u["usuario"], "Auditoria recusada", "lote não é uma lista", ip)
+        return 0, 0, 1
+    login = u["usuario"]
+    agora_h = int(time.time() // 3600)
+    chave_r = (camara, login, agora_h)
+    usados = _aud_ritmo.get(chave_r, 0)
+    aceitos = repetidos = recusados = 0
+    motivos = []
+    c = _cam(camara)
+    with _trava:
+        ult = c.execute("SELECT hash FROM auditoria WHERE camara=? ORDER BY id DESC LIMIT 1", (camara,)).fetchone()
+        anterior = ult["hash"] if ult else ""
+        for ev in eventos[:AUD_MAX_LOTE]:
+            limpo, motivo = auditoria_validar(ev)
+            if not limpo:
+                recusados += 1; motivos.append(motivo); continue
+            if limpo["id_local"] and limpo["id_local"] in ignorar_ids:
+                repetidos += 1; continue
+            if usados >= AUD_MAX_HORA:
+                recusados += 1; motivos.append("limite de eventos por hora"); continue
+            quando = agora()
+            base = "|".join([anterior, camara, quando, login, limpo["acao"], limpo["detalhe"], limpo["id_local"] or ""])
+            h = hashlib.sha256(base.encode("utf-8")).hexdigest()
+            try:
+                cur = c.execute("INSERT OR IGNORE INTO auditoria(camara, quando, usuario_id, login, nome, perfil, acao, detalhe, ip, id_local, hash) "
+                                "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                                (camara, quando, u.get("id"), login, u.get("nome", ""), u.get("perfil", ""), limpo["acao"], limpo["detalhe"], ip[:60],
+                                 limpo["id_local"], h))
+            except Exception as e:
+                registrar(camara, login, "Falha ao gravar auditoria", f"{type(e).__name__}: {str(e)[:200]}", ip)
+                raise
+            if cur.rowcount:
+                aceitos += 1; usados += 1; anterior = h
+            else:
+                repetidos += 1
+        if len(eventos) > AUD_MAX_LOTE:
+            recusados += len(eventos) - AUD_MAX_LOTE; motivos.append(f"mais de {AUD_MAX_LOTE} eventos no mesmo envio")
+    _aud_ritmo[chave_r] = usados
+    for k in [k for k in _aud_ritmo if k[2] < agora_h]:
+        _aud_ritmo.pop(k, None)
+    if recusados:
+        registrar(camara, login, "Auditoria recusada", f"{recusados} evento(s): " + "; ".join(sorted(set(motivos)))[:300], ip)
+    return aceitos, repetidos, recusados
+
+
+def auditoria_lista(camara, n=3000):
+    """Eventos para a tela do administrador, no mesmo formato do registro antigo."""
+    out = []
+    for r in _cam(camara).execute("SELECT id, quando, login, nome, perfil, acao, detalhe FROM auditoria WHERE camara=? ORDER BY id DESC LIMIT ?",
+                                  (camara, int(n))):
+        try:
+            data = datetime.datetime.strptime(r["quando"], "%Y-%m-%dT%H:%M:%S%z").strftime("%d/%m/%Y, %H:%M:%S")
+        except Exception:
+            data = r["quando"]
+        out.append({"id": f"a-{r['id']}", "quando": r["quando"], "data": data, "usuario": r["nome"] or r["login"], "email": r["login"],
+                    "perfil": r["perfil"], "acao": r["acao"], "detalhes": r["detalhe"] or "—", "servidor": True})
+    return out
+
+
+NOMES_CHAVES = [(r"^lgv9_numeracao_v1$", "Protocolo"), (r"^legislagov_protocolos_v2_", "Matérias"), (r"^lgpl_v1$", "Sessões plenárias"), (r"^lgo_v1$", "Ouvidoria"),
+                (r"^lgei_v1$", "Emendas impositivas"), (r"^lglc", "Licitações e contratos"), (r"^lgt_transp_v1$", "Portal da Transparência"), (r"^lgv_camara_v1$", "Composição da Câmara"),
+                (r"^lgcm", "Comissões"), (r"^lgvr", "Painel do Vereador"), (r"^lgt_site|^lgs_site", "Site"), (r"^lgf_v1$", "Financeiro"), (r"^lgt_areas_v1$", "Áreas e acessos")]
+
+
+def nome_chave(k):
+    for pad, n in NOMES_CHAVES:
+        if re.search(pad, k or ""):
+            return n
+    return k
+
+
+def _curto(v):
+    if isinstance(v, (dict, list)):
+        v = json.dumps(v, ensure_ascii=False)
+    v = "" if v is _FALTA or v is None else str(v)
+    if v.startswith("data:"):
+        return "(arquivo)"
+    return v[:160] + ("…" if len(v) > 160 else "")
+
+
+_ROTULOS_ITEM = ("full", "numero", "protocolo", "titulo", "nome", "ementa", "id")
+
+
+def _rotulo_item(x):
+    if isinstance(x, dict):
+        for k in _ROTULOS_ITEM:
+            if x.get(k) not in (None, ""):
+                v = str(x[k])
+                if k == "numero" and x.get("ano"):
+                    v = f"{v}/{x['ano']}"
+                return v[:40]
+    return None
+
+
+def _mudancas(a, b, caminho=(), out=None, limite=40):
+    """Lista campo a campo do que mudou de a para b. Listas de objetos com 'id' são casadas pelo id
+    (inclusão e exclusão de itens aparecem como tais). Dados pessoais ficam mascarados."""
+    out = [] if out is None else out
+    if len(out) >= limite or a == b:
+        return out
+    pessoal = any(str(k) in CAMPOS_PESSOAIS for k in caminho)
+    def add(antes, depois):
+        out.append({"campo": " › ".join(str(k) for k in caminho) or "(tudo)",
+                    "antes": "(dado pessoal)" if pessoal and antes not in (_FALTA, None) else _curto(antes),
+                    "depois": "(dado pessoal)" if pessoal and depois not in (_FALTA, None) else _curto(depois)})
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in list(a) + [k for k in b if k not in a]:
+            if len(out) >= limite:
+                break
+            _mudancas(a.get(k, _FALTA), b.get(k, _FALTA), caminho + (k,), out, limite)
+    elif isinstance(a, list) and isinstance(b, list):
+        com_id = all(isinstance(x, dict) and "id" in x for x in a + b) and (a or b)
+        if com_id:
+            ia, ib = {str(x["id"]): x for x in a}, {str(x["id"]): x for x in b}
+            for k, x in ia.items():
+                if len(out) >= limite:
+                    break
+                nome = _rotulo_item(x) or k
+                if k not in ib:
+                    _mudancas_item(caminho + (nome,), x, _FALTA, out, add_item=True)
+                else:
+                    _mudancas(x, ib[k], caminho + (nome,), out, limite)
+            for k, y in ib.items():
+                if k not in ia and len(out) < limite:
+                    _mudancas_item(caminho + (_rotulo_item(y) or k,), _FALTA, y, out, add_item=True)
+        elif len(a) == len(b) and len(a) <= 200:
+            for i, (x, y) in enumerate(zip(a, b)):
+                _mudancas(x, y, caminho + (_rotulo_item(y) or i + 1,), out, limite)
+        else:
+            add(a, b)
+    else:
+        add(a, b)
+    return out
+
+
+def _mudancas_item(caminho, antes, depois, out, add_item=True):
+    obj = depois if antes is _FALTA else antes
+    resumo = _rotulo_item(obj) or "item"
+    out.append({"campo": " › ".join(str(k) for k in caminho), "antes": "" if antes is _FALTA else f"(existia: {resumo})",
+                "depois": f"(incluído: {resumo})" if antes is _FALTA else "(excluído)"})
+
+
+def registrar_alteracao(c, camara, chave, versao, valor_antes, valor_depois, por):
+    """Chamado dentro de gravar/remover: guarda o que mudou, para sempre (tabela imutável)."""
     try:
-        novo = json.loads(valor_txt)
+        a = json.loads(valor_antes) if valor_antes else _FALTA
+        b = json.loads(valor_depois) if valor_depois else _FALTA
+        mud = _mudancas(a, b)
+        if mud:
+            c.execute("INSERT INTO alteracoes(camara, chave, versao, quando, por, mudancas) VALUES(?,?,?,?,?,?)",
+                      (camara, chave, versao, agora(), por or "", json.dumps(mud, ensure_ascii=False)))
     except Exception:
-        novo = []
+        pass
+
+
+def auditoria_alteracoes(camara, de="", ate="", por="", chave="", n=1000):
+    """Trilha de alterações (antes e depois de cada campo), lida da tabela imutável 'alteracoes'."""
+    filtro, args = ["camara=?"], [camara]
+    if de:
+        filtro.append("quando>=?"); args.append(de)
+    if ate:
+        filtro.append("quando<=?"); args.append(ate + "T23:59:59")
+    if por:
+        filtro.append("lower(por) LIKE ?"); args.append(f"%{por.lower()}%")
+    if chave:
+        filtro.append("chave LIKE ?"); args.append(chave.replace("*", "%"))
+    out = []
+    for r in _cam(camara).execute(f"SELECT chave, versao, quando, por, mudancas FROM alteracoes WHERE {' AND '.join(filtro)} ORDER BY id DESC LIMIT ?", (*args, int(n))):
+        out.append({"quando": r["quando"], "por": r["por"], "area": nome_chave(r["chave"]), "chave": r["chave"], "versao": r["versao"], "mudancas": json.loads(r["mudancas"])})
+    return out
+
+
+def auditoria_consulta(camara, de="", ate="", por="", acao="", ip="", n=2000):
+    filtro, args = ["camara=?"], [camara]
+    for col, v, op in (("quando", de, ">="), ("quando", (ate + "T23:59:59") if ate else "", "<="), ("ip", ip, "=")):
+        if v:
+            filtro.append(f"{col}{op}?"); args.append(v)
+    if por:
+        filtro.append("(lower(login) LIKE ? OR lower(nome) LIKE ?)"); args += [f"%{por.lower()}%"] * 2
+    if acao:
+        filtro.append("(lower(acao) LIKE ? OR lower(detalhe) LIKE ?)"); args += [f"%{acao.lower()}%"] * 2
+    return [dict(r) for r in _cam(camara).execute(f"SELECT quando, login, nome, perfil, acao, detalhe, ip FROM auditoria WHERE {' AND '.join(filtro)} ORDER BY id DESC LIMIT ?", (*args, int(n)))]
+
+
+def auditoria_conferir(camara):
+    """Refaz o encadeamento: devolve (total, primeira linha quebrada ou None)."""
+    anterior, total = "", 0
+    for r in _cam(camara).execute("SELECT * FROM auditoria WHERE camara=? ORDER BY id", (camara,)):
+        total += 1
+        base = "|".join([anterior, camara, r["quando"], r["login"], r["acao"], r["detalhe"] or "", r["id_local"] or ""])
+        if hashlib.sha256(base.encode("utf-8")).hexdigest() != r["hash"]:
+            return total, r["id"]
+        anterior = r["hash"]
+    return total, None
+
+
+def auditoria_ids_antigos(camara):
+    """Ids do registro antigo (dados): não são aceitos de novo como eventos novos."""
     r = _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave=?", (camara, AUDITORIA)).fetchone()
     try:
-        velho = json.loads(r["valor"]) if r else []
+        return {str(x.get("id")) for x in json.loads(r["valor"]) if isinstance(x, dict)} if r else set()
+    except Exception:
+        return set()
+
+
+def auditoria_para_master(camara):
+    """Registro novo + histórico antigo, para o usuário master."""
+    r = _cam(camara).execute("SELECT valor, versao FROM dados WHERE camara=? AND chave=?", (camara, AUDITORIA)).fetchone()
+    try:
+        velho = [x for x in json.loads(r["valor"]) if isinstance(x, dict)] if r else []
     except Exception:
         velho = []
-    ids = {str(x.get("id")) for x in velho if isinstance(x, dict)}
-    acrescentar = []
-    for x in novo if isinstance(novo, list) else []:
-        if isinstance(x, dict) and str(x.get("id")) not in ids:
-            x = dict(x)
-            x["usuario"], x["email"], x["registradoEm"] = u.get("nome", ""), u.get("usuario", ""), agora()   # não dá para assinar por outro
-            acrescentar.append(x); ids.add(str(x.get("id")))
-    return json.dumps((acrescentar + [x for x in velho if isinstance(x, dict)])[:5000], ensure_ascii=False), bool(acrescentar)
+    return json.dumps(auditoria_lista(camara) + velho, ensure_ascii=False), (r["versao"] if r else 0)
 
 
 def registro_servidor(camara, n=500):
@@ -1987,7 +2391,13 @@ def _materias_internas(camara):
     return ids
 
 
-def _publico(chave, valor_txt, camara=None):
+def _ouv_no_site(i):
+    """Manifestação que o cidadão autorizou e a Ouvidoria aprovou para o site (nunca pedido de informação nem anônima)."""
+    return bool(i.get("publicavel")) and i.get("site") == "aprovada" and i.get("canal") != "esic" and not i.get("anonimo") \
+        and i.get("categoria") != "Pedido de informação"
+
+
+def _publico(chave, valor_txt, camara=None, vereador=False):
     """Versão para o site: tira dados pessoais e o que é trâmite interno da Câmara."""
     try:
         v = json.loads(valor_txt)
@@ -2029,8 +2439,33 @@ def _publico(chave, valor_txt, camara=None):
                 out["complementacao"] = {k: i["complementacao"].get(k) for k in ("texto", "data", "prazo")}
             if i.get("recurso"):
                 out["recurso"] = {"data": (i.get("recurso") or {}).get("data")}
+            if _ouv_no_site(i):   # moderação externa: o site mostra o relato, sem dados pessoais
+                out["noSite"] = True
+                out.update({k: i.get(k) for k in ("assunto", "texto", "bairro", "regiao", "tema") if i.get(k)})
+            if vereador and i.get("vereadores"):   # moderação interna: vereadores veem assunto, relato e andamento (nunca a identidade)
+                out["paraVereadores"] = True
+                out.update({k: i.get(k) for k in ("assunto", "texto", "bairro", "regiao", "tema") if i.get(k)})
+                out["historico"] = [{"data": h.get("data"), "texto": h.get("texto")} for h in (i.get("historico") or []) if isinstance(h, dict)]
             return out
-        v = {"itens": [_cons(i) for i in v.get("itens", []) if isinstance(i, dict)]}
+        v = {"itens": [_cons(i) for i in v.get("itens", []) if isinstance(i, dict)], "cfg": {"assuntos": [a.get("nome") for a in ((v.get("cfg") or {}).get("assuntos") or []) if isinstance(a, dict)],
+                                                                                            "regioes": (v.get("cfg") or {}).get("regioes") or []}}
+    elif chave == "lgei_v1" and isinstance(v, dict):   # emendas impositivas: só as liberadas pelo gestor, sem anexos
+        v = {"tipos": [{k: t.get(k) for k in ("id", "titulo", "cor", "ativo")} for t in v.get("tipos") or [] if isinstance(t, dict)],
+             "config": [{k: c.get(k) for k in ("ano", "titulo", "total", "porVereador")} for c in v.get("config") or [] if isinstance(c, dict)],
+             "emendas": [{k: e.get(k) for k in ("id", "numero", "ano", "autores", "conjunta", "divisao", "tipo", "valor", "entidade", "cnpj", "objeto", "justificativa", "vinculo")}
+                         for e in v.get("emendas") or [] if isinstance(e, dict) and e.get("publica")]}
+    elif chave == "lgsite_votos_v1" and isinstance(v, dict):   # enquetes: só os totais
+        v = {e: {o: n for o, n in (x.get("t") or {}).items()} for e, x in v.items() if isinstance(x, dict)}
+    elif chave == "lgs_site_participe_v1" and isinstance(v, dict):   # só o que está no ar
+        hoje = time.strftime("%Y-%m-%d")
+        no_ar = lambda x: isinstance(x, dict) and x.get("ativo") and (not x.get("inicio") or x["inicio"] <= hoje) and (not x.get("fim") or x["fim"] >= hoje)
+        v = {"enquetes": [{**x, "encerrada": False} for x in v.get("enquetes") or [] if no_ar(x)] +
+                         [{**x, "encerrada": True} for x in v.get("enquetes") or [] if isinstance(x, dict) and x.get("ativo") and x.get("fim") and x["fim"] < hoje and x.get("resultadoAposFim")],
+             "formularios": [x for x in v.get("formularios") or [] if no_ar(x)],
+             "faq": [x for x in v.get("faq") or [] if isinstance(x, dict) and x.get("ativo", True)],
+             "news": {k: (v.get("news") or {}).get(k) for k in ("ativo", "texto", "temas")}}
+    elif chave == "lgo_votos_v1" and isinstance(v, dict):
+        v = {p: {"c": x.get("c", 0), "d": x.get("d", 0)} for p, x in v.items() if isinstance(x, dict)}
     elif chave == "lgv_camara_v1" and isinstance(v, dict):
         v = dict(v)
         v["vereadores"] = [{**{k: x for k, x in i.items() if k != "usuario"}, "temUsuario": bool(i.get("usuario"))}
@@ -2050,13 +2485,15 @@ def carregar(camara, u):
             if p is True:
                 out[r["chave"]] = [r["valor"], r["versao"]]
             elif p == "publico":
-                out[r["chave"]] = [_publico(r["chave"], r["valor"], camara), r["versao"]]
+                out[r["chave"]] = [_publico(r["chave"], r["valor"], camara, vereador=bool(q and q.vereador)), r["versao"]]
             elif p == "proprio":
                 out[r["chave"]] = [_so_meus(r["valor"], q.login), r["versao"]]
         elif PUBLICAS.match(r["chave"]):
             out[r["chave"]] = [_publico(r["chave"], r["valor"], camara), r["versao"]]
     if u:
         out[CHAVE_USUARIOS] = [json.dumps(usuarios(camara), ensure_ascii=False), 0]
+        if pode_ler(camara, AUDITORIA, u, q) is True:
+            out[AUDITORIA] = list(auditoria_para_master(camara))
     if u and q.adm:
         out[REGISTRO_SRV] = [registro_servidor(camara), 0]
     return out, seq
@@ -2072,7 +2509,7 @@ def mudancas(camara, desde, u):
         if p is True:
             out[r["chave"]] = [r["valor"], r["versao"], r["por"]]
         elif p == "publico":
-            out[r["chave"]] = [_publico(r["chave"], r["valor"], camara), r["versao"], r["por"]]
+            out[r["chave"]] = [_publico(r["chave"], r["valor"], camara, vereador=bool(q and q.vereador)), r["versao"], r["por"]]
         elif p == "proprio":
             out[r["chave"]] = [_so_meus(r["valor"], q.login), r["versao"], r["por"]]
     if u and out.pop(CHAVE_USUARIOS, None) is not None:
@@ -2096,6 +2533,7 @@ def gravar(camara, chave, valor, versao_base, autor_login):
                       (camara, chave, r["versao"], r["valor"], agora(), autor_login))
             c.execute("DELETE FROM historico WHERE camara=? AND chave=? AND id NOT IN (SELECT id FROM historico WHERE camara=? AND chave=? ORDER BY id DESC LIMIT 30)",
                       (camara, chave, camara, chave))
+        registrar_alteracao(c, camara, chave, nova, r["valor"] if r else None, valor, autor_login)
         c.execute("INSERT INTO dados(camara, chave, valor, versao, seq, quando, por) VALUES(?,?,?,?,?,?,?) "
                   "ON CONFLICT(camara, chave) DO UPDATE SET valor=excluded.valor, versao=excluded.versao, seq=excluded.seq, quando=excluded.quando, por=excluded.por",
                   (camara, chave, valor, nova, _seq(_cam(camara)), agora(), autor_login))
@@ -2108,6 +2546,7 @@ def remover(camara, chave, autor_login):
         if r:
             _cam(camara).execute("INSERT INTO historico(camara, chave, versao, valor, quando, por) VALUES(?,?,?,?,?,?)",
                           (camara, chave, r["versao"], r["valor"], agora(), autor_login))
+            registrar_alteracao(_cam(camara), camara, chave, r["versao"] + 1, r["valor"], "null", autor_login)
             # marca como vazio (as outras telas recebem a mudança pela sequência)
             _cam(camara).execute("UPDATE dados SET valor='null', versao=versao+1, seq=?, quando=?, por=? WHERE camara=? AND chave=?",
                           (_seq(_cam(camara)), agora(), autor_login, camara, chave))
@@ -2154,6 +2593,29 @@ def datetime_iso():
     return _dt.datetime.now(_dt.timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+_consultas_ouv = {}
+
+
+def ouvidoria_minhas(camara, cpf, email, ip):
+    """Protocolos da Ouvidoria em que o CPF e o e-mail informados são os mesmos do pedido. Só devolve os números."""
+    cpf = re.sub(r"\D", "", str(cpf or ""))
+    email = str(email or "").strip().lower()
+    if len(cpf) != 11 or "@" not in email:
+        return "Informe o CPF (11 números) e o e-mail usados no pedido.", []
+    hist = [t for t in _consultas_ouv.get(ip, []) if time.time() - t < 3600]
+    if len(hist) >= 10:
+        return "Muitas consultas seguidas. Tente de novo mais tarde.", []
+    _consultas_ouv[ip] = hist + [time.time()]
+    with _trava:
+        r = _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave='lgo_v1'", (camara,)).fetchone()
+    try:
+        itens = (json.loads(r["valor"]).get("itens") or []) if r else []
+    except Exception:
+        itens = []
+    return "", [i.get("protocolo") for i in itens if isinstance(i, dict) and re.sub(r"\D", "", str(i.get("cpf") or "")) == cpf
+                and str(i.get("email") or "").strip().lower() == email and i.get("protocolo")][:50]
+
+
 def envio_publico(camara, chave, itens, ip):
     """Site sem login: acrescenta pedidos (ouvidoria, e-SIC, contato, inscrições). Nunca apaga nem lê."""
     if chave not in ENVIO_PUBLICO or not isinstance(itens, list) or not itens or len(itens) > 5:
@@ -2168,6 +2630,86 @@ def envio_publico(camara, chave, itens, ip):
             atual = json.loads(r["valor"]) if r else None
         except Exception:
             atual = None
+    if chave == "lgo_votos_v1":
+        with _trava:
+            ro = _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave='lgo_v1'", (camara,)).fetchone()
+        try:
+            publicas = {i.get("protocolo") for i in (json.loads(ro["valor"]).get("itens") or []) if isinstance(i, dict) and _ouv_no_site(i)} if ro else set()
+        except Exception:
+            publicas = set()
+        atual = atual if isinstance(atual, dict) else {}
+        quem = hashlib.sha256(f"{camara}|{ip}".encode()).hexdigest()[:16]
+        for it in itens:
+            p, v = str((it or {}).get("protocolo", ""))[:40], (it or {}).get("voto")
+            if p not in publicas or v not in ("c", "d", ""):
+                return "Manifestação não encontrada no site."
+            x = atual.setdefault(p, {"c": 0, "d": 0, "v": {}})
+            if v:
+                x["v"][quem] = v
+            else:
+                x["v"].pop(quem, None)
+            x["c"] = sum(1 for y in x["v"].values() if y == "c")
+            x["d"] = sum(1 for y in x["v"].values() if y == "d")
+        gravar(camara, chave, json.dumps(atual, ensure_ascii=False), None, "site")
+        return ""
+    if chave in ("lgsite_votos_v1", "lgsite_form_v1", "lgsite_news_v1"):
+        with _trava:
+            rp = _cam(camara).execute("SELECT valor FROM dados WHERE camara=? AND chave='lgs_site_participe_v1'", (camara,)).fetchone()
+        try:
+            part = json.loads(rp["valor"]) if rp else {}
+        except Exception:
+            part = {}
+        part = part if isinstance(part, dict) else {}
+        hoje = time.strftime("%Y-%m-%d")
+        no_ar = lambda x: isinstance(x, dict) and x.get("ativo") and (not x.get("inicio") or x["inicio"] <= hoje) and (not x.get("fim") or x["fim"] >= hoje)
+        quem = hashlib.sha256(f"{camara}|{ip}|{_segredo_protocolo()[:8]}".encode()).hexdigest()[:16]
+        it = itens[0] if isinstance(itens[0], dict) else {}
+        if chave == "lgsite_votos_v1":   # enquete: um voto por internet (endereço IP), só enquete no ar
+            enq = next((e for e in part.get("enquetes") or [] if isinstance(e, dict) and e.get("id") == it.get("enquete")), None)
+            if not enq or not no_ar(enq):
+                return "Esta enquete não está aberta."
+            if it.get("opcao") not in {str(o.get("id")) for o in enq.get("opcoes") or [] if isinstance(o, dict)}:
+                return "Escolha uma das opções."
+            atual = atual if isinstance(atual, dict) else {}
+            x = atual.setdefault(enq["id"], {"t": {}, "v": {}})
+            if quem in x["v"]:
+                return "Já registramos um voto desta internet nesta enquete."
+            x["v"][quem] = 1
+            x["t"][it["opcao"]] = x["t"].get(it["opcao"], 0) + 1
+            gravar(camara, chave, json.dumps(atual, ensure_ascii=False), None, "site")
+            return ""
+        atual = atual if isinstance(atual, list) else []
+        if chave == "lgsite_form_v1":
+            fm = next((f for f in part.get("formularios") or [] if isinstance(f, dict) and f.get("id") == it.get("form")), None)
+            if not fm or not no_ar(fm):
+                return "Este formulário não está aberto."
+            resp, enviadas = {}, it.get("respostas") if isinstance(it.get("respostas"), dict) else {}
+            for cpo in fm.get("campos") or []:
+                if not isinstance(cpo, dict):
+                    continue
+                val = enviadas.get(str(cpo.get("id")))
+                val = [str(z)[:200] for z in val][:20] if isinstance(val, list) else str(val or "").strip()[:4000]
+                if cpo.get("obrig") and not val:
+                    return f"Preencha “{cpo.get('rotulo', 'o campo')}”."
+                if val and cpo.get("tipo") == "email" and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", val):
+                    return f"Confira o e-mail em “{cpo.get('rotulo')}”."
+                resp[str(cpo.get("id"))] = val
+            if fm.get("umaVez") and any(isinstance(r, dict) and r.get("form") == fm["id"] and r.get("quem") == quem for r in atual):
+                return "Já recebemos uma resposta desta internet para este formulário."
+            atual.append({"id": "r" + secrets.token_hex(5), "form": fm["id"], "quando": agora(), "respostas": resp, "quem": quem})
+        else:   # cadastro para receber notícias por e-mail
+            email = str(it.get("email", "")).strip().lower()[:160]
+            if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+                return "Confira o e-mail."
+            acao = "sair" if it.get("acao") == "sair" else "entrar"
+            atual = [r for r in atual if not (isinstance(r, dict) and r.get("email") == email)]
+            if acao == "entrar":
+                if not it.get("aceite"):
+                    return "Para receber, marque que concorda com o uso do e-mail para este fim."
+                temas = [str(t)[:60] for t in (it.get("temas") or []) if str(t)[:60] in ((part.get("news") or {}).get("temas") or [])][:20]
+                atual.append({"email": email, "nome": str(it.get("nome", "")).strip()[:120], "temas": temas, "desde": agora(), "aceite": agora()})
+        gravar(camara, chave, json.dumps(atual, ensure_ascii=False), None, "site")
+        return ""
     if chave == "lgo_v1":
         atual = atual if isinstance(atual, dict) else {"itens": []}
         lista = atual.setdefault("itens", [])
@@ -2216,3 +2758,41 @@ def sessao(token, camara):
     if u:
         _pres.marcar("camara", camara, u.get("id"), u.get("nome", ""), u.get("usuario", ""), token)
     return u
+
+
+# ---------------------------------------------------------------- estatísticas de acesso ao site (17/12/2026)
+# Contagem por dia e por página. Não guarda IP: o visitante vira um código do dia (muda todo dia) só para contar
+# pessoas diferentes. Robôs de busca não entram. Guarda 400 dias.
+RE_ROBO = re.compile(r"bot|crawl|spider|slurp|preview|monitor|uptime|headless|lighthouse", re.I)
+_visitas_limpeza = [0.0]
+
+
+def visita(camara, pagina, ip, agente=""):
+    if RE_ROBO.search(agente or "") or not RE_CAMARA.fullmatch(camara or ""):
+        return
+    pagina = re.sub(r"[^a-z0-9\-_.]", "", str(pagina or "index.html").lower().split("?")[0].split("#")[0].rsplit("/", 1)[-1])[:60] or "index.html"
+    if not pagina.endswith(".html"):
+        pagina = "index.html" if not pagina else pagina + ".html"
+    dia = time.strftime("%Y-%m-%d")
+    h = hashlib.sha256(f"{dia}|{ip}|{agente}|{_segredo_protocolo()[:12]}".encode()).hexdigest()[:16]
+    c = _cam(camara)
+    with _trava:
+        c.execute("INSERT INTO visitas(camara, dia, pagina, n) VALUES(?,?,?,1) ON CONFLICT(camara, dia, pagina) DO UPDATE SET n=n+1", (camara, dia, pagina))
+        c.execute("INSERT OR IGNORE INTO visitantes(camara, dia, h) VALUES(?,?,?)", (camara, dia, h))
+        if time.time() - _visitas_limpeza[0] > 86400:
+            _visitas_limpeza[0] = time.time()
+            limite = time.strftime("%Y-%m-%d", time.localtime(time.time() - 400 * 86400))
+            c.execute("DELETE FROM visitas WHERE dia<?", (limite,))
+            c.execute("DELETE FROM visitantes WHERE dia<?", (limite,))
+
+
+def visitas_resumo(camara, de="", ate=""):
+    c = _cam(camara)
+    de = de or time.strftime("%Y-%m-%d", time.localtime(time.time() - 29 * 86400))
+    ate = ate or time.strftime("%Y-%m-%d")
+    dias = {r["dia"]: {"dia": r["dia"], "acessos": r["n"], "pessoas": 0} for r in c.execute(
+        "SELECT dia, SUM(n) AS n FROM visitas WHERE camara=? AND dia BETWEEN ? AND ? GROUP BY dia ORDER BY dia", (camara, de, ate))}
+    for r in c.execute("SELECT dia, COUNT(*) AS n FROM visitantes WHERE camara=? AND dia BETWEEN ? AND ? GROUP BY dia", (camara, de, ate)):
+        dias.setdefault(r["dia"], {"dia": r["dia"], "acessos": 0, "pessoas": 0})["pessoas"] = r["n"]
+    paginas = [dict(r) for r in c.execute("SELECT pagina, SUM(n) AS acessos FROM visitas WHERE camara=? AND dia BETWEEN ? AND ? GROUP BY pagina ORDER BY acessos DESC LIMIT 30", (camara, de, ate))]
+    return {"de": de, "ate": ate, "dias": sorted(dias.values(), key=lambda x: x["dia"]), "paginas": paginas}

@@ -23,6 +23,7 @@ O servidor tenta ler as legendas automáticas do vídeo; se o YouTube bloquear, 
 o arquivo de legenda (baixado no YouTube Studio) pelo painel. O resumo fica como rascunho até
 alguém da Câmara aprovar no painel.
 """
+import base64
 import json
 import shutil
 import os
@@ -313,6 +314,14 @@ def camara_do_host(host):
             pass
         _dominios.update(lido=time.time(), mapa=mapa, planos=planos)
     h = (host or "").split(":")[0].lower()
+    # 24/12/2026: na HOMOLOGAÇÃO cada sistema tem o seu endereço <sistema>-homolog.grsoftware.com.br
+    # (só com LG_HOMOLOG=1; na produção nada muda e esses endereços nem chegam a este processo)
+    if os.environ.get("LG_HOMOLOG") == "1":
+        m = re.match(r"^(central|saude|rural|email|gr|entrada|portfolio)-homolog\.", h)
+        if m:
+            modo = {"saude": "clinica"}.get(m.group(1), m.group(1))
+            return (os.environ.get("LG_CAMARA_PADRAO", "teste") if modo not in ("central", "clinica", "rural", "email", "gr", "entrada", "portfolio") else
+                    {"central": "central", "clinica": "clinica", "rural": "rural", "email": "email", "gr": "gr", "entrada": "*", "portfolio": "prefeitura-neves-sp"}[modo], modo)
     return _dominios["mapa"].get(h) or (os.environ.get("LG_CAMARA_PADRAO", "teste"), "site")
 
 
@@ -389,6 +398,24 @@ def excesso(ip, camara):
     return False
 
 
+_versao_homolog = {}
+
+
+def versao_homolog():
+    """Ramo, commit e data do código em uso na homologação (lido do git uma vez por processo)."""
+    if not _versao_homolog:
+        import subprocess
+        def g(*a):
+            try:
+                return subprocess.run(["git", "-C", PASTA, *a], capture_output=True, text=True, timeout=5).stdout.strip()
+            except Exception:
+                return ""
+        _versao_homolog.update(ambiente="homologação", dados="fictícios", ramo=os.environ.get("HOMOLOG_RAMO", "homolog"),
+                               commit=g("rev-parse", "--short", "HEAD"), data=g("log", "-1", "--format=%cd", "--date=format:%d/%m/%Y %H:%M"),
+                               titulo=g("log", "-1", "--format=%s")[:120])
+    return dict(_versao_homolog)
+
+
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".webp": "image/webp"}
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
@@ -402,6 +429,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         if DEMONSTRACAO:
             self.send_header("X-Robots-Tag", "noindex, nofollow")
+        if getattr(self, "_gr_comum", False):
+            self.send_header("Access-Control-Allow-Origin", "*")
         caminho = self.path.split("?", 1)[0]
         # páginas, scripts e estilos: o navegador sempre confere se há versão nova (evita sistema "pela metade" após atualização)
         if caminho.endswith((".html", "/", ".js", ".css", ".json")) or "." not in caminho.rsplit("/", 1)[-1]:
@@ -409,6 +438,33 @@ class Handler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     # ---------------------------------------------------------------- banco de dados (LG_BANCO=1)
+    def _comercio_homolog(self):
+        """Homologação VISUAL do caixa do GR Comércio em comercio-homolog.grsoftware.com.br (24/12/2026).
+        Serve as páginas do ramo; o caixa de verdade depende do servidor do Comércio na Amazon (Lambda), que não tem
+        cópia de homologação, então toda chamada /api/ responde 503 com o aviso (nada chega à produção)."""
+        if os.environ.get("LG_HOMOLOG") != "1" or not (self.headers.get("Host") or "").lower().startswith("comercio-homolog."):
+            return False
+        caminho = self.path.split("?")[0]
+        if caminho.startswith("/api/"):
+            self._json(503, {"ok": False, "erro": "Homologação visual do caixa: o servidor do Comércio não tem cópia de teste. Nada foi enviado."})
+            return True
+        if caminho == "/_homolog/versao":
+            return False
+        if caminho.startswith("/_gr/"):
+            return False
+        nome = caminho.strip("/") or "index.html"
+        pasta = os.path.join(PASTA, "ferramentas", "restaurante", "site")
+        arq = os.path.normpath(os.path.join(pasta, nome))
+        if not arq.startswith(pasta + os.sep) or not os.path.isfile(arq):
+            self.send_error(404); return True
+        tipo = {".png": "image/png", ".json": "application/json", ".js": "text/javascript", ".woff": "font/woff", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg"}.get(os.path.splitext(arq)[1], "text/html; charset=utf-8")
+        with open(arq, "rb") as f:
+            corpo = f.read()
+        self.send_response(200); self.send_header("Content-Type", tipo); self.send_header("Content-Length", str(len(corpo))); self.send_header("Cache-Control", "no-store"); self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(corpo)
+        return True
+
     def _json(self, cod, dados, cookie=None, extras=None):
         if getattr(self, "_fila", None) is not None:   # dentro da trava do banco: envia depois
             self._fila.append((self._json, (cod, dados), {"cookie": cookie, "extras": extras if extras is not None else getattr(self, "_cookies_extras", None)}))
@@ -511,7 +567,7 @@ class Handler(SimpleHTTPRequestHandler):
         self._bruto = None
         if metodo in ("POST", "PUT"):
             tam = int(self.headers.get("Content-Length", "0") or 0)
-            if tam > 21_000_000:
+            if tam > (41_000_000 if caminho == "/api/assinatura/autos" else 21_000_000):
                 return self._json(413, {"ok": False, "erro": "Conteúdo grande demais."})
             self._bruto = self.rfile.read(tam) if tam > 0 else b""
         if caminho.startswith("/api/google/"):
@@ -538,6 +594,22 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Set-Cookie", c + seguro)
         self.send_header("Content-Length", "0")
         self.end_headers()
+        return True
+
+    def _depois(self, fn, *args):
+        """Responde depois de sair da trava do banco (redirecionamento, imagem)."""
+        if getattr(self, "_fila", None) is not None:
+            self._fila.append((fn, args, {}))
+            return True
+        return fn(*args)
+
+    def _bytes(self, cod, tipo, corpo):
+        self.send_response(cod)
+        self.send_header("Content-Type", tipo)
+        self.send_header("Content-Length", str(len(corpo)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(corpo)
         return True
 
     def _google(self, metodo, caminho, camara, modo):
@@ -682,6 +754,30 @@ class Handler(SimpleHTTPRequestHandler):
             ck = SimpleCookie(self.headers.get("Cookie", ""))
             token = ck["lg_sessao"].value if "lg_sessao" in ck else ""
             u = lgapi.sessao(token, camara)
+            # ofício eletrônico: link e imagem de rastreio (abertos pelo programa de e-mail) e eventos da Amazon SES (SNS)
+            if caminho.startswith("/api/oficio/") and caminho != "/api/oficio/enviar" and caminho != "/api/oficio/lista":
+                import lgoficio
+                m_of = re.fullmatch(r"/api/oficio/(v|p)/([\w-]{8,40})(\.gif)?", caminho)
+                if m_of and metodo == "GET":
+                    if m_of.group(1) == "p":
+                        try:
+                            lgoficio.abriu(lgapi._cam(camara), m_of.group(2), self.headers.get("User-Agent", ""))
+                        except Exception:
+                            pass
+                        return self._depois(self._bytes, 200, "image/gif", lgoficio.PIXEL)
+                    try:
+                        destino = lgoficio.clicou(lgapi._cam(camara), m_of.group(2))
+                    except Exception:
+                        destino = None
+                    return self._depois(self._ir, destino or "/")
+                if caminho == "/api/oficio/eventos" and metodo == "POST":
+                    try:
+                        msg = json.loads((self._bruto or b"{}").decode("utf-8"))
+                        abrir = lambda cid: lgapi._cam(cid) if lgapi.camara_info(cid) else None
+                        lgoficio.sns_evento(abrir, msg)
+                    except Exception as e:
+                        print("evento SES recusado:", repr(e)[:200], flush=True)
+                    return self._json(200, {"ok": True})
             # gravações exigem o cabeçalho X-LG (bloqueia envio disfarçado vindo de outro site)
             if metodo != "GET" and self.headers.get("X-LG") != "1":
                 return self._json(403, {"ok": False, "erro": "Requisição recusada."})
@@ -768,6 +864,28 @@ class Handler(SimpleHTTPRequestHandler):
                 d = self._corpo(300_000)
                 erro = lgapi.envio_publico(camara, str(d.get("chave", "")), d.get("itens"), ip)
                 return self._json(400 if erro else 200, {"ok": not erro, "erro": erro})
+            if caminho == "/api/publico/aovivo" and metodo == "GET":   # site: há transmissão própria no ar?
+                import lgaovivo
+                st = lgaovivo.situacao(lgapi._cam(camara), camara) if lgaovivo.ligado() else {"ligado": False}
+                return self._json(200, {"ok": True, "aoVivo": bool(st.get("aoVivo")), "player": st.get("player", "") if st.get("aoVivo") else ""})
+            if caminho == "/api/publico/visita" and metodo == "POST":   # estatística de acesso do site (sem IP guardado)
+                d = self._corpo(2_000)
+                try:
+                    lgapi.visita(camara, d.get("pagina", ""), ip, self.headers.get("User-Agent", ""))
+                except Exception:
+                    pass
+                return self._json(200, {"ok": True})
+            if caminho == "/api/ouvidoria/minhas" and metodo == "POST":   # cidadão acompanha pelo CPF e e-mail (os dois precisam bater)
+                d = self._corpo(2_000)
+                erro, lista = lgapi.ouvidoria_minhas(camara, d.get("cpf", ""), d.get("email", ""), ip)
+                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, "protocolos": lista})
+            if caminho == "/api/assinatura/conferir" and metodo in ("GET", "POST"):   # página pública: manifesto das assinaturas do documento
+                import lgassina
+                q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+                h = (self._corpo(200).get("hash") if metodo == "POST" else (q.get("h") or [""])[0]) or ""
+                with lgapi._trava:
+                    st, corpo = lgassina.conferir(lgapi._cam(camara), camara, (q.get("c") or [""])[0], str(h).lower() or None)
+                return self._json(st, corpo)
             if caminho == "/api/protocolo/conferir" and metodo == "GET":   # página pública de conferência do recibo
                 q = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
                 st, corpo = lgapi.conferir_protocolo(camara, (q.get("c") or [""])[0], ip)
@@ -784,6 +902,59 @@ class Handler(SimpleHTTPRequestHandler):
                 d = self._corpo(20_000)
                 erro = lgapi.trocar_senha(u, d.get("atual", ""), d.get("nova", ""))
                 return self._json(400 if erro else 200, {"ok": not erro, "erro": erro}, cookie=None if erro else "")
+            if caminho.startswith("/api/assinatura/"):   # assinatura feita pelo próprio sistema (lgassina.py)
+                import lgassina
+                con = lgapi._cam(camara)
+                nome_cam = (lgapi.camara_info(camara) or {}).get("nome") or ""
+                if caminho == "/api/assinatura/pin" and metodo == "GET":
+                    return self._json(200, {"ok": True, "pronto": lgassina.PRONTO, **(lgassina.pin_situacao(con, camara, u) if lgassina.PRONTO else {"temPin": False})})
+                if not lgassina.PRONTO:
+                    return self._json(501, {"ok": False, "erro": "A assinatura pelo sistema precisa das bibliotecas cryptography e pypdf no servidor."})
+                if caminho == "/api/assinatura/pin" and metodo == "POST":
+                    d = self._corpo(2_000)
+                    with lgapi._trava:
+                        erro = lgassina.pin_definir(con, camara, u, nome_cam, lgapi._segredo_protocolo(), d.get("atual"), d.get("novo"), ip)
+                        if not erro:
+                            lgapi.registrar(camara, u.get("usuario", ""), "PIN de assinatura definido", "", ip)
+                    return self._json(400 if erro else 200, {"ok": not erro, "erro": erro})
+                if caminho == "/api/assinatura/assinar" and metodo == "POST":
+                    d = self._corpo(18_000_000)
+                    erro, r = lgassina.assinar(con, camara, u, nome_cam, lgapi._segredo_protocolo(), d, ip)
+                    d.clear()
+                    if not erro:
+                        lgapi.registrar(camara, u.get("usuario", ""), "Documento assinado pelo sistema", f"{r['codigo']} · {r['modo']}", ip)
+                    return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, **(r or {})})
+                if caminho == "/api/assinatura/arquivo" and metodo == "POST":
+                    d = self._corpo(18_000_000)
+                    erro, r = lgassina.assinar_arquivo(con, camara, u, nome_cam, lgapi._segredo_protocolo(), d, ip)
+                    d.clear()
+                    if not erro:
+                        lgapi.registrar(camara, u.get("usuario", ""), "Anexo assinado pelo sistema", r["hash"][:16], ip)
+                    return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, **(r or {})})
+                if caminho == "/api/assinatura/autos" and metodo == "POST":   # íntegra da matéria com folhas numeradas
+                    d = self._corpo(40_000_000)
+                    arqs = []
+                    for x in (d.get("arquivos") or [])[:60]:
+                        try:
+                            arqs.append((str(x.get("nome") or "arquivo")[:120], base64.b64decode(str(x.get("b64") or ""))))
+                        except Exception:
+                            pass
+                    if not arqs:
+                        return self._json(400, {"ok": False, "erro": "Escolha ao menos um documento."})
+                    pdf, avisos = lgassina.autos(arqs, str(d.get("titulo") or "Autos")[:80])
+                    return self._json(200, {"ok": True, "pdf": base64.b64encode(pdf).decode(), "avisos": avisos, "paginas": pdf.count(b"/Type /Page") - pdf.count(b"/Type /Pages")})
+                if caminho == "/api/assinatura/registrar" and metodo == "POST":
+                    d = self._corpo(5_000)
+                    erro = lgassina.registrar_externa(con, camara, u, d, ip)
+                    return self._json(400 if erro else 200, {"ok": not erro, "erro": erro})
+            if caminho == "/api/plenario/voto-secreto" and metodo == "POST":
+                erro, valor = lgapi.voto_secreto(camara, u, self._corpo(2_000))
+                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, "valor": valor})
+            if caminho == "/api/conferir-senha" and metodo == "POST":   # tela bloqueada por inatividade
+                d = self._corpo(2_000)
+                with lgapi._trava:
+                    ok, erro, sair = lgapi.conferir_senha_sessao(camara, u, d.get("senha", ""), token, ip)
+                return self._json(200 if ok else 401, {"ok": ok, "erro": erro, "sair": sair})
             if caminho == "/api/meu-ip" and metodo == "GET":
                 return self._json(200, {"ok": True, "ip": ip})
             if caminho == "/api/meu-email" and metodo == "POST":
@@ -809,7 +980,6 @@ class Handler(SimpleHTTPRequestHandler):
                 if not lgapi.Quem(camara, u).edita_algo:
                     return self._json(403, {"ok": False, "erro": "Sem permissão para enviar arquivos."})
                 d = self._corpo(21_000_000)
-                import base64
                 try:
                     bruto = base64.b64decode(str(d.get("b64", "")), validate=False)
                 except Exception:
@@ -830,6 +1000,78 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json(409, {"ok": False, "erro": str(e)})
                 lgapi.registrar(camara, u["usuario"], "Número de protocolo", f"{d.get('tipo')} {n:04d}/{d.get('ano')}", self._ip())
                 return self._json(200, {"ok": True, "numero": n})
+            if caminho == "/api/auditoria" and metodo == "POST":
+                # registro de auditoria das telas: qualquer pessoa com sessão acrescenta eventos dela mesma (11/12/2026)
+                d = self._corpo(200_000)
+                try:
+                    aceitos, repetidos, recusados = lgapi.auditoria_registrar(camara, u, d.get("eventos"), self._ip(), ignorar_ids=())
+                except Exception:
+                    return self._json(500, {"ok": False, "erro": "Não foi possível gravar o registro de auditoria."})
+                return self._json(200 if not recusados else 422, {"ok": not recusados, "aceitos": aceitos, "repetidos": repetidos, "recusados": recusados})
+            if caminho in ("/api/oficio/enviar", "/api/oficio/lista"):   # ofício eletrônico com rastreio (desligado até LG_OFICIO_EMAIL=1)
+                import lgoficio
+                qm = lgapi.Quem(camara, u)
+                if not (qm.adm or qm.edita("legislativo")):
+                    return self._json(403, {"ok": False, "erro": "Só a Secretaria envia e acompanha ofícios."})
+                if caminho.endswith("lista"):
+                    ref = (urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").get("ref") or [""])[0]
+                    return self._json(200, {"ok": True, "ligado": lgoficio.ligado(), "aviso": "" if lgoficio.ligado() else lgoficio.motivo_desligado(), "envios": lgoficio.listar(lgapi._cam(camara), camara, ref[:80])})
+                if metodo != "POST":
+                    return self._json(405, {"ok": False, "erro": "Use POST."})
+                if not lgoficio.ligado():
+                    return self._json(501, {"ok": False, "erro": lgoficio.motivo_desligado()})
+                proto = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
+                base = f"{proto}://{self.headers.get('Host', '')}"
+                nome_cam = (lgapi.camara_info(camara) or {}).get("nome") or "Câmara Municipal"
+                erro, env = lgoficio.enviar(lgapi._cam(camara), camara, nome_cam, u, self._corpo(60_000), base)
+                if not erro:
+                    lgapi.registrar(camara, u.get("usuario", ""), "Ofício enviado por e-mail", ", ".join(x["para"] for x in env), ip)
+                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, "envios": env or []})
+            if caminho == "/api/aovivo" and metodo in ("GET", "POST"):   # transmissão própria (Amazon IVS), desligada até LG_IVS=1
+                import lgaovivo
+                qm = lgapi.Quem(camara, u)
+                if not (qm.adm or qm.edita("site")):
+                    return self._json(403, {"ok": False, "erro": "Só o administrador e quem cuida do site."})
+                c_av = lgapi._cam(camara)
+                if metodo == "GET":
+                    k = lgaovivo.canal(c_av, camara) if lgaovivo.ligado() else None
+                    return self._json(200, {"ok": True, **lgaovivo.situacao(c_av, camara), "aviso": "" if lgaovivo.ligado() else lgaovivo.motivo_desligado(),
+                                            "envio": f"rtmps://{k['ingest']}:443/app/" if k else ""})
+                if not qm.adm:
+                    return self._json(403, {"ok": False, "erro": "Só o administrador cria o canal e vê a chave."})
+                acao = self._corpo(2_000).get("acao")
+                if acao == "criar":
+                    erro, r = lgaovivo.criar(c_av, camara, u.get("usuario", ""))
+                elif acao == "chave":
+                    erro, r = lgaovivo.ver_chave(c_av, camara)
+                elif acao == "encerrar":
+                    erro, r = lgaovivo.encerrar(c_av, camara), None
+                else:
+                    erro, r = "Ação inválida.", None
+                if not erro:
+                    lgapi.registrar(camara, u.get("usuario", ""), "Transmissão própria", {"criar": "Criou o canal", "chave": "Viu a chave de transmissão", "encerrar": "Encerrou a transmissão"}.get(acao, ""), ip)
+                return self._json(400 if erro else 200, {"ok": not erro, "erro": erro, **(r or {})})
+            if caminho == "/api/site/estatisticas" and metodo == "GET":
+                qm = lgapi.Quem(camara, u)
+                if not (qm.adm or qm.edita("site", "transparencia")):
+                    return self._json(403, {"ok": False, "erro": "Só quem cuida do site vê as estatísticas de acesso."})
+                q = {k: (v[0] if v else "") for k, v in urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").items()}
+                return self._json(200, {"ok": True, **lgapi.visitas_resumo(camara, q.get("de", "")[:10], q.get("ate", "")[:10])})
+            if caminho in ("/api/auditoria/alteracoes", "/api/auditoria/consulta") and metodo == "GET":   # trilha para o administrador da Câmara
+                if lgapi.pode_ler(camara, lgapi.AUDITORIA, u) is not True:   # mesma regra do registro de ações (02/12/2026): só o master da GR
+                    return self._json(403, {"ok": False, "erro": "Só a GR Software consulta a trilha de auditoria."})
+                q = {k: (v[0] if v else "") for k, v in urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "").items()}
+                if caminho.endswith("alteracoes"):
+                    itens = lgapi.auditoria_alteracoes(camara, q.get("de", ""), q.get("ate", ""), q.get("por", ""), q.get("chave", ""))
+                else:
+                    itens = lgapi.auditoria_consulta(camara, q.get("de", ""), q.get("ate", ""), q.get("por", ""), q.get("acao", ""), q.get("ip", ""))
+                lgapi.registrar(camara, u.get("usuario", ""), "Consultou a trilha de auditoria", caminho.rsplit("/", 1)[1], ip)
+                return self._json(200, {"ok": True, "itens": itens})
+            if caminho == "/api/auditoria" and metodo == "GET":
+                if lgapi.pode_ler(camara, lgapi.AUDITORIA, u) is not True:
+                    return self._json(403, {"ok": False, "erro": "Só a GR Software lê o registro de auditoria."})
+                total, quebra = lgapi.auditoria_conferir(camara)
+                return self._json(200, {"ok": True, "itens": json.loads(lgapi.auditoria_para_master(camara)[0]), "total": total, "integro": quebra is None})
             if caminho == "/api/mudancas" and metodo == "GET":
                 desde = int((re.search(r"desde=(\d+)", self.path) or [0, "0"])[1])
                 dados, seq = lgapi.mudancas(camara, desde, u)
@@ -854,17 +1096,25 @@ class Handler(SimpleHTTPRequestHandler):
                         with lgapi._trava:
                             lgapi.gravar_usuarios(camara, json.loads(valor), u)
                         return self._json(200, {"ok": True, "versao": 0, "valor": json.dumps(lgapi.usuarios(camara), ensure_ascii=False)})
-                    if chave == lgapi.AUDITORIA:   # registro de ações: só acrescenta; quem não é administrador não recebe o conteúdo
-                        pode, motivo = lgapi.pode_gravar_valor(camara, chave, u, valor)
-                        if not pode:
-                            return self._json(403, {"ok": False, "erro": "Sem permissão: " + motivo})
-                        junto, mudou = lgapi.mesclar_auditoria(camara, valor, u)
-                        versao = None
-                        if mudou:
-                            _ok, _a, versao = lgapi.gravar(camara, chave, junto, None, u["usuario"])
+                    if chave == lgapi.AUDITORIA:
+                        # telas antigas ainda mandam a lista inteira: só os eventos novos desta sessão viram linhas da
+                        # tabela de auditoria (autoria e hora do servidor); a informação antiga não é regravada (11/12/2026)
+                        try:
+                            lista = json.loads(valor)
+                        except Exception:
+                            lista = None
+                        if not isinstance(lista, list):
+                            lgapi.registrar(camara, u["usuario"], "Auditoria recusada", "registro antigo com valor inválido", self._ip())
+                            return self._json(400, {"ok": False, "erro": "Registro inválido."})
+                        try:
+                            lgapi.auditoria_registrar(camara, u, [x for x in lista if isinstance(x, dict)][:lgapi.AUD_MAX_LOTE], self._ip(),
+                                                      ignorar_ids=lgapi.auditoria_ids_antigos(camara))
+                        except Exception:
+                            return self._json(500, {"ok": False, "erro": "Não foi possível gravar o registro de auditoria."})
                         resp = {"ok": True}
                         if lgapi.pode_ler(camara, chave, u) is True:   # só o master recebe o registro
-                            resp.update({"versao": versao, "valor": junto})
+                            valor_m, versao_m = lgapi.auditoria_para_master(camara)
+                            resp.update({"versao": versao_m, "valor": valor_m})
                         return self._json(200, resp)
                     with lgapi._trava:
                         # versão antiga: primeiro junta (409); só depois confere a permissão sobre o que mudou
@@ -905,6 +1155,10 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self._barrado():
             return
+        if os.environ.get("LG_HOMOLOG") == "1" and self.path.split("?")[0] == "/_homolog/versao":   # 24/12/2026: só na homologação
+            return self._json(200, versao_homolog())
+        if self._comercio_homolog():
+            return
         if lgwhats.rota(self, "GET", camara_do_host):
             return
         if lgrural.rota(self, "GET"):
@@ -921,10 +1175,11 @@ class Handler(SimpleHTTPRequestHandler):
         # tela de login da GR (banner, estilo e selo), igual em todos os endereços e sistemas: /_gr/...
         if caminho.startswith("/_gr/"):
             nome_g = caminho[len("/_gr/"):]
-            if not re.fullmatch(r"[\w\-]+\.(css|js|webp|png|svg)", nome_g):
+            if not re.fullmatch(r"[\w\-]+\.(css|js|webp|png|svg|woff)", nome_g):
                 self.send_error(404)
                 return
             self.directory = os.path.join(PASTA, "assets", "gr")
+            self._gr_comum = True   # peças da tela de login: os sistemas fora deste servidor (GR Comércio) também carregam
             self.path = "/" + nome_g + ("?" + self.path.split("?", 1)[1] if "?" in self.path else "")
             super().do_GET()
             return
@@ -1046,6 +1301,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if self._barrado():
+            return
+        if self._comercio_homolog():
             return
         if lgwhats.rota(self, "POST", camara_do_host):
             return

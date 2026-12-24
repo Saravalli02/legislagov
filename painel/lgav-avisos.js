@@ -375,6 +375,13 @@
   }
   window.lgavFiltroPz = k => { filtroPz = k; desenharPrazos(); };
   window.lgavPrazoSet = function (k, campo, v) { const me = eu(); if (!me || !['adm', 'procurador'].includes(me.perfil)) return; const p = ler(PRAZOS, {}); p[k] = { ...(p[k] || {}), [campo]: campo === 'dias' ? Math.max(1, +v || 1) : v }; gravar(PRAZOS, p); UI().aviso('Prazo atualizado.'); desenharPrazos(); };
+  /* 24/12/2026: Central de configurações — mesmas regras de lgavPrazoSet (só administrador e Procuradoria; mínimo 1 dia).
+     Grava só o que difere do sugerido, como a tela de prazos. */
+  window.lgavPrazosAPI = { pode: () => { const me = eu(); return !!me && ['adm', 'procurador'].includes(me.perfil); }, padrao: PRAZOS_PADRAO, atuais: () => prazos(),
+    salvar(o) { if (!this.pode()) return 'Só o administrador e a Procuradoria mudam os prazos.'; const g = {};
+      for (const k of Object.keys(PRAZOS_PADRAO)) { const x = o[k] || {}; const dias = Math.round(+x.dias); if (!(dias >= 1)) return 'Prazo inválido em ' + PRAZOS_PADRAO[k].nome; const d = {};
+        if (dias !== PRAZOS_PADRAO[k].dias) d.dias = dias; if (!!x.uteis !== !!PRAZOS_PADRAO[k].uteis) d.uteis = !!x.uteis; if (Object.keys(d).length) g[k] = d; }
+      gravar(PRAZOS, g); window.lgavAtualizar && lgavAtualizar(); return ''; } };
   window.lgavPrazoPadrao = () => UI().confirmar('Voltar todos os prazos para os valores sugeridos?', () => { gravar(PRAZOS, {}); desenharPrazos(); });
 
   /* ================= WhatsApp ================= */
@@ -447,7 +454,7 @@
   window.lgavBusca = function (q) {
     let el = $('#lgav-busca');
     if (!el) { el = document.createElement('div'); el.id = 'lgav-busca'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Buscar no sistema');
-      el.innerHTML = `<div class="lgav-b-caixa"><div class="lgav-b-campo">${ic('busca')}<input id="lgav-b-q" type="search" placeholder="Buscar matérias, leis, vereadores, sessões, funções…" autocomplete="off" aria-controls="lgav-b-res"><kbd>Esc</kbd></div><div id="lgav-b-res" class="lgav-b-res" role="listbox"></div></div>`;
+      el.innerHTML = `<div class="lgav-b-caixa"><div class="lgav-b-campo">${ic('busca')}<input id="lgav-b-q" type="search" aria-label="Buscar no sistema" placeholder="Buscar matérias, leis, vereadores, sessões, funções…" autocomplete="off" aria-controls="lgav-b-res"><kbd>Esc</kbd></div><div id="lgav-b-res" class="lgav-b-res" role="listbox"></div></div>`;
       document.body.appendChild(el);
       el.addEventListener('pointerdown', e => { if (e.target === el) fecharBusca(); });
       const inp = $('#lgav-b-q');
@@ -543,8 +550,8 @@
   .lgav-nt button:focus-visible{outline:2px solid #1f6fd1;outline-offset:2px}
   .lgav-rod{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--lg28-stroke);flex-wrap:wrap}.lgav-rod button{flex:1;min-height:34px;border-radius:8px;border:1px solid var(--lg28-stroke);background:transparent;color:var(--lg28-ink);font:600 12.5px var(--v32-font,inherit);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 8px}
   .lgav-rod .lgv31-ic{width:14px;height:14px}
-  .lgav-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}.lgav-chip .lgv31-ic{width:13px;height:13px;flex-basis:13px}
-  .lgav-chip.c-verde{background:rgba(47,191,113,.14);color:#2fbf71}.lgav-chip.c-amarelo{background:rgba(226,170,28,.16);color:#d99e12}.lgav-chip.c-vermelho{background:rgba(229,72,77,.15);color:#e5484d}.lgav-chip.c-info{background:var(--lg28-inset);color:var(--lg28-muted)}
+  .lgav-chip{display:inline-flex;align-items:center;gap:5px;font-size:var(--ds-fs-min);font-weight:700;padding:3px 8px;border-radius:var(--ds-raio-pilula);white-space:nowrap}.lgav-chip .lgv31-ic{width:13px;height:13px;flex-basis:13px}
+  .lgav-chip.c-verde{background:var(--ds-ok-bg);color:var(--ds-ok)}.lgav-chip.c-amarelo{background:var(--ds-aviso-bg);color:var(--ds-aviso)}.lgav-chip.c-vermelho{background:var(--ds-erro-bg);color:var(--ds-erro)}.lgav-chip.c-info{background:var(--ds-neutro-bg);color:var(--ds-neutro)}
   .lgav-card{margin-bottom:14px}.lgav-card h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lgav-num{min-width:24px;height:24px;border-radius:12px;background:#e2aa1c;color:#111;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
   .lgav-pend{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}.lgav-pend li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--lg28-stroke);flex-wrap:wrap}.lgav-pend li.urg{border-color:rgba(229,72,77,.6)}
   .lgav-pend li > div{flex:1;min-width:200px}.lgav-pend b{display:block;font-size:14px}.lgav-pend small{display:block;color:var(--lg28-muted);font-size:12.5px;margin-top:2px}

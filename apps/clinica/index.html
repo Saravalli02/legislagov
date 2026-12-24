@@ -76,7 +76,8 @@ table.t td{padding:10px 8px;border-bottom:1px solid var(--line)}table.t tr.cl{cu
 #login .l{background:linear-gradient(140deg,#1f1442,#6d4fd8 70%,#a48bff);color:#fff;padding:60px;display:flex;flex-direction:column;justify-content:center}
 #login .l h1{font-size:2.8rem;line-height:1.1;color:#f0eaff;margin:0}#login .l h1 span{color:#cdbbff}#login .l p{font-size:1.15rem;opacity:.9;max-width:460px}
 #login .l ul{padding:0;list-style:none;margin:20px 0 0}#login .l li{margin:8px 0;font-weight:600}
-#login .r{display:flex;align-items:center;justify-content:center;padding:30px}#login form{width:min(380px,100%)}
+#login .l{display:none}#login{grid-template-columns:1fr}/* 24/12: o painel roxo de propaganda saiu; à direita fica o banner da GR (some no celular) */
+#login .r{display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vh,30px) 16px}#login form{width:min(380px,100%)}
 .err{color:var(--err);font-weight:600;min-height:1.2em;margin-top:8px}
 @media(max-width:1000px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}#login{grid-template-columns:1fr}#login .l{padding:30px}#login .l h1{font-size:2rem}}
 #app>div{min-width:0}main{min-width:0;box-sizing:border-box}
@@ -88,7 +89,8 @@ table.t td{padding:10px 8px;border-bottom:1px solid var(--line)}table.t tr.cl{cu
 </style>
 <style>@media (min-width:901px){html.grl-on #login{grid-template-columns:1fr;padding-right:var(--grl-w)}html.grl-on #login .l{display:none}}</style>
 <script src="/_gr/gr-login.js?v=2"></script>
-<script>GRLogin({alvo:"#login",sistema:"GR Saúde",frase:"Agenda, pacientes, prontuário e financeiro da clínica num só lugar.",selo:"#fl"})</script>
+<script>GRLogin({alvo:"#login",sistema:"GR Saúde",frase:"Agenda, pacientes, prontuário e financeiro da clínica num só lugar."})</script>
+<script src="/_gr/gr-entrar.js?v=1"></script>
 </head>
 <body>
 <div id="login" class="hidden"></div>
@@ -140,19 +142,21 @@ async function telaLogin(){$('#app').classList.add('hidden');const el=$('#login'
   el.innerHTML=`<div class="l"><div class="row" style="gap:12px;margin-bottom:30px">${LOGO}<b style="font-size:1.3rem">GR Saúde</b></div><h1>Sua clínica,<br><span>toda a gestão em um só lugar.</span></h1>
     <p>Agenda, pacientes, prontuário, financeiro e confirmação pelo WhatsApp — no computador e no celular.</p>
     <ul><li>📅 Agenda por profissional com confirmação em um toque</li><li>🗂️ Prontuário e histórico de cada paciente</li><li>💰 Recebimentos, despesas e faturamento do mês</li><li>🎂 Aniversariantes e lembretes automáticos</li></ul></div>
-  <div class="r"><form id="fl" onsubmit="return false"><h2 style="font-size:1.4rem">${ent.primeiroAcesso?'Criar o administrador':'Entrar'}${ent.nome?' · '+esc(ent.nome):''}</h2>
-    ${ent.primeiroAcesso?'<label>Seu nome</label><input id="lNome" required>':''}
-    <label>Usuário</label><input id="lUs" autocomplete="username" required><label>Senha</label><input id="lSe" type="password" autocomplete="${ent.primeiroAcesso?'new-password':'current-password'}" required>
-    <div class="err" id="lErr">${esc(ent.erro||'')}</div><button class="btn p" style="width:100%;margin-top:10px;padding:13px">${ent.primeiroAcesso?'Criar e entrar':'Entrar'}</button>
-    ${EMP?'':`<div style="text-align:center;margin:22px 0 8px" class="mut">ou</div><button type="button" class="btn" style="width:100%;padding:13px" onclick="entrarDemo(this)">✨ Ver a demonstração (clínica de exemplo)</button>
-    <p class="mut" style="font-size:.8rem;text-align:center">A demonstração cria uma clínica só sua, com pacientes fictícios. Fica disponível por 3 dias.</p>`}
-    <p class="mut" style="font-size:.8rem;text-align:center;margin-top:24px">GR Software · <a href="https://grsoftware.com.br/termos/" target="_blank" rel="noopener">Termos de uso</a></p></form></div>`;
+  <div class="r"><form id="fl" class="gre-cartao" data-gre-produto="clinicas" onsubmit="return false"><div data-gre="topo"></div>
+    ${ent.primeiroAcesso?'<p class="gre-inst" style="margin:0 0 10px">Primeiro acesso: crie o administrador da clínica.</p><div class="gre-campo"><label for="lNome">Seu nome</label><input class="gre-in" id="lNome" autocomplete="name" required></div>':''}
+    <div class="gre-campo"><label for="lUs">Usuário</label><input class="gre-in" id="lUs" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div class="gre-campo"><label for="lSe">Senha</label><div class="gre-senha"><input class="gre-in" id="lSe" type="password" data-olho="gre" autocomplete="${ent.primeiroAcesso?'new-password':'current-password'}" required><button class="gre-olho" data-gre-olho="#lSe"></button></div></div>
+    <p class="gre-erro" id="lErr" role="alert">${esc(ent.erro||'')}</p><button class="gre-entrar p">${ent.primeiroAcesso?'Criar e entrar':'Entrar'}</button>
+    ${EMP?'':`<div class="gre-ou">ou</div><button type="button" class="gre-sec" onclick="entrarDemo(this)">Ver a demonstração (clínica de exemplo)</button>
+    <p class="gre-dica">Cria uma clínica só sua, com pacientes fictícios, por 3 dias.</p>`}
+    <div data-gre="rodape"></div></form></div>`;
+  if(window.GREntrar)GREntrar.montar('#fl',{produto:'clinicas',instituicao:ent.nome||''});
   const f=$('#fl');f.onsubmit=async ev=>{ev&&ev.preventDefault();$('#lErr').textContent='';const b=f.querySelector('button.p');b.disabled=true;
     try{let r;if(ent.primeiroAcesso)r=await api('primeiro',{metodo:'POST',corpo:{e:EMP,nome:$('#lNome').value,usuario:$('#lUs').value,senha:$('#lSe').value}});
       else r=await api('entrar',{metodo:'POST',corpo:{e:EMP||undefined,usuario:$('#lUs').value,senha:$('#lSe').value,...(window.LGSEG?LGSEG.extra:{})}});
       if(window.LGSEG)LGSEG.limpar();await logado(r)}
     catch(e){b.disabled=false;if(window.LGSEG&&e.dados&&(e.dados.precisaTermos||e.dados.precisaCaptcha)){if(await LGSEG.trata(e.dados))return f.onsubmit();return}$('#lErr').textContent=e.message}};}
-async function entrarDemo(b){b.disabled=true;b.textContent='Preparando a clínica de exemplo…';try{await logado(await api('demo',{metodo:'POST'}))}catch(e){b.disabled=false;b.textContent='✨ Ver a demonstração';toast(e.message)}}
+async function entrarDemo(b){b.disabled=true;b.textContent='Preparando a clínica de exemplo…';try{await logado(await api('demo',{metodo:'POST'}))}catch(e){b.disabled=false;b.textContent='Ver a demonstração (clínica de exemplo)';toast(e.message)}}
 async function logado(r){TOK=r.token;ls('cl-tok',TOK);await iniciar()}
 async function sair(expirou){try{if(!expirou)await api('sair',{metodo:'POST'})}catch(e){}TOK=null;ls('cl-tok',null);SESS=null;if(expirou)toast('Sua sessão terminou. Entre de novo.');telaLogin()}
 async function iniciar(){if(!TOK)return telaLogin();try{await carregar()}catch(e){if(e.cod===401)return sair(true);$('#login').classList.remove('hidden');$('#login').innerHTML=`<div style="padding:40px">Sem conexão com o servidor. <button class="btn" onclick="iniciar()">Tentar de novo</button></div>`;return}

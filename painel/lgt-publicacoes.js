@@ -49,6 +49,7 @@
   const PAINEIS_OCULTOS = ['financeiro'].concat(window.lgPlano === 'protocolo' ? ['procuradoria', 'vereador', 'transparencia', 'site', 'ouvidoria', 'licitacoes'] : []);   // pacote só Protocolo e Tramitação: um painel
   window.lgPainelOculto = k => PAINEIS_OCULTOS.includes(k);
   const ACESSO_TOTAL_PADRAO = ['ricardo'];
+  window.lgPaineisOcultos = PAINEIS_OCULTOS.slice();
   const AREAS_INFO = [
     ['procuradoria', 'Painel da Procuradoria', 'Pareceres jurídicos, prazos, assinaturas à mão, usuários e acessos.'],
     ['legislativo', 'Painel Administrativo', 'Secretaria: protocolo, matérias, sessões, expedientes e ouvidoria.'],
@@ -169,8 +170,14 @@
     ['lgt-transp', 'lgt-noticias', 'lgt-acessos', 'lgt-uproto'].forEach(k => { if (!document.querySelector(`.nav-item[data-nav="${k}"]`)) { const b = document.createElement('button'); b.className = 'nav-item'; b.dataset.nav = k; b.hidden = true; b.style.display = 'none'; antigo.appendChild(b); } });
     ['lgt-f-cat', 'lgt-f-st', 'lgt-f-q'].forEach(id => $('#' + id).addEventListener('input', desenharTransp));
     $('#lgt-cfg')?.addEventListener('submit', e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const c = { ...ler(CFG_KEY, {}), webmail: d.webmail.trim(), youtube: d.youtube.trim() }; if (gravar(CFG_KEY, c)) { aviso('Endereços salvos.'); aplicarPermissoes(); log('Configurações do site', 'Endereços de Webmail/YouTube atualizados'); } });
-    $('#lgt-modal').addEventListener('click', e => { if (e.target.id === 'lgt-modal') fecharModal(); });
-    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const pv = $('#lgt-previa'); if (pv) { e.stopImmediatePropagation(); $('#lgt-previa-volta').click(); return; } if (!$('#lgt-modal').hidden) fecharModal(); }, true);
+    $('#lgt-modal').addEventListener('click', e => { if (e.target.id === 'lgt-modal') fecharPeloUsuario(); });
+    /* 24/12/2026 — alterações não salvas: quem digitou algo e fecha a janela (×, Cancelar, Esc ou clique fora) vê o aviso antes de perder o que escreveu.
+       Fechar depois de salvar não pergunta nada (o módulo chama lgtFechar direto). */
+    const box = $('#lgt-modal-box');
+    box.addEventListener('input', e => { if (e.isTrusted && e.target.matches('input:not([type=search]),textarea,select,[contenteditable]')) sujo = e.target; }, true);
+    box.addEventListener('change', e => { if (e.isTrusted && e.target.matches('input:not([type=search]),textarea,select')) sujo = e.target; }, true);
+    box.addEventListener('click', e => { const b = e.target.closest('[onclick]'); if (!b || !/^\s*lgtFechar\(\)\s*;?\s*$/.test(b.getAttribute('onclick'))) return; if (!temAlt()) return; e.preventDefault(); e.stopImmediatePropagation(); avisoSujo(); }, true);
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const pv = $('#lgt-previa'); if (pv) { e.stopImmediatePropagation(); $('#lgt-previa-volta').click(); return; } if (!$('#lgt-modal').hidden) { e.stopImmediatePropagation(); fecharPeloUsuario(); } }, true);
   }
 
   window.lgtAbrir = function (qual) {
@@ -404,19 +411,83 @@
   function reduzirImagem(file, max) {
     return new Promise((ok, erro) => { const r = new FileReader(); r.onerror = erro; r.onload = () => { const im = new Image(); im.onerror = erro; im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.82)); }; im.src = r.result; }; r.readAsDataURL(file); });
   }
-  let focoAnterior = null;
-  function abrirModal(html) { focoAnterior = document.activeElement; $('#lgt-modal-box').innerHTML = html; $('#lgt-modal').hidden = false; document.documentElement.classList.add('lgt-travado'); setTimeout(() => $('#lgt-modal-box').querySelector('input,select,textarea,button')?.focus(), 30); }
-  function fecharModal() { $('#lgt-modal').hidden = true; $('#lgt-modal-box').innerHTML = ''; document.documentElement.classList.remove('lgt-travado'); focoAnterior?.focus?.(); }
+  let focoAnterior = null, sujo = false;
+  /* a alteração só conta enquanto o campo editado ainda está na janela (depois de salvar, o módulo troca o conteúdo por um recibo) */
+  const temAlt = () => !!(sujo && sujo.isConnected && $('#lgt-modal-box').contains(sujo));
+  function fecharPeloUsuario() { if (temAlt()) return avisoSujo(); fecharModal(); }
+  function avisoSujo() {
+    const box = $('#lgt-modal-box'); let f = box.querySelector('.lgt-sujo');
+    if (!f) { f = document.createElement('div'); f.className = 'lgt-sujo'; f.setAttribute('role', 'alertdialog'); f.setAttribute('aria-label', 'Alterações não salvas');
+      f.innerHTML = '<p><b>Há alterações não salvas.</b> Se fechar agora, o que foi digitado nesta janela será perdido.</p><div><button type="button" class="lgt-btn" data-k="ficar">Continuar editando</button><button type="button" class="lgt-btn perigo" data-k="sair">Descartar alterações e fechar</button></div>';
+      f.addEventListener('click', e => { const k = e.target.closest('[data-k]')?.dataset.k; if (k === 'sair') { sujo = false; fecharModal(); } else if (k === 'ficar') { f.remove(); box.querySelector('input,select,textarea')?.focus(); } });
+      const rod = box.querySelector('.lgt-modal-rod'); if (rod) rod.prepend(f); else box.appendChild(f); }
+    f.scrollIntoView({ block: 'nearest' });
+    f.querySelector('[data-k=ficar]').focus();
+  }
+  /* 24/12/2026: janela que passa da altura da tela ganha largura e três colunas (sem reduzir o zoom); botões fixos no rodapé */
+  function ajustarAltura() {
+    const box = $('#lgt-modal-box'); if (!box || $('#lgt-modal').hidden) return;
+    box.classList.remove('lgt-largo'); if (box.querySelector('.lgpr-form-largo, .lgdc-form')) return;
+    if (innerWidth >= 1100 && box.scrollHeight > innerHeight * 0.92 && box.querySelector('.lgt-campos')) box.classList.add('lgt-largo');
+  }
+  addEventListener('resize', () => { clearTimeout(ajustarAltura.t); ajustarAltura.t = setTimeout(ajustarAltura, 150); });
+  /* 24/12/2026 (acessibilidade): com a janela aberta, Tab e Shift+Tab circulam só dentro dela (WCAG 2.4.3 / 2.1.2) */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return; const m = $('#lgt-modal'); if (!m || m.hidden) return;
+    const box = $('#lgt-modal-box'); const f = [...box.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"]),[contenteditable=true]')]
+      .filter(x => !x.disabled && x.getAttribute('tabindex') !== '-1' && x.offsetParent !== null && getComputedStyle(x).visibility !== 'hidden');
+    if (!f.length) return; const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && (i <= 0 || !box.contains(document.activeElement))) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (i === f.length - 1 || !box.contains(document.activeElement))) { e.preventDefault(); f[0].focus(); }
+  }, true);
+  function abrirModal(html) { sujo = false; focoAnterior = document.activeElement; setTimeout(ajustarAltura, 0); setTimeout(ajustarAltura, 120); $('#lgt-modal-box').innerHTML = html; $('#lgt-modal').hidden = false; document.documentElement.classList.add('lgt-travado'); setTimeout(() => $('#lgt-modal-box').querySelector('input,select,textarea,button')?.focus(), 30); }
+  function fecharModal() { sujo = false; $('#lgt-modal').hidden = true; $('#lgt-modal-box').innerHTML = ''; document.documentElement.classList.remove('lgt-travado'); focoAnterior?.focus?.(); }
   window.lgtFechar = fecharModal;
   function confirmar(msg, sim) {
     abrirModal(`<div class="lgt-form"><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Confirmar</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div><p class="lgt-p" style="padding:4px 22px 8px">${esc(msg)}</p><div class="lgt-modal-rod"><button type="button" class="lgt-btn" onclick="lgtFechar()">Cancelar</button><button type="button" class="lgt-btn perigo" id="lgt-sim">Excluir</button></div></div>`);
     $('#lgt-sim').onclick = () => { fecharModal(); sim(); };
   }
 
-  window.lgtUI = { abrirModal, fecharModal, aviso, confirmar, esc, ler, gravar, usuario, log, dataBR, hojeISO, uid, reduzirImagem, previa, confirmarPublicacao, lerArquivo };
+  window.lgtUI = { abrirModal, fecharModal, fecharPeloUsuario, temAlteracao: temAlt, aviso, confirmar, esc, ler, gravar, usuario, log, dataBR, hojeISO, uid, reduzirImagem, previa, confirmarPublicacao, lerArquivo };
 
   /* ---------------- estilos (seguem o layout escolhido: Moderno ou Simples) ---------------- */
   const css = document.createElement('style'); css.id = 'lgt-style'; css.textContent = `
+  /* janelas em duas seções lado a lado (emenda impositiva, manifestação): cabem em 1366 × 768 sem reduzir o zoom */
+  #lgt-modal-box:has(.lgdc-form){width:min(1160px,100%)}
+  .lgdc-form .lgt-campos{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 24px;align-items:start;padding-top:14px;padding-bottom:12px}
+  .lgdc-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;align-content:start;min-width:0}
+  .lgdc-col>.cheio,.lgdc-col>fieldset,.lgdc-col>.lgdc-h{grid-column:1/-1}
+  .lgdc-col+.lgdc-col{border-left:1px solid var(--lg28-stroke);padding-left:24px}
+  .lgdc-h{margin:0 0 2px;font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--lg28-muted)}
+  .lgdc-form textarea{min-height:0}.lgdc-form textarea[name=just]{height:62px}
+  @media (max-height:740px){.lgt-modal:has(.lgdc-form){padding-top:8px;padding-bottom:8px}}
+  .lgdc-form fieldset.lgt-campos{border:0;margin:0;min-width:0}
+  .lgdc-form .lgei-autores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+  .lgdc-form .lgei-autores legend{grid-column:1/-1}.lgdc-form .lgei-autores small{grid-column:1/-1}
+  .lgdc-form .lgei-autores label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;font-size:13px}
+  .lgdc-form .lgei-docs li{padding:3px 0}
+  .lgdc-form .lgei-autores input[type=checkbox],.lgdc-form .lgou-anon input[type=checkbox]{width:22px;height:22px;margin:1px;flex:none}
+  @media (max-height:820px){.lgdc-form .lgt-campos label>span{margin-bottom:2px}.lgdc-form .lgt-campos input:not([type=checkbox]):not([type=radio]),.lgdc-form .lgt-campos select{min-height:38px;height:38px}}
+  @media (max-width:1100px){.lgdc-form .lgt-campos{grid-template-columns:1fr 1fr;gap:14px}.lgdc-col{display:contents}.lgdc-col+.lgdc-col{border:0;padding:0}}
+  #lgt-modal-box.lgt-largo{width:min(1160px,100%)}
+  #lgt-modal-box.lgt-largo .lgt-campos{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #lgt-modal-box.lgt-largo .lgt-campos>*{grid-column:span 2}
+  #lgt-modal-box.lgt-largo .lgt-campos>.cheio,#lgt-modal-box.lgt-largo .lgt-campos>fieldset,#lgt-modal-box.lgt-largo .lgt-campos>.lgt-span2{grid-column:1/-1}
+  #lgt-modal-box.lgt-largo .lgt-campos>label.cheio:has(textarea):has(+ label.cheio textarea),#lgt-modal-box.lgt-largo .lgt-campos>label.cheio:has(textarea)+label.cheio:has(textarea){grid-column:span 3}
+  #lgt-modal-box.lgt-largo .lgt-campos>fieldset:has(+ div.cheio .lgei-docs),#lgt-modal-box.lgt-largo .lgt-campos>fieldset.lgei-autores{grid-column:span 6}
+  #lgt-modal-box.lgt-largo .lgt-campos:has(.lgei-docs){grid-auto-flow:row dense}
+  #lgt-modal-box.lgt-largo .lgt-campos:has(.lgei-docs)>label.cheio:has(textarea),#lgt-modal-box.lgt-largo .lgt-campos>div.cheio:has(.lgei-docs){grid-column:span 3}
+  #lgt-modal-box.lgt-largo .lgvr-tipos{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #lgt-modal-box.lgt-largo .lgvr-tipos small{display:none}
+  #lgt-modal-box.lgt-largo .lgt-campos>label.cheio:not(:has(textarea)):not(:has(.lgt-span-cheio)){grid-column:span 3}
+  #lgt-modal-box.lgt-largo .lgt-campos>label.cheio.lgou-anon{grid-column:span 2;align-self:center}
+  #lgt-modal-box.lgt-largo textarea{min-height:0}
+  #lgt-modal-box .lgt-modal-rod{position:sticky;bottom:0;z-index:2;background:var(--lg28-panel);border-radius:0 0 16px 16px}
+  .lgt-sujo{margin:10px 22px;padding:12px 14px;border-radius:10px;border:1px solid #e2aa1c;background:#fff8e6;color:#4a3500;font-size:13.5px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .lgt-modal-rod:has(.lgt-sujo){flex-wrap:wrap}.lgt-modal-rod .lgt-sujo{flex:1 0 100%;margin:0 0 4px}
+  .lgt-sujo p{margin:0;flex:1 1 280px}.lgt-sujo div{display:flex;gap:8px;flex-wrap:wrap}
+  .lgt-sujo .perigo{border-color:#b42318;color:#b42318}
+  [data-theme=dark] .lgt-sujo,html.dark .lgt-sujo{background:#3a2e10;color:#ffe7a8;border-color:#8a6a14}
   .lgt .letterhead{display:flex!important;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
   .lgt-acoes{display:flex;gap:8px;flex-wrap:wrap}
   .lgt-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:9px;border:1px solid var(--lg28-stroke);background:var(--lg28-panel);color:var(--lg28-ink);font:600 13.5px var(--v32-font,inherit);cursor:pointer;text-decoration:none}
@@ -546,7 +617,7 @@
       <h1 id="lgp-t">Olá, ${esc(primeiro)}. Qual painel você quer acessar?</h1>
       <p class="lgp-sub">Câmara Municipal de Neves Paulista · ${esc(u.cargo || '')}</p>
       <p class="lgp-msg" id="lgp-msg" role="alert"></p>
-      <div class="lgp-cards">${PAINEIS.slice().sort((a, b) => (nivelArea(a[0], u) === 'nenhum') - (nivelArea(b[0], u) === 'nenhum')).map(([k, n, d, i]) => { const nv = nivelArea(k, u); return `<button type="button" class="lgp-card ${nv === 'nenhum' ? 'bloq' : ''}" data-painel="${k}" onclick="lgpEntrar('${k}')"><span class="lgp-ic">${ic(i)}</span><span class="lgp-tx"><b>${n}</b><small>${d}</small></span><span class="lgp-st n-${nv}">${nv === 'nenhum' ? ic('cadeado') : ''}${nivelTxt[nv]}${nv !== 'nenhum' ? ic('seta') : ''}</span></button>`; }).join('')}</div>
+      <div class="lgp-cards">${PAINEIS.slice().sort((a, b) => ((nivelArea(a[0], u) === 'nenhum') - (nivelArea(b[0], u) === 'nenhum')) || ((b[0] === (window.lgAreaDoCargo ? lgAreaDoCargo() : '')) - (a[0] === (window.lgAreaDoCargo ? lgAreaDoCargo() : '')))).map(([k, n, d, i]) => { const nv = nivelArea(k, u); return `<button type="button" class="lgp-card ${nv === 'nenhum' ? 'bloq' : ''}" data-painel="${k}" onclick="lgpEntrar('${k}')"><span class="lgp-ic">${ic(i)}</span><span class="lgp-tx"><b>${n}</b><small>${d}</small></span><span class="lgp-st n-${nv}">${nv === 'nenhum' ? ic('cadeado') : ''}${nivelTxt[nv]}${nv !== 'nenhum' ? ic('seta') : ''}</span></button>`; }).join('')}</div>
       <p class="lgp-rodape">Cada usuário abre os painéis do seu cargo. Os demais aparecem com cadeado. Quem libera é o administrador ou a Procuradoria, em Painel da Procuradoria › Áreas e acessos.</p>${window.lgMarcaHTML ? `<p class="lg-marca-p" style="margin-top:22px">${lgMarcaHTML}</p>` : ''}</div>`;
     if (!$('#lgt-modal').hidden) fecharModal();
     el.hidden = false; document.documentElement.classList.add('lgp-aberto');

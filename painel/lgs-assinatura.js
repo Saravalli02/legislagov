@@ -51,11 +51,15 @@
     objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
     const d = new Date(), p2 = v => String(v).padStart(2, '0');
-    objs[5] = `<< /Title ${lit(titulo)} /Subject ${lit('Código de verificação ' + codigo)} /Keywords ${lit('LGV:' + codigo)} /Producer (LegislaGov) /Creator (LegislaGov - Camara Municipal de Neves Paulista) /CreationDate (D:${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}) >>`;
+    objs[5] = `<< /Title ${lit(titulo)} /Subject ${lit('Código de verificação ' + codigo)} /Keywords ${lit('LGV:' + codigo)} /Producer (LegislaGov) /Creator ${lit('LegislaGov - ' + ((window.LG_SYNC || {}).camaraNome || 'Câmara Municipal'))} /CreationDate (D:${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}) >>`;
+    const urlConf = codigo ? location.origin + '/conferir.html?a=' + encodeURIComponent(codigo) : '';
+    let qrOps = '';
+    try { if (urlConf && window.LGQR && LGQR.matriz) { const q = LGQR.matriz(urlConf), Q = 40, md = Q / q.n, x0 = M, y0 = 16; for (let r = 0; r < q.n; r++) for (let c = 0; c < q.n; c++) if (q.escuro(r, c)) qrOps += `${(x0 + c * md).toFixed(2)} ${(y0 + Q - (r + 1) * md).toFixed(2)} ${md.toFixed(3)} ${md.toFixed(3)} re `; if (qrOps) qrOps = '0 g ' + qrOps + 'f\n'; } } catch (e) { qrOps = ''; }
     paginas.forEach((pg, i) => {
-      const pe = (rodape || '') + `  ·  Código de verificação: ${codigo}  ·  Página ${i + 1} de ${n}`;
-      const fx = (PW - largura(pe, 'H', 7.5)) / 2;
-      const conteudo = pg.join('\n') + `\n0.85 g BT /F1 7.5 Tf ${fx.toFixed(2)} 34 Td ${lit(pe)} Tj ET 0 g`;
+      const pe = (rodape || '') + (codigo ? `  ·  Código de verificação: ${codigo}` : '') + `  ·  Página ${i + 1} de ${n}`;
+      const conf = urlConf ? 'Confira a autenticidade e as assinaturas em ' + urlConf.replace(/^https?:\/\//, '') + ' ou leia o QR code.' : '';
+      const fx = qrOps ? M + 48 : (PW - largura(pe, 'H', 7.5)) / 2;
+      const conteudo = pg.join('\n') + `\n${qrOps}0.35 g BT /F1 7.5 Tf ${fx.toFixed(2)} ${qrOps ? 40 : 34} Td ${lit(pe)} Tj ET` + (conf ? `\nBT /F1 7.5 Tf ${fx.toFixed(2)} ${qrOps ? 30 : 24} Td ${lit(conf)} Tj ET` : '') + ' 0 g';
       objs[6 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${7 + i * 2} 0 R >>`;
       objs[7 + i * 2] = `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`;
     });
@@ -67,19 +71,23 @@
   }
 
   /* documento oficial padrão da Câmara */
+  const UF_NOME = { AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará', PB: 'Paraíba', PR: 'Paraná', PE: 'Pernambuco', PI: 'Piauí', RJ: 'Rio de Janeiro', RN: 'Rio Grande do Norte', RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima', SC: 'Santa Catarina', SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins' };
+  const camaraNome = () => { const S = window.LG_SYNC || {}; return S.camaraNome || (S.cidade ? 'Câmara Municipal de ' + S.cidade : 'Câmara Municipal de Neves Paulista'); };
+  const cidadeNome = () => { const S = window.LG_SYNC || {}; return S.cidade || camaraNome().replace(/^Câmara Municipal de /i, ''); };
   function documentoCamara({ tipo, numero, ementa, texto, justificativa, local, signatarios, codigo }) {
+    const uf = (window.LG_SYNC || {}).uf;
     const b = [
-      { t: 'CÂMARA MUNICIPAL DE NEVES PAULISTA', f: 'B', tam: 13, alin: 'centro' },
-      { t: 'Estado de São Paulo', tam: 9.5, alin: 'centro', depois: 6 }, { linha: true, depois: 18 },
+      { t: camaraNome().toUpperCase(), f: 'B', tam: 13, alin: 'centro' },
+      { t: 'Estado de ' + (UF_NOME[uf] || 'São Paulo'), tam: 9.5, alin: 'centro', depois: 6 }, { linha: true, depois: 18 },
       { t: (tipo + (numero ? ' Nº ' + numero : '')).toUpperCase(), f: 'B', tam: 12.5, alin: 'centro', depois: 14 },
     ];
     if (ementa) b.push({ t: ementa, tam: 10.5, recuo: 220, depois: 14 });
     if (texto) b.push({ t: texto, tam: 11, depois: 8 });
     if (justificativa) b.push({ t: 'JUSTIFICATIVA', f: 'B', tam: 11, antes: 10, depois: 4 }, { t: justificativa, tam: 11, depois: 8 });
-    b.push({ t: local || ('Neves Paulista, ' + new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.'), tam: 11, alin: 'dir', antes: 16, depois: 30 });
+    b.push({ t: local || (cidadeNome() + ', ' + new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }) + '.'), tam: 11, alin: 'dir', antes: 16, depois: 30 });
     (signatarios || []).forEach(s => b.push({ t: '________________________________________', alin: 'centro', tam: 10, antes: 18 }, { t: s.nome, f: 'B', alin: 'centro', tam: 10.5 }, { t: s.cargo || '', alin: 'centro', tam: 9.5 }));
-    b.push({ t: 'Assinatura digital: este documento deve ser assinado eletronicamente (gov.br ou certificado ICP-Brasil). A assinatura no papel não é necessária.', tam: 8, antes: 26 });
-    return gerarPDF({ titulo: (tipo + (numero ? ' ' + numero : '')), blocos: b, codigo, rodape: 'LegislaGov · Câmara Municipal de Neves Paulista' });
+    b.push({ t: 'Assinatura eletrônica: este documento é assinado pelo LegislaGov (PIN ou certificado), pelo gov.br ou com certificado ICP-Brasil (Lei 14.063/2020). A assinatura no papel não é necessária.', tam: 8, antes: 26 });
+    return gerarPDF({ titulo: (tipo + (numero ? ' ' + numero : '')), blocos: b, codigo, rodape: 'LegislaGov · ' + camaraNome() });
   }
 
   /* ---------------- leitura do PDF devolvido ---------------- */
@@ -145,6 +153,8 @@
   /* ---------------- janela de assinatura ----------------
      op = { titulo, arquivo, docId, gerar():Uint8Array, base?: Uint8Array (PDF já assinado por outros), signatario:{nome,completo}, qualificada?:bool, simular?:bool }
      aoAssinar(assinatura) */
+  let pinLote = '';   // PIN guardado só na memória enquanto dura uma assinatura em lote
+  window.lgsEsquecerPin = () => { pinLote = ''; };
   async function assinar(op, aoAssinar) {
     const chave = op.chave || op.docId; const pend = chave && manuais().find(x => (x.chave || x.docId) === chave && x.status === 'pendente');
     if (pend) return verPendente(pend);
@@ -152,18 +162,35 @@
     const fazer0 = op.acao ? (ass => executar(op.acao, ass, {})) : aoAssinar;
     const falhou = e => { console.error(e); UI().aviso('Motivo: ' + ((e && e.message) || e || 'erro desconhecido') + '. A assinatura ficou guardada; tente enviar de novo.', 'erro', 'Não foi enviado'); };
     const fazer = ass => { try { const r = fazer0(ass); if (r && typeof r.catch === 'function') r.catch(falhou); return r; } catch (e) { falhou(e); } };
-    const codigo = 'LGV-' + (op.docId || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(-10) + '-' + Date.now().toString(36).toUpperCase().slice(-5);
+    const codigo = 'LGV-' + ((op.docId || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(-10) || 'DOC') + '-' + Date.now().toString(36).toUpperCase().slice(-5);
     const pdf = op.base || op.gerar(codigo);
+    // PDF que já tinha assinaturas: o código de verificação é o do documento original (fica no próprio PDF)
+    const codDoc = (() => { if (!op.base) return codigo; let t = ''; for (let i = 0; i < Math.min(pdf.length, 400000); i++) t += String.fromCharCode(pdf[i]); const m = /LGV:(LGV-[A-Z0-9]{1,12}-[A-Z0-9]{3,8})/.exec(t) || /(LGV-[A-Z0-9]{1,12}-[A-Z0-9]{3,8})/.exec(t); return m ? m[1] : codigo; })();
     const esperado = { tamanho: pdf.length, hash: await sha256(pdf), codigo: op.base ? '' : codigo, pessoa: (op.signatario.completo || op.signatario.nome) };
     const nomePessoa = op.signatario.completo || op.signatario.nome;
     UI().abrirModal(`<div class="lgt-form lgs"><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Assinar documento</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
       <div class="lgs-c">
         <div class="lgs-doc">${ic('editor')}<div><b>${esc(op.titulo)}</b><small>Assinante: ${esc(nomePessoa)}${op.qualificada ? ' · ato do Presidente: exige certificado ICP-Brasil' : ''}</small></div></div>
+        <fieldset class="lgs-sis" id="lgs-sis"><legend>Assinar aqui no LegislaGov</legend>
+          <div class="lgs-modos" role="radiogroup" aria-label="Tipo de assinatura">
+            <label><input type="radio" name="lgs-modo" value="avancada" checked><span><b>Certificado da Câmara</b><small>Assinatura avançada, com o seu PIN</small></span></label>
+            <label><input type="radio" name="lgs-modo" value="qualificada"><span><b>Certificado ICP-Brasil A1</b><small>Assinatura qualificada (arquivo .pfx e senha)</small></span></label>
+            <label><input type="radio" name="lgs-modo" value="simples"><span><b>Login e PIN</b><small>Assinatura simples, para atos internos</small></span></label>
+          </div>
+          <div class="lgs-sis-campos">
+            <label class="lgs-pin"><span>Seu PIN de assinatura</span><input type="password" id="lgs-pin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="6 a 8 números"></label>
+            <div class="lgs-pfx" hidden><label><span>Arquivo do certificado (.pfx ou .p12)</span><input type="file" id="lgs-pfx" accept=".pfx,.p12,application/x-pkcs12"></label><label><span>Senha do certificado</span><input type="password" id="lgs-pfx-senha" autocomplete="off"></label><small>O arquivo e a senha são usados só para esta assinatura e não ficam guardados.</small></div>
+            ${window.lgfxLoteAtivo && lgfxLoteAtivo() ? `<label class="lgs-lote"><input type="checkbox" id="lgs-lote-pin" ${pinLote ? 'checked' : ''}> Usar este PIN nos próximos documentos do lote (fica só na memória e é esquecido ao terminar o lote)</label>` : ''}
+            <p class="lgs-sem-pin" id="lgs-sem-pin" hidden>Você ainda não tem PIN de assinatura. <a href="#" onclick="lgtFechar();window.lgctAbrir&&lgctAbrir('conta');setTimeout(()=>window.lgsPinModal&&lgsPinModal(),200);return false">Criar o PIN em Minha conta</a></p>
+            <button type="button" class="lgt-btn primario" id="lgs-sis-ok">${ic('assinar')} Assinar agora</button>
+          </div>
+        </fieldset>
+        <details class="lgs-fora"${window.LG_SYNC && LG_SYNC.ativo ? '' : ' open'}><summary>Assinar no gov.br ou em outro programa</summary>
         <ol class="lgs-passos">
           <li><span class="lgs-n">1</span><div><b>Baixe o PDF</b><small>${op.base ? 'Este PDF já tem a(s) assinatura(s) anterior(es); a sua será somada.' : 'O documento tem um código de verificação próprio.'}</small><button type="button" class="lgt-btn" id="lgs-baixar">${ic('externo')} Baixar ${esc(op.arquivo)}</button></div></li>
           <li><span class="lgs-n">2</span><div><b>Assine</b><small>${op.qualificada ? 'Use o seu <b>certificado digital ICP-Brasil</b> (em nuvem, como BirdID, VIDaaS, SafeID ou SerproID, ou em token). Enquanto o certificado não chega, o gov.br é aceito com aviso.' : 'No assinador gratuito do gov.br: entre com sua conta (nível prata ou ouro), envie o PDF, posicione a assinatura e baixe o arquivo assinado. Também vale certificado ICP-Brasil.'}</small><a class="lgt-btn" id="lgs-ir" href="${ASSINADOR}" target="_blank" rel="noopener">${ic('assinar')} Abrir o assinador gov.br</a></div></li>
           <li><span class="lgs-n">3</span><div><b>Envie o PDF assinado</b><small>O sistema confere se é o mesmo documento e se a assinatura é sua.</small><label class="lgs-up"><input type="file" id="lgs-arq" accept="application/pdf,.pdf"><span>${ic('materias')} Escolher o PDF assinado</span></label></div></li>
-        </ol>
+        </ol></details>
         ${Array.isArray(op.encaminhar) && op.encaminhar.length ? `<fieldset class="lgs-enc" id="lgs-enc"><legend>Encaminhar também para (setores da Câmara)</legend><small>Opcional. Cada setor marcado recebe o documento e o aviso, com data e hora no andamento.</small><div>${op.encaminhar.map(x => `<label><input type="checkbox" value="${esc(x)}"> ${esc(x)}</label>`).join('')}</div></fieldset>` : ''}
         <div id="lgs-res" aria-live="polite"></div>
         <button type="button" class="lgs-mao-bt" id="lgs-mao-bt" aria-expanded="false" aria-controls="lgs-mao">Não consegue assinar pelo gov.br ou com certificado? <b>Assinar à mão</b></button>
@@ -183,6 +210,36 @@
       <p class="lgt-erro" role="alert"></p>
       <div class="lgt-modal-rod lgs-rod">${op.simular ? '<button type="button" class="lgt-btn" id="lgs-sim" title="Somente para testes do administrador">Simular (teste)</button>' : ''}<button type="button" class="lgt-btn" onclick="lgtFechar()">Cancelar</button><button type="button" class="lgt-btn primario" id="lgs-ok" disabled>Concluir assinatura</button></div></div>`);
     $('#lgs-baixar').onclick = () => baixar(pdf, op.arquivo);
+    /* assinatura pelo próprio sistema (lgassina.py no servidor) */
+    const modoSel = () => (document.querySelector('input[name=lgs-modo]:checked') || {}).value;
+    const ajustarModo = () => { const m = modoSel(); $('.lgs-pin').hidden = m === 'qualificada'; $('.lgs-pfx').hidden = m !== 'qualificada'; };
+    document.querySelectorAll('input[name=lgs-modo]').forEach(x => x.onchange = ajustarModo);
+    if (pinLote && window.lgfxLoteAtivo && lgfxLoteAtivo()) { $('#lgs-pin').value = pinLote; setTimeout(() => $('#lgs-sis-ok') && $('#lgs-sis-ok').focus(), 60); } if (op.qualificada) { const q = document.querySelector('input[name=lgs-modo][value=qualificada]'); if (q) q.checked = true; } ajustarModo();
+    if (!(window.LG_SYNC && LG_SYNC.ativo)) { $('#lgs-sis').hidden = true; }
+    else fetch('/api/assinatura/pin', { credentials: 'same-origin', headers: { 'X-LG': '1' } }).then(r => r.json()).then(d => { if (!d.pronto) { $('#lgs-sis').hidden = true; $('.lgs-fora').open = true; return; } if (!d.temPin) $('#lgs-sem-pin').hidden = false; }).catch(() => { });
+    const paraB64 = async bytes => { const blob = new Blob([bytes]); const u = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); }); return String(u).split(',')[1]; };
+    $('#lgs-sis-ok').onclick = async () => {
+      const er = $('.lgs .lgt-erro'); er.textContent = ''; const m = modoSel(); const bt = $('#lgs-sis-ok');
+      const corpo = { modo: m, codigo: codDoc, docId: op.docId, titulo: op.titulo, nome: nomePessoa };
+      if (m === 'qualificada') { const f = $('#lgs-pfx').files[0]; if (!f) { er.textContent = 'Escolha o arquivo do certificado A1 (.pfx).'; return; } if (f.size > 100000) { er.textContent = 'Arquivo de certificado grande demais.'; return; } corpo.pfx = await paraB64(new Uint8Array(await f.arrayBuffer())); corpo.senhaPfx = $('#lgs-pfx-senha').value; }
+      else { const p = $('#lgs-pin').value.trim(); if (!/^\d{6,8}$/.test(p)) { er.textContent = 'Digite o seu PIN de assinatura (6 a 8 números).'; $('#lgs-pin').focus(); return; } corpo.pin = p; }
+      const lembrar = m !== 'qualificada' && $('#lgs-lote-pin') && $('#lgs-lote-pin').checked ? corpo.pin : '';
+      bt.disabled = true; bt.textContent = 'Assinando…';
+      try {
+        corpo.pdf = await paraB64(pdf);
+        const r = await fetch('/api/assinatura/assinar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-LG': '1' }, body: JSON.stringify(corpo) });
+        const d = await r.json().catch(() => ({})); corpo.pdf = corpo.pfx = corpo.senhaPfx = corpo.pin = null;
+        if (!r.ok || !d.ok) { er.textContent = d.erro || 'Não foi possível assinar agora.'; bt.disabled = false; bt.innerHTML = ic('assinar') + ' Assinar agora'; return; }
+        pinLote = lembrar;
+        const bin = atob(d.pdf), assinado = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) assinado[i] = bin.charCodeAt(i);
+        guardarEnc(); const guardado = guardarPDF(op.docId, assinado);
+        const ass = { vereadorId: op.signatario.id, nome: nomePessoa, data: d.quando || new Date().toISOString(), hash: d.hash, metodo: d.metodo, certificado: d.certificado, emissor: d.emissor || '', qualificada: !!d.qualificada, sistema: true, modo: d.modo, codigo: d.codigo,
+          conferencia: { sistema: true, codigo: d.codigo, mesmoDocumento: true, nomeConfere: true }, arquivo: { nome: op.arquivo.replace(/\.pdf$/i, '') + '-assinado.pdf', bytes: assinado.length, guardado }, por: (UI().usuario() || {}).nome || '' };
+        UI().fecharModal(); if (!guardado) UI().aviso('Assinatura feita, mas o PDF não coube no armazenamento do navegador.', 'erro');
+        if (op.qualificada && !d.qualificada) UI().aviso('Atos do Presidente pedem assinatura qualificada (ICP-Brasil). Esta assinatura foi aceita provisoriamente.', 'erro', 'Atenção');
+        fazer(ass);
+      } catch (x) { er.textContent = 'Sem conexão com o servidor. Tente de novo.'; bt.disabled = false; bt.innerHTML = ic('assinar') + ' Assinar agora'; }
+    };
     // setores marcados para encaminhamento vão junto com a ação (inclusive na assinatura à mão, que fica aguardando autorização)
     const guardarEnc = () => { if (op.acao && op.acao.args && document.getElementById('lgs-enc')) op.acao.args.encaminhar = [...document.querySelectorAll('#lgs-enc input:checked')].map(x => x.value); };
     let resultado = null, arquivo = null;
@@ -209,6 +266,7 @@
       const guardado = guardarPDF(op.docId, arquivo);
       const ass = { vereadorId: op.signatario.id, nome: nomePessoa, data: new Date().toISOString(), hash: r.hash, metodo: r.tipo, certificado: (r.signatariosDaPessoa && r.signatariosDaPessoa.length ? r.signatariosDaPessoa : r.signatarios).join(', '), emissor: r.emissorDaPessoa || '', qualificada: !!r.qualificada, conferencia: { mesmoDocumento: true, nomeConfere: confereNome(r.signatarios, nomePessoa), assinaturasNoArquivo: r.assinaturas }, arquivo: { nome: op.arquivo.replace(/\.pdf$/i, '') + '-assinado.pdf', bytes: arquivo.length, guardado }, por: (UI().usuario() || {}).nome || '' };
       UI().fecharModal(); if (!guardado) UI().aviso('Assinatura registrada, mas o PDF não coube no armazenamento do navegador.', 'erro');
+      if (window.LG_SYNC && LG_SYNC.ativo && codDoc) { ass.codigo = codDoc; fetch('/api/assinatura/registrar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-LG': '1' }, body: JSON.stringify({ codigo: ass.codigo, docId: op.docId, titulo: op.titulo, nome: nomePessoa, hash: r.hash, certificado: ass.certificado, metodo: r.tipo || '', tamanho: arquivo.length }) }).catch(() => { }); }
       fazer(ass);
     };
     /* assinatura à mão (documento em papel digitalizado) */
@@ -355,6 +413,33 @@
   window.lgsManuais = manuais;
   window.lgsPendenteDe = chave => manuais().find(x => (x.chave || x.docId) === chave && x.status === 'pendente') || null;
 
+  /* ---------------- PIN de assinatura (Minha conta) ---------------- */
+  window.lgsPinSituacao = async function (el) {
+    if (!el) return; if (!(window.LG_SYNC && LG_SYNC.ativo)) { el.textContent = 'Disponível com o sistema on-line.'; return; }
+    try { const d = await (await fetch('/api/assinatura/pin', { credentials: 'same-origin', headers: { 'X-LG': '1' } })).json();
+      el.dataset.tem = d.temPin ? '1' : '';
+      el.textContent = !d.pronto ? 'O servidor ainda não tem a assinatura pelo sistema ligada.' : d.temPin ? `PIN criado. Certificado da Câmara válido até ${d.validoAte ? new Date(d.validoAte + 'T12:00').toLocaleDateString('pt-BR') : '—'}.` : 'Você ainda não tem PIN. Crie para assinar documentos aqui no sistema.';
+      const b = document.getElementById('lgct-pin-bt'); if (b) { b.textContent = d.temPin ? 'Trocar PIN' : 'Criar PIN'; b.hidden = !d.pronto; }
+    } catch (e) { el.textContent = 'Sem conexão com o servidor.'; }
+  };
+  window.lgsPinModal = function () {
+    const tem = (document.getElementById('lgct-pin-st') || {}).dataset?.tem === '1';
+    UI().abrirModal(`<form class="lgt-form" id="lgs-pin-f" novalidate><div class="lgt-modal-cab"><h2 id="lgt-modal-t">${tem ? 'Trocar o PIN de assinatura' : 'Criar o PIN de assinatura'}</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
+      <div class="lgt-campos"><p class="lgt-p cheio">O PIN é diferente da senha e serve só para assinar. ${tem ? '' : 'Ao criar, a Câmara emite o seu certificado digital interno (assinatura avançada). '}Ninguém da Câmara ou da GR consegue ver o seu PIN: se esquecer, peça ao administrador para gerar um novo certificado.</p>
+        ${tem ? '<label><span>PIN atual</span><input type="password" name="atual" inputmode="numeric" maxlength="8" autocomplete="off"></label>' : ''}
+        <label><span>Novo PIN (6 a 8 números)</span><input type="password" name="novo" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+        <label><span>Repita o novo PIN</span><input type="password" name="rep" inputmode="numeric" maxlength="8" autocomplete="off"></label></div>
+      <p class="lgt-erro" role="alert"></p><div class="lgt-modal-rod"><button type="button" class="lgt-btn" onclick="lgtFechar()">Cancelar</button><button type="submit" class="lgt-btn primario">${tem ? 'Trocar PIN' : 'Criar PIN'}</button></div></form>`);
+    const f = $('#lgs-pin-f'), er = f.querySelector('.lgt-erro');
+    f.onsubmit = async e => { e.preventDefault(); er.textContent = '';
+      if (!/^\d{6,8}$/.test(f.novo.value)) { er.textContent = 'O PIN deve ter de 6 a 8 números.'; return; }
+      if (f.novo.value !== f.rep.value) { er.textContent = 'Os dois PINs não são iguais.'; return; }
+      const r = await fetch('/api/assinatura/pin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-LG': '1' }, body: JSON.stringify({ atual: f.atual ? f.atual.value : '', novo: f.novo.value }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) { er.textContent = d.erro || 'Não foi possível salvar.'; return; }
+      UI().fecharModal(); UI().aviso(tem ? 'PIN trocado.' : 'PIN criado. Você já pode assinar documentos aqui no sistema.'); lgsPinSituacao(document.getElementById('lgct-pin-st'));
+    };
+  };
   window.lgsAssinar = assinar;
   window.lgsDocumento = documentoCamara;
   window.lgsGerarPDF = gerarPDF;
@@ -366,6 +451,16 @@
   .lgs-c{padding:12px 22px}
   .lgs-doc{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;border:1px solid var(--lg28-stroke);background:var(--lg28-inset)}
   .lgs-doc b{display:block;font-size:14px}.lgs-doc small{color:var(--lg28-muted);font-size:12.5px}
+  .lgs-sis{border:1px solid var(--ds-borda,#dde2e7);border-radius:var(--ds-raio,9px);padding:12px 14px;margin:14px 0 0;display:grid;gap:10px}
+  .lgs-sis legend{font-weight:700;padding:0 6px}
+  .lgs-modos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  .lgs-modos label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--ds-borda,#dde2e7);border-radius:var(--ds-raio-p,6px);padding:8px 10px;cursor:pointer}
+  .lgs-modos label:has(input:checked){border-color:var(--ds-acento,#1f4e79);background:var(--ds-selecionado,#e8eff6)}
+  .lgs-modos small{display:block;color:var(--ds-texto-2,#5b6670)}
+  .lgs-sis-campos{display:grid;gap:8px;justify-items:start}.lgs-sis-campos label{display:grid;gap:4px;font-weight:600}
+  .lgs-sis-campos input[type=password]{height:var(--ds-alt-campo,40px);border:1px solid var(--ds-borda-campo,#8b95a1);border-radius:var(--ds-raio-p,6px);padding:0 10px;font:inherit;background:var(--ds-superficie,#fff);color:inherit;min-width:220px}
+  .lgs-pfx{display:grid;gap:8px}.lgs-pfx[hidden],.lgs-pin[hidden],.lgs-sem-pin[hidden],.lgs-sis[hidden]{display:none}.lgs-pfx small,.lgs-sem-pin{color:var(--ds-texto-2,#5b6670);margin:0}
+  .lgs-fora{margin-top:12px}.lgs-fora summary{cursor:pointer;font-weight:600;padding:6px 0}
   .lgs-passos{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
   .lgs-passos li{display:flex;gap:12px;align-items:flex-start}
   .lgs-n{flex:0 0 28px;height:28px;border-radius:50%;background:#e2aa1c;color:#111;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}

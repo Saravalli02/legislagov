@@ -180,11 +180,12 @@
     setTimeout(() => window.lgvrAutografo && lgvrAutografo(pend[0]), 250);
   }
   function barraLote() {
-    let el = $('#lgfx-lote'); if (!lote) { el && el.remove(); return; }
+    let el = $('#lgfx-lote'); if (!lote) { el && el.remove(); window.lgsEsquecerPin && lgsEsquecerPin(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'lgfx-lote'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.innerHTML = `<b>${ic('assinar')} Assinatura em lote</b><span>${lote.feitos} de ${lote.ids.length} assinados</span><button type="button" class="lgt-mini primario" onclick="lgfxLoteSeguir()">Assinar o próximo</button><button type="button" class="lgt-mini" onclick="lgfxLoteParar()">Parar</button>`;
   }
   window.lgfxLoteSeguir = () => proximoLote();
+  window.lgfxLoteAtivo = () => !!lote;
   window.lgfxLoteParar = () => { lote = null; barraLote(); };
 
   /* =====================================================================
@@ -287,7 +288,7 @@
       regra('Aprovada a indicação ou o requerimento, a Secretaria envia o ofício e registra aqui a resposta. O vereador autor acompanha tudo em “Respostas da Prefeitura” e recebe o aviso no sino. Prazos sugeridos: requerimento 15 dias, indicação 30 dias (confirme na Lei Orgânica).') +
       `<div class="lgf-abas" role="tablist"><button type="button" role="tab" aria-selected="${abaOf === 'aguardando'}" onclick="lgfxAbaOf('aguardando')">Aguardando resposta <b>${ag.length}</b></button><button type="button" role="tab" aria-selected="${abaOf === 'respondidas'}" onclick="lgfxAbaOf('respondidas')">Respondidas <b>${rs.length}</b></button></div>
       <div class="lgt-tabela-wrap"><table class="lgt-tabela"><thead><tr><th>Matéria</th><th>Autor</th><th>Ofício</th><th>${abaOf === 'aguardando' ? 'Prazo' : 'Resposta'}</th><th class="acoes-col"></th></tr></thead><tbody>${lista.map(p => `<tr><td><b>${esc(p.numero)}</b><small>${esc(p.ementa)}</small></td><td><small>${esc(p.autor || '')}</small></td><td><small>${p.oficio && p.oficio.numero ? `Ofício nº ${esc(p.oficio.numero)}<br>${dBR(p.oficio.enviado)}` : p.oficio ? 'Envio a registrar' : '—'}</small></td><td>${p.resposta ? `<small>${dBR(p.resposta.data)} · ${esc(p.resposta.texto.slice(0, 80))}</small>` : (window.lgavChip ? lgavChip(p) : '')}</td>
-        <td class="acoes-col">${pode && !p.resposta ? `${!(p.oficio && p.oficio.numero) ? `<button class="lgt-mini" type="button" onclick="lgfxOficio('${p.id}')">Registrar ofício</button>` : ''}<button class="lgt-mini primario" type="button" onclick="lgfxResposta('${p.id}')">Registrar resposta</button>` : ''}${p.resposta ? `<button class="lgt-mini" type="button" onclick="lgfxVerResposta('${p.id}')">Ver</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" class="lgt-vazio"><b>${abaOf === 'aguardando' ? 'Nenhum ofício aguardando resposta.' : 'Nenhuma resposta registrada ainda.'}</b></td></tr>`}</tbody></table></div>`;
+        <td class="acoes-col">${pode && !p.resposta ? `${!(p.oficio && p.oficio.numero) ? `<button class="lgt-mini" type="button" onclick="lgfxOficio('${p.id}')">Registrar ofício</button>` : ''}${p.oficio && p.oficio.numero && window.lgofEnviar ? `<button class="lgt-mini" type="button" onclick="lgofEnviar('${p.id}')">E-mail</button>` : ''}<button class="lgt-mini primario" type="button" onclick="lgfxResposta('${p.id}')">Registrar resposta</button>` : ''}${p.resposta ? `<button class="lgt-mini" type="button" onclick="lgfxVerResposta('${p.id}')">Ver</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" class="lgt-vazio"><b>${abaOf === 'aguardando' ? 'Nenhum ofício aguardando resposta.' : 'Nenhuma resposta registrada ainda.'}</b></td></tr>`}</tbody></table></div>`;
   }
   window.lgfxAbaOf = k => { abaOf = k; desenhar(); };
   window.lgfxOficio = function (id) {
@@ -523,7 +524,7 @@
     const l = (d && d.videos) || [];
     el.innerHTML = cab('TV Câmara (YouTube)', 'Os vídeos do canal da Câmara entram no site sozinhos, com resumo da sessão', `<a class="lgt-btn" href="${esc((d && d.canal && d.canal.url) || 'https://www.youtube.com/@camaramunicipalnevespaulista')}" target="_blank" rel="noopener">${ic('externo')} Abrir o canal</a>`) +
       regra('A cada 20 minutos o servidor confere o canal. Vídeo novo aparece na capa (TV Câmara), na página Sessões, em Notícias e numa página própria com o resumo. O resumo junta os dados da sessão do mesmo dia (presença, pauta, resultados e votos) e a descrição do vídeo; marcações de tempo na descrição (ex.: “00:15:30 Ordem do Dia”) viram capítulos.') +
-      `<div class="lgt-card lgfx-yt-st"><div><b>${d && d.atualizado ? 'Conectado ao canal' : 'Aguardando a primeira leitura do canal'}</b><small>${d && d.atualizado ? `Última conferência: ${new Date(d.atualizado).toLocaleString('pt-BR')} · ${l.length} vídeo(s)` : 'O servidor confere logo após iniciar e depois a cada 20 minutos.'}${d && d.erro ? ` · Último erro: ${esc(d.erro)}` : ''}</small></div>
+      `<div id="lgof-av-slot"></div><div class="lgt-card lgfx-yt-st"><div><b>${d && d.atualizado ? 'Conectado ao canal' : 'Aguardando a primeira leitura do canal'}</b><small>${d && d.atualizado ? `Última conferência: ${new Date(d.atualizado).toLocaleString('pt-BR')} · ${l.length} vídeo(s)` : 'O servidor confere logo após iniciar e depois a cada 20 minutos.'}${d && d.erro ? ` · Último erro: ${esc(d.erro)}` : ''}</small></div>
         <label class="lgfx-sw"><input type="checkbox" ${c.youtubeNoticias === false ? '' : 'checked'} ${pode ? '' : 'disabled'} onchange="lgfxYtNoticias(this.checked)"> Publicar os vídeos também em Notícias</label></div>
       ${l.length ? `<div class="lgfx-yt">${l.slice(0, 30).map(v => { const a = aj[v.id] || {}; const auto = window.lgtvResumo ? lgtvResumo({ ...v }) : ''; const sAuto = window.lgtvDataDoVideo ? lgtvDataDoVideo(v) : '';
         return `<article class="lgt-card ${a.oculto ? 'oculto' : ''}"><img src="${esc(v.thumb)}" alt="" loading="lazy"><div><b>${esc(v.titulo)}</b><small>${new Date(v.publicado).toLocaleString('pt-BR')}${v.views != null ? ` · ${Number(v.views).toLocaleString('pt-BR')} visualizações` : ''}</small>
@@ -532,6 +533,7 @@
           <label><span class="lgt-rot">Resumo no site ${a.resumo ? '(editado)' : '(automático)'}</span><textarea rows="4" ${pode ? '' : 'disabled'} onchange="lgfxYt('${esc(v.id)}','resumo',this.value)">${esc(a.resumo || auto)}</textarea></label>
           ${blocoFala(v, a, d, pode)}
           <div class="lgt-acoes">${pode ? `${a.resumo ? `<button class="lgt-mini" type="button" onclick="lgfxYt('${esc(v.id)}','resumo','')">Voltar ao automático</button>` : ''}<button class="lgt-mini" type="button" onclick="lgfxYt('${esc(v.id)}','oculto',${a.oculto ? 'false' : 'true'})">${a.oculto ? 'Mostrar no site' : 'Esconder do site'}</button>` : ''}<a class="lgt-mini" href="../video.html?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">Ver no site</a><a class="lgt-mini" href="${esc(v.url)}" target="_blank" rel="noopener">YouTube</a></div></div></article>`; }).join('')}</div>` : '<div class="lgt-card"><p class="lgt-p">Nenhum vídeo lido ainda. Se o site estiver aberto pelo servidor da Câmara, os vídeos aparecem aqui em poucos minutos.</p></div>'}`;
+    if (window.lgofAoVivoCartao) lgofAoVivoCartao('#lgof-av-slot');
   }
   function blocoFala(v, a, d, pode) {
     const f = v.fala || {}; const ia = d && d.ia;

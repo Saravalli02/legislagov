@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Conferir recibo de protocolo</title>
+<title>Conferir recibo ou documento assinado</title>
 <meta name="description" content="Confira se um recibo de protocolo da Câmara é autêntico, digitando o código de conferência impresso no recibo.">
 <!-- Página pública: confere o código do recibo de protocolo (lgpr-protocolo.js). O servidor calcula o código
      (lgapi.codigo_protocolo) e só ele sabe dizer se o recibo é verdadeiro. Não mostra dados pessoais. -->
@@ -52,7 +52,7 @@ footer{margin-top:auto;padding-top:40px;color:var(--sub);font-size:13px}
     <label for="c">Código de conferência<input id="c" name="c" autocomplete="off" spellcheck="false" maxlength="13" placeholder="ABCDE-23456" inputmode="text" aria-describedby="dica"></label>
     <button type="submit">Conferir</button>
   </form>
-  <p class="nota" id="dica">O código tem 10 letras e números e fica no rodapé de cada via do recibo, ao lado do QR code.</p>
+  <p class="nota" id="dica">Recibo de protocolo: código de 10 letras e números, no rodapé de cada via. Documento assinado: código que começa com LGV-, no rodapé de cada página.</p>
   <div class="res" id="res" aria-live="polite"></div>
 </main>
 <footer>LegislaGov · <span id="host"></span></footer>
@@ -80,11 +80,30 @@ footer{margin-top:auto;padding-top:40px;color:var(--sub);font-size:13px}
         '<p class="nota">Os dados de contato de quem apresentou o documento não aparecem aqui (LGPD). A impressão digital de cada anexo muda se o arquivo for alterado em qualquer ponto.</p>';
     } catch (e) { res.innerHTML = '<div class="erro" role="alert">Sem conexão. Confira a internet e tente de novo.</div>'; }
   }
+  /* documento assinado: manifesto com todas as assinaturas e conferência do arquivo */
+  var MODOS = { simples: 'Simples (login e PIN)', avancada: 'Avançada (certificado da Câmara)', qualificada: 'Qualificada (ICP-Brasil)', externa: 'Feita fora do sistema' };
+  async function conferirAss(cod, hash) {
+    var res = $('#res'); res.innerHTML = '<p class="nota">Conferindo…</p>';
+    try {
+      var r = await fetch('/api/assinatura/conferir?c=' + encodeURIComponent(cod) + (hash ? '&h=' + hash : ''), { cache: 'no-store' });
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok || !d.ok) { res.innerHTML = '<div class="erro" role="alert">' + esc(d.erro || 'Não foi possível conferir agora.') + '</div>'; return; }
+      var arq = hash ? (d.arquivo === 'final' ? '<div class="card ok" style="margin-top:14px"><div class="selo"><div><b>O arquivo enviado é a versão final assinada</b><span>Nenhum byte foi alterado depois da última assinatura.</span></div></div></div>' :
+        d.arquivo === 'anterior' ? '<div class="erro" style="margin-top:14px">O arquivo é uma versão anterior: depois dela houve outra assinatura.</div>' : '<div class="erro" style="margin-top:14px">O arquivo enviado é diferente do documento assinado registrado (foi alterado ou é outro documento).</div>') : '';
+      res.innerHTML = '<div class="card ok"><div class="selo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 6v6c0 4.6 3.4 8.4 8 9.5 4.6-1.1 8-4.9 8-9.5V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><div><b>Documento registrado</b><span>' + esc(d.titulo || 'Documento') + '</span></div></div>' +
+        '<dl><dt>Código</dt><dd>' + esc(d.codigo) + '</dd>' + d.assinaturas.map(function (a, i) { return '<dt>Assinatura ' + (i + 1) + '</dt><dd><b>' + esc(a.nome) + '</b><br>' + esc(MODOS[a.modo] || a.tipo) + '<br><small>' + esc(a.certificado || '') + (a.emissor ? ' · emitido por ' + esc(a.emissor.replace(/^CN=/, '').split(',')[0]) : '') + '</small><br><small>' + esc(quando(a.quando)) + '</small></dd>'; }).join('') +
+        '<dt>Impressão digital</dt><dd><small style="font-family:ui-monospace,Consolas,monospace;word-break:break-all">SHA-256 ' + esc(d.hashFinal) + '</small></dd></dl></div>' + arq +
+        '<p class="nota">Para conferir se o seu arquivo é este documento, escolha o PDF abaixo: o arquivo é lido só aqui no seu aparelho. Assinaturas ICP-Brasil também podem ser validadas em validar.iti.gov.br.</p><label class="nota" style="display:block"><input type="file" id="pdfconf" accept="application/pdf"></label>';
+      $('#pdfconf').onchange = async function (e) { var fl = e.target.files[0]; if (!fl) return; var h = await crypto.subtle.digest('SHA-256', await fl.arrayBuffer()); conferirAss(cod, Array.from(new Uint8Array(h)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('')); };
+    } catch (e) { res.innerHTML = '<div class="erro" role="alert">Sem conexão. Confira a internet e tente de novo.</div>'; }
+  }
   var f = $('#f'), c = $('#c');
-  c.addEventListener('input', function () { var v = c.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10); c.value = v.length > 5 ? v.slice(0, 5) + '-' + v.slice(5) : v; });
-  f.addEventListener('submit', function (e) { e.preventDefault(); var v = c.value.replace(/[^A-Za-z0-9]/g, ''); if (v.length !== 10) { $('#res').innerHTML = '<div class="erro" role="alert">O código tem 10 letras e números, como no recibo (ex.: ABCDE-23456).</div>'; c.focus(); return; } history.replaceState(null, '', '?c=' + c.value); conferir(c.value); });
-  var q = new URLSearchParams(location.search).get('c');
-  if (q) { c.value = q; c.dispatchEvent(new Event('input')); conferir(c.value); } else c.focus();
+  c.maxLength = 30;
+  c.addEventListener('input', function () { var u = c.value.toUpperCase(); if (/^LGV/.test(u)) { c.value = u.replace(/[^A-Z0-9-]/g, '').slice(0, 30); return; } var v = u.replace(/[^A-Z0-9]/g, '').slice(0, 10); c.value = v.length > 5 ? v.slice(0, 5) + '-' + v.slice(5) : v; });
+  f.addEventListener('submit', function (e) { e.preventDefault(); if (/^LGV-/.test(c.value)) { history.replaceState(null, '', '?a=' + c.value); conferirAss(c.value); return; } var v = c.value.replace(/[^A-Za-z0-9]/g, ''); if (v.length !== 10) { $('#res').innerHTML = '<div class="erro" role="alert">O código tem 10 letras e números, como no recibo (ex.: ABCDE-23456).</div>'; c.focus(); return; } history.replaceState(null, '', '?c=' + c.value); conferir(c.value); });
+  var q = new URLSearchParams(location.search).get('c'), qa = new URLSearchParams(location.search).get('a');
+  if (qa) { document.querySelector('h1').textContent = 'Conferir documento assinado'; document.querySelector('.sub').textContent = 'Veja quem assinou este documento, quando e com que tipo de assinatura.'; c.value = qa.toUpperCase(); conferirAss(c.value); }
+  else if (q) { c.value = q; c.dispatchEvent(new Event('input')); conferir(c.value); } else c.focus();
 })();
 </script>
 </body>
