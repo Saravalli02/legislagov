@@ -31,8 +31,15 @@ const qzCert=async st=>{const m=QZK.get('x');if(m)return m;let x=await st.privGe
   QZK.set('x',x);return x};
 const ATV=new Map();
 const cliAtivo=async cli=>{const c=ATV.get(cli),n=Date.now();if(c&&n-c.t<15000)return c.v;
-  try{const r=await post('rest/ativo',{cliente:cli});const v=r.s===200&&r.b.ok?{ativo:!!r.b.ativo,tipo:r.b.tipo==='acougue'?'acougue':'restaurante',whatsapp:r.b.whatsapp===undefined?true:!!r.b.whatsapp}:(c?c.v:null);
+  try{const r=await post('rest/ativo',{cliente:cli});const v=r.s===200&&r.b.ok?{ativo:!!r.b.ativo,tipo:r.b.tipo==='acougue'?'acougue':'restaurante',whatsapp:r.b.whatsapp===undefined?true:!!r.b.whatsapp,atend:r.b.atend&&Array.isArray(r.b.atend.dias)?r.b.atend:null}:(c?c.v:null);
     if(v)ATV.set(cli,{t:n,v});return v}catch(x){return c?c.v:null}};
+/* horário de atendimento (24/12/2026), definido na GR Central. null = sem horário; true/false = dentro/fora agora (hora de Brasília) */
+const atendAgora=a=>{if(!a||!a.dias||!a.dias.length||!a.ini||!a.fim)return null;
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),m=(+p.hour%24)*60+(+p.minute),hm=x=>{const[h,mi]=String(x).split(':');return +h*60+ +mi},i=hm(a.ini),f=hm(a.fim);
+  return f>i?a.dias.includes(d)&&m>=i&&m<f:(a.dias.includes(d)&&m>=i)||(a.dias.includes((d+6)%7)&&m<f)};
+const ATD_D=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const atendTxt=a=>{if(!a||!a.dias)return '';const l=a.dias.map(d=>ATD_D[d]),dd=l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0],h=x=>{const[a1,b1]=String(x).split(':');return +a1+'h'+(b1&&b1!=='00'?b1:'')};return dd+', das '+h(a.ini)+' às '+h(a.fim)};
 const garcons=async st=>{const g=await doc(st,'config','geral');return ((g&&g.data&&g.data.garcons)||[]).filter(x=>x&&x.id&&x.nome)};
 const sessao=async(t,base)=>{if(!t)return{v:0};const c=SES.get(t),n=Date.now();if(c&&n-c.t<15000)return c.s;
   if(String(t).startsWith('g.')){const o=gLer(t);if(!o||!CLI_RE.test(o.cli||'')||o.exp<n)return{v:0};
@@ -64,9 +71,9 @@ const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Dat
   const ids=(cd.ids||[]).slice(0,300);
   const ps=(await Promise.all(ids.map(id=>doc(st,'produtos',id)))).filter(x=>x&&x.data).map(x=>({...x.data,id:x.id}));
   const e=await doc(st,'estado','atual'),ed=(e&&e.data)||{},mv=ed.movId?await doc(st,'movimentos',ed.movId):null;
-  const ativo=cd.ativo!==false,aberto=ativo&&!!(mv&&mv.data&&!mv.data.fechamento);
+  const ag=(await cliAtivo(st.cli)||{}).atend,noHor=atendAgora(ag),ativo=cd.ativo!==false,aberto=ativo&&noHor!==false&&!!(mv&&mv.data&&!mv.data.fechamento);
   const v={ordemCats:Array.isArray(c.ordemCats)?c.ordemCats.slice(0,80).map(String):[],loja:{nome:c.razao||'Restaurante',logo:c.logo||'',fone:c.fone||'',endereco:c.endereco||'',whatsapp:cd.whatsapp||''},ativo,aberto,genericas:cd.genericas!==false,
-    tipos:cd.tipos||{retirada:true,local:true,entrega:false},taxa:+cd.taxa||0,pagamentos:cd.pagamentos||['Pix','Crédito','Débito','Dinheiro'],aviso:cd.aviso||'',horario:cd.horario||'',fecha:cd.fecha||'',min:+cd.min||0,visual:{cor:(cd.visual&&cd.visual.cor)||'vermelho',tema:(cd.visual&&cd.visual.tema)||'auto'},
+    tipos:cd.tipos||{retirada:true,local:true,entrega:false},taxa:+cd.taxa||0,pagamentos:cd.pagamentos||['Pix','Crédito','Débito','Dinheiro'],aviso:cd.aviso||(noHor===false?'Estamos fechados agora. Horário de atendimento: '+atendTxt(ag)+'.':''),horario:cd.horario||atendTxt(ag),foraHorario:noHor===false,fecha:cd.fecha||'',min:+cd.min||0,visual:{cor:(cd.visual&&cd.visual.cor)||'vermelho',tema:(cd.visual&&cd.visual.tema)||'auto'},
     produtos:ps.map(p=>({id:p.id,nome:p.nome,unidade:p.unidade||'',cat:p.cat||'Outros',preco:+p.preco||0,custo:+p.custo||0,desc:p.desc||'',img:p.img||'',
       esgotado:!(p.estoque===''||p.estoque==null)&&+p.estoque<=0,ad:adPub(c,p)}))};
   if(pubM.size>200)pubM.clear();pubM.set(st.cli,{t:Date.now(),v});return v};
@@ -258,6 +265,11 @@ const waResponder=async(base,cfg,pid,cli,de,texto,botao,mid,tipoMsg)=>{
   if(w.ativo===false)return;
   const a=await cliAtivo(cli);if(a&&(!a.ativo||a.whatsapp===false))return;   // pacote WhatsApp só para quem a GR liberou
   if(await waPausado(base,pid))return;                    // a Meta reclamou do número: robô quieto até passar
+  {const ag=a&&a.atend;if(atendAgora(ag)===false&&ag.fora!=='normal'){   // fora do horário de atendimento: avisa uma vez (a cada 6 h) ou fica quieto
+    if(ag.fora==='silencio')return;
+    const ctf=(await st.privGet('wa|ct|'+de))||{},nf=Date.now();if(ctf.fechado&&nf-ctf.fechado<6*3600e3)return;
+    await st.privPut('wa|ct|'+de,{...ctf,fechado:nf});const loja=c.razao||'nosso restaurante',hr=atendTxt(ag);
+    return waTexto(cfg,pid,de,ag.msg?String(ag.msg).replace(/\{horario\}/g,hr).replace(/\{loja\}/g,loja):`Olá! Obrigado pela mensagem 😊\nNo momento estamos fechados e não estamos recebendo pedidos.\n\nNosso horário de atendimento: ${hr}.\nAssim que abrirmos, a gente te responde por aqui!`)}}
   {const lim=+w.limite||950;if(await waCota(base,cli,pid)>=lim){const ctq=(await st.privGet('wa|ct|'+de))||{};if(!(ctq.humano>Date.now()))await waChamar(base,cli,de,'O robô parou: chegou no limite de '+lim+' respostas do mês (as 1.000 grátis da Meta). Responda pelo celular.');return}}
   const n0=Date.now();let ct0=(await st.privGet('wa|ct|'+de))||{};
   if(mid){if((ct0.ids||[]).includes(mid))return;ct0={...ct0,ids:[...(ct0.ids||[]),mid].slice(-12)}}   // a Meta reenviou a mesma mensagem: não responde duas vezes
