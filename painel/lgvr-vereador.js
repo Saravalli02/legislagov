@@ -223,6 +223,50 @@
   function saudacao() { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
   const ICO_TAREFA = x => /assin|coautoria|rascunho|autógrafo|promulg/i.test(x.titulo) ? 'assinar' : /despach/i.test(x.titulo) ? 'despacho' : /comiss|parecer/i.test(x.titulo) ? 'comissoes' : /presen|vot|sess|veto/i.test(x.titulo) ? 'votacao' : /segur|conta/i.test(x.titulo) ? 'cadeado' : /mensag/i.test(x.titulo) ? 'mensagens' : 'notificacoes';
   const VERBO = { assinar: 'Assinar', despacho: 'Despachar', votacao: 'Abrir', comissoes: 'Abrir', cadeado: 'Ver', mensagens: 'Ler', notificacoes: 'Ver' };
+  /* 24/12/2026 (item 4): o gabinete em blocos — minhas matérias por fase com onde está e a próxima etapa,
+     sessões e Ordem do Dia, comissões, documentos recebidos, assinaturas, agenda e comunicados.
+     Só leitura e atalhos para as telas que já existiam; regras de votação, tramitação e competências iguais. */
+  let filtroIni = 'todas';
+  const ETAPAS = [['protocolado', 'Protocolo'], ['analise', 'Análise'], ['deliberacao', 'Plenário'], ['aprovado', 'Aprovação'], ['encaminhado', 'Executivo'], ['concluido', 'Concluída']];
+  function painelBlocos(a, o) {
+    const v = a.v, S = window.LGSit, d = dados();
+    const rasc = d.rascunhos.filter(r => r.autorId === v.id);
+    const fase = p => S ? S.de(p).fase : '';
+    const grupos = { elaboracao: o.minhas.filter(p => ['elaboracao', 'devolvido'].includes(fase(p))), protocoladas: o.minhas.filter(p => fase(p) === 'protocolado'),
+      tramitacao: o.minhas.filter(p => ['analise', 'deliberacao', 'aprovado', 'encaminhado'].includes(fase(p))) };
+    const agenda = ler('lgv11_agenda_v1', []).filter(x => x && x.when && new Date(x.when) >= new Date(new Date().setHours(0, 0, 0, 0))).sort((x, y) => String(x.when).localeCompare(String(y.when)));
+    const sess = agenda.filter(x => /sess/i.test((x.type || '') + ' ' + (x.title || '')));
+    const pauta = listaProt().filter(p => p.status === 'votacao' && !p.resultado);
+    const coms = window.lgcmMinhas ? lgcmMinhas(v) : [];
+    const docs = window.lgprDoSetor ? lgprDoSetor(new RegExp('^(' + [String((usuario() || {}).usuario || '-'), 'Vereadores'].map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')$', 'i')) : [];
+    const comun = (ler('lgv10_notifications_v1', []) || []).filter(n => window.lgv10Para && lgv10Para(n)).slice(0, 5);
+    const lista = filtroIni === 'todas' ? o.minhas.filter(p => !['concluido', 'rejeitado', 'arquivado'].includes(fase(p))) : grupos[filtroIni] || [];
+    const KP = [['todas', 'Minhas matérias', o.minhas.length], ['elaboracao', 'Em elaboração', rasc.length + grupos.elaboracao.length], ['protocoladas', 'Protocoladas', grupos.protocoladas.length], ['tramitacao', 'Em tramitação', grupos.tramitacao.length],
+      ['#lgvb-sessoes', 'Sessões próximas', sess.length], ['#lgvb-pauta', 'Na Ordem do Dia', pauta.length], ['#lgvb-assin', 'Assinaturas pendentes', o.pend.total], ['#lgvb-docs', 'Documentos recebidos', docs.length]];
+    const barra = p => { const f = fase(p); const i = ETAPAS.findIndex(e => e[0] === f); return `<div class="lgpm-etapas" role="img" aria-label="Etapa: ${esc((S && S.FASES[f]) || f)}">${ETAPAS.map((e, k) => `<i class="${i > k ? 'feito' : i === k ? 'atual' : ''}" title="${esc(e[1])}"></i>`).join('')}</div>`; };
+    const linha = p => { const s = S ? S.de(p) : { onde: '', detalhe: '' }; return `<tr class="clickable" tabindex="0" onclick="lgvrVer('${esc(p.id)}')" onkeydown="if(event.key==='Enter')lgvrVer('${esc(p.id)}')"><td><b>${esc(p.numero)}</b><small>${esc(String(p.ementa || '').slice(0, 90))}</small>${barra(p)}</td><td><b class="lgvb-onde">${esc(s.onde)}</b><small>Próxima etapa: ${esc(s.detalhe)}</small></td><td>${window.lgavChip ? (lgavChip(p) || '') : ''}</td></tr>`; };
+    const bloco = (id, t, desc, corpo, extra) => `<section class="lgpm-b" id="lgvb-${id}" tabindex="-1"><header><h2>${esc(t)}</h2>${desc ? `<p>${esc(desc)}</p>` : ''}${extra || ''}</header>${corpo}</section>`;
+    const vazio = t => `<p class="lgt-p lgvb-vazio">${esc(t)}</p>`;
+    const nomeF = { todas: 'em andamento', elaboracao: 'em elaboração', protocoladas: 'protocoladas', tramitacao: 'em tramitação' }[filtroIni];
+    return `<div class="lgpm-kpis lgvb-kpis" role="navigation" aria-label="Resumo do gabinete">${KP.map(([k, t, n]) => `<button type="button" data-vkp="${k}" class="${filtroIni === k ? 'sel' : ''}${k === '#lgvb-assin' && n ? ' alerta' : ''}" aria-pressed="${filtroIni === k}"><b>${n}</b><span>${esc(t)}</span></button>`).join('')}</div>
+      ${bloco('materias', `Minhas matérias ${nomeF}`, 'Onde cada uma está agora e qual é a próxima etapa.', `<div class="lgpm-tab"><table class="docket lgpm-t lgvb-t" data-lgtab="nao"><tbody>${lista.slice(0, 12).map(linha).join('') || `<tr><td class="lgsit-vazio">Nenhuma matéria ${esc(nomeF)}.</td></tr>`}</tbody></table></div>
+        ${filtroIni === 'elaboracao' && rasc.length ? `<p class="lgt-p">${rasc.length} rascunho(s) ainda não enviado(s). <a href="#" onclick="lgvrAbrir('proposituras');return false">Abrir rascunhos</a></p>` : ''}`,
+        `<div class="lgvb-acoes"><button type="button" class="lgt-mini" onclick="lgvrAbrir('proposituras')">Minhas proposituras</button><button type="button" class="lgt-mini" onclick="lgvrAbrir('materias')">Todas as matérias da Câmara</button></div>`)}
+      <div class="lgpm-grade">
+        ${bloco('sessoes', 'Sessões próximas', '', sess.length ? `<ol class="lgvb-l">${sess.slice(0, 4).map(x => `<li><b>${esc(new Date(x.when).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }))} · ${esc(new Date(x.when).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }))}</b><span>${esc(x.title || x.type || 'Sessão')}</span></li>`).join('')}</ol>` : vazio('Nenhuma sessão marcada.'), `<button type="button" class="lgt-mini" onclick="lgvrAbrir('sessoes')">Sessões e pauta</button>`)}
+        ${bloco('pauta', 'Ordem do Dia', 'Matérias na pauta para votação.', pauta.length ? `<ol class="lgvb-l">${pauta.slice(0, 6).map(p => `<li><button type="button" onclick="lgvrVer('${esc(p.id)}')"><b>${esc(p.numero)}</b><span>${esc(String(p.ementa || '').slice(0, 80))}</span></button></li>`).join('')}</ol>` : vazio('Pauta vazia.'))}
+        ${bloco('comissoes', 'Minhas comissões', '', coms.length ? `<ol class="lgvb-l">${coms.map(c => `<li><b>${esc(c.nome)}</b><span>${esc(['presidente', 'vice', 'relator'].filter(k => c[k] === v.id).map(k => ({ presidente: 'Presidente', vice: 'Vice-Presidente', relator: 'Relator' })[k]).join(', ') || 'Membro')}</span></li>`).join('')}</ol>${o.comPend ? `<p class="lgt-p"><b>${o.comPend}</b> esperando você.</p>` : ''}` : vazio('Você não está em nenhuma comissão.'), coms.length ? `<button type="button" class="lgt-mini" onclick="lgvrAbrir('comissoes')">Abrir comissões</button>` : '')}
+        ${bloco('assin', 'Assinaturas pendentes', '', o.pend.total ? `<ol class="lgvb-l">${[...o.pend.meus.map(r => ['Sua propositura', r.ementa || r.titulo || 'Rascunho']), ...o.pend.coaut.map(p => ['Coautoria · ' + p.numero, p.ementa]), ...o.pend.pres.map(p => ['Autógrafo · ' + p.numero, p.ementa])].slice(0, 6).map(([t, e]) => `<li><b>${esc(t)}</b><span>${esc(String(e || '').slice(0, 80))}</span></li>`).join('')}</ol>` : vazio('Nada para assinar.'), `<button type="button" class="lgt-mini" onclick="lgvrAbrir('assinar')">Para assinar</button>`)}
+        ${bloco('docs', 'Documentos recebidos', 'Protocolos enviados a você ou aos vereadores.', docs.length ? `<ol class="lgvb-l">${docs.slice(0, 6).map(x => `<li><button type="button" onclick="window.lgprVer&&lgprVer('${esc(x.id)}',true)"><b>${esc(x.numero)}</b><span>${esc(x.assunto)}${x.aguardaRecebimento ? ' · marque recebido' : ''}</span></button></li>`).join('')}</ol>` : vazio('Nenhum documento em aberto.'))}
+        ${bloco('agenda', 'Agenda', 'Próximos compromissos da Câmara.', agenda.length ? `<ol class="lgvb-l">${agenda.slice(0, 5).map(x => `<li><b>${esc(new Date(x.when).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }))}</b><span>${esc((x.type ? x.type + ' · ' : '') + (x.title || ''))}</span></li>`).join('')}</ol>` : vazio('Nada na agenda.'))}
+        ${bloco('comunicados', 'Comunicados', 'Avisos da Secretaria e do sistema para você.', comun.length ? `<ol class="lgvb-l">${comun.map(n => `<li><button type="button" onclick="window.lgv10Open&&lgv10Open('notifications')"><b>${esc(n.title || 'Aviso')}</b><span>${esc(String(n.detail || '').slice(0, 90))}</span></button></li>`).join('')}</ol>` : vazio('Nenhum comunicado novo.'), `<button type="button" class="lgt-mini" onclick="window.lgv10Open&&lgv10Open('inbox')">Mensagens</button>`)}
+      </div>`;
+  }
+  window.lgvrFiltroInicio = function (k) {
+    if (k.startsWith('#')) { const el = document.querySelector(k); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.focus({ preventScroll: true }); } return; }
+    filtroIni = k; desenhar(); setTimeout(() => { const el = document.getElementById('lgvb-materias'); if (el) { el.scrollIntoView({ block: 'start' }); el.focus({ preventScroll: true }); } }, 30);
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-vkp]'); if (b) lgvrFiltroInicio(b.dataset.vkp); });
   function tInicio(a) {
     const v = a.v, c = comp(), pres = !!window.lgvrPresidenteAtual(), prot = listaProt();
     const minhas = prot.filter(p => ehMinha(p, v)); const tram = minhas.filter(p => !['concluido', 'rejeitado', 'devolvido'].includes(p.status));
@@ -246,15 +290,7 @@
         : `<h2 id="lgvs-fazer-t"><span class="lgvs-ic">${ic('check')}</span> Tudo em dia</h2><p>Nada esperando por você agora. Quando chegar algo para assinar, votar ou responder, aparece aqui.</p>`}
       </section>
       <button type="button" class="lgvs-nova" data-edita onclick="lgvrNova()"><span>+</span> Escrever nova propositura</button>
-      <h2 class="lgvs-h">O que você quer fazer?</h2>
-      <nav class="lgvs-grade" aria-label="Atalhos do Painel do Vereador">
-        ${tile('materias', 'Minhas proposituras', tram.length ? `${tram.length} em andamento` : minhas.length ? `${minhas.length} no total` : 'Nenhuma ainda', "lgvrAbrir('proposituras')")}
-        ${tile('votacao', 'Sessões e votação', prox ? 'Próxima: ' + esc(quandoProx) : 'Nenhuma marcada', "lgvrAbrir('sessoes')")}
-        ${tile('assinar', 'Assinar documentos', pend.total ? `${pend.total} esperando você` : 'Nada para assinar', "lgvrAbrir('assinar')", pend.total)}
-        ${membroCom || comPend ? tile('comissoes', 'Minhas comissões', comPend ? `${comPend} esperando você` : 'Nada pendente', "lgvrAbrir('comissoes')", comPend) : ''}
-        ${tile('busca', 'Todas as matérias', 'Ver onde cada uma está', "lgvrAbrir('materias')")}
-        ${tile('mensagens', 'Mensagens', 'Falar com a Secretaria', "window.lgv10Open&&lgv10Open('inbox')")}
-      </nav>
+      ${painelBlocos(a, { minhas, pend, prox, quandoProx, membroCom, comPend })}
       ${pres ? `<h2 class="lgvs-h">Presidência</h2><nav class="lgvs-grade" aria-label="Funções do Presidente">
         ${tile('despacho', 'Despachar proposições', despachar ? `${despachar} esperando` : 'Nada a despachar', "lgvrAbrir('despacho')", despachar)}
         ${tile('lista', 'Ordem do Dia', naPauta ? `${naPauta} na pauta` : 'Pauta vazia', "lgvrAbrir('pauta')")}
@@ -728,7 +764,7 @@
   .lgvr-n[hidden]{display:none!important}
 
   /* ---- Início simples do vereador (celular primeiro) ---- */
-  .lgvs{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:18px;font-size:16px;color:var(--lg28-ink)}
+  .lgvs{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px;font-size:16px;color:var(--lg28-ink)}
   .lgvs h2{margin:0;font-size:19px!important;font-weight:750;letter-spacing:-.01em;color:var(--lg28-ink)}
   .lgvs-ola{padding:6px 2px 0}
   .lgvs-ola p{margin:0 0 4px;color:var(--lg28-muted);font-size:15px}

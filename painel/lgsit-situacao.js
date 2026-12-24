@@ -467,7 +467,7 @@
     });
     // 2) início: as minhas matérias em andamento, onde está cada uma
     if (k === 'inicio' && v) {
-      const raiz = document.getElementById('view-lgvr-inicio'); if (!raiz || raiz.querySelector('#lgsit-ver-minhas')) return;
+      const raiz = document.getElementById('view-lgvr-inicio'); if (!raiz || raiz.querySelector('#lgsit-ver-minhas') || raiz.querySelector('#lgvb-materias')) return;   /* 24/12/2026: o bloco Minhas matérias do início já mostra onde está e a próxima etapa */
       const minhas = lista().filter(p => minhaMat(p, v));
       const andam = minhas.filter(p => !['concluido', 'rejeitado', 'arquivado'].includes(p.status)).sort((a, b) => peso(a) - peso(b));
       const devolv = andam.filter(p => p.status === 'devolvido');
