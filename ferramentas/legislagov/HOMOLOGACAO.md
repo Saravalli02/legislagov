@@ -4,22 +4,38 @@ Separado da produção, no mesmo servidor da Amazon. Usa só dados fictícios da
 
 | | |
 |---|---|
-| Endereço | https://homolog.grsoftware.com.br/painel/ (o site fictício fica em https://homolog.grsoftware.com.br/) |
+| Endereços | Um por sistema modificado (tabela abaixo) |
 | Versão | A faixa marrom no canto da tela mostra o ramo, o commit e a data. Também aparece em `/_homolog/versao` |
 | Ramo | `homolog`, a mesma versão do `refino-v4-gr`. O servidor confere o ramo a cada 5 minutos |
 | Dados | Banco próprio em `/var/lib/lg-homolog`. Nada da produção é lido nem copiado |
-| Proteção | Senha do navegador (usuário `homolog`) e depois o login do sistema |
+| Proteção | Senha da porta (usuário `homolog`, pedida pelo navegador) e depois o login do sistema com a senha daquela conta |
 | Chaves da produção | Nenhuma: sem e-mail, SMS, Google, IA, cópia externa nem monitoramento |
 
-## A senha
+## Endereços
 
-A senha foi gerada no próprio servidor e não aparece em nenhum lugar fora dele. Para ver:
+| Sistema | Endereço | O que mostra |
+|---|---|---|
+| LegislaGov (Câmara fictícia) | https://homolog.grsoftware.com.br/painel/ (site em https://homolog.grsoftware.com.br/) | Painel completo, todos os perfis |
+| GR Central | https://central-homolog.grsoftware.com.br/ | Entrada e painel da Central com `Ricardo` e `Geraldo`. A lista de clientes e de custos é a que vem no código (sem dados da produção) |
+| GR Saúde | https://saude-homolog.grsoftware.com.br/ | Entrada e sistema modelo da clínica |
+| GR Comércio | https://comercio-homolog.grsoftware.com.br/ | **Só as telas** da versão nova do caixa (lg-v140). O caixa não grava nada: `/api/` responde "indisponível na homologação" |
+| GR Rural | https://rural-homolog.grsoftware.com.br/ | Entrada |
+| Painel de e-mails | https://email-homolog.grsoftware.com.br/ | Entrada |
 
+Em todos, a faixa marrom mostra o ramo, o commit e a data. `/_homolog/versao` dá os mesmos dados.
+
+## As senhas
+
+- **São diferentes:** uma para a porta (o navegador pede, usuário `homolog`) e uma para cada usuário de demonstração.
+- **Valem 7 dias:** o servidor troca todas sozinho depois disso, e as sessões abertas são encerradas.
+- **Ficam só no servidor:** em `/etc/lg-homolog-contas.json`, que só o administrador (root) lê. O serviço da homologação não lê esse arquivo nem nada da produção.
+
+Para ver:
 1. Abra o Lightsail.
 2. Clique em `legislagov-sp-1` e depois em "Conectar usando SSH".
 3. Digite `sudo legislagov-homolog-senha`.
 
-A mesma senha vale para a senha do navegador (usuário `homolog`) e para todos os usuários de demonstração.
+Para trocar todas agora: `sudo legislagov-homolog-senha --trocar`.
 
 ## Usuários de demonstração (um por perfil)
 
@@ -78,7 +94,8 @@ A mesma senha vale para a senha do navegador (usuário `homolog`) e para todos o
 ## O que não dá para testar aqui
 
 - **Envio de e-mail e SMS e entrada com Google:** desligados de propósito, porque não usam chaves da produção.
-- **GR Central, Rural, E-mail, Saúde e Comércio:** aparecem só as telas de entrada. As contas desses sistemas não existem na homologação, e o login mostra "Usuário ou senha incorretos".
+- **GR Comércio de ponta a ponta:** o caixa usa a Lambda e o DynamoDB da produção, e não existe cópia de teste deles. Na homologação só dá para ver as telas. O plano para um caixa de teste separado está em `ferramentas/restaurante/PUBLICAR-lg-v140.md`.
+- **Rural, E-mail e Saúde com contas:** só as telas de entrada e o modelo; as contas desses sistemas não existem na homologação.
 
 ## Desligar ou recomeçar
 

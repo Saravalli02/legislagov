@@ -1,6 +1,6 @@
 # GR Comércio / Restaurante / Açougue — versão lg-v140 preparada (24/12/2026)
 
-**Preparada, não publicada.** Publicar só com autorização específica do Ricardo.
+**Autorizada pelo Ricardo em 24/12/2026, 11:07, depois dos testes.** Clientes ativos: Casa Saravalli (só fins de semana: publicar de segunda a sexta) e Pedro (barbearia, todos os dias: conferir logo após).
 
 ## O que muda
 - Entrada do caixa no componente comum da GR (logotipo do produto, aviso de ambiente só em teste,
@@ -31,7 +31,8 @@
    SHA-256 com `versoes/lg-v140.json`.
 5. Invalidar o CloudFront `E3KUTZVUTA4HTV` (caminhos `/*`).
 6. Conferir em restaurante, açougue, barbearia, papelaria e casasaravalli `.grsoftware.com.br`: entrada,
-   aviso, PIN do garçom e uma venda de teste com cliente de demonstração.
+   aviso e PIN do garçom. **Sem venda de teste nas contas de clientes.** Contar os itens da tabela
+   do DynamoDB antes e depois: tem que ser igual.
 
 ## Voltar atrás (se algo der errado)
 1. CopyObject de `backup-20261224/<nome>` de volta para `<nome>` no bucket do site (index.html, garcom,
@@ -43,3 +44,15 @@
 - Dados do caixa no aparelho (`localStorage`) e sessões: mesmos nomes; ninguém precisa entrar de novo.
 - Aparelhos autorizados (`lg-dev`): mesmo envio.
 - Sem cache velho: `sw.js` novo e `CacheControl: no-cache` nos arquivos de página.
+
+## Caixa de teste separado (plano, não criado)
+
+Para homologar o caixa de ponta a ponta, sem tocar na produção:
+1. Copiar a stack `legislagov-restaurante` como `gr-comercio-homolog` (mesmo modelo do CloudFormation), com:
+   - Lambda própria;
+   - tabela DynamoDB própria (vazia, com dados fictícios);
+   - buckets de site e mídia próprios;
+   - CloudFront próprio em `comercio-homolog.grsoftware.com.br`.
+2. A Lambda de teste valida as entradas na Central da homologação (`central-homolog`), não na Central real.
+3. Custo: muito baixo com pouco uso (Lambda, DynamoDB sob demanda, S3 e CloudFront cobram por uso). Pedir autorização antes de criar.
+4. O DNS `comercio-homolog` passaria do Lightsail para o CloudFront novo.
