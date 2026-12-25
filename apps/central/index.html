@@ -739,6 +739,12 @@ html.dens-c .tb td{padding-top:6px;padding-bottom:6px}html.dens-c .cf{padding-to
 <script src="/_gr/gr-login.js?v=2"></script>
 <script>GRLogin({alvo:".entrar",sistema:"GR Central",frase:"Clientes, sistemas e cobranças da GR num só painel."})</script>
 <script src="/_gr/gr-entrar.js?v=1"></script>
+<style>/* Ajustes do cliente (25/12/2026) */
+.aj3{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;background:#fff}
+.aj3-i{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;border:1px solid #e3e7ed;border-radius:10px;min-width:0}
+.aj3-i>div{min-width:0}.aj3-i b{display:block;font-size:.9rem}.aj3-i small{display:block;font-size:.76rem;color:#64748b}
+.aj3-i .sw{flex:none}
+</style>
 </head>
 <body>
 <div id="app"><p style="padding:30px;text-align:center;color:#5d6b7b">Carregando…</p></div>
@@ -2359,8 +2365,18 @@ async function wsConectados(k,x,c){const sp=SIS_PRES[k];
     cx3('Entradas e saídas (últimos 7 dias)','historico',ss.length?`<table class="tb"><thead><tr><th>Pessoa</th><th>Entrou</th><th>Última atividade</th><th>Tempo</th><th>Endereço</th></tr></thead><tbody>${ss.map(s=>`<tr><td class="c1">${pessoa(s.nome||s.login||s.uid,esc(s.login||''))}</td><td data-l="Entrou" class="mt">${esc(quando(s.inicio))}</td><td data-l="Última" class="mt">${s.agora?'<span class="bd3 ok">agora</span>':esc(quando(s.fim))}</td><td data-l="Tempo" class="num">${s.minutos} min</td><td data-l="Endereço" class="mt">${esc(s.ip||'—')}</td></tr>`).join('')}</tbody></table>`:'<div class="vazio" style="margin:14px">Nenhuma entrada registrada nos últimos 7 dias. A lista recomeça quando o servidor é atualizado.</div>','','','sp0');
   $('#wsCxAtu').onclick=()=>wsConectados(k,x,c)}
 /* Configurações da empresa: as mudanças ficam pendentes até "Salvar"; antes de salvar mostra o resumo e pede confirmação */
+/* Ajustes do cliente (25/12/2026): o que cada comércio vê nos Ajustes do caixa. Mesmo nome das categorias do caixa. */
+const AJ_PADRAO=['licenca','tipo','waTec'];
+const AJ_LISTA=[['loja','Meu comércio','Logo, nome e dados do recibo'],['tipo','Mudar o tipo do comércio','Restaurante, pizzaria, bar, lanchonete…'],['pin','PIN do aparelho','Entrar com 4 números neste aparelho'],
+ ['agenda','Agenda de horários','Agendamentos (barbearia e serviços)'],['taxas','Taxas das maquininhas','Taxas e parcelamentos'],['cardapio','Cardápio e categorias','Menus, códigos e cardápio digital'],
+ ['importar','Importação','Cardápio por foto, PDF, Excel, Word'],['adicionais','Adicionais','Complementos e escolhas',x=>x.tipo!=='acougue'],['garcons','Garçons','Cadastro, PIN e link do app',x=>x.tipo!=='acougue'],
+ ['mesas','Mesas','Quantidade e alerta de tempo',x=>x.tipo!=='acougue'],['impressora','Impressora','Configurar e testar'],['whats','WhatsApp (dia a dia)','Robô ligado, horário, saudação'],
+ ['waTec','WhatsApp (parte técnica)','Conectar e desconectar o número'],['sorteio','Sorteios','Campanhas'],['fidelidade','Cartão fidelidade','Regras e clientes'],
+ ['servico','Taxa de serviço','Percentual',x=>x.tipo!=='acougue'],['cozinha','Cozinha','Tela e impressão',x=>x.tipo!=='acougue'],['nfce','Nota fiscal','NFC-e'],['clientes','Clientes e cobrança','Conta do cliente e Pix'],
+ ['licenca','Ativar chave de licença','A empresa só consulta o plano quando desligado'],['aulas','Videoaulas','Aprender a usar'],['conta','Minha conta','Usuário conectado']];
+const AJ_MODELOS={restaurante:['licenca','tipo','waTec','agenda','nfce'],acougue:['licenca','tipo','waTec','agenda','garcons','mesas','servico','cozinha','adicionais'],barbearia:['licenca','tipo','waTec','garcons','mesas','servico','cozinha','adicionais','importar']};
 function wsConfig(k,x,c){
-  const at0=x.atend||null,ori=k==='clinica'?{on:!!x.ativo,mods:[...(x.modulos||[])].sort()}:{on:!x.bloqueado,wa:!!x.whatsapp,tipo:x.tipo||'restaurante',ah:!!at0,dias:(at0&&at0.dias)||[],ini:(at0&&at0.ini)||'19:00',fim:(at0&&at0.fim)||'22:00',fora:(at0&&at0.fora)||'aviso',amsg:(at0&&at0.msg)||''};
+  const at0=x.atend||null,ori=k==='clinica'?{on:!!x.ativo,mods:[...(x.modulos||[])].sort()}:{on:!x.bloqueado,wa:!!x.whatsapp,tipo:x.tipo||'restaurante',ah:!!at0,dias:(at0&&at0.dias)||[],ini:(at0&&at0.ini)||'19:00',fim:(at0&&at0.fim)||'22:00',fora:(at0&&at0.fora)||'aviso',amsg:(at0&&at0.msg)||'',bloq:[...((x.ajustes&&x.ajustes.bloq)||AJ_PADRAO)].sort(),md:(x.ajustes&&x.ajustes.delModo)||'ambos'};
   const st=JSON.parse(JSON.stringify(ori));st.motivo='';
   const barb=k==='restaurante'&&ehBarb(x);
   const html=()=>{const l=[];
@@ -2375,6 +2391,11 @@ function wsConfig(k,x,c){
         <span class="lbl" style="margin-top:6px">Quando chegar mensagem fora do horário</span><div class="sg3" role="radiogroup" aria-label="Fora do horário">${[['aviso','Avisar que está fechado'],['silencio','Não responder'],['normal','Responder normal']].map(([v,n])=>`<button type="button" role="radio" data-fora="${v}" aria-checked="${st.fora===v}">${n}</button>`).join('')}</div>
         ${st.fora==='aviso'?`<label style="margin-top:6px">Mensagem (opcional; vazio usa a padrão. Use {horario} e {loja})<input id="atMsg" maxlength="400" value="${esc(st.amsg)}" placeholder="Olá! No momento estamos fechados… Nosso horário: {horario}."></label>`:''}
         ${st.dias.length?'':'<span class="msg">Escolha pelo menos um dia.</span>'}</div>`:''}</div>`)}
+    if(k==='restaurante'&&!barb&&x.tipo!=='acougue')l.push(`<div class="cf ${st.md!==ori.md?'mud':''}"><div><b>Modalidade de atendimento</b><small>Vale para o caixa, o delivery, o cardápio digital e o robô. Somente retirada esconde endereço, taxa e pagamento na entrega.</small></div>
+      <div class="ctl"><div class="sg3" role="radiogroup" aria-label="Modalidade">${[['retirada','Somente retirada'],['entrega','Somente entrega'],['ambos','Retirada e entrega']].map(([v,n])=>`<button type="button" role="radio" data-md="${v}" aria-checked="${st.md===v}">${n}</button>`).join('')}</div></div></div>`);
+    if(k==='restaurante'){const mu=st.bloq.join()!==ori.bloq.join(),it=AJ_LISTA.filter(a=>!a[3]||a[3](x));
+      l.push(`<div class="cf ${mu?'mud':''}"><div><b>Ajustes do cliente</b><small>Ligado: a empresa vê e muda essa parte em Ajustes. Desligado: some da tela e o servidor recusa a mudança. Só a GR mexe.</small></div><div class="ctl"><button type="button" class="cfc-lk" data-ajm>${di('copiar')}Aplicar modelo do tipo</button></div>
+      <div class="cond aj3">${it.map(([c,n,d])=>`<div class="aj3-i"><div><b>${esc(n)}</b><small>${esc(d)}</small></div>${chave(!st.bloq.includes(c),st.bloq.includes(c)?'Desligado':'Ligado','aj" data-aj="'+c)}</div>`).join('')}</div></div>`)}
     if(k==='restaurante')l.push(`<div class="cf ${st.wa!==ori.wa?'mud':''}"><div><b>Robô do WhatsApp</b><small>Mostra no caixa o botão “Conectar WhatsApp” e deixa o robô responder no número da empresa. O número e a saudação a própria empresa escolhe no caixa.</small></div><div class="ctl" data-wa>${chave(st.wa,st.wa?'Ligado':'Desligado')}</div></div>`);
     if(k==='clinica')l.push(`<div class="cf ${st.mods.join()!==ori.mods.join()?'mud':''}"><div><b>Módulos contratados</b><small>Só os módulos marcados podem ser liberados para as pessoas do hospital.</small></div><div class="ctl"></div>
       <div class="cond" style="background:#fff"><div class="tbw-bar" style="padding:0;border:0;gap:6px"><button type="button" class="btn sm" data-mt="1">Marcar todos</button><button type="button" class="btn sm" data-mt="0">Limpar</button></div><div class="tel-g">${(CL.modulos||[]).map(m=>`<label class="tel-i"><input type="checkbox" value="${m}" ${st.mods.includes(m)?'checked':''}> <span>${esc(CLM[m]||m)}</span></label>`).join('')}</div></div></div>`);
@@ -2382,6 +2403,9 @@ function wsConfig(k,x,c){
   const mud=()=>{const n=[];if(st.on!==ori.on)n.push(st.on?'Ligar o acesso':'Cortar o acesso'+(st.motivo?' (motivo: '+st.motivo+')':''));
     if(k==='restaurante'&&st.tipo!==ori.tipo)n.push('Tipo: '+TIPOCOM[st.tipo]);if(k==='restaurante'&&st.wa!==ori.wa)n.push(st.wa?'Liberar o robô do WhatsApp':'Desligar o robô do WhatsApp');
     if(k==='restaurante'&&['ah','dias','ini','fim','fora','amsg'].some(z=>JSON.stringify(st[z])!==JSON.stringify(ori[z])))n.push(st.ah?'Horário de atendimento: '+st.dias.map(d=>['dom','seg','ter','qua','qui','sex','sáb'][d]).join(', ')+' das '+st.ini+' às '+st.fim+' · fora do horário: '+({aviso:'avisa que está fechado',silencio:'não responde',normal:'responde normal'})[st.fora]:'Tirar o horário de atendimento');
+    if(k==='restaurante'&&st.md!==ori.md)n.push('Modalidade: '+({retirada:'somente retirada',entrega:'somente entrega',ambos:'retirada e entrega'})[st.md]);
+    if(k==='restaurante'&&st.bloq.join()!==ori.bloq.join()){const nm=c=>(AJ_LISTA.find(a=>a[0]===c)||[c,c])[1],li=ori.bloq.filter(c=>!st.bloq.includes(c)),bl=st.bloq.filter(c=>!ori.bloq.includes(c));
+      if(li.length)n.push('Liberar nos Ajustes: '+li.map(nm).join(', '));if(bl.length)n.push('Esconder dos Ajustes: '+bl.map(nm).join(', '))}
     if(k==='clinica'&&st.mods.join()!==ori.mods.join())n.push('Módulos: '+(st.mods.map(m=>CLM[m]||m).join(', ')||'nenhum'));return n};
   const extra=k==='restaurante'?cx3('Dados da empresa','contrato',`<div class="cf"><div><b>Nome, responsável e observação</b><small>Abre o cadastro da empresa.</small></div><div class="ctl"><button class="cfc-lk" id="cfEd">${di('lapis')}Editar dados</button></div></div>${barb?'':`<div class="cf"><div><b>Links do garçom, cardápio e pedido digital</b><small>Endereços e QR codes para mandar para a empresa.</small></div><div class="ctl"><button class="cfc-lk" id="cfLk">${di('qr')}Abrir links</button></div></div>`}`,'','','sp0')
     :k==='camara'?cx3('Dados da Câmara','contrato',`<div class="cf"><div><b>Nome, cidade, CNPJ, painel e site</b><small>Abre o cadastro da Câmara.</small></div><div class="ctl"><button class="cfc-lk" id="cfEd">${di('lapis')}Editar dados</button></div></div>`,'','','sp0')
@@ -2397,6 +2421,9 @@ function wsConfig(k,x,c){
     const ah=L.querySelector('[data-ah] .sw');if(ah)ah.onclick=()=>{st.ah=!st.ah;ligar()};
     L.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{const d=+b.dataset.dia;st.dias=st.dias.includes(d)?st.dias.filter(z=>z!==d):[...st.dias,d].sort();ligar()});
     L.querySelectorAll('[data-fora]').forEach(b=>b.onclick=()=>{st.fora=b.dataset.fora;ligar()});
+    L.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{st.md=b.dataset.md;ligar()});
+    L.querySelectorAll('.sw[data-aj]').forEach(b=>b.onclick=()=>{const c=b.dataset.aj;st.bloq=st.bloq.includes(c)?st.bloq.filter(z=>z!==c):[...st.bloq,c].sort();ligar()});
+    const ajm=L.querySelector('[data-ajm]');if(ajm)ajm.onclick=()=>{st.bloq=[...(AJ_MODELOS[ehBarb(x)?'barbearia':x.tipo==='acougue'?'acougue':'restaurante'])].sort();ligar()};
     const ai=$('#atIni'),af=$('#atFim'),am=$('#atMsg');if(ai)ai.onchange=()=>{st.ini=ai.value;att()};if(af)af.onchange=()=>{st.fim=af.value;att()};if(am)am.oninput=()=>{st.amsg=am.value;att()};
     L.querySelectorAll('.tel-g input').forEach(i=>i.onchange=()=>{st.mods=[...L.querySelectorAll('.tel-g input:checked')].map(z=>z.value).sort();ligar()});
     L.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{st.mods=b.dataset.mt==='1'?[...(CL.modulos||[])].sort():[];ligar()});att()};
@@ -2411,7 +2438,8 @@ function wsConfig(k,x,c){
         else{if(st.on!==ori.on)await api('admin/acesso',{metodo:'POST',corpo:{sistema:k,cliente:x.id,usuario:'',nome:'',bloquear:!st.on,motivo:st.motivo}});
           if(k==='restaurante'&&st.tipo!==ori.tipo)await api('admin/cliente',{metodo:'POST',corpo:{sistema:'restaurante',id:x.id,nome:x.nome,responsavel:x.responsavel,obs:x.obs,tipo:st.tipo}});
           if(k==='restaurante'&&st.wa!==ori.wa)await api('admin/cliente/whatsapp',{metodo:'POST',corpo:{cliente:x.id,on:st.wa}});
-          if(k==='restaurante'&&['ah','dias','ini','fim','fora','amsg'].some(z=>JSON.stringify(st[z])!==JSON.stringify(ori[z])))await api('admin/cliente/atendimento',{metodo:'POST',corpo:{cliente:x.id,atend:st.ah?{dias:st.dias,ini:st.ini,fim:st.fim,fora:st.fora,msg:st.amsg}:null}})}
+          if(k==='restaurante'&&(st.md!==ori.md||st.bloq.join()!==ori.bloq.join()))await api('admin/cliente/ajustes',{metodo:'POST',corpo:{cliente:x.id,ajustes:{bloq:st.bloq,delModo:st.md}}});
+          if(k==='restaurante'&&['ah','dias','ini','fim','fora','amsg'].some(z=>JSON.stringify(st[z])!==JSON.stringify(ori[z])))await api('admin/cliente/atendimento',{metodo:'POST',corpo:{cliente:x.id,atend:st.ah?{dias:st.dias,ini:st.ini,fim:st.fim,fora:st.fora,msg:st.amsg,...(at0&&at0.h?{h:at0.h}:{})}:null}})}
         WS_SUJO=0;fechar();await carregarArvore(true);desenharFichaCorpo()}catch(e){$('#ok',f).disabled=false;if(e.message!=='sessao')$('#sm',f).textContent=e.message}}})};
   const ed=$('#cfEd');if(ed)ed.onclick=()=>k==='restaurante'?editarCliRest(x):k==='camara'?editarCamara(x):editarHosp(x);
   const lk=$('#cfLk');if(lk)lk.onclick=()=>linksEmp(x);const im=$('#cfImp');if(im)im.onclick=()=>editarImp(x)}

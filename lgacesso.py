@@ -48,6 +48,10 @@ def _db():
             c.execute("ALTER TABLE ct_clientes ADD COLUMN atend TEXT NOT NULL DEFAULT ''")
         except Exception:
             pass
+        try:   # 25/12/2026: o que cada comércio vê nos Ajustes e a modalidade (retirada/entrega), definidos pela GR Central
+            c.execute("ALTER TABLE ct_clientes ADD COLUMN ajustes TEXT NOT NULL DEFAULT ''")
+        except Exception:
+            pass
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='casa-saravalli-horario'").fetchone():   # pedido do Ricardo 24/12/2026: sexta e sábado, 19h às 22h
             c.execute("UPDATE ct_clientes SET atend=? WHERE sistema='restaurante' AND id='restaurante-1' AND atend=''",
                       (json.dumps({"dias": [5, 6], "ini": "19:00", "fim": "22:00", "fora": "aviso"}),))
@@ -61,6 +65,10 @@ def _db():
             a0 = {"dias": a0.get("dias") or [5, 6], "ini": "18:40", "fim": a0.get("fim") or "22:00", "fora": "silencio", "msg": a0.get("msg") or ""}
             c.execute("UPDATE ct_clientes SET atend=? WHERE sistema='restaurante' AND id='restaurante-1'", (json.dumps(a0),))
             c.execute("INSERT INTO ct_migr VALUES('casa-saravalli-horario-2', ?)", (time.time(),))
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='casa-saravalli-retirada'").fetchone():
+            c.execute("UPDATE ct_clientes SET ajustes=? WHERE sistema='restaurante' AND id='restaurante-1' AND ajustes=''",
+                      (json.dumps({"bloq": ["tipo", "waTec", "licenca"], "delModo": "retirada"}),))
+            c.execute("INSERT INTO ct_migr VALUES('casa-saravalli-retirada', ?)", (time.time(),))
         try:   # app de celular: um usuário só (o dono), entra com PIN de 4 números (03/12/2026)
             c.execute("ALTER TABLE ct_clientes ADD COLUMN app_pin INTEGER NOT NULL DEFAULT 0")
         except Exception:
@@ -235,7 +243,7 @@ def painel(c):
     except Exception:
         out["email"] = []
     # Restaurante (cada instalação é um cliente; o servidor do restaurante consulta /api/central/licenca)
-    out["restaurante"] = [{"id": r["id"], "nome": r["nome"], "responsavel": r["responsavel"] or "", "obs": r["obs"] or "", "tipo": _tipo(r), "whatsapp": bool(r["whatsapp"]) if "whatsapp" in r.keys() else False, "atend": (json.loads(r["atend"]) if "atend" in r.keys() and r["atend"] else None),
+    out["restaurante"] = [{"id": r["id"], "nome": r["nome"], "responsavel": r["responsavel"] or "", "obs": r["obs"] or "", "tipo": _tipo(r), "whatsapp": bool(r["whatsapp"]) if "whatsapp" in r.keys() else False, "atend": (json.loads(r["atend"]) if "atend" in r.keys() and r["atend"] else None), "ajustes": (json.loads(r["ajustes"]) if "ajustes" in r.keys() and r["ajustes"] else None),
                            "usuarios": [{"id": u["id"], "nome": u["nome"], "usuario": u["usuario"],
                                          "cargo": PERFIS_REST.get(u["perfil"], "Administrador"), "perfil": u["perfil"] if u["perfil"] in PERFIS_REST else "adm", "menus": rest_menus_de(u),
                                          "ativo": True, "ultimo": u["ultimo"],
@@ -265,6 +273,25 @@ def atend_cliente(c, cli):
         return None
 
 
+AJ_ITENS = ["loja", "tipo", "pin", "agenda", "taxas", "cardapio", "importar", "adicionais", "garcons", "mesas", "impressora", "whats", "waTec",
+            "sorteio", "fidelidade", "servico", "cozinha", "nfce", "clientes", "licenca", "aulas", "conta"]
+
+
+def ajustes_cliente(c, cli):
+    try:
+        r = c.execute("SELECT ajustes FROM ct_clientes WHERE sistema='restaurante' AND id=?", (str(cli),)).fetchone()
+        return json.loads(r["ajustes"]) if r and r["ajustes"] else None
+    except Exception:
+        return None
+
+
+def limpar_ajustes(a):
+    a = a if isinstance(a, dict) else {}
+    bloq = sorted({str(x) for x in (a.get("bloq") or []) if str(x) in AJ_ITENS})
+    md = a.get("delModo") if a.get("delModo") in ("retirada", "entrega", "ambos") else "ambos"
+    return {"bloq": bloq, "delModo": md}
+
+
 def limpar_atend(a):
     if not a:
         return None
@@ -274,7 +301,14 @@ def limpar_atend(a):
     if not dias or not ini or not fim:
         return None
     fora = a.get("fora") if a.get("fora") in ("aviso", "silencio", "normal") else "aviso"
-    return {"dias": dias, "ini": ini, "fim": fim, "fora": fora, "msg": str(a.get("msg") or "").strip()[:400]}
+    hd = {}
+    for k, v in (a.get("h") or {}).items() if isinstance(a.get("h"), dict) else []:
+        if str(k).isdigit() and int(k) in dias and isinstance(v, (list, tuple)) and len(v) == 2 and hm(v[0]) and hm(v[1]):
+            hd[str(int(k))] = [v[0], v[1]]
+    out = {"dias": dias, "ini": ini, "fim": fim, "fora": fora, "msg": str(a.get("msg") or "").strip()[:400]}
+    if hd:
+        out["h"] = hd
+    return out
 
 
 def whatsapp_cliente(c, cli):

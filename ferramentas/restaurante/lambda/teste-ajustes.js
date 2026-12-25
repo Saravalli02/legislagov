@@ -1,0 +1,23 @@
+const L=require('./index.js');const DB={};
+const base=cli=>({cli,async get(c,i){return DB[cli+'|'+c+'/'+i]||null},async put(it,ver){const k=this.cli+'|'+it.col+'/'+it.id,x=DB[k];if(ver?(!x||x.ver!==ver):x)return false;DB[k]={...it};return true},async privGet(k){return null},async privPut(){},async since(){return{items:[],more:false}}});
+DB['restaurante-1|config/geral']={col:'config',id:'geral',ver:5,data:{razao:'Casa',sorteio:{on:false},delModo:'retirada',segmento:'restaurante'}};
+DB['restaurante-1|produtos/p1']={col:'produtos',id:'p1',ver:1,data:{nome:'X',preco:1,cat:'Bebidas'}};
+DB['restaurante-1|config/geral'].data.cardapio={ids:['p1'],tipos:{retirada:true,local:true,entrega:true}};
+global.fetch=async(u,o)=>{let r={ok:true};
+ if(/rest\/sessao/.test(u))r={ok:true,ativo:true,cliente:'restaurante-1',tipo:'restaurante',nome:'Dona',perfil:'adm'};
+ else if(/rest\/ativo/.test(u))r={ok:true,ativo:true,tipo:'restaurante',ajustes:{bloq:['tipo','waTec','licenca','sorteio'],delModo:'retirada'}};
+ else if(/rest\/chave/.test(u))r={ok:true,plano:'x'};
+ return {status:200,ok:true,json:async()=>r,text:async()=>JSON.stringify(r),headers:{get:()=>'application/json'}}};
+const H=L.mk(base);const ev=(m,p,b,q)=>({version:'2.0',rawPath:'/api'+p,headers:{'x-lg-token':'tk'},queryStringParameters:q||{},body:b?JSON.stringify(b):undefined,requestContext:{http:{method:m,sourceIp:'1.1.1.1'}}});
+(async()=>{const out=[];const ok=(n,c)=>out.push((c?'OK  ':'FALHA ')+n);
+ let r=await H(ev('GET','/ajustes'));ok('/ajustes devolve bloqueios '+r.body,r.statusCode===200&&JSON.parse(r.body).bloq.includes('sorteio'));
+ const d=DB['restaurante-1|config/geral'].data;
+ r=await H(ev('PUT','/doc/config/geral',{ver:5,data:{...d,razao:'Casa Saravalli'}}));ok('muda o que está liberado (nome)',r.statusCode===200);
+ r=await H(ev('PUT','/doc/config/geral',{ver:6,data:{...DB['restaurante-1|config/geral'].data,sorteio:{on:true}}}));ok('sorteio bloqueado recusado',r.statusCode===403);
+ r=await H(ev('PUT','/doc/config/geral',{ver:6,data:{...DB['restaurante-1|config/geral'].data,segmento:'bar'}}));ok('tipo bloqueado recusado',r.statusCode===403);
+ r=await H(ev('PUT','/doc/config/geral',{ver:6,data:{...DB['restaurante-1|config/geral'].data,delModo:'ambos'}}));ok('modalidade só pela GR',r.statusCode===403);
+ r=await H(ev('PUT','/doc/config/geral',{ver:6,data:null}));ok('apagar config recusado',r.statusCode===403);
+ r=await H(ev('POST','/chave',{chave:'GR-AAAA-BBBB-CCCC'}));ok('ativar chave recusada',r.statusCode===403);
+ r=await H(ev('POST','/wa/desligar',{pid:'1'}));ok('desconectar WhatsApp recusado',r.statusCode===403);
+ r=await H(ev('GET','/cardapio',null,{c:'restaurante-1'}));const t=JSON.parse(r.body).tipos;ok('cardápio sem entrega em somente retirada '+JSON.stringify(t),t.entrega===false);
+ console.log(out.join('\n'))})().catch(e=>console.log('ERRO',e))

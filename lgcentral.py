@@ -668,7 +668,7 @@ def rota(h, metodo):
                     cli = str(corpo.get("cliente") or "")
                     return _resp(h, 200, {"ok": True, "ativo": not lgacesso.bloqueado("restaurante", cli),
                                           "tipo": lgacesso.tipo_cliente(rc, cli), "whatsapp": lgacesso.whatsapp_cliente(rc, cli),
-                                          "atend": lgacesso.atend_cliente(rc, cli)})
+                                          "atend": lgacesso.atend_cliente(rc, cli), "ajustes": lgacesso.ajustes_cliente(rc, cli)})
                 if acao == "rest/saida":   # o Lambda busca o e-mail que este servidor pediu para enviar
                     import lgenvio
                     m = lgenvio.retirar(corpo.get("id"))
@@ -893,7 +893,7 @@ def rota(h, metodo):
                 _log(c, s["usuario"], "Endereço " + ("desbloqueado" if corpo.get("acao") == "desbloquear" else "bloqueado"), alvo, ip)
                 return _resp(h, 200, {"ok": True})
             # ---- sistemas e clientes: liga e desliga o acesso
-            if acao in ("admin/sistemas", "admin/acesso", "admin/cliente", "admin/cliente/whatsapp", "admin/cliente/atendimento"):
+            if acao in ("admin/sistemas", "admin/acesso", "admin/cliente", "admin/cliente/whatsapp", "admin/cliente/atendimento", "admin/cliente/ajustes"):
                 import lgacesso
                 ac = lgacesso._db()
                 if acao == "admin/sistemas" and metodo == "GET":
@@ -910,6 +910,17 @@ def rota(h, metodo):
                         _log(c, s["usuario"], "Acesso " + ("cortado" if bloq else "liberado"),
                              f"{corpo.get('sistema')}/{corpo.get('cliente')}" + (f"/{corpo.get('nome') or corpo.get('usuario')}" if corpo.get("usuario") else ""), ip)
                     return _resp(h, cod, r)
+                if acao == "admin/cliente/ajustes" and metodo == "POST":   # 25/12/2026: o que o comércio vê nos Ajustes + modalidade de atendimento
+                    cli = str(corpo.get("cliente") or "")
+                    if not ac.execute("SELECT 1 FROM ct_clientes WHERE sistema='restaurante' AND id=?", (cli,)).fetchone():
+                        return _resp(h, 404, {"ok": False, "erro": "Cliente não encontrado."})
+                    antes = lgacesso.ajustes_cliente(ac, cli) or {"bloq": ["licenca", "tipo", "waTec"], "delModo": "ambos"}
+                    novo = lgacesso.limpar_ajustes(corpo.get("ajustes"))
+                    ac.execute("UPDATE ct_clientes SET ajustes=? WHERE sistema='restaurante' AND id=?", (json.dumps(novo), cli))
+                    lib = sorted(set(antes.get("bloq") or []) - set(novo["bloq"])); blq = sorted(set(novo["bloq"]) - set(antes.get("bloq") or []))
+                    det = cli + (" · liberou: " + ",".join(lib) if lib else "") + (" · bloqueou: " + ",".join(blq) if blq else "") + (" · modalidade: " + str(antes.get("delModo") or "ambos") + " → " + novo["delModo"] if (antes.get("delModo") or "ambos") != novo["delModo"] else "")
+                    _log(c, s["usuario"], "Comércio: ajustes do cliente", det, ip)
+                    return _resp(h, 200, {"ok": True, "ajustes": novo})
                 if acao == "admin/cliente/atendimento" and metodo == "POST":   # 24/12/2026: dias e horário de atendimento do comércio
                     cli = str(corpo.get("cliente") or "")
                     if not ac.execute("SELECT 1 FROM ct_clientes WHERE sistema='restaurante' AND id=?", (cli,)).fetchone():

@@ -31,15 +31,20 @@ const qzCert=async st=>{const m=QZK.get('x');if(m)return m;let x=await st.privGe
   QZK.set('x',x);return x};
 const ATV=new Map();
 const cliAtivo=async cli=>{const c=ATV.get(cli),n=Date.now();if(c&&n-c.t<15000)return c.v;
-  try{const r=await post('rest/ativo',{cliente:cli});const v=r.s===200&&r.b.ok?{ativo:!!r.b.ativo,tipo:r.b.tipo==='acougue'?'acougue':'restaurante',whatsapp:r.b.whatsapp===undefined?true:!!r.b.whatsapp,atend:r.b.atend&&Array.isArray(r.b.atend.dias)?r.b.atend:null}:(c?c.v:null);
+  try{const r=await post('rest/ativo',{cliente:cli});const v=r.s===200&&r.b.ok?{ativo:!!r.b.ativo,tipo:r.b.tipo==='acougue'?'acougue':'restaurante',whatsapp:r.b.whatsapp===undefined?true:!!r.b.whatsapp,atend:r.b.atend&&Array.isArray(r.b.atend.dias)?r.b.atend:null,aj:r.b.ajustes&&typeof r.b.ajustes==='object'?r.b.ajustes:null}:(c?c.v:null);
     if(v)ATV.set(cli,{t:n,v});return v}catch(x){return c?c.v:null}};
 /* horário de atendimento (24/12/2026), definido na GR Central. null = sem horário; true/false = dentro/fora agora (hora de Brasília) */
+const atJan=(a,d)=>{const h=a.h&&a.h[d];return Array.isArray(h)&&h.length===2?h:[a.ini,a.fim]};
 const atendAgora=a=>{if(!a||!a.dias||!a.dias.length||!a.ini||!a.fim)return null;
   const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
-  const d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),m=(+p.hour%24)*60+(+p.minute),hm=x=>{const[h,mi]=String(x).split(':');return +h*60+ +mi},i=hm(a.ini),f=hm(a.fim);
-  return f>i?a.dias.includes(d)&&m>=i&&m<f:(a.dias.includes(d)&&m>=i)||(a.dias.includes((d+6)%7)&&m<f)};
+  const d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),m=(+p.hour%24)*60+(+p.minute),hm=x=>{const[h,mi]=String(x).split(':');return +h*60+ +mi},y=(d+6)%7;
+  if(a.dias.includes(d)){const[i0,f0]=atJan(a,d).map(hm);if(f0>i0?m>=i0&&m<f0:m>=i0)return true}
+  if(a.dias.includes(y)){const[i1,f1]=atJan(a,y).map(hm);if(f1<=i1&&m<f1)return true}
+  return false};
 const ATD_D=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
-const atendTxt=a=>{if(!a||!a.dias)return '';const l=a.dias.map(d=>ATD_D[d]),dd=l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0],h=x=>{const[a1,b1]=String(x).split(':');return +a1+'h'+(b1&&b1!=='00'?b1:'')};return dd+', das '+h(a.ini)+' às '+h(a.fim)};
+const atendTxt=a=>{if(!a||!a.dias||!a.dias.length)return '';const h=x=>{const[a1,b1]=String(x).split(':');return +a1+'h'+(b1&&b1!=='00'?b1:'')},lista=l=>l.length>1?l.slice(0,-1).join(', ')+' e '+l[l.length-1]:l[0];
+  const g={};for(const d of [...a.dias].sort()){const[i,f]=atJan(a,d),k=i+'-'+f;(g[k]=g[k]||[]).push(ATD_D[d])}
+  return Object.entries(g).map(([k,ds])=>{const[i,f]=k.split('-');return lista(ds)+', das '+h(i)+' às '+h(f)}).join('; ')};
 const garcons=async st=>{const g=await doc(st,'config','geral');return ((g&&g.data&&g.data.garcons)||[]).filter(x=>x&&x.id&&x.nome)};
 const sessao=async(t,base)=>{if(!t)return{v:0};const c=SES.get(t),n=Date.now();if(c&&n-c.t<15000)return c.s;
   if(String(t).startsWith('g.')){const o=gLer(t);if(!o||!CLI_RE.test(o.cli||'')||o.exp<n)return{v:0};
@@ -66,6 +71,12 @@ const adValida=(p,sel)=>{const gs=p.ad||[];if(!gs.length)return{ad:[],adx:0,obs:
     const mx=g.maior?Math.max(0,...ops.map(o=>o.preco)):null;let usou=false;
     for(const o of ops){let pr=o.preco;if(mx!=null){pr=!usou&&pr===mx?(usou=true,pr):0}ex+=pr;ad.push({g:g.nome,n:o.nome,p:pr,...(o.m?{m:1}:{})})}}
   return{ad,adx:adR2(ex),obs:ad.map(x=>x.n).join(', ')}};
+/* Ajustes que a GR Central libera ou bloqueia por comércio (ct_clientes.ajustes). O bloqueio vale no servidor, não só na tela.
+   bloq: categorias/itens que o cliente NÃO vê nem altera. Sem configuração: tipo do comércio, parte técnica do WhatsApp e licença ficam com a GR. */
+const AJ_PAD=['tipo','waTec','licenca'];
+const AJ_K={tipo:['segmento'],agenda:['agenda'],taxas:['taxas'],garcons:['garcons'],mesas:['mesas','mesaAlerta'],sorteio:['sorteio'],fidelidade:['fidelidade'],servico:['servico'],cozinha:['cozinha'],nfce:['nfce'],adicionais:['adicionais','adGrupos'],cardapio:['cardapio','categorias','ordemCats','catsExtra'],clientes:['usaClientes','pix'],whats:['whatsapp']};
+const ajBloq=a=>new Set(a&&Array.isArray(a.bloq)?a.bloq:AJ_PAD);
+const ajModo=a=>a&&['retirada','entrega','ambos'].includes(a.delModo)?a.delModo:'';
 const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Date.now()-pub.t<20000)return pub.v;
   const g=await doc(st,'config','geral'),c=(g&&g.data)||{},cd=c.cardapio||{};
   const ids=(cd.ids||[]).slice(0,300);
@@ -73,7 +84,7 @@ const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Dat
   const e=await doc(st,'estado','atual'),ed=(e&&e.data)||{},mv=ed.movId?await doc(st,'movimentos',ed.movId):null;
   const ag=(await cliAtivo(st.cli)||{}).atend,noHor=atendAgora(ag),ativo=cd.ativo!==false,aberto=ativo&&noHor!==false&&!!(mv&&mv.data&&!mv.data.fechamento);
   const v={ordemCats:Array.isArray(c.ordemCats)?c.ordemCats.slice(0,80).map(String):[],loja:{nome:c.razao||'Restaurante',logo:c.logo||'',fone:c.fone||'',endereco:c.endereco||'',whatsapp:cd.whatsapp||''},ativo,aberto,genericas:cd.genericas!==false,
-    tipos:cd.tipos||{retirada:true,local:true,entrega:false},taxa:+cd.taxa||0,pagamentos:cd.pagamentos||['Pix','Crédito','Débito','Dinheiro'],aviso:cd.aviso||(noHor===false?'Estamos fechados agora. Horário de atendimento: '+atendTxt(ag)+'.':''),horario:cd.horario||atendTxt(ag),foraHorario:noHor===false,fecha:cd.fecha||'',min:+cd.min||0,visual:{cor:(cd.visual&&cd.visual.cor)||'vermelho',tema:(cd.visual&&cd.visual.tema)||'auto'},
+    tipos:((t,md)=>md==='retirada'?{...t,entrega:false}:md==='entrega'?{...t,retirada:false,local:false,entrega:true}:t)(cd.tipos||{retirada:true,local:true,entrega:false},ajModo((await cliAtivo(st.cli)||{}).aj)),taxa:+cd.taxa||0,pagamentos:cd.pagamentos||['Pix','Crédito','Débito','Dinheiro'],aviso:cd.aviso||(noHor===false?'Estamos fechados agora. Horário de atendimento: '+atendTxt(ag)+'.':''),horario:cd.horario||atendTxt(ag),foraHorario:noHor===false,fecha:cd.fecha||'',min:+cd.min||0,visual:{cor:(cd.visual&&cd.visual.cor)||'vermelho',tema:(cd.visual&&cd.visual.tema)||'auto'},
     produtos:ps.map(p=>({id:p.id,nome:p.nome,unidade:p.unidade||'',cat:p.cat||'Outros',preco:+p.preco||0,custo:+p.custo||0,desc:p.desc||'',img:p.img||'',
       esgotado:!(p.estoque===''||p.estoque==null)&&+p.estoque<=0,ad:adPub(c,p)}))};
   if(pubM.size>200)pubM.clear();pubM.set(st.cli,{t:Date.now(),v});return v};
@@ -463,8 +474,10 @@ const mk=base=>async e=>{
   if(p==='/qz-assinar'&&m==='POST'){const b=corpo(e),d=String(b.d||'');if(!d||d.length>20000)return J(400,{erro:'dados'});
     const x=await qzCert(base(LEGADO));return{statusCode:200,headers:{'content-type':'text/plain','cache-control':'no-store'},body:CR.sign('sha512',Buffer.from(d),x.chave).toString('base64')}}
   if(p==='/plano'&&m==='GET'){if(ss.garcom)return J(403,{erro:'garçom'});try{const r=await post('rest/plano',{token:t});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
-  if(p==='/chave'&&m==='POST'){if(ss.garcom)return J(403,{erro:'garçom'});const b=corpo(e);try{const r=await post('rest/chave',{token:t,chave:String(b.chave||'').slice(0,40)});SES.delete(t);return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
-  if(p==='/importar'&&m==='POST'){if(ss.garcom)return J(403,{erro:'O app do garçom não importa produtos.'});
+  if(m==='GET'&&p==='/ajustes'){const a=await cliAtivo(ss.cli);if(!a)return J(503,{erro:'Sem conexão com o servidor.'});return J(200,{ok:1,bloq:ss.gr?[]:[...ajBloq(a.aj)],delModo:ajModo(a.aj)||'ambos',gr:!!ss.gr})}
+  const ajNao=async k=>!ss.gr&&ajBloq(((await cliAtivo(ss.cli))||{}).aj).has(k);
+  if(p==='/chave'&&m==='POST'){if(ss.garcom)return J(403,{erro:'garçom'});if(await ajNao('licenca'))return J(403,{erro:'A licença é administrada pela GR Software. Fale com a GR para renovar ou mudar o plano.'});const b=corpo(e);try{const r=await post('rest/chave',{token:t,chave:String(b.chave||'').slice(0,40)});SES.delete(t);return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
+  if(p==='/importar'&&m==='POST'){if(ss.garcom)return J(403,{erro:'O app do garçom não importa produtos.'});if(await ajNao('importar'))return J(403,{erro:'A importação não está liberada para este comércio. Fale com a GR Software.'});
     const b=corpo(e),img=String(b.img||''),txt=String(b.texto||'').slice(0,60000),tipo=String(b.tipo||'restaurante');
     if(!img&&!txt)return J(400,{erro:'Mande uma foto ou o texto do cardápio.'});if(img.length>5600000)return J(413,{erro:'Foto grande demais.'});
     // limite: 60 leituras por dia por comércio
@@ -568,6 +581,7 @@ const mk=base=>async e=>{
       return J(503,{erro:'A inteligência artificial ainda não está ligada para este sistema.'})}
     const g=async(met,caminho,b,tok)=>{try{const r=await fetch(`https://graph.facebook.com/${WAV}/${caminho}`,{method:met,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:b?JSON.stringify(b):undefined,signal:AbortSignal.timeout(15000)});
       const d=await r.json().catch(()=>({}));if(!r.ok)console.log('wa conectar',met,caminho.split('?')[0],r.status,JSON.stringify(d).slice(0,300));return{ok:r.ok,d}}catch(x){console.log('wa conectar erro',String(x).slice(0,200));return{ok:false,d:{}}}};
+    if((p==='/wa/conectar'||p==='/wa/desligar')&&m==='POST'&&await ajNao('waTec'))return J(403,{erro:'A conexão do WhatsApp é administrada pela GR Software.'});
     if(p==='/wa/conectar'&&m==='POST'){const b=corpo(e),code=String(b.code||''),waba=String(b.waba||'').replace(/\D/g,'');let pid=String(b.pid||'').replace(/\D/g,'');
       if(!cfg.segredo)return J(400,{erro:'O robô ainda não foi configurado pela GR Software (falta a chave do app).'});
       if(!code||!waba)return J(400,{erro:'A Meta não devolveu os dados da conta. Tente de novo.'});
@@ -622,6 +636,9 @@ const mk=base=>async e=>{
     const col=r[1],id=decodeURIComponent(r[2]);
     const b=corpo(e);
     const ver=+b.ver||0,del=b.data==null;
+    if(col==='config'&&id==='geral'&&!ss.gr){const a=(await cliAtivo(ss.cli))||{},bl=ajBloq(a.aj),x=await st.get('config','geral'),ant=(x&&!x.del&&x.data)||{},nov=b.data||{};
+      const ks=['delModo',...[...bl].flatMap(k=>AJ_K[k]||[])],mud=ks.filter(k=>!(k==='segmento'&&!ant.segmento)&&JSON.stringify(ant[k]===undefined?null:ant[k])!==JSON.stringify(nov[k]===undefined?null:nov[k]));
+      if(del||mud.length){console.log('ajuste bloqueado',ss.cli,mud.join(','));return J(403,{erro:'Esta configuração é administrada pela GR Software.',bloq:mud,item:x})}}
     const it={col,id,ver:ver+1,ts:Date.now(),del,data:del?null:b.data};
     if(await st.put(it,ver))return J(200,{ver:it.ver});
     return J(409,{item:await st.get(col,id)});
