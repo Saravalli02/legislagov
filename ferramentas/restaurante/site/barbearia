@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v141">
+<meta name="lg-versao" content="lg-v142">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -815,6 +815,159 @@ img.lg-pilar{background:none!important;filter:none!important;border-radius:0!imp
 .card>.sw[aria-checked=true] i{background:#1f9d55}.card>.sw[aria-checked=true] i::after{left:21px}
 </style>
 <style>#lge.lgl-erro{color:#c4261d!important;font-weight:700}</style>
+<script>/* GR garçom v2: ícones duotone (sem emoji) */
+(function(){const S=(d,f)=>`<svg class="gi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${f?`<g fill="currentColor" stroke="none" opacity=".18">${f}</g>`:''}${d}</svg>`;
+window.GI={
+ x:S('<path d="M6 6l12 12M18 6L6 18"/>'),ok:S('<path d="M5 12.5l4.2 4.2L19 7"/>'),
+ lapis:S('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>','<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+ atual:S('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>'),
+ user:S('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/>','<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6z"/>'),
+ sair:S('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4M5 12h10"/>'),
+ voltar:S('<path d="M15 5l-7 7 7 7"/>'),seta:S('<path d="M9 5l7 7-7 7"/>'),
+ busca:S('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>','<circle cx="11" cy="11" r="6.5"/>'),
+ prato:S('<circle cx="12" cy="13" r="6.5"/><path d="M3 20h18M12 6.5V4"/>','<circle cx="12" cy="13" r="6.5"/>'),
+ conta:S('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>','<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/>'),
+ carr:S('<path d="M3 4h2l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>','<path d="M6 8h14.5l-1.7 6.6a1.5 1.5 0 0 1-1.5 1.1H8.7a1.5 1.5 0 0 1-1.5-1.2z"/>'),
+ relogio:S('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>','<circle cx="12" cy="12" r="8.5"/>'),
+ lista:S('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>'),
+ alerta:S('<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.3v.2"/>','<path d="M12 3.5l9.5 16.5h-19z"/>'),
+ mais:S('<path d="M12 5v14M5 12h14"/>'),
+ enviar:S('<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>','<path d="M21 3l-7 18-4-7-7-4z"/>'),
+ grade:S('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>','<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>')};
+const C={
+ bebida:S('<path d="M7 4h10l-1.4 15.2a1.8 1.8 0 0 1-1.8 1.6h-3.6a1.8 1.8 0 0 1-1.8-1.6z"/><path d="M7.4 9h9.2"/><path d="M14 4l1.5-2"/>','<path d="M7.4 9h9.2l-1 10.2a1.8 1.8 0 0 1-1.8 1.6h-3.6a1.8 1.8 0 0 1-1.8-1.6z"/>'),
+ cerveja:S('<path d="M6 7h9v12.5a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 6 19.5z"/><path d="M15 10h2.5a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M6 7a2.5 2.5 0 0 1 3-3.5 3 3 0 0 1 5 1.2A2 2 0 0 1 15 7"/>','<path d="M6 10h9v9.5a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 6 19.5z"/>'),
+ vinho:S('<path d="M8 3h8l-.5 5a3.5 3.5 0 0 1-7 0z"/><path d="M12 11.5V20M8.5 21h7"/>','<path d="M8.3 6h7.4l-.2 2a3.5 3.5 0 0 1-7 0z"/>'),
+ cafe:S('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 3.5v2.5M12 3.5v2.5"/>','<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/>'),
+ porcao:S('<path d="M4 12h16l-1.6 6.4a2 2 0 0 1-1.9 1.6H7.5a2 2 0 0 1-1.9-1.6z"/><path d="M8 12l-1-6M11 12V4.5M14 12l1-6.5M17 12l1.5-4"/>','<path d="M4 12h16l-1.6 6.4a2 2 0 0 1-1.9 1.6H7.5a2 2 0 0 1-1.9-1.6z"/>'),
+ oriental:S('<ellipse cx="12" cy="14.5" rx="8" ry="4.5"/><ellipse cx="12" cy="13.5" rx="3.2" ry="1.8"/><path d="M15 3l6 6M12.5 4l6 6"/>','<ellipse cx="12" cy="14.5" rx="8" ry="4.5"/>'),
+ doce:S('<rect x="7.5" y="7.5" width="9" height="9" rx="2.5" transform="rotate(45 12 12)"/><path d="M5 5l2 2M19 19l-2-2"/>','<rect x="7.5" y="7.5" width="9" height="9" rx="2.5" transform="rotate(45 12 12)"/>'),
+ sobremesa:S('<path d="M6 11a6 6 0 0 1 12 0z"/><path d="M8 11l4 10 4-10"/>','<path d="M6 11a6 6 0 0 1 12 0z"/>'),
+ lanche:S('<path d="M4 10a8 5 0 0 1 16 0z"/><path d="M3.5 13.5h17"/><path d="M4.5 16.5h15a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z"/>','<path d="M4 10a8 5 0 0 1 16 0z"/>'),
+ pizza:S('<path d="M12 21L3.5 6a14 14 0 0 1 17 0z"/><circle cx="10" cy="10" r="1.2"/><circle cx="14" cy="13" r="1.2"/>','<path d="M12 21L3.5 6a14 14 0 0 1 17 0z"/>'),
+ carne:S('<path d="M15.5 4.5a5 5 0 0 1 4 7.5l-6 6.5a4.5 4.5 0 0 1-6.6-6.1l5-6.3a5 5 0 0 1 3.6-1.6z"/><circle cx="15" cy="9" r="1.5"/>','<path d="M15.5 4.5a5 5 0 0 1 4 7.5l-6 6.5a4.5 4.5 0 0 1-6.6-6.1l5-6.3a5 5 0 0 1 3.6-1.6z"/>'),
+ prato:window.GI.prato,
+ tag:S('<path d="M3.5 12.5V4h8.5l8.5 8.5-8 8z"/><circle cx="8" cy="8.5" r="1.4"/>','<path d="M3.5 12.5V4h8.5l8.5 8.5-8 8z"/>')};
+const R=[[/cervej|chopp|chope/i,'cerveja'],[/vinho|drink|coquet/i,'vinho'],[/caf[eé]/i,'cafe'],[/bebida|suco|refri|[aá]gua|soda/i,'bebida'],[/por[cç][oõ]|petisc|frit/i,'porcao'],[/orient|japon|sushi|temak/i,'oriental'],[/sobremes|sorvet|a[cç]a[ií]/i,'sobremesa'],[/doce|bala|chocol|bombom/i,'doce'],[/lanch|hamb[uú]rg|burger|sandu/i,'lanche'],[/pizza|esfi/i,'pizza'],[/carne|grelh|churras|espet|a[cç]oug/i,'carne'],[/prato|execut|refei|almo|massa/i,'prato']];
+window.gCatIc=c=>{const x=R.find(r=>r[0].test(String(c||'')));return C[x?x[1]:'tag']}})();</script>
+<style id="gr-garcom-v2">
+/* GR garçom v2 (25/12/2026): vale para todo estabelecimento que usa o app do garçom */
+body.gmode{background:#f5f6f8}
+body.gmode::after,body.gmode::before{display:none!important}
+.gi{width:20px;height:20px;flex:none;display:inline-block;vertical-align:middle}
+.gtop2{position:sticky;top:0;z-index:7;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#fff;color:#16181d;border-bottom:1px solid #e3e6eb}
+.gt-logo{width:36px;height:36px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:10px}
+.gt-logo img,.gt-logo svg{max-width:36px;max-height:36px;object-fit:contain}
+.gt-tx{flex:1;min-width:0;line-height:1.15}
+.gt-tx b{display:block;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-tx small{display:block;color:#5d6470;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-net{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;color:#1e7a3c;white-space:nowrap}
+.gt-net i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.gt-net.off{color:#c4261d}
+@media(max-width:380px){.gt-net span{display:none}}
+.gt-bt{position:relative;width:44px;height:44px;flex:none;border-radius:12px;border:1px solid #e3e6eb;background:#fff;color:#16181d;display:grid;place-items:center;padding:0}
+.gt-bt .gi{width:22px;height:22px}
+.gt-bt em{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#e8590c}
+.gperf-c{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.gperf-av{width:46px;height:46px;border-radius:50%;background:#eef2f7;display:grid;place-items:center}
+.gperf-c b{display:block;font-size:1.05rem}.gperf-c small{color:#5d6470}
+.gperf-i{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 12px;border:1px solid #e3e6eb;border-radius:12px;background:#fff;color:#16181d;font-weight:700;font-size:1rem;margin-top:8px;text-align:left}
+.gperf-i.sair{color:#c4261d}
+.gperf-nv{font-style:normal;font-size:.72rem;background:#fff1e6;color:#b4480b;border-radius:6px;padding:2px 6px;margin-left:4px}
+/* mesas */
+.gm2-cab{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 10px}
+.gm2-cab h2{margin:0;font-size:1.25rem}.gm2-cab span{color:#5d6470;font-size:.88rem;font-weight:600}
+.gm2s{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+@media(max-width:340px){.gm2s{grid-template-columns:repeat(3,1fr);gap:6px}}
+.gm2{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:86px;padding:9px 10px 8px;border-radius:14px;border:1px solid #e3e6eb;background:#fff;color:#16181d;text-align:left;box-shadow:none;overflow:hidden}
+.gm2::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#cfd4db}
+.gm2-n{font-size:1.55rem;font-weight:800;line-height:1}
+.gm2-v{font-size:.86rem;font-weight:800;color:#16181d}
+.gm2-l{color:#5d6470;font-weight:600}
+.gm2-i,.gm2-st{display:flex;align-items:center;gap:4px;font-size:.74rem;color:#5d6470;font-weight:600;line-height:1.2}
+.gm2-i .gi,.gm2-st .gi{width:14px;height:14px}
+.gm2.ocup{border-color:#f1c9a5;background:#fffaf5}.gm2.ocup::before{background:#e8590c}
+.gm2.conta{border-color:#f0b8b4;background:#fff6f5}.gm2.conta::before{background:#c4261d}.gm2.conta .gm2-st{color:#c4261d}
+.gm2.rasc::before{background:#2f6fde}.gm2.rasc .gm2-st{color:#2f6fde}
+.gm2-leg{display:flex;flex-wrap:wrap;gap:12px;margin:12px 2px 0;font-size:.78rem;color:#5d6470}
+.gm2-leg span{display:inline-flex;align-items:center;gap:5px}.gm2-leg i{width:10px;height:10px;border-radius:3px;background:#cfd4db}
+.gm2-leg i.o{background:#e8590c}.gm2-leg i.c{background:#c4261d}
+/* barra da mesa e abas */
+.gbar2{position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:6;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e6eb}
+.gb2-v{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 8px;border-radius:12px;border:1px solid #e3e6eb;background:#fff;color:#16181d;font-weight:700}
+.gb2-m{flex:1;min-width:0;line-height:1.1}.gb2-m small,.gb2-t small{display:block;font-size:.72rem;color:#5d6470;font-weight:600}
+.gb2-m b{font-size:1.3rem;font-weight:800}.gb2-t{text-align:right;line-height:1.1}.gb2-t b{font-size:1.05rem;font-weight:800;white-space:nowrap}
+.gtabs2{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid #e3e6eb}
+.gtabs2 button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:12px;border:1px solid #e3e6eb;background:#f5f6f8;color:#3b414b;font-weight:700;font-size:.95rem;white-space:nowrap;padding:0 6px}
+@media(max-width:360px){.gtabs2 button{font-size:.88rem;gap:4px}.gtabs2 .gt2-v{display:none}.gp2 .thumb{width:50px;height:50px}.gp2{padding:8px;gap:8px}}
+.gtabs2 button.act{background:#16181d;color:#fff;border-color:#16181d}
+.gbusca2{position:relative;margin:10px 12px 0}
+.gbusca2 .gbusca-i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#5d6470;pointer-events:none;display:flex}
+.gbusca2 input{padding-left:40px!important;min-height:46px;font-size:16px!important}
+/* categorias: grade compacta, ícone + nome sempre visíveis */
+.gcats2{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+@media(max-width:340px){.gcats2{grid-template-columns:1fr 1fr}}
+.gcats2 button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:92px;padding:12px;border-radius:14px;border:1px solid #e3e6eb;background:#fff;color:#16181d;text-align:left}
+.gcats2 i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#f1f4f8;color:#2f4a6b;margin-bottom:4px}
+.gcats2 i .gi{width:24px;height:24px}
+.gcats2 b{font-size:1rem;line-height:1.2;overflow-wrap:anywhere}.gcats2 small{color:#5d6470;font-size:.78rem;font-weight:600}
+.gcat2{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 2px}
+.gcat2 button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #d7dce3;background:#fff;color:#2b313a;font-weight:700;font-size:.9rem;max-width:100%}
+.gcat2 button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcat2 button.act{background:#16181d;border-color:#16181d;color:#fff}
+.gcat2 .gi{width:18px;height:18px}
+.gcat2-mais{border-style:dashed!important;color:#3b414b!important}
+/* produtos */
+.gp2{background:#fff!important;border:1px solid #e3e6eb!important;border-radius:14px;padding:10px;gap:10px;align-items:center}
+.gp2.tem{border-color:#9fc2a8!important;background:#fbfefc!important}
+.gp2 .thumb{width:60px;height:60px;flex:none;border-radius:12px;overflow:hidden;background:#f1f4f8;display:grid;place-items:center;color:#2f4a6b;font-size:0}
+.gp2 .thumb img{width:100%;height:100%;object-fit:cover}
+.gth-ic .gi{width:28px;height:28px}
+.gp2 .nm b{font-size:.98rem;line-height:1.25;font-weight:800;overflow-wrap:anywhere;white-space:normal}
+.gp2 .nm small{font-size:.78rem}
+.gp2 .pr{font-size:1rem;font-weight:800;color:#1e7a3c}
+.gpede2{display:inline-flex;align-items:center;gap:4px;color:#2f4a6b!important;font-weight:700}
+.gpede2 .gi{width:14px;height:14px}
+.gp2-ob{font-size:.8rem}
+.gp2 .gqty{display:flex;align-items:center;gap:6px;flex:none}
+.gp2 .gqty button{width:44px;height:44px;border-radius:12px;font-size:1.4rem;font-weight:800}
+.gp2 .gqty button.mais{background:#1e7a3c;color:#fff;border:0}
+.gp2 .gqty button.mais[disabled]{background:#c8cdd4}
+.gp2 .gqty button:not(.mais){background:#fff;border:1px solid #d7dce3;color:#16181d}
+.gp2 .gqty span{min-width:20px;text-align:center;font-weight:800}
+.gpulso{animation:gpulso .35s ease-out}
+@keyframes gpulso{0%{transform:scale(1)}40%{transform:scale(1.15);box-shadow:0 0 0 6px #1e7a3c33}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.gpulso{animation:none}}
+.gcart2{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;border:0;border-radius:16px;background:#16181d;color:#fff;text-align:left;box-shadow:0 6px 20px #0003}
+.gc2-q{width:34px;height:34px;border-radius:10px;background:#1e7a3c;display:grid;place-items:center;font-weight:800;flex:none}
+.gc2-t{flex:1;min-width:0;line-height:1.15}.gc2-t b{display:block;font-size:.92rem}.gc2-t small{color:#c9ced6}
+.gc2-b{display:inline-flex;align-items:center;gap:2px;font-weight:800;white-space:nowrap;font-size:.92rem}
+body.gmode #gLista{padding-bottom:84px}
+/* janela de escolha */
+.gesc-cab{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.gesc-cab>div{flex:1;min-width:0}.gesc-cab b{display:block;font-size:1.1rem;line-height:1.25;overflow-wrap:anywhere}.gesc-cab small{color:#5d6470}
+.gesc-x{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid #e3e6eb;background:#fff;display:grid;place-items:center;padding:0}
+.gesc-t{margin:8px 0 6px;font-weight:700;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.gesc-ob{font-size:.7rem;font-weight:700;background:#fff1e6;color:#b4480b;border-radius:6px;padding:2px 6px}
+.gesc-ops{display:flex;flex-wrap:wrap;gap:8px}
+.gesc-ops button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;border-radius:12px;border:1px solid #d7dce3;background:#fff;color:#16181d;font-weight:700;font-size:.95rem}
+.gesc-ops button i{width:20px;height:20px;border-radius:6px;border:1.5px solid #b9c0ca;display:grid;place-items:center}
+.gesc-ops button[role=radio] i{border-radius:50%}
+.gesc-ops button.on{border-color:#1e7a3c;background:#eef8f1}
+.gesc-ops button.on i{background:#1e7a3c;border-color:#1e7a3c;color:#fff}
+.gesc-ops button i .gi{width:14px;height:14px}
+.gesc-abr{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:44px;padding:0 4px;border:0;background:none;color:#2f6fde;font-weight:700;font-size:.95rem}
+.gesc-l{display:block;margin:12px 0 4px;font-weight:700;font-size:.9rem}
+#gobsi{width:100%;font-size:16px;border-radius:12px}
+.gesc-pe{display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:14px}
+.gesc-pe .btn[disabled]{opacity:.45}
+.gobs2{border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.gobs-bt{display:inline-flex;align-items:center;gap:5px}
+.gobs-bt .gi{width:16px;height:16px}
+.gbt-env{display:flex;align-items:center;justify-content:center;gap:8px}
+html.l2 .gp2,html.l2 .gm2,html.l2 .gcats2 button{color:#16181d}
+</style>
+
 <style>
 /* ---------- 💬 WhatsApp: painel de conversas ---------- */
 nav#nav button[data-v=whats]{--c:#1f9d55}
@@ -5471,12 +5624,12 @@ g.cobs={};try{g.cobs=JSON.parse(lsGet('lg-cobs','{}'))||{}}catch(e){}
      Mudar o cadastro depois NÃO altera vendas nem comandas já lançadas. */
 const AD_SEG=()=>(SEGS[segK()]||{}).f==='r';
 const adCfg=()=>((S.config||{}).adicionais)||{};
-const adOn=()=>!!window.L2&&!ACG&&AD_SEG()&&!!adCfg().on;
+const adOn=()=>(!!window.L2||GARCOM)&&!ACG&&AD_SEG()&&!!adCfg().on;
 const adGrupos=()=>((S.config||{}).adGrupos)||{};
 function adDo(p){if(!adOn()||!p||ehKg(p))return [];const G=adGrupos();return (p.adGrupos||[]).map(id=>G[id]).filter(g=>g&&g.on!==false&&(g.opcoes||[]).length)}
 const temAd=p=>adDo(p).length>0;
 /* no layout antigo não há a janela de escolhas: um produto com adicionais obrigatórios não entra sem escolher (evita preço errado) */
-function adBloqueioAntigo(p){if(window.L2||ACG||!AD_SEG()||!adCfg().on||!p)return false;const G=adGrupos();
+function adBloqueioAntigo(p){if(window.L2||GARCOM||ACG||!AD_SEG()||!adCfg().on||!p)return false;const G=adGrupos();
   const obr=(p.adGrupos||[]).map(id=>G[id]).some(g=>g&&g.on!==false&&(g.tipo==='unica'?g.obrig:(g.obrig||+g.min>0)));
   if(obr)toast('Este produto tem escolhas obrigatórias (adicionais). Lance pelo layout novo.');return obr}
 const adMin=g=>g.tipo==='unica'?(g.obrig?1:0):Math.max(g.obrig?1:0,+g.min||0);
@@ -5612,26 +5765,65 @@ function gAddAd(p,q,pk){const k=p.id+'~ad'+uid();cart()[k]=q;if(pk.obs)cobs()[k]
 
 /* observação de cada item do pedido (ex.: hot roll — Doritos, cebolinha) */
 const cobs=()=>g.cobs[g.mesa]||(g.cobs[g.mesa]={});
-function gObs(pid){const p=S.produtos[kP(pid)];if(!p)return;const atual=cobs()[pid]||'',ops=[...new Set([...String(p.obsDica||'').split(/[,;\n]/).map(x=>x.trim()).filter(Boolean),...(window.L2&&!ACG&&!p.pedeObs?obsPad(p):[])])];
-  abrirModal(`<h2>📝 ${esc(p.nome)}</h2><p style="color:var(--mut);margin:0 0 8px">${p.pedeObs?'Escreva o que o cliente escolheu.':'Observação deste item para a cozinha.'}</p>
-  ${ops.length?`<div class="gobs-ops">${ops.map(o=>`<button type="button" onclick="gObsAdd(this.textContent)">${esc(o)}</button>`).join('')}</div>`:''}
-  <textarea id="gobsi" rows="3" maxlength="160" placeholder="${esc(ops.length?'Toque nas opções acima ou escreva aqui':'Ex.: sem cebola, molho à parte')}" style="width:100%;font-size:1.1rem">${esc(atual)}</textarea>
-  <div class="row" style="margin-top:12px"><button class="btn big" style="flex:1" onclick="fecharModal()">Voltar</button><button class="btn ok big" style="flex:1.6" onclick="gObsSalvar('${pid}')">✅ Pronto</button></div>`);
-  setTimeout(()=>{const t=$('#gobsi');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},60)}
-function gObsAdd(t){const el=$('#gobsi');if(!el)return;const v=el.value.trim();el.value=v?(v.replace(/[,\s]+$/,'')+', '+t):t;el.focus()}
-function gObsSalvar(pid){const v=($('#gobsi')||{value:''}).value.trim().slice(0,160),o=cobs();if(v)o[pid]=v;else delete o[pid];saveCarts();fecharModal();render(true)}
+/* GR garçom v2 (25/12/2026): escolha do item sem teclado.
+   Produto simples entra com um toque. Só abre a janela quando o produto tem opções de verdade:
+   as do cadastro (obsDica curtas) ou as alternativas do próprio nome ("Normal Ou Zero").
+   A observação livre fica recolhida e o teclado só abre quando o garçom toca em "Escrever observação". */
+const G_OPMAX=26;
+function gOps(p){if(!p)return {ops:[],unica:false};
+  const cad=String(p.obsDica||'').split(/[,;\n]/).map(x=>x.trim()).filter(x=>x&&x.length<=G_OPMAX);
+  if(cad.length)return {ops:[...new Set(cad)],unica:false,cad:true};
+  if(!p.pedeObs)return {ops:[],unica:false};
+  const nm=String(p.nome||'').replace(/\s+/g,' ').trim(),m=nm.match(/((?:[A-Za-zÀ-ÿ0-9]+,\s*)*[A-Za-zÀ-ÿ0-9]+)\s+(?:ou|OU|Ou)\s+([A-Za-zÀ-ÿ0-9]+)/);
+  if(!m)return {ops:[],unica:false};
+  const ops=[...m[1].split(/,\s*/),m[2]].map(x=>x.trim()).filter(Boolean).map(x=>x.charAt(0).toUpperCase()+x.slice(1));
+  return ops.length>1?{ops:[...new Set(ops)],unica:true}:{ops:[],unica:false}}
+/* o produto obriga uma escolha antes de enviar? (marcado no cadastro E com opções para tocar) */
+const gPede=p=>!!(p&&p.pedeObs&&gOps(p).ops.length);
+/* sugestões opcionais (só no "Observação" da linha do pedido): bebidas recebem sugestões de bebida, nunca de comida */
+function gSug(p){if(!p||gOps(p).ops.length)return [];if(!window.L2||ACG)return [];try{return obsPad(p).slice(0,8)}catch(e){return []}}
+let gEsc=null;
+function gEscolha(pid,k){const p=S.produtos[kP(pid)];if(!p)return;const o=gOps(p),sug=gSug(p),ops=o.ops.length?o.ops:sug,atual=k?(cobs()[k]||''):'';
+  const partes=atual?atual.split(/,\s*/):[],sel=new Set(partes.filter(x=>ops.includes(x))),resto=partes.filter(x=>!ops.includes(x)).join(', ');
+  gEsc={pid:p.id,k:k||null,unica:o.unica,sel,txt:resto,abrTxt:!!resto||!ops.length&&!!k};
+  abrirModal(`<div class="gesc" id="gEsc"></div>`);gEscDesenha()}
+function gEscDesenha(){const e=gEsc,box=$('#gEsc');if(!e||!box)return;const p=S.produtos[e.pid];if(!p)return;const o=gOps(p),ops=o.ops.length?o.ops:gSug(p),obr=gPede(p);
+  const pronto=!obr||e.sel.size||String(e.txt||'').trim();
+  box.innerHTML=`<div class="gesc-cab"><div><b>${esc(p.nome)}</b><small>${brl(p.preco)}${p.unidade?' · '+esc(p.unidade):''}</small></div><button type="button" class="gesc-x" aria-label="Fechar" onclick="fecharModal()">${GI.x}</button></div>
+  ${ops.length?`<p class="gesc-t">${obr?(e.unica?'Escolha uma opção':'Escolha as opções'):'Sugestões (opcional)'}${obr?' <span class="gesc-ob">obrigatório</span>':''}</p>
+  <div class="gesc-ops" role="${e.unica?'radiogroup':'group'}">${ops.map((x,i)=>`<button type="button" role="${e.unica?'radio':'checkbox'}" aria-checked="${e.sel.has(x)}" class="${e.sel.has(x)?'on':''}" onclick="gEscTog(${i})"><i>${e.sel.has(x)?GI.ok:''}</i>${esc(x)}</button>`).join('')}</div>`:''}
+  ${e.abrTxt?`<label class="gesc-l" for="gobsi">Observação para a cozinha</label><textarea id="gobsi" rows="2" maxlength="160" placeholder="Ex.: pouco gelo" oninput="gEsc.txt=this.value;gEscBt()">${esc(e.txt||'')}</textarea>`:`<button type="button" class="gesc-abr" onclick="gEsc.abrTxt=true;gEscDesenha();setTimeout(()=>{const t=$('#gobsi');if(t)t.focus()},30)">${GI.lapis} Escrever observação</button>`}
+  <div class="gesc-pe"><button type="button" class="btn big" onclick="fecharModal()">Cancelar</button><button type="button" id="gEscOk" class="btn ok big" ${pronto?'':'disabled'} onclick="gEscOk()">${e.k?'Salvar':'Adicionar'}</button></div>`}
+function gEscBt(){const b=$('#gEscOk'),e=gEsc;if(!b||!e)return;const p=S.produtos[e.pid];b.disabled=!(!gPede(p)||e.sel.size||String(e.txt||'').trim())}
+function gEscTog(i){const e=gEsc;if(!e)return;const p=S.produtos[e.pid],o=gOps(p),ops=o.ops.length?o.ops:gSug(p),x=ops[i];if(x==null)return;
+  if(e.unica){const tinha=e.sel.has(x);e.sel.clear();if(!tinha)e.sel.add(x)}else e.sel.has(x)?e.sel.delete(x):e.sel.add(x);gEscDesenha()}
+function gEscOk(){const e=gEsc;if(!e)return;const p=S.produtos[e.pid];if(!p)return fecharModal();const o=gOps(p),ops=o.ops.length?o.ops:gSug(p);
+  const obs=[...ops.filter(x=>e.sel.has(x)),String(e.txt||'').trim()].filter(Boolean).join(', ').slice(0,160);
+  if(gPede(p)&&!obs)return toast('Escolha uma opção.');
+  const c=cart(),ob=cobs();
+  if(e.k){if(obs)ob[e.k]=obs;else delete ob[e.k];saveCarts();fecharModal();gEsc=null;return render(true)}
+  /* mesma escolha já no pedido: soma na mesma linha; escolha nova: linha nova */
+  let k=Object.keys(c).find(x=>kP(x)===p.id&&c[x]>0&&(ob[x]||'')===obs);
+  if(!k){k=c[p.id]>0?p.id+'~'+uid():p.id;c[k]=0}
+  c[k]=(c[k]||0)+1;if(obs)ob[k]=obs;else delete ob[k];saveCarts();fecharModal();gEsc=null;render(true);gFeito(p)}
+/* compatibilidade: o carrinho chama gObs(chave da linha) */
+function gObs(k){gEscolha(kP(k),k)}
+function gObsAdd(){}function gObsSalvar(){}
+/* retorno visual do toque e trava contra toque duplo */
+let gUltToq={};
+function gFeito(p){toast(p.nome+' no pedido');const b=document.querySelector(`[data-gp="${p.id}"]`);if(b){b.classList.remove('gpulso');void b.offsetWidth;b.classList.add('gpulso')}}
 /* cada linha do pedido tem uma chave: o id do produto, ou id~n quando é o mesmo produto com outra escolha */
 const kP=k=>String(k).split('~')[0];
 const cartItens=()=>Object.entries(cart()).filter(([k,q])=>q>0&&S.produtos[kP(k)]).map(([k,q])=>({k,p:S.produtos[kP(k)],q}));
 const qPid=pid=>Object.entries(cart()).reduce((a,[k,q])=>a+(kP(k)===pid?q:0),0);
-function gMenos(pid){if(temAd(S.produtos[pid]||null))return gGo('carrinho');const ks=Object.keys(cart()).filter(k=>kP(k)===pid&&cart()[k]>0);if(ks.length)gAdd(ks[ks.length-1],-1)}
-function gVariante(pid){if(temAd(S.produtos[pid]||null))return abrirAd(S.produtos[pid],{tipo:'garcom'});const k=pid+'~'+Date.now().toString(36);cart()[k]=1;saveCarts();render(true);gObs(k)}
+function gMenos(pid){const p0=S.produtos[pid]||null;if(temAd(p0)||(gPede(p0)&&Object.keys(cart()).filter(k=>kP(k)===pid&&cart()[k]>0).length>1))return gGo('carrinho');const ks=Object.keys(cart()).filter(k=>kP(k)===pid&&cart()[k]>0);if(ks.length)gAdd(ks[ks.length-1],-1)}
+function gVariante(pid){if(temAd(S.produtos[pid]||null))return abrirAd(S.produtos[pid],{tipo:'garcom'});gEscolha(pid,null)}
 function gGo(t,extra){Object.assign(g,{tela:t},extra||{});render(true);window.scrollTo(0,0)}
 function gRender(){
   document.body.classList.add('gmode');
   const u=gUser();let h='';
   if(!u)return gLogin();
-  h+=`<div class="gtop"><div class="logo" style="width:38px;height:38px">${S.config.logo?`<img src="${S.config.logo}">`:LOGO_SVG}</div><div style="flex:1;line-height:1.1"><b>GR ${ACG?(window.LG_SEGN||'Açougue'):'Restaurante'}</b><br><small>👤 ${esc(u.nome)}${mode==='api'?(online?' · 🟢 online':' · 🔴 sem conexão'):''}</small></div><button class="gbtn" style="white-space:nowrap" onclick="atualizarApp()" title="Atualizar o app">↻ Atualizar${novaVersao?' •':''}</button><button class="gbtn" onclick="confirmar('Sair do app?',()=>{lsSet('lg-garcom',null);render(true)})">Sair</button></div>`;
+  h+=gTopo(u);
   /* trava: o app do garçom só funciona com o movimento aberto no caixa (abre sozinho quando o caixa abrir) */
   document.body.classList.toggle('gcoz',modoCozinha());
   if(modoCozinha()&&movAberto())return h+`<div class="gpad"><div class="row" style="align-items:center;margin-bottom:8px"><b style="flex:1;font-size:1.2rem">🍳 Tela da cozinha</b><button class="btn" onclick="lsSet('lg-gmodo','');render(true)">Voltar ao app do garçom</button></div>${vCozinha(true)}</div>`;
@@ -5642,6 +5834,16 @@ function gRender(){
   else if(g.tela==='fechar'){g.tela='mesa';h+=gConta()}   /* garçom não fecha mesa: só o caixa recebe */
   return h;
 }
+function gLoja(){const c=S.config||{};return c.razao||('GR '+(ACG?(window.LG_SEGN||'Açougue'):'Restaurante'))}
+function gTopo(u){const on=mode!=='api'||online;
+  return `<div class="gtop2" role="banner"><div class="gt-logo">${S.config.logo?`<img src="${S.config.logo}" alt="">`:LOGO_SVG}</div><div class="gt-tx"><b>${esc(gLoja())}</b><small>${esc(u.nome)}</small></div>
+  ${mode==='api'?`<span class="gt-net ${on?'on':'off'}" role="status" title="${on?'Conectado':'Sem conexão'}"><i></i><span>${on?'Online':'Sem conexão'}</span></span>`:''}
+  <button type="button" class="gt-bt" onclick="atualizarApp()" aria-label="Atualizar o app" title="Atualizar o app">${GI.atual}${novaVersao?'<em></em>':''}</button>
+  <button type="button" class="gt-bt gt-eu" onclick="gPerfil()" aria-label="Menu do garçom" aria-haspopup="menu">${GI.user}</button></div>`}
+function gPerfil(){const u=gUser()||{};abrirModal(`<div class="gperf"><div class="gperf-c"><span class="gperf-av">${GI.user}</span><div><b>${esc(u.nome||'')}</b><small>${esc(gLoja())}</small></div></div>
+  <button type="button" class="gperf-i" onclick="fecharModal();atualizarApp()">${GI.atual}<span>Atualizar o app${novaVersao?' <em class="gperf-nv">nova versão</em>':''}</span></button>
+  <button type="button" class="gperf-i sair" onclick="fecharModal();confirmar('Sair do app do garçom?',()=>{lsSet('lg-garcom',null);render(true)})">${GI.sair}<span>Sair</span></button>
+  <button type="button" class="btn big" style="margin-top:8px;width:100%" onclick="fecharModal()">Fechar</button></div>`)}
 function gLogin(){const gs=S.config.garcons||[];
   let h=`<div class="glogin"><div class="logo" style="width:84px;height:84px;margin:0 auto">${S.config.logo?`<img src="${S.config.logo}">`:LOGO_SVG.replace('width="34" height="34"','width="56" height="56"')}</div><h2 style="text-align:center;margin:12px 0 2px">GR Restaurante</h2><p style="text-align:center;color:var(--mut);margin:0 0 18px">App do Garçom</p>`;
   if(!gs.length)return h+`<div class="card vazio">Nenhum garçom cadastrado.<br>Peça ao caixa para cadastrar em <b>⚙️ Ajustes → Garçons</b>.</div></div>`;
@@ -5653,64 +5855,73 @@ function gPin(k){if(k==='←'){g.sel=null;g.pin='';return render(true)}if(k==='�
   g.pin+=k;if(g.pin.length===4){const x=(S.config.garcons||[]).find(y=>y.id===g.sel);
     if(x&&x.pin===g.pin){lsSet('lg-garcom',x.id);g.pin='';g.sel=null;toast('Olá, '+x.nome+'! 👋')}else{g.pin='';toast('❌ PIN errado')}}
   render(true)}
-function gMesas(){g.busca='';
-  let h=`<div class="gpad"><h2 style="margin:6px 0 10px">Escolha a mesa</h2><div class="gmesas">`;
-  for(let i=1;i<=NM();i++){const t=totMesa(i),m=mesa(i),c=Object.values(g.carts[String(i)]||{}).reduce((a,b)=>a+b,0);
-    h+=`<button class="${t>0?'ocupada':''} ${m.conta?'conta':''}" onclick="gGo('mesa',{mesa:'${i}',aba:'pedido',cat:null})"><span class="ic">${t>0?MESA_OC:MESA_LIVRE}</span><b>${i}</b><small>${t>0?brl(t):'Livre'}</small>${window.L2&&t>0&&!m.conta?l2MesaSt(m,t):''}${m.conta?'<em>🧾 conta</em>':c?`<em>🛒 ${c}</em>`:''}</button>`}
-  return h+'</div></div>'}
+function gMesas(){g.busca='';let oc=0;
+  let h='';
+  for(let i=1;i<=NM();i++){const t=totMesa(i),m=mesa(i),c=Object.values(g.carts[String(i)]||{}).reduce((a,b)=>a+b,0);if(t>0)oc++;
+    const st=m.conta?'conta':t>0?'ocup':c?'rasc':'livre',ab=m.aberta||'',tm=t>0&&ab?l2Tempo(ab):'',ult=(m.pedidos||[]).slice(-1)[0];
+    h+=`<button type="button" class="gm2 ${st}" onclick="gGo('mesa',{mesa:'${i}',aba:'pedido',cat:null})" aria-label="Mesa ${i}: ${st==='livre'?'livre':st==='conta'?'conta pedida':'ocupada'}"><span class="gm2-n">${i}</span>
+      ${t>0?`<span class="gm2-v">${brl(t)}</span><span class="gm2-i">${tm?GI.relogio+tm:''}</span>`:`<span class="gm2-v gm2-l">Livre</span>`}
+      <span class="gm2-st">${m.conta?GI.conta+'Conta':c?GI.carr+c+' a enviar':t>0?(ult?'Pedido '+hr(ult.hora):'Ocupada'):''}</span></button>`}
+  return `<div class="gpad"><div class="gm2-cab"><h2>Mesas</h2><span>${oc?oc+' ocupada'+(oc>1?'s':''):'Todas livres'}</span></div><div class="gm2s">${h}</div>
+  <div class="gm2-leg"><span><i class="l"></i>Livre</span><span><i class="o"></i>Ocupada</span><span><i class="c"></i>Conta pedida</span></div></div>`}
 function gMesa(){
   const n=g.mesa,m=mesa(n),its=m.itens||[],tot=totItens(its);
-  let h=`<div class="gbar"><button class="gbtn" onclick="gGo('mesas')">← Mesas</button><b style="flex:1;font-size:1.25rem">Mesa ${n}</b><span><small>Total</small><br><b>${brl(tot)}</b></span></div>
-  <div class="gtabs"><button class="${g.aba==='pedido'?'act':''}" onclick="g.aba='pedido';render(true)">🍽️ Fazer pedido</button><button class="${g.aba==='conta'?'act':''}" onclick="g.aba='conta';render(true)">🧾 Conta ${tot?brl(tot):''}</button></div>`;
+  let h=`<div class="gbar2"><button type="button" class="gb2-v" onclick="gGo('mesas')" aria-label="Voltar para as mesas">${GI.voltar}<span>Mesas</span></button><div class="gb2-m"><small>Mesa</small><b>${n}</b></div><div class="gb2-t"><small>Total</small><b>${brl(tot)}</b></div></div>
+  <div class="gtabs2" role="tablist"><button type="button" role="tab" aria-selected="${g.aba!=='conta'}" class="${g.aba!=='conta'?'act':''}" onclick="g.aba='pedido';render(true)">${GI.prato}Fazer pedido</button><button type="button" role="tab" aria-selected="${g.aba==='conta'}" class="${g.aba==='conta'?'act':''}" onclick="g.aba='conta';render(true)">${GI.conta}Conta${tot?'<span class="gt2-v"> · '+brl(tot)+'</span>':''}</button></div>`;
   if(g.aba==='conta')return h+gConta();
   const cats=CATS.filter(c=>prodList().some(p=>p.cat===c));
-  h+=`<div class="gbusca"><input id="gBusca" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔎 Buscar produto pelo nome ou código" value="${esc(g.busca||'')}" oninput="gBuscar(this.value)"><button type="button" id="gBuscaX" aria-label="Limpar busca" ${g.busca?'':'hidden'} onclick="const e=$('#gBusca');if(e){e.value='';e.focus()}gBuscar('')">✕</button></div><div id="gLista">${gListaHtml(cats)}</div>`;
+  h+=`<div class="gbusca gbusca2"><span class="gbusca-i">${GI.busca}</span><input id="gBusca" type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar produto" placeholder="Buscar produto ou código" value="${esc(g.busca||'')}" oninput="gBuscar(this.value)"><button type="button" id="gBuscaX" aria-label="Limpar busca" ${g.busca?'':'hidden'} onclick="const e=$('#gBusca');if(e){e.value='';e.focus()}gBuscar('')">✕</button></div><div id="gLista">${gListaHtml(cats)}</div>`;
   const ci=cartItens();
-  if(ci.length)h+=`<div class="gcart" onclick="gGo('carrinho')"><span>🛒 <b>${ci.reduce((a,x)=>a+x.q,0)} itens</b> · ${brl(ci.reduce((a,x)=>a+x.q*x.p.preco,0))}</span><b>Ver e enviar ▸</b></div>`;
+  if(ci.length){const qt=ci.reduce((a,x)=>a+x.q,0);h+=`<button type="button" class="gcart2" onclick="gGo('carrinho')"><span class="gc2-q">${qt}</span><span class="gc2-t"><b>${qt} ${qt>1?'itens':'item'} no pedido</b><small>${brl(r2(ci.reduce((a,x)=>a+x.q*gUn(x.k,x.p),0)))}</small></span><span class="gc2-b">Revisar e enviar${GI.seta}</span></button>`}
   return h}
 function gNorm(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-function gProdHtml(p){const q=qPid(p.id),d=disponivel(p)-q,obsL=Object.keys(cart()).filter(k=>kP(k)===p.id&&cart()[k]>0&&cobs()[k]).map(k=>cobs()[k]);
-  return `<div class="gprod ${disponivel(p)<=0?'esg':''}"><div class="thumb">${p.img?`<img src="${p.img}">`:(CATIC[p.cat]||'🍽️')}</div><div class="nm"><b>${esc(p.nome)}</b><small>${p.codigo?'cód. '+p.codigo+(p.unidade?' · ':''):''}${esc(p.unidade||'')}</small><span class="pr">${brl(p.preco)}</span>${q&&obsL.length?`<span class="obs-it" onclick="gGo('carrinho')">📝 ${esc(obsL.join(' | '))}</span>`:p.pedeObs?`<small class="gpede">✏️ pede escolha${p.obsDica?': '+esc(p.obsDica):''}</small>`:''}${disponivel(p)<=0?'<small class="st-esg">⛔ Esgotado</small>':d!==Infinity&&d<=estMin(p)?`<small class="low">⚠️ restam ${Math.max(0,d)}</small>`:''}</div>
-      <div class="gqty">${q?`<button onclick="gMenos('${p.id}')">−</button><span>${q}</span>`:''}<button class="mais" onclick="gAdd('${p.id}',1)">+</button></div></div>`}
+function gThumb(p){return p.img?`<img src="${p.img}" alt="" loading="lazy">`:`<span class="gth-ic">${gCatIc(p.cat)}</span>`}
+function gProdHtml(p){const q=qPid(p.id),d=disponivel(p)-q,esg=disponivel(p)<=0,obsL=Object.keys(cart()).filter(k=>kP(k)===p.id&&cart()[k]>0&&cobs()[k]).map(k=>cobs()[k]),pede=gPede(p)||temAd(p);
+  return `<div class="gprod gp2 ${esg?'esg':''} ${q?'tem':''}"><div class="thumb">${gThumb(p)}</div><div class="nm"><b>${esc(p.nome)}</b><small>${p.codigo?'Cód. '+p.codigo+(p.unidade?' · ':''):''}${esc(p.unidade||'')}</small><span class="pr">${brl(p.preco)}</span>${q&&obsL.length?`<span class="obs-it gp2-ob" onclick="gGo('carrinho')">${esc(obsL.join(' | '))}</span>`:pede?`<small class="gpede2">${GI.lista}Escolher opção</small>`:''}${esg?'<small class="st-esg">Esgotado</small>':d!==Infinity&&d<=estMin(p)?`<small class="low">Restam ${Math.max(0,d)}</small>`:''}</div>
+      <div class="gqty">${q?`<button type="button" aria-label="Tirar um" onclick="gMenos('${p.id}')">−</button><span aria-live="polite">${q}</span>`:''}<button type="button" class="mais" data-gp="${p.id}" aria-label="Adicionar ${esc(p.nome)}" ${esg?'disabled':''} onclick="gAdd('${p.id}',1)">+</button></div></div>`}
 function gListaHtml(cats){cats=cats||CATS.filter(c=>prodList().some(p=>p.cat===c));
   const b=gNorm(g.busca).trim();
   if(b){const ps=b.split(/\s+/),r=prodList().filter(p=>{const t=gNorm(p.nome+' '+(p.codigo||'')+' '+(p.cat||''));return ps.every(x=>t.includes(x))});
     return `<div class="gpad">${r.length?r.map(gProdHtml).join(''):`<div class="card vazio">Nada encontrado para “${esc(g.busca)}”.</div>`}</div>`}
-  if(!g.cat)return `<div class="gpad"><div class="gcats">${cats.map(c=>`<button onclick="g.cat='${c}';render(true)"><i>${(CATIC[c]||'🏷️')}</i>${c}<small>${prodList().filter(p=>p.cat===c).length} itens</small></button>`).join('')}</div>${!cats.length?'<div class="card vazio">Nenhum produto cadastrado no caixa.</div>':''}</div>`;
-  return `<div class="gchips"><button onclick="g.cat=null;render(true)">☰ Menus</button>${cats.map(c=>`<button class="${g.cat===c?'act':''}" onclick="g.cat='${c}';render(true);window.scrollTo(0,0)">${(CATIC[c]||'🏷️')} ${c}</button>`).join('')}</div><div class="gpad">${prodList().filter(p=>p.cat===g.cat).map(gProdHtml).join('')}</div>`}
+  if(!g.cat)return `<div class="gpad"><div class="gcats2">${cats.map(c=>{const n=prodList().filter(p=>p.cat===c).length;return `<button type="button" onclick="g.cat='${esc(c)}';render(true)"><i>${gCatIc(c)}</i><b>${esc(c)}</b><small>${n} ${n>1?'itens':'item'}</small></button>`}).join('')}</div>${!cats.length?'<div class="card vazio">Nenhum produto cadastrado no caixa.</div>':''}</div>`;
+  const muitas=cats.length>6,abr=!!g.catAbr,vis=muitas&&!abr?cats.filter(c=>c===g.cat):cats;
+  return `<div role="navigation" class="gcat2${muitas&&!abr?' fech':''}" aria-label="Categorias">${vis.map(c=>`<button type="button" class="${g.cat===c?'act':''}" aria-pressed="${g.cat===c}" onclick="g.cat='${esc(c)}';g.catAbr=false;render(true);window.scrollTo(0,0)">${gCatIc(c)}<span>${esc(c)}</span></button>`).join('')}${muitas?`<button type="button" class="gcat2-mais" aria-expanded="${abr}" onclick="g.catAbr=!g.catAbr;render(true)">${GI.grade}<span>${abr?'Fechar':'Outras categorias'}</span></button>`:''}</div><div class="gpad">${prodList().filter(p=>p.cat===g.cat).map(gProdHtml).join('')}</div>`}
 function gBuscar(v){g.busca=v;const x=$('#gBuscaX');if(x)x.hidden=!v;const l=$('#gLista');if(l)l.innerHTML=gListaHtml();else render(true)}
-function gAdd(pid,d){const c=cart(),p=S.produtos[kP(pid)];if(!p)return;
-  if(d>0&&pid===p.id&&temAd(p)){abrirAd(p,{tipo:'garcom'});return}if(d>0&&pid===p.id&&adBloqueioAntigo(p))return;
+function gAdd(pid,d,dir){const c=cart(),p=S.produtos[kP(pid)];if(!p)return;
+  if(d>0){const ag=Date.now();if(gUltToq[pid]&&ag-gUltToq[pid]<320)return;gUltToq[pid]=ag}
+  if(d>0&&pid===p.id&&!dir&&temAd(p)){abrirAd(p,{tipo:'garcom'});return}if(d>0&&pid===p.id&&adBloqueioAntigo(p))return;
+  if(d>0&&pid===p.id&&!dir&&gPede(p))return gEscolha(p.id,null);
 
   c[pid]=Math.max(0,(c[pid]||0)+d);if(!c[pid]){delete c[pid];delete cobs()[pid];if(cadd()[pid]){delete cadd()[pid];lsSet('lg-cads',JSON.stringify(g.cads))}}saveCarts();render(true);if(g.busca){const e=$('#gBusca');if(e)e.blur()}
-  if(d>0&&p.pedeObs&&!cobs()[pid])gObs(pid)}
+  if(d>0&&!dir)gFeito(p)}
 function gCarrinho(){const ci=cartItens(),t=r2(ci.reduce((a,x)=>a+x.q*gUn(x.k,x.p),0));
-  let h=`<div class="gbar"><button class="gbtn" onclick="gGo('mesa')">← Continuar</button><b style="flex:1;font-size:1.15rem">Pedido — Mesa ${g.mesa}</b></div><div class="gpad">`;
+  let h=`<div class="gbar2"><button type="button" class="gb2-v" onclick="gGo('mesa')" aria-label="Continuar escolhendo">${GI.voltar}<span>Continuar</span></button><div class="gb2-m"><small>Revisar pedido</small><b>Mesa ${g.mesa}</b></div><div class="gb2-t"><small>Total</small><b>${brl(t)}</b></div></div><div class="gpad">`;
   if(!ci.length)return h+`<div class="card vazio">Nenhum item escolhido.</div></div>`;
-  ci.forEach(({k,p,q})=>{const ob=cobs()[k]||'';h+=`<div class="gprod"><div class="thumb">${p.img?`<img src="${p.img}">`:(CATIC[p.cat]||'🍽️')}</div><div class="nm"><b>${esc(p.nome)}</b><small>${brl(gUn(k,p))} cada${cadd()[k]&&cadd()[k].adx?` (com ${brl(cadd()[k].adx)} de adicionais)`:''}</small><span class="pr">${brl(r2(gUn(k,p)*q))}</span>
-    ${ob?`<span class="obs-it" onclick="gObs('${k}')">📝 ${esc(ob)} <u>trocar</u></span>`:p.pedeObs?`<button class="gobs-bt falta" onclick="gObs('${k}')">⚠️ Falta escrever a escolha</button>`:`<button class="gobs-bt" onclick="gObs('${k}')">✏️ Observação</button>`}${ob||p.pedeObs?`<button class="gobs-bt" onclick="gVariante('${p.id}')">➕ Mais um com outra escolha</button>`:''}</div><div class="gqty"><button onclick="gAdd('${k}',-1)">−</button><span>${q}</span><button class="mais" onclick="gAdd('${k}',1)">+</button></div></div>`});
+  ci.forEach(({k,p,q})=>{const ob=cobs()[k]||'';h+=`<div class="gprod gp2"><div class="thumb">${gThumb(p)}</div><div class="nm"><b>${esc(p.nome)}</b><small>${brl(gUn(k,p))} cada${cadd()[k]&&cadd()[k].adx?` (com ${brl(cadd()[k].adx)} de adicionais)`:''}</small><span class="pr">${brl(r2(gUn(k,p)*q))}</span>
+    ${ob?`<button type="button" class="obs-it gobs2" onclick="gObs('${k}')">${esc(ob)} <u>trocar</u></button>`:gPede(p)?`<button type="button" class="gobs-bt falta" onclick="gObs('${k}')">${GI.alerta}Falta escolher a opção</button>`:`<button type="button" class="gobs-bt" onclick="gObs('${k}')">${GI.lapis}Observação</button>`}${gPede(p)?`<button type="button" class="gobs-bt" onclick="gVariante('${p.id}')">${GI.mais}Outro com outra opção</button>`:''}</div><div class="gqty"><button type="button" aria-label="Tirar um" onclick="gAdd('${k}',-1,1)">−</button><span>${q}</span><button type="button" class="mais" aria-label="Mais um igual" onclick="gAdd('${k}',1,1)">+</button></div></div>`});
   h+=`<div class="total"><span>Total do pedido</span><span>${brl(t)}</span></div>
-  <label>📝 Observação geral do pedido</label><input id="gobs" value="${esc(g.obs)}" oninput="g.obs=this.value" placeholder="Ex.: servir tudo junto">
-  <button class="btn ok big" style="margin-top:14px" onclick="gEnviar()">📤 Enviar pedido para o caixa</button>
-  <button class="btn big" style="margin-top:8px" onclick="g.carts[g.mesa]={};g.cobs[g.mesa]={};saveCarts();gGo('mesa')">🗑️ Limpar pedido</button></div>`;
+  ${g.obsG||g.obs?`<label for="gobs">Observação geral do pedido</label><input id="gobs" value="${esc(g.obs)}" oninput="g.obs=this.value" placeholder="Ex.: servir tudo junto">`:`<button type="button" class="gesc-abr" onclick="g.obsG=true;render(true);setTimeout(()=>{const e=$('#gobs');if(e)e.focus()},30)">${GI.lapis} Observação geral do pedido</button>`}
+  <button type="button" class="btn ok big gbt-env" style="margin-top:14px" onclick="gEnviar()">${GI.enviar}Enviar pedido para o caixa</button>
+  <button type="button" class="btn big" style="margin-top:8px" onclick="confirmar('Limpar os itens ainda não enviados desta mesa?',()=>{g.carts[g.mesa]={};g.cobs[g.mesa]={};saveCarts();gGo('mesa')})">Limpar pedido</button></div>`;
   return h}
 async function gEnviar(){
   if(!movAberto())return toast('O caixa ainda não abriu o movimento.');
   const u=gUser(),n=g.mesa,ci=cartItens();if(!ci.length)return;
 
-  const ob=cobs(),falta=ci.find(({k,p})=>p.pedeObs&&!ob[k]);if(falta){toast(`✏️ Escreva a escolha do ${falta.p.nome}`);return gObs(falta.k)}
+  const ob=cobs(),falta=ci.find(({k,p})=>gPede(p)&&!ob[k]);if(falta){toast(`Escolha a opção de ${falta.p.nome}`);return gObs(falta.k)}
+  if(gEnviando)return;gEnviando=true;setTimeout(()=>{gEnviando=false},4000);
   await mutate('estado','atual',e=>({...(e||{}),seq:((e&&e.seq)||0)+1}));const num=(S.estado&&S.estado.seq)||'';
   const ped={id:uid(),num,por:u.nome,dev:DEV,hora:new Date().toISOString(),itens:ci.map(({k,p,q})=>({pid:p.id,nome:nomeP(p),qtd:q,...(ob[k]?{obs:ob[k]}:{})})),obs:g.obs.trim()};
   const ca=cadd(),ok=await mutate('mesas',n,m=>{for(const {k,p,q} of ci)m=addNaComanda(m,p.id,q,u.nome,ob[k],true,ca[k]?{...ca[k],obs:ob[k]}:null);m.pedidos=[...(m.pedidos||[]),ped].slice(-40);return m});
-  if(!ok)return toast('Não foi possível enviar. Tente de novo.');
+  if(!ok){gEnviando=false;return toast('Não foi possível enviar. Tente de novo.')}
   ticketCozinha(ped.id,{num,rotulo:rotulo(n),mesa:String(n),origem:'garcom',por:u.nome,hora:ped.hora,itens:ped.itens,obs:ped.obs});
-  g.carts[n]={};g.cobs[n]={};g.cads[n]={};lsSet('lg-cads',JSON.stringify(g.cads));g.obs='';saveCarts();toast('✅ Pedido nº '+num+' enviado para o caixa!');alertaEstoque(ci.map(x=>x.p.id));gGo('mesa',{aba:'conta',cat:null});
+  g.carts[n]={};g.cobs[n]={};g.cads[n]={};lsSet('lg-cads',JSON.stringify(g.cads));g.obs='';g.obsG=false;gEnviando=false;saveCarts();toast('Pedido nº '+num+' enviado para o caixa');alertaEstoque(ci.map(x=>x.p.id));gGo('mesa',{aba:'conta',cat:null});
   gPerguntarImpressao(n,ped,u)}
-let gUltPed=null;
+let gUltPed=null,gEnviando=false;
 function gPerguntarImpressao(n,ped,u){gUltPed={n,ped,u};
   abrirModal(`<div style="text-align:center"><div class="hic" style="width:64px;height:64px;border-radius:18px;margin:0 auto 12px;display:grid"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg></div>
   <h2 style="justify-content:center">Imprimir este pedido?</h2><p style="color:var(--mut)">O pedido já está lançado na Mesa ${n}. Imprimir manda o papel para a cozinha (na impressora do caixa).</p>
-  <div class="row" style="margin-top:14px"><button class="btn big" style="flex:1" onclick="fecharModal()">Não</button><button class="btn ok big" style="flex:1.4" onclick="gImprimirPedido()">🖨️ Sim, imprimir</button></div></div>`)}
+  <div class="row" style="margin-top:14px"><button class="btn big" style="flex:1" onclick="fecharModal()">Não</button><button class="btn ok big" style="flex:1.4" onclick="gImprimirPedido()">Sim, imprimir</button></div></div>`)}
 async function gImprimirPedido(){const x=gUltPed;fecharModal();if(!x)return;
   const num=x.ped.num||'';
   await put('fila',uid(),{tipo:'pedido',rotulo:'Pedido nº '+num+' — Mesa '+x.n,por:x.u.nome,html:ticketPedido({num,mesa:x.n,itens:x.ped.itens,obs:x.ped.obs,por:x.u.nome,hora:x.ped.hora}),ts:Date.now()});
@@ -5720,9 +5931,9 @@ function gConta(){const n=g.mesa,m=mesa(n),its=m.itens||[],tot=totItens(its);
   if(!its.length)return h+`<div class="card vazio">Mesa sem consumo ainda.</div></div>`;
   h+=`<div class="card">${its.map(i=>`<div class="it"><div class="nm"><b>${i.qtd}x ${esc(i.nome)}</b>${i.obs?`<span class="obs-it">📝 ${esc(i.obs)}</span>`:''}<small>${brl(i.preco)} cada</small></div><div class="sub">${brl(vIt(i))}</div></div>`).join('')}
   <div class="total"><span>Total</span><span>${brl(tot)}</span></div></div>
-  ${m.conta?`<div class="aviso" style="margin-top:10px">🧾 Conta pedida por ${esc(m.conta.por)} às ${hr(m.conta.hora)}.</div>`:''}
-  <button class="btn pri big" style="margin-top:12px" onclick="gPedirConta()">🖨️ Pedir conta — imprime no caixa</button>
-  <p style="margin:10px 2px 0;color:var(--mut);font-size:.9rem;text-align:center">💳 O pagamento e o fechamento da mesa são feitos no caixa.</p>
+  ${m.conta?`<div class="aviso" style="margin-top:10px">Conta pedida por ${esc(m.conta.por)} às ${hr(m.conta.hora)}.</div>`:''}
+  <button class="btn pri big" style="margin-top:12px" onclick="gPedirConta()">Pedir conta (imprime no caixa)</button>
+  <p style="margin:10px 2px 0;color:var(--mut);font-size:.9rem;text-align:center">O pagamento e o fechamento da mesa são feitos no caixa.</p>
   ${(m.pedidos||[]).length?`<h3 style="margin-top:18px">Pedidos enviados</h3>${m.pedidos.slice().reverse().map(p=>`<div class="pedlog"><b>${hr(p.hora)} · ${esc(p.por)}</b> — ${p.itens.map(i=>i.qtd+'x '+esc(i.nome)+(i.obs?` <span class="obs-it">📝 ${esc(i.obs)}</span>`:'')).join(', ')}${p.obs?`<br><i>📝 ${esc(p.obs)}</i>`:''}</div>`).join('')}`:''}</div>`;
   return h}
 function resumoHtml(n,titulo){const its=mesa(n).itens||[],pg=mesa(n).pagos||[];return `<div class="cupom">${cupomCab()}<hr><div class="c tk-n">${titulo||'FECHAMENTO DE CONTA'}</div>${isDel(n)&&mesa(n).tipo!=='local'?'<div class="c tk-v">PARA VIAGEM</div>':''}<div class="c">${esc(rotulo(n))} · ${dt(new Date().toISOString())}${mesa(n).garcom?'<br>Garçom: '+esc(mesa(n).garcom):''}</div><hr>${tabelaItens(its)}${pg.length?`<hr><div class="c">JÁ PAGO</div><table>${pg.map(i=>`<tr><td><s>${fq(i)} ${esc(i.nome)}</s></td><td class="n"><s>${brl(vIt(i))}</s></td></tr>`).join('')}<tr><td>Total já pago</td><td class="n">${brl(totItens(pg))}</td></tr></table>`:''}<hr>
