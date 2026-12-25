@@ -74,7 +74,8 @@ const adValida=(p,sel)=>{const gs=p.ad||[];if(!gs.length)return{ad:[],adx:0,obs:
 /* Ajustes que a GR Central libera ou bloqueia por comércio (ct_clientes.ajustes). O bloqueio vale no servidor, não só na tela.
    bloq: categorias/itens que o cliente NÃO vê nem altera. Sem configuração: tipo do comércio, parte técnica do WhatsApp e licença ficam com a GR. */
 const AJ_PAD=['tipo','waTec','licenca'];
-const AJ_K={tipo:['segmento'],agenda:['agenda'],taxas:['taxas'],garcons:['garcons'],mesas:['mesas','mesaAlerta'],sorteio:['sorteio'],fidelidade:['fidelidade'],servico:['servico'],cozinha:['cozinha'],nfce:['nfce'],adicionais:['adicionais','adGrupos'],cardapio:['cardapio','categorias','ordemCats','catsExtra'],clientes:['usaClientes','pix'],whats:['whatsapp']};
+const AJ_K={tipo:['segmento'],agenda:['agenda'],taxas:['taxas'],garcons:['garcons'],mesas:['mesas','mesaAlerta'],sorteio:['sorteio'],fidelidade:['fidelidade'],servico:['servico'],cozinha:['cozinha'],nfce:['nfce'],adicionais:['adicionais','adGrupos'],cardapio:['cardapio','categorias','ordemCats','catsExtra'],clientes:['usaClientes','pix'],whats:['whatsapp'],logo:['logo'],recibo:['razao','cnpj','endereco','fone'],codigos:['codLivre'],waRobo:['whatsapp.ativo','whatsapp.sobre'],waSaud:['whatsapp.boas']};
+const ajVal=(o,k)=>k.split('.').reduce((x,p)=>x==null?undefined:x[p],o);
 const ajBloq=a=>new Set(a&&Array.isArray(a.bloq)?a.bloq:AJ_PAD);
 const ajModo=a=>a&&['retirada','entrega','ambos'].includes(a.delModo)?a.delModo:'';
 const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Date.now()-pub.t<20000)return pub.v;
@@ -474,7 +475,7 @@ const mk=base=>async e=>{
   if(p==='/qz-assinar'&&m==='POST'){const b=corpo(e),d=String(b.d||'');if(!d||d.length>20000)return J(400,{erro:'dados'});
     const x=await qzCert(base(LEGADO));return{statusCode:200,headers:{'content-type':'text/plain','cache-control':'no-store'},body:CR.sign('sha512',Buffer.from(d),x.chave).toString('base64')}}
   if(p==='/plano'&&m==='GET'){if(ss.garcom)return J(403,{erro:'garçom'});try{const r=await post('rest/plano',{token:t});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
-  if(m==='GET'&&p==='/ajustes'){const a=await cliAtivo(ss.cli);if(!a)return J(503,{erro:'Sem conexão com o servidor.'});return J(200,{ok:1,bloq:ss.gr?[]:[...ajBloq(a.aj)],delModo:ajModo(a.aj)||'ambos',gr:!!ss.gr})}
+  if(m==='GET'&&p==='/ajustes'){const a=await cliAtivo(ss.cli);if(!a)return J(503,{erro:'Sem conexão com o servidor.'});return J(200,{ok:1,bloq:[...ajBloq(a.aj)],delModo:ajModo(a.aj)||'ambos',gr:!!ss.gr})}
   const ajNao=async k=>!ss.gr&&ajBloq(((await cliAtivo(ss.cli))||{}).aj).has(k);
   if(p==='/chave'&&m==='POST'){if(ss.garcom)return J(403,{erro:'garçom'});if(await ajNao('licenca'))return J(403,{erro:'A licença é administrada pela GR Software. Fale com a GR para renovar ou mudar o plano.'});const b=corpo(e);try{const r=await post('rest/chave',{token:t,chave:String(b.chave||'').slice(0,40)});SES.delete(t);return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
   if(p==='/importar'&&m==='POST'){if(ss.garcom)return J(403,{erro:'O app do garçom não importa produtos.'});if(await ajNao('importar'))return J(403,{erro:'A importação não está liberada para este comércio. Fale com a GR Software.'});
@@ -512,7 +513,7 @@ const mk=base=>async e=>{
   if(p.startsWith('/wa/')){if(ss.garcom)return J(403,{erro:'O app do garçom não mexe no WhatsApp.'});
     const cfg=await waCfg(base),meus=Object.entries(cfg.numeros||{}).filter(([,c])=>c===ss.cli).map(([pid])=>({pid,...((cfg.info||{})[pid]||{})}));
     const pac=await cliAtivo(ss.cli),liberado=!pac||pac.whatsapp!==false;
-    if(p==='/wa/atendimento'&&m==='POST'){const b2=corpo(e);try{const r=await post('rest/atendimento',{token:t,atend:b2.atend||null});ATV.delete(ss.cli);return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor. Não foi salvo.'})}}
+    if(p==='/wa/atendimento'&&m==='POST'){if(!ss.gr&&ajBloq(((await cliAtivo(ss.cli))||{}).aj).has('waHor'))return J(403,{erro:'O horário de atendimento é administrado pela GR Software.'});const b2=corpo(e);try{const r=await post('rest/atendimento',{token:t,atend:b2.atend||null});ATV.delete(ss.cli);return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor. Não foi salvo.'})}}
     if(p==='/wa/info'&&m==='GET'){const sd=await waSaude(base);return J(200,{ok:1,liberado,atend:(pac&&pac.atend)||null,appId:WA_APP,configId:cfg.configId||'',pronto:!!(cfg.segredo&&cfg.configId),
       numeros:liberado?meus.map(x=>{const z=(sd.pausa||{})[x.pid];return {...x,pin:undefined,pausa:z&&z.ate>Date.now()?{ate:z.ate,motivo:z.motivo}:null}}):[]})}
     if(!liberado)return J(403,{erro:'O WhatsApp com robô é um pacote à parte. Fale com a GR Software para liberar.'});
@@ -637,7 +638,7 @@ const mk=base=>async e=>{
     const b=corpo(e);
     const ver=+b.ver||0,del=b.data==null;
     if(col==='config'&&id==='geral'&&!ss.gr){const a=(await cliAtivo(ss.cli))||{},bl=ajBloq(a.aj),x=await st.get('config','geral'),ant=(x&&!x.del&&x.data)||{},nov=b.data||{};
-      const ks=['delModo',...[...bl].flatMap(k=>AJ_K[k]||[])],mud=ks.filter(k=>!(k==='segmento'&&!ant.segmento)&&JSON.stringify(ant[k]===undefined?null:ant[k])!==JSON.stringify(nov[k]===undefined?null:nov[k]));
+      const ks=['delModo',...[...bl].flatMap(k=>AJ_K[k]||[])],mud=ks.filter(k=>!(k==='segmento'&&!ant.segmento)&&JSON.stringify(ajVal(ant,k)??null)!==JSON.stringify(ajVal(nov,k)??null));
       if(del||mud.length){console.log('ajuste bloqueado',ss.cli,mud.join(','));return J(403,{erro:'Esta configuração é administrada pela GR Software.',bloq:mud,item:x})}}
     const it={col,id,ver:ver+1,ts:Date.now(),del,data:del?null:b.data};
     if(await st.put(it,ver))return J(200,{ver:it.ver});

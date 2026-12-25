@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v148">
+<meta name="lg-versao" content="lg-v149">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="/icone-gr-192.png">
@@ -865,10 +865,16 @@ window.gCatIc=c=>{const x=R.find(r=>r[0].test(String(c||'')));return C[x?x[1]:'t
 .cfg2-i svg{width:22px;height:22px}
 .cfg2-t{min-width:0;line-height:1.2}.cfg2-t b{display:block;font-size:.95rem}.cfg2-t small{display:block;font-size:.76rem;color:var(--mut,#5d6470);margin-top:2px}
 .cfg2-s{min-width:0}
+.wa-padrao{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#f8fafc}.wa-padrao p{margin:4px 0 0;color:#1f2937}
 .wa-pd{display:flex;flex-direction:column;gap:6px;margin-top:8px}.wa-pdl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wa-pdl b{width:40px}.wa-pdl select{width:auto;min-width:96px}
 .wa-cx{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.wa-cxl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wa-cxl small{margin-left:auto;color:#15803d;font-weight:700}.wa-cxd{width:9px;height:9px;border-radius:50%;background:#16a34a}.wa-cxd.p{background:#e0a100}
 .cfg2-h{display:flex;align-items:center;gap:12px;margin:0 0 12px}.cfg2-h h3{margin:0;font-size:1.2rem}.cfg2-h small{color:var(--mut,#5d6470)}
-#view .cfg2-c{columns:2 520px!important;column-gap:16px}
+#view .cfg2-c{columns:auto!important;display:block!important}#view .cfg2-c>.card{max-width:1080px}#view .cfg2-c>.card[hidden]{display:none!important}
+.cfg2-sub{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:6px;border:1px solid var(--line,#e3e6eb);border-radius:14px;background:var(--card,#fff)}
+.cfg2-sub button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:#1f2937;font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;white-space:normal;text-align:left}
+.cfg2-sub button:hover{background:#f1f5f9}.cfg2-sub button.on{background:#1e293b;color:#fff}
+.aj-oc{display:inline-block;margin-left:8px;font-style:normal;font-size:.7rem;font-weight:700;background:#fef3c7;color:#92400e;border-radius:6px;padding:2px 6px;vertical-align:middle}
+.cfg2{--mut:#475569}.cfg2 .cfg2-t b{color:#0f172a}.cfg2 .cfg2-t small,.cfg2-h small{color:#475569}.cfg2 .card h3{color:#0f172a}.cfg2 .card .mut,.cfg2 .card small{color:#475569}
 @media(max-width:700px){.cfg2-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cfg2-b{min-height:56px;padding:8px 10px}.cfg2-t small{display:none}.cfg2-i{width:32px;height:32px}}
 @media(max-width:360px){.cfg2-g{grid-template-columns:1fr}}
 .cfg2-mais{display:none}
@@ -4874,7 +4880,22 @@ const CFG_SEG={adicionais:()=>!!window.L2&&!ACG&&AD_SEG(),garcons:()=>!ACG,mesas
 Object.defineProperty(window,'CFG_ABAS',{configurable:true,get:()=>CFG_ABAS0.filter(a=>(!CFG_SEG[a[0]]||CFG_SEG[a[0]]())&&ajOk(a[0]))});
 /* permissões vindas do servidor (GET /api/ajustes): até chegar, vale o padrão do servidor (tipo, WhatsApp técnico e licença com a GR) */
 const AJ_PAD_C=['tipo','waTec','licenca'];
-function ajOk(k){if(mode!=='api')return true;const a=st.aj;if(k==='licenca')return true;return !(a?a.bloq:AJ_PAD_C).includes(k)}
+const ajBloq=k=>mode==='api'&&(st.aj?st.aj.bloq:AJ_PAD_C).includes(k);
+const ajGR=()=>!!(st.aj&&st.aj.gr);
+function ajOk(k){if(k==='licenca')return true;return !ajBloq(k)||ajGR()}
+/* marca os cartões de um item: some para o cliente quando a GR esconde; a GR vê com a etiqueta "Oculto para o cliente" */
+function ajC(k,html){if(!html)return '';if(ajBloq(k)&&!ajGR())return '';return String(html).replace(/<div class="card"/g,'<div class="card" data-aj="'+k+'"')}
+/* depois de desenhar: tira os cartões escondidos, marca para a GR e monta os submenus na horizontal */
+function cfgSubs(){const box=document.querySelector('#view .cfg2-c');if(!box)return;
+  box.querySelectorAll('.card[data-aj]').forEach(c=>{const k=c.dataset.aj;if(!ajBloq(k))return;if(!ajGR()){c.remove();return}const h=c.querySelector('h3');if(h&&!h.querySelector('.aj-oc'))h.insertAdjacentHTML('beforeend','<span class="aj-oc">Oculto para o cliente</span>')});
+  const cards=[...box.children].filter(e=>e.classList.contains('card'));const old=document.querySelector('#view .cfg2-sub');if(old)old.remove();if(cards.length<2){cards.forEach(c=>c.hidden=false);return}
+  const tit=c=>{const h0=c.querySelector('h3,h4');if(!h0)return 'Opções';const h=h0.cloneNode(true);h.querySelectorAll('.aj-oc,small').forEach(x=>x.remove());return h.textContent.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').replace(/\s+/g,' ').replace(/[·:]\s*$/,'').trim()||'Opções'};
+  const ab=st.cfgAba||'loja',T=cards.map(tit);st.cfgSub=st.cfgSub||{};let sel=T.indexOf(st.cfgSub[ab]);if(sel<0)sel=0;
+  cards.forEach((c,i)=>c.hidden=i!==sel);
+  const nav=document.createElement('div');nav.className='cfg2-sub';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Opções desta categoria');
+  nav.innerHTML=T.map((t,i)=>`<button type="button" role="tab" aria-selected="${i===sel}" class="${i===sel?'on':''}" data-i="${i}">${esc(t)}${cards[i].dataset.aj&&ajBloq(cards[i].dataset.aj)?' <em class="aj-oc">oculto</em>':''}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.cfgSub[ab]=T[+b.dataset.i];cfgSubs()});
+  box.parentNode.insertBefore(nav,box)}
 const ajLic=()=>mode!=='api'||(st.aj?!st.aj.bloq.includes('licenca'):false);
 async function carregarAj(){if(GARCOM||mode!=='api'||!apiKey)return;try{const r=await apiFetch('/ajustes');if(r.status===200){const n={bloq:r.body.bloq||[],delModo:r.body.delModo||'ambos',gr:!!r.body.gr},mud=JSON.stringify(n)!==JSON.stringify(st.aj);st.aj=n;if(mud&&prontoFeito)render(true)}}catch(e){}}
 setInterval(()=>{if(prontoFeito)carregarAj()},60000);setTimeout(function aj0(){if(prontoFeito)carregarAj();else setTimeout(aj0,1500)},1500);
@@ -5261,7 +5282,7 @@ function cartaoWaAtend(){if(GARCOM||mode!=='api')return '';const sv=st.waSrv;if(
   const sel=(k)=>`<select id="waAt_${k}" onchange="st.waAt.${k}=this.value">${hrs.map(x=>`<option ${a[k]===x?'selected':''}>${x}</option>`).join('')}</select>`;
   const selD=(d,j)=>{const v=((a.h||{})[d]||[a.ini,a.fim])[j];return `<select aria-label="${j?'Termina':'Começa'} ${ATD_DN[d]}" onchange="const H=st.waAt.h||(st.waAt.h={}),c=H[${d}]||[st.waAt.ini,st.waAt.fim];c[${j}]=this.value;H[${d}]=c">${hrs.map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}</select>`};
   const porDia=!!(a.h&&Object.keys(a.h).length)||st.waAtPD;
-  return `<div class="card"><h3>Horário de atendimento do robô</h3><p class="mut" style="margin-top:0">Dentro do horário o robô responde e o cardápio digital aceita pedidos. Fora dele, segue a regra abaixo.</p>
+  return `<div class="card" data-aj="waHor"><h3>Horário de atendimento</h3><p class="mut" style="margin-top:0">Dentro do horário o robô responde e o cardápio digital aceita pedidos. Fora dele, segue a regra abaixo.</p>
   <label class="chk"><input type="checkbox" ${on?'checked':''} onchange="st.waAtOn=this.checked;render(true)"><span><b>Usar horário de atendimento</b></span></label>
   ${on?`<div class="lbl" style="margin-top:10px">Dias</div><div class="np2-hr" role="group" aria-label="Dias de atendimento">${ATD_DN.map((d,i)=>`<button type="button" role="checkbox" aria-checked="${(a.dias||[]).includes(i)}" class="${(a.dias||[]).includes(i)?'on':''}" onclick="const l=st.waAt.dias||(st.waAt.dias=[]),k=l.indexOf(${i});k<0?l.push(${i}):l.splice(k,1);render(true)">${d}</button>`).join('')}</div>
   <label class="chk" style="margin-top:10px"><input type="checkbox" ${porDia?'checked':''} onchange="st.waAtPD=this.checked;if(!this.checked)delete st.waAt.h;render(true)"><span>Horário diferente em cada dia</span></label>
@@ -5279,19 +5300,8 @@ async function waAtSalvar(){const on=st.waAtOn!=null?st.waAtOn:!!(st.waSrv||{}).
 function cartaoWhatsCfg(){if(GARCOM)return '';const sv=st.waSrv;if(mode==='api'&&!sv)setTimeout(carregarWa,50);
   if(mode==='api'&&(!sv||sv.liberado===false))return '';   // pacote à parte: só aparece para quem a GR liberou
   const ns=(sv&&sv.numeros)||[],wc=cfgX('whatsapp');
-  return `<div class="card"><h3>💬 WhatsApp com robô</h3><p class="mut" style="margin-top:0">O atendente virtual da GR responde sozinho no <b>seu número</b>, entendendo o que a pessoa escreve: tira dúvidas do cardápio, preços, horário e endereço, manda o link para pedir e chama alguém da equipe quando precisa. O <b>WhatsApp Business continua no seu celular</b> — quando alguém da equipe responde pelo celular, o robô fica quieto naquela conversa por 2 horas.</p>
-  ${ns.filter(n=>n.pausa).map(n=>`<div class="calc" style="margin:8px 0;border-color:#e0a100;background:#fff8e1">⏸️ <b>Robô pausado por segurança</b> até ${new Date(n.pausa.ate).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}.<br><small>${esc(n.pausa.motivo||'')} — Nesse tempo, responda pelo celular. Isso protege o seu número.</small></div>`).join('')}
-  ${ns.length?`<label class="chk"><input type="checkbox" ${wc.ativo!==false?'checked':''} onchange="salvarX('whatsapp',{ativo:this.checked})"><span><b>Robô respondendo sozinho</b> <small class="mut">(desmarque se quiser <b>só ver e responder as conversas</b> aqui no sistema ou pelo celular, sem respostas automáticas; o número continua conectado)</small></span></label>
-  <label style="display:block;margin-top:10px"><b>O que o robô deve saber</b> <small class="mut">(entrega, taxa, formas de pagamento, promoções do dia… escreva do seu jeito)</small></label>
-  <textarea rows="4" maxlength="2500" style="width:100%" placeholder="Ex.: Entregamos em Neves Paulista e Mirassol. Taxa de entrega R$ 5. Aceitamos Pix, cartão e dinheiro. Marmita só no almoço." onchange="salvarX('whatsapp',{sobre:this.value.trim()})">${esc(wc.sobre||'')}</textarea>
-  <label style="display:block;margin-top:10px"><b>Saudação para quem diz “oi”</b> <small class="mut">(opcional; resposta pronta, sem custo de IA — use {link} para o cardápio)</small></label>
-  <textarea rows="3" maxlength="700" style="width:100%" placeholder="Em branco = o sistema escreve uma saudação simpática com o link do cardápio." onchange="salvarX('whatsapp',{boas:this.value.trim()})">${esc(wc.boas||'')}</textarea>
-  <button class="btn ok" style="margin-top:8px" onclick="go('whats')">💬 Abrir as conversas</button>
-  <details style="margin:8px 0"><summary class="mut" style="cursor:pointer">🛡️ Para não perder o número</summary><ul class="mut" style="font-size:.9rem;line-height:1.6;margin:6px 0">
-   <li>O robô <b>só responde</b> quem chamou — nunca manda mensagem em massa nem puxa conversa.</li><li>Se a pessoa escrever <b>“parar”</b>, ele não responde mais ela.</li>
-   <li>Se a Meta avisar qualquer problema no número, o robô <b>se pausa sozinho</b> e avisa aqui.</li><li>Abra o WhatsApp Business no celular pelo menos <b>a cada 14 dias</b> e mantenha ele <b>atualizado</b>.</li>
-   <li>Ligue a <b>confirmação em duas etapas</b> (WhatsApp › Configurações › Conta) e não troque o aparelho/número sem falar com a GR.</li></ul></details>`:''}
-  ${mode==='api'&&sv&&!sv.erro&&!ajOk('waTec')?`<div class="wa-cx">${ns.length?ns.map(n=>`<div class="wa-cxl"><span class="wa-cxd ${n.pausa?'p':''}"></span><b>${esc(n.numero||n.pid)}</b>${n.nome?'<span> · '+esc(n.nome)+'</span>':''}<small>${n.pausa?'Pausado por segurança':'Conectado'}</small></div>`).join(''):'<p class="mut" style="margin:0">Nenhum número conectado. A GR Software faz a conexão.</p>'}<small class="mut">A conexão do número é administrada pela GR Software.</small></div>`:mode!=='api'?'<p class="mut">Entre no sistema pela internet para conectar.</p>':!sv?'<p class="mut">Carregando…</p>':sv.erro?`<p class="mut">${esc(sv.erro)}</p>`:`
+  /* 25/12/2026: WhatsApp em cartões separados (cada um pode ser escondido pela GR) */
+  const conexao=`<div class="card" data-aj="waTec"><h3>Conexão do número</h3>  ${mode==='api'&&sv&&!sv.erro&&!ajOk('waTec')?`<div class="wa-cx">${ns.length?ns.map(n=>`<div class="wa-cxl"><span class="wa-cxd ${n.pausa?'p':''}"></span><b>${esc(n.numero||n.pid)}</b>${n.nome?'<span> · '+esc(n.nome)+'</span>':''}<small>${n.pausa?'Pausado por segurança':'Conectado'}</small></div>`).join(''):'<p class="mut" style="margin:0">Nenhum número conectado. A GR Software faz a conexão.</p>'}<small class="mut">A conexão do número é administrada pela GR Software.</small></div>`:mode!=='api'?'<p class="mut">Entre no sistema pela internet para conectar.</p>':!sv?'<p class="mut">Carregando…</p>':sv.erro?`<p class="mut">${esc(sv.erro)}</p>`:`
   ${ns.length?ns.map(n=>`<div class="row" style="align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0"><span style="font-size:1.6rem">✅</span><div style="flex:1"><b>${esc(n.numero||n.pid)}</b>${n.nome?' · '+esc(n.nome):''}<br><small class="mut">${n.coexistencia?'Conectado junto com o WhatsApp Business do celular':'Conectado'} desde ${new Date(n.em||Date.now()).toLocaleDateString('pt-BR')}</small></div><button class="btn" onclick="desligarWa('${esc(n.pid)}')">Desconectar</button></div>`).join('')
    :'<p><b>Nenhum número conectado ainda.</b></p>'}
   ${sv.pronto&&!waHostOk()?`<div class="calc" style="margin:8px 0;border-color:#e0a100;background:#fff8e1">⚠️ <b>Este app foi instalado por um endereço antigo</b> (${esc(location.host)}), que a Meta não aceita para conectar o WhatsApp.<br>Abra <b><a href="${waLinkSis()}" target="_blank" rel="noopener">${esc(waLinkSis().replace('https://',''))}</a></b> no Chrome, instale o app por lá e conecte de novo.</div>`:''}
@@ -5301,7 +5311,23 @@ function cartaoWhatsCfg(){if(GARCOM)return '';const sv=st.waSrv;if(mode==='api'&
    <li>Escolha <b>conectar o WhatsApp Business que você já usa</b> e digite o número.</li><li>No celular chega uma mensagem do WhatsApp: toque nela e <b>leia o QR code</b> que aparece na tela do computador.</li>
    <li>Deixe o WhatsApp Business <b>aberto</b> uns minutos: as conversas e os contatos são sincronizados.</li></ol>
    <p class="mut" style="font-size:.85rem">Depois de conectar: grupos não são sincronizados, listas de transmissão ficam só para leitura e aparelhos conectados (WhatsApp Web) precisam ser ligados de novo. As mensagens que o robô envia são cobradas pela Meta; as que você manda pelo celular continuam grátis.</p></details>`
-  :sv.pronto?'':'<p class="mut">A conexão ainda está sendo preparada pela GR Software. Fale com o suporte para ligar o robô no seu número.</p>'}`}</div>`}
+  :sv.pronto?'':'<p class="mut">A conexão ainda está sendo preparada pela GR Software. Fale com o suporte para ligar o robô no seu número.</p>'}`}</div>`;
+  const robo=ns.length?`<div class="card" data-aj="waRobo"><h3>Robô de atendimento</h3><p class="mut" style="margin-top:0">O atendente virtual da GR responde sozinho no seu número: tira dúvidas do cardápio, preços, horário e endereço, manda o link para pedir e chama alguém da equipe quando precisa. Quando alguém da equipe responde pelo celular, o robô fica quieto naquela conversa por 2 horas.</p>
+  ${ns.filter(n=>n.pausa).map(n=>`<div class="calc" style="margin:8px 0;border-color:#e0a100;background:#fff8e1">⏸️ <b>Robô pausado por segurança</b> até ${new Date(n.pausa.ate).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}.<br><small>${esc(n.pausa.motivo||'')} — Nesse tempo, responda pelo celular. Isso protege o seu número.</small></div>`).join('')}
+  ${ns.length?`<label class="chk"><input type="checkbox" ${wc.ativo!==false?'checked':''} onchange="salvarX('whatsapp',{ativo:this.checked})"><span><b>Robô respondendo sozinho</b> <small class="mut">(desmarque se quiser <b>só ver e responder as conversas</b> aqui no sistema ou pelo celular, sem respostas automáticas; o número continua conectado)</small></span></label>
+  <label style="display:block;margin-top:10px"><b>O que o robô deve saber</b> <small class="mut">(entrega, taxa, formas de pagamento, promoções do dia… escreva do seu jeito)</small></label>
+  <textarea rows="4" maxlength="2500" style="width:100%" placeholder="Ex.: Entregamos em Neves Paulista e Mirassol. Taxa de entrega R$ 5. Aceitamos Pix, cartão e dinheiro. Marmita só no almoço." onchange="salvarX('whatsapp',{sobre:this.value.trim()})">${esc(wc.sobre||'')}</textarea>
+  <button class="btn ok" style="margin-top:8px" onclick="go('whats')">💬 Abrir as conversas</button>
+  <details style="margin:8px 0"><summary class="mut" style="cursor:pointer">🛡️ Para não perder o número</summary><ul class="mut" style="font-size:.9rem;line-height:1.6;margin:6px 0">
+   <li>O robô <b>só responde</b> quem chamou — nunca manda mensagem em massa nem puxa conversa.</li><li>Se a pessoa escrever <b>“parar”</b>, ele não responde mais ela.</li>
+   <li>Se a Meta avisar qualquer problema no número, o robô <b>se pausa sozinho</b> e avisa aqui.</li><li>Abra o WhatsApp Business no celular pelo menos <b>a cada 14 dias</b> e mantenha ele <b>atualizado</b>.</li>
+   <li>Ligue a <b>confirmação em duas etapas</b> (WhatsApp › Configurações › Conta) e não troque o aparelho/número sem falar com a GR.</li></ul></details>`:''}
+</div>`:'';
+  const saud=ns.length?(()=>{const pers=st.waSaudP!=null?st.waSaudP:!!wc.boas;return `<div class="card" data-aj="waSaud"><h3>Mensagem de saudação</h3><p class="mut" style="margin-top:0">É a primeira resposta quando o cliente manda “oi”.</p>
+  <div class="np2-hr" role="radiogroup" aria-label="Mensagem de saudação"><button type="button" role="radio" aria-checked="${!pers}" class="${!pers?'on':''}" onclick="st.waSaudP=false;if(cfgX('whatsapp').boas)salvarX('whatsapp',{boas:''});render(true)">Usar a mensagem padrão</button><button type="button" role="radio" aria-checked="${pers}" class="${pers?'on':''}" onclick="st.waSaudP=true;render(true)">Escrever a minha</button></div>
+  ${pers?`<label for="waBoas" style="display:block;margin-top:10px"><b>Sua mensagem</b> <small class="mut">(use {link} para o link do cardápio e {loja} para o nome)</small></label><textarea id="waBoas" rows="4" maxlength="700" style="width:100%" placeholder="Ex.: Olá! Seja bem-vindo à {loja}. Veja o cardápio e faça seu pedido: {link}">${esc(wc.boas||'')}</textarea><button type="button" class="btn ok" style="margin-top:8px" onclick="const v=$('#waBoas').value.trim();salvarX('whatsapp',{boas:v});toast(v?'Saudação salva':'Voltou para a padrão')">Salvar saudação</button>`
+   :`<div class="wa-padrao"><small class="mut">Exemplo da mensagem padrão</small><p>Boa noite! Que bom falar com você!<br>Nosso cardápio está aqui — dá pra pedir direto por ele:<br><u>link do cardápio</u><br><br>Se preferir, pode fazer o pedido por aqui mesmo que a gente anota pra você.</p></div>`}</div>`})():'';
+  return conexao+robo+saud}
 /* endereços liberados no app GR Software da Meta (Login do Facebook › Domínios permitidos para o SDK do JavaScript) */
 const WA_HOSTS=['restaurante.grsoftware.com.br','casasaravalli.grsoftware.com.br','acougue.grsoftware.com.br','papelaria.grsoftware.com.br'];
 const waHostOk=()=>WA_HOSTS.includes(location.hostname);
@@ -5736,12 +5762,12 @@ function navSorteio(){{const ba=document.querySelector('nav [data-v="agenda"]');
 function vConfig(){const c=S.config||{},l=c.logo,gs=c.garcons||[];
   let ab=st.cfgAba||lsGet('lg-cfgaba','loja');if(ab==='equipe')ab='garcons';if(ab==='produtos')ab='cardapio';if(ab==='extras')ab='sorteio';if(!CFG_ABAS.some(a=>a[0]===ab))ab='loja';
   const sec={
-    loja:()=>(ajOk('tipo')?cartaoSegmento():'')+(ajOk('pin')?cartaoPin()+cartaoAparelho():'')+(ajOk('agenda')?cartaoAgenda():'')+(ajOk('taxas')?cartaoTaxas():'')+cartaoExemploPap()+`<div class="card"><h3>Logo do comércio</h3>
+    loja:()=>ajC('tipo',cartaoSegmento())+ajC('pin',cartaoPin()+cartaoAparelho())+ajC('agenda',cartaoAgenda())+ajC('taxas',cartaoTaxas())+cartaoExemploPap()+`<div class="card" data-aj="logo"><h3>Logo do comércio</h3>
   <div class="row"><div class="imgprev" onclick="$('#limg').click()">${l?`<img src="${l}" style="object-fit:contain">`:`<div class="logo">${LOGO_X()}</div>`}</div>
   <div style="flex:1"><button class="btn pri" onclick="$('#limg').click()">📷 Escolher logo</button>${l?` <button class="btn" onclick="mutate('config','geral',c=>({...(c||{}),logo:''}))">Remover</button>`:''}
   <p style="color:var(--mut);font-size:.85rem">Aparece no topo do sistema${ACG?' e no recibo':' e no app do garçom'}.</p></div></div>
   <input type="file" id="limg" accept="image/*" class="hidden" onchange="lerImg(this.files[0],300,u=>{mutate('config','geral',c=>({...(c||{}),logo:u}));toast('✅ Logo atualizado')})"></div>
-  <div class="card"><h3>🧾 Dados no recibo</h3>
+  <div class="card" data-aj="recibo"><h3>Dados no recibo</h3>
   <label>Nome do comércio <small style="color:var(--mut);font-weight:500">(aparece no topo do sistema e no cupom)</small></label><input id="cr" value="${esc(c.razao||'')}" placeholder="${ACG?'Ex.: Açougue Badeda':'Ex.: Casa Saravalli'}">
   <label>CNPJ</label><input id="cc" inputmode="numeric" value="${esc(c.cnpj||'')}" placeholder="00.000.000/0000-00" oninput="this.value=fmtDoc(this.value)" maxlength="18">
   <label>Endereço</label><input id="ce" value="${esc(c.endereco||'')}" placeholder="Rua, nº — Neves Paulista/SP">
@@ -5750,7 +5776,7 @@ function vConfig(){const c=S.config||{},l=c.logo,gs=c.garcons||[];
     mesas:()=>cartaoMesas(),
     produtos:()=>`<div class="card"><h3>🗂️ Menus (categorias dos produtos)</h3><p style="color:var(--mut);margin:0 0 8px">Marque os menus que o restaurante usa. Eles aparecem no cadastro de produtos, no app do garçom e no cardápio digital.</p><button class="btn" style="margin:0 0 10px" onclick="ordenarMenus()">⇅ Mudar a ordem dos menus</button>
   <div class="grid2">${TODAS_CATS.map(x=>`<label class="chk"><input type="checkbox" ${catsEscolhidas().includes(x)?'checked':''} onchange="trocarCat('${x}',this.checked)"><span>${(CATIC[x]||'🏷️')} ${x}${Object.values(S.produtos||{}).some(p=>p.cat===x)?' <small style="color:var(--mut)">('+Object.values(S.produtos).filter(p=>p.cat===x).length+' produtos)</small>':''}</span></label>`).join('')}</div></div>
-  ${cartaoCodigos()}${ACG&&SEG().bal!==0?cartaoBalanca():''}`+cartaoModoPed(),
+  ${ajC('codigos',cartaoCodigos())}${ACG&&SEG().bal!==0?cartaoBalanca():''}`+cartaoModoPed(),
     cardapio:()=>sec.produtos(),
     adicionais:()=>cartaoAdicionais(),
     importar:()=>cartaoImportar(),
@@ -5771,8 +5797,8 @@ function vConfig(){const c=S.config||{},l=c.logo,gs=c.garcons||[];
     aulas:()=>cartaoAulas(),
     conta:()=>`${mode==='api'?`<div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1"><b>Conectado como ${esc(lsGet('lg-nome','')||'usuário do restaurante')}</b><br><small style="color:var(--mut)">Para trocar de usuário neste aparelho, saia e entre de novo.</small></div><button class="btn" onclick="sairRest()">Sair deste aparelho</button></div>`:''}<p style="color:var(--mut);font-size:.85rem;margin-top:16px">${mode==='api'?(ACG?'☁️ Dados no servidor GR Software (AWS), separados de qualquer outro cliente. Todos os caixas veem tudo em tempo real.':'☁️ Dados no servidor GR Software (AWS) — caixa e garçons veem tudo em tempo real.'):mode==='db'?'☁️ Dados salvos na nuvem do Claude.':'💾 Dados salvos somente neste aparelho/navegador.'}</p>`};
   const AB=CFG_ABAS,a=AB.find(x=>x[0]===ab)||AB[0];ab=a[0];
-  return `<div class="cfg2"><div class="cfg2-g ${st.cfgAbr?'abr':''}" role="tablist" aria-label="Categorias dos ajustes">${AB.map(([k,ic,t,d,cor])=>`<button type="button" class="cfg2-b ${k===ab?'on':''}" role="tab" aria-selected="${k===ab}" style="--c:${cor}" onclick="cfgAba('${k}')"><span class="cfg2-i">${cfgIc(ic)}</span><span class="cfg2-t"><b>${t}</b><small>${d}</small></span></button>`).join('')}<button type="button" class="cfg2-mais" aria-expanded="${!!st.cfgAbr}" onclick="st.cfgAbr=!st.cfgAbr;render(true)">${st.cfgAbr?'Fechar a lista':'Outras categorias'}</button></div>
-  <section class="cfg2-s" aria-label="${esc(a[2])}"><div class="cfg2-h" style="--c:${a[4]}"><span class="cfg2-i">${cfgIc(a[1])}</span><div><h3>${a[2]}</h3><small>${a[3]}</small></div></div><div class="cfg cfg2-c">${sec[ab]()}</div></section></div>`}
+  return `<div class="cfg2"><div class="cfg2-g ${st.cfgAbr?'abr':''}" role="tablist" aria-label="Categorias dos ajustes">${AB.map(([k,ic,t,d,cor])=>`<button type="button" class="cfg2-b ${k===ab?'on':''}" role="tab" aria-selected="${k===ab}" style="--c:${cor}" onclick="cfgAba('${k}')"><span class="cfg2-i">${cfgIc(ic)}</span><span class="cfg2-t"><b>${t}</b><small>${d}</small>${ajBloq(k)&&k!=='licenca'?'<em class="aj-oc">Oculto para o cliente</em>':''}</span></button>`).join('')}<button type="button" class="cfg2-mais" aria-expanded="${!!st.cfgAbr}" onclick="st.cfgAbr=!st.cfgAbr;render(true)">${st.cfgAbr?'Fechar a lista':'Outras categorias'}</button></div>
+  <section class="cfg2-s" aria-label="${esc(a[2])}"><div class="cfg2-h" style="--c:${a[4]}"><span class="cfg2-i">${cfgIc(a[1])}</span><div><h3>${a[2]}</h3><small>${a[3]}</small></div></div><div class="cfg cfg2-c">${sec[ab]()}</div></section></div>`+(setTimeout(cfgSubs,0),'')}
 function salvarLoja(){const d={razao:$('#cr').value.trim(),cnpj:$('#cc').value.trim(),endereco:$('#ce').value.trim(),fone:$('#cf').value.trim(),...($('#cm')?{mesas:Math.max(1,Math.min(60,parseInt($('#cm').value,10)||15))}:{})};
   mutate('config','geral',c=>({...(c||{}),...d}));toast('Dados salvos')}
 function addGarcom(){const nome=$('#gn').value.trim(),pin=soDig($('#gp').value);

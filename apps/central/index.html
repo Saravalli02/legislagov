@@ -740,7 +740,8 @@ html.dens-c .tb td{padding-top:6px;padding-bottom:6px}html.dens-c .cf{padding-to
 <script>GRLogin({alvo:".entrar",sistema:"GR Central",frase:"Clientes, sistemas e cobranças da GR num só painel."})</script>
 <script src="/_gr/gr-entrar.js?v=1"></script>
 <style>/* Ajustes do cliente (25/12/2026) */
-.aj3{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;background:#fff}
+.aj3{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;background:#fff;align-items:start}
+.aj3-g{border:1px solid #e3e7ed;border-radius:12px;overflow:hidden}.aj3-g .aj3-i{border:0;border-radius:0}.aj3-c{background:#f8fafc}.aj3-s{border-top:1px solid #eef1f5!important;padding-left:22px!important}.aj3-g.off .aj3-c b{color:#94a3b8}
 .aj3-i{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;border:1px solid #e3e7ed;border-radius:10px;min-width:0}
 .aj3-i>div{min-width:0}.aj3-i b{display:block;font-size:.9rem}.aj3-i small{display:block;font-size:.76rem;color:#64748b}
 .aj3-i .sw{flex:none}
@@ -2367,14 +2368,17 @@ async function wsConectados(k,x,c){const sp=SIS_PRES[k];
 /* Configurações da empresa: as mudanças ficam pendentes até "Salvar"; antes de salvar mostra o resumo e pede confirmação */
 /* Ajustes do cliente (25/12/2026): o que cada comércio vê nos Ajustes do caixa. Mesmo nome das categorias do caixa. */
 const AJ_PADRAO=['licenca','tipo','waTec'];
-const AJ_LISTA=[['loja','Meu comércio','Logo, nome e dados do recibo'],['tipo','Mudar o tipo do comércio','Restaurante, pizzaria, bar, lanchonete…'],['pin','PIN do aparelho','Entrar com 4 números neste aparelho'],
- ['agenda','Agenda de horários','Agendamentos (barbearia e serviços)'],['taxas','Taxas das maquininhas','Taxas e parcelamentos'],['cardapio','Cardápio e categorias','Menus, códigos e cardápio digital'],
- ['importar','Importação','Cardápio por foto, PDF, Excel, Word'],['adicionais','Adicionais','Complementos e escolhas',x=>x.tipo!=='acougue'],['garcons','Garçons','Cadastro, PIN e link do app',x=>x.tipo!=='acougue'],
- ['mesas','Mesas','Quantidade e alerta de tempo',x=>x.tipo!=='acougue'],['impressora','Impressora','Configurar e testar'],['whats','WhatsApp (dia a dia)','Robô ligado, horário, saudação'],
- ['waTec','WhatsApp (parte técnica)','Conectar e desconectar o número'],['sorteio','Sorteios','Campanhas'],['fidelidade','Cartão fidelidade','Regras e clientes'],
- ['servico','Taxa de serviço','Percentual',x=>x.tipo!=='acougue'],['cozinha','Cozinha','Tela e impressão',x=>x.tipo!=='acougue'],['nfce','Nota fiscal','NFC-e'],['clientes','Clientes e cobrança','Conta do cliente e Pix'],
- ['licenca','Ativar chave de licença','A empresa só consulta o plano quando desligado'],['aulas','Videoaulas','Aprender a usar'],['conta','Minha conta','Usuário conectado']];
-const AJ_MODELOS={restaurante:['licenca','tipo','waTec','agenda','nfce'],acougue:['licenca','tipo','waTec','agenda','garcons','mesas','servico','cozinha','adicionais'],barbearia:['licenca','tipo','waTec','garcons','mesas','servico','cozinha','adicionais','importar']};
+/* [chave, nome, descrição, condição, subitens [chave,nome]] — os nomes são os mesmos dos Ajustes do caixa */
+const AJ_GRUPOS=[['loja','Meu comércio','Dados da empresa',null,[['tipo','Tipo de comércio'],['pin','PIN deste aparelho'],['agenda','Agenda de horários'],['taxas','Maquininha: taxas e parcelamento'],['logo','Logo do comércio'],['recibo','Dados no recibo']]],
+ ['cardapio','Cardápio e categorias','Menus e cardápio digital',null,[['codigos','Código dos produtos']]],['importar','Importação','Foto, PDF, Excel, Word',null,[]],
+ ['adicionais','Adicionais','Complementos e escolhas',x=>x.tipo!=='acougue',[]],['garcons','Garçons','Cadastro, PIN e link do app',x=>x.tipo!=='acougue',[]],
+ ['mesas','Mesas','Quantidade e alerta de tempo',x=>x.tipo!=='acougue',[]],['impressora','Impressora','Configurar e testar',null,[]],
+ ['whats','WhatsApp','Robô e atendimento',null,[['waTec','Conexão do número'],['waRobo','Robô de atendimento'],['waSaud','Mensagem de saudação'],['waHor','Horário de atendimento']]],
+ ['sorteio','Sorteios','Campanhas',null,[]],['fidelidade','Cartão fidelidade','Regras e clientes',null,[]],['servico','Taxa de serviço','Percentual',x=>x.tipo!=='acougue',[]],
+ ['cozinha','Cozinha','Tela e impressão',x=>x.tipo!=='acougue',[]],['nfce','Nota fiscal','NFC-e',null,[]],['clientes','Clientes e cobrança','Conta do cliente e Pix',null,[]],
+ ['licenca','Licença','Desligado: a empresa só consulta o plano',null,[]],['aulas','Videoaulas','Aprender a usar',null,[]],['conta','Minha conta','Usuário conectado',null,[]]];
+const AJ_LISTA=AJ_GRUPOS.flatMap(([c,n,d,f,sub])=>[[c,n,d,f],...sub.map(([k,nn])=>[k,nn,n,f])]);
+const AJ_MODELOS={restaurante:['licenca','tipo','waTec','agenda','nfce','pin'],acougue:['licenca','tipo','waTec','agenda','garcons','mesas','servico','cozinha','adicionais'],barbearia:['licenca','tipo','waTec','garcons','mesas','servico','cozinha','adicionais','importar']};
 function wsConfig(k,x,c){
   const at0=x.atend||null,ori=k==='clinica'?{on:!!x.ativo,mods:[...(x.modulos||[])].sort()}:{on:!x.bloqueado,wa:!!x.whatsapp,tipo:x.tipo||'restaurante',ah:!!at0,dias:(at0&&at0.dias)||[],ini:(at0&&at0.ini)||'19:00',fim:(at0&&at0.fim)||'22:00',fora:(at0&&at0.fora)||'aviso',amsg:(at0&&at0.msg)||'',bloq:[...((x.ajustes&&x.ajustes.bloq)||AJ_PADRAO)].sort(),md:(x.ajustes&&x.ajustes.delModo)||'ambos'};
   const st=JSON.parse(JSON.stringify(ori));st.motivo='';
@@ -2393,9 +2397,9 @@ function wsConfig(k,x,c){
         ${st.dias.length?'':'<span class="msg">Escolha pelo menos um dia.</span>'}</div>`:''}</div>`)}
     if(k==='restaurante'&&!barb&&x.tipo!=='acougue')l.push(`<div class="cf ${st.md!==ori.md?'mud':''}"><div><b>Modalidade de atendimento</b><small>Vale para o caixa, o delivery, o cardápio digital e o robô. Somente retirada esconde endereço, taxa e pagamento na entrega.</small></div>
       <div class="ctl"><div class="sg3" role="radiogroup" aria-label="Modalidade">${[['retirada','Somente retirada'],['entrega','Somente entrega'],['ambos','Retirada e entrega']].map(([v,n])=>`<button type="button" role="radio" data-md="${v}" aria-checked="${st.md===v}">${n}</button>`).join('')}</div></div></div>`);
-    if(k==='restaurante'){const mu=st.bloq.join()!==ori.bloq.join(),it=AJ_LISTA.filter(a=>!a[3]||a[3](x));
+    if(k==='restaurante'){const mu=st.bloq.join()!==ori.bloq.join();
       l.push(`<div class="cf ${mu?'mud':''}"><div><b>Ajustes do cliente</b><small>Ligado: a empresa vê e muda essa parte em Ajustes. Desligado: some da tela e o servidor recusa a mudança. Só a GR mexe.</small></div><div class="ctl"><button type="button" class="cfc-lk" data-ajm>${di('copiar')}Aplicar modelo do tipo</button></div>
-      <div class="cond aj3">${it.map(([c,n,d])=>`<div class="aj3-i"><div><b>${esc(n)}</b><small>${esc(d)}</small></div>${chave(!st.bloq.includes(c),st.bloq.includes(c)?'Desligado':'Ligado','aj" data-aj="'+c)}</div>`).join('')}</div></div>`)}
+      <div class="cond aj3">${AJ_GRUPOS.filter(g=>!g[3]||g[3](x)).map(([c,n,d,,sub])=>{const off=st.bloq.includes(c);return `<div class="aj3-g ${off?'off':''}"><div class="aj3-i aj3-c"><div><b>${esc(n)}</b><small>${esc(d)}</small></div>${chave(!off,c==='licenca'?(off?'Só consulta':'Ativa chave'):off?'Oculto':'Visível','aj" data-aj="'+c)}</div>${sub.length&&!off?sub.map(([k,nn])=>`<div class="aj3-i aj3-s"><div><b>${esc(nn)}</b></div>${chave(!st.bloq.includes(k),st.bloq.includes(k)?'Oculto':'Visível','aj" data-aj="'+k)}</div>`).join(''):''}</div>`}).join('')}</div></div>`)}
     if(k==='restaurante')l.push(`<div class="cf ${st.wa!==ori.wa?'mud':''}"><div><b>Robô do WhatsApp</b><small>Mostra no caixa o botão “Conectar WhatsApp” e deixa o robô responder no número da empresa. O número e a saudação a própria empresa escolhe no caixa.</small></div><div class="ctl" data-wa>${chave(st.wa,st.wa?'Ligado':'Desligado')}</div></div>`);
     if(k==='clinica')l.push(`<div class="cf ${st.mods.join()!==ori.mods.join()?'mud':''}"><div><b>Módulos contratados</b><small>Só os módulos marcados podem ser liberados para as pessoas do hospital.</small></div><div class="ctl"></div>
       <div class="cond" style="background:#fff"><div class="tbw-bar" style="padding:0;border:0;gap:6px"><button type="button" class="btn sm" data-mt="1">Marcar todos</button><button type="button" class="btn sm" data-mt="0">Limpar</button></div><div class="tel-g">${(CL.modulos||[]).map(m=>`<label class="tel-i"><input type="checkbox" value="${m}" ${st.mods.includes(m)?'checked':''}> <span>${esc(CLM[m]||m)}</span></label>`).join('')}</div></div></div>`);

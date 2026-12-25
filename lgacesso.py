@@ -69,6 +69,15 @@ def _db():
             c.execute("UPDATE ct_clientes SET ajustes=? WHERE sistema='restaurante' AND id='restaurante-1' AND ajustes=''",
                       (json.dumps({"bloq": ["tipo", "waTec", "licenca"], "delModo": "retirada"}),))
             c.execute("INSERT INTO ct_migr VALUES('casa-saravalli-retirada', ?)", (time.time(),))
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='casa-saravalli-ajustes-2'").fetchone():   # pedido do Ricardo 25/12/2026: esconder o que a Casa Saravalli não usa
+            r0 = c.execute("SELECT ajustes FROM ct_clientes WHERE sistema='restaurante' AND id='restaurante-1'").fetchone()
+            try:
+                a0 = json.loads(r0["ajustes"]) if r0 and r0["ajustes"] else {}
+            except Exception:
+                a0 = {}
+            b0 = sorted(set(a0.get("bloq") or []) | {"tipo", "pin", "agenda", "clientes", "fidelidade", "sorteio", "waTec", "licenca"})
+            c.execute("UPDATE ct_clientes SET ajustes=? WHERE sistema='restaurante' AND id='restaurante-1'", (json.dumps({"bloq": b0, "delModo": a0.get("delModo") or "retirada"}),))
+            c.execute("INSERT INTO ct_migr VALUES('casa-saravalli-ajustes-2', ?)", (time.time(),))
         try:   # app de celular: um usuário só (o dono), entra com PIN de 4 números (03/12/2026)
             c.execute("ALTER TABLE ct_clientes ADD COLUMN app_pin INTEGER NOT NULL DEFAULT 0")
         except Exception:
@@ -274,7 +283,8 @@ def atend_cliente(c, cli):
 
 
 AJ_ITENS = ["loja", "tipo", "pin", "agenda", "taxas", "cardapio", "importar", "adicionais", "garcons", "mesas", "impressora", "whats", "waTec",
-            "sorteio", "fidelidade", "servico", "cozinha", "nfce", "clientes", "licenca", "aulas", "conta"]
+            "sorteio", "fidelidade", "servico", "cozinha", "nfce", "clientes", "licenca", "aulas", "conta",
+            "logo", "recibo", "codigos", "waRobo", "waSaud", "waHor"]
 
 
 def ajustes_cliente(c, cli):
