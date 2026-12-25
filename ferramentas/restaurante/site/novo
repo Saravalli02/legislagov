@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v144">
+<meta name="lg-versao" content="lg-v145">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="/icone-gr-192.png">
@@ -853,6 +853,14 @@ const C={
  tag:S('<path d="M3.5 12.5V4h8.5l8.5 8.5-8 8z"/><circle cx="8" cy="8.5" r="1.4"/>','<path d="M3.5 12.5V4h8.5l8.5 8.5-8 8z"/>')};
 const R=[[/cervej|chopp|chope/i,'cerveja'],[/vinho|drink|coquet/i,'vinho'],[/caf[eé]/i,'cafe'],[/bebida|suco|refri|[aá]gua|soda/i,'bebida'],[/por[cç][oõ]|petisc|frit/i,'porcao'],[/orient|japon|sushi|temak/i,'oriental'],[/sobremes|sorvet|a[cç]a[ií]/i,'sobremesa'],[/doce|bala|chocol|bombom/i,'doce'],[/lanch|hamb[uú]rg|burger|sandu/i,'lanche'],[/pizza|esfi/i,'pizza'],[/carne|grelh|churras|espet|a[cç]oug/i,'carne'],[/prato|execut|refei|almo|massa/i,'prato']];
 window.gCatIc=c=>{const x=R.find(r=>r[0].test(String(c||'')));return C[x?x[1]:'tag']}})();</script>
+<style id="gr-del-novo">
+.del-novo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1px solid #f3c98b;background:#fff7e8;color:#7c4a03}
+.del-novo>b{font-size:1rem}.del-novo>span:last-child{display:flex;flex-wrap:wrap;gap:6px}
+.del-novo button{border:1px solid #f0b866;background:#fff;color:#7c4a03;border-radius:10px;padding:6px 10px;font-weight:700;cursor:pointer}
+.del-novo-p{width:10px;height:10px;border-radius:50%;background:#e8590c;animation:delp 1.2s infinite}@keyframes delp{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.del-novo-p{animation:none}}
+.oc-novo{font-style:normal;font-size:.68rem;font-weight:800;background:#e8590c;color:#fff;border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:middle}
+</style>
 <style id="gr-np-wa">
 /* Novo pedido com WhatsApp (25/12/2026) */
 .np2{display:grid;gap:16px}#modal.largo .np2{grid-template-columns:minmax(0,1fr)}
@@ -2437,7 +2445,7 @@ async function confirmarTransferir(n){const d=String(parseInt(($('#tmDest')||{})
   if(!ok)return toast('Não foi possível transferir. Tente de novo.');await mutate('mesas',n,()=>null);
   const mv=movAtual();if(mv)mutate('movimentos',mv.id,x=>x?{...x,transferencias:[...(x.transferencias||[]),{de:String(n),para:d,itens:orig.itens.length,total:totItens(orig.itens),hora:new Date().toISOString()}].slice(-200)}:ABORT);
   fecharModal();toast(`✅ Mesa ${n} transferida para a Mesa ${d}`);if(view==='mesa'&&String(curMesa)===String(n)){curMesa=d}render(true)}
-function abrirMesa(n){curMesa=String(n);view='mesa';if(st.npGavF&&(S.mesas[n]||{}).waF!==st.npGavF)npGaveta(null);st.busca='';render(true);window.scrollTo(0,0)}
+function abrirMesa(n){if(isDel(String(n)))delVisto(String(n));curMesa=String(n);view='mesa';if(st.npGavF&&(S.mesas[n]||{}).waF!==st.npGavF)npGaveta(null);st.busca='';render(true);window.scrollTo(0,0)}
 
 /* ---------- RETIRADA / DELIVERY ---------- */
 const STATUS={preparo:['👨‍🍳','Em preparo'],pronto:['✅','Pronto'],saiu:['🛵','Saiu p/ entrega']};
@@ -2445,7 +2453,7 @@ function vDelivery(){
   const pa=pedidosAbertos();
   let h=`<div class="row" style="margin-bottom:12px"><p style="color:var(--mut);margin:0;flex:1">Pedidos por telefone para retirar ou entregar — não ocupam mesa.</p><button class="btn acc" onclick="novoPedido()">➕ Novo pedido</button></div>`;
   if(!pa.length)return h+`<div class="card vazio">🥡<br>Nenhum pedido em aberto.<br><br><button class="btn acc" onclick="novoPedido()">➕ Cadastrar pedido</button></div>`;
-  if(window.L2)return h+`<div class="oc-lista">${pa.map(ocCard).join('')}</div>`;
+  if(window.L2)return h+delFaixa()+`<div class="oc-lista">${pa.map(ocCard).join('')}</div>`;
   h+='<div class="plist">';
   pa.forEach(p=>{const t=totItens(p.itens),s=STATUS[p.status||'preparo'];
     h+=`<div class="pcard" style="flex-direction:column;gap:6px;cursor:pointer" onclick="abrirMesa('${p.id}')">
@@ -2466,13 +2474,19 @@ let OCI_=null;const OCIf=()=>OCI_||(OCI_={
   obs:duo('<path d="M5 4h10l4 4v12H5z"/>','<path d="M5 4h10l4 4v12H5zM15 4v4h4M8.5 12h7M8.5 15.5h5"/>'),
   relogio:duo('<circle cx="12" cy="12" r="8.2"/>','<circle cx="12" cy="12" r="8.2"/><path d="M12 7.8V12l3 2"/>'),
   cel:duo('<rect x="7" y="3" width="10" height="18" rx="2"/>','<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>')});
+/* 25/12/2026: pedido do cardápio que ninguém abriu ainda fica com o selo NOVO; o Delivery mostra a faixa e o caixa bipa de novo a cada minuto (até 5 vezes) */
+let DELV=null;const delVistos=()=>DELV||(DELV=new Set((()=>{try{return JSON.parse(lsGet('lg-delvisto','[]'))||[]}catch(e){return []}})()));
+function delVisto(id){const v=delVistos();if(v.has(id))return;v.add(id);lsSet('lg-delvisto',JSON.stringify([...v].slice(-300)))}
+const delNovos=()=>pedidosAbertos().filter(p=>p.origem==='cardapio'&&!delVistos().has(p.id)&&Date.now()-new Date(p.criado||p.aberta||0).getTime()<45*60e3);
+let delBip={n:0,t:0};setInterval(()=>{if(GARCOM||!prontoFeito)return;const n=delNovos();if(!n.length){delBip.n=0;return}if(delBip.n>=5||Date.now()-delBip.t<60000)return;delBip.n++;delBip.t=Date.now();bipAviso()},15000);
+function delFaixa(){const n=delNovos();if(!n.length)return '';return `<div class="del-novo" role="status"><span class="del-novo-p"></span><b>${n.length===1?'Chegou 1 pedido novo':'Chegaram '+n.length+' pedidos novos'}</b><span>${n.map(p=>`<button type="button" onclick="abrirMesa('${p.id}')">Nº ${esc(String(p.num))} · ${esc(p.cliente||'Cliente')} · há ${l2Tempo(p.criado||p.aberta)}</button>`).join('')}</span></div>`}
 function ocCard(p){const OCI=OCIf(),t=totItens(p.itens),stt=p.status||'preparo',S2={preparo:'Em preparo',pronto:'Pronto',saiu:'Saiu p/ entrega'}[stt]||'Em preparo',
   tipo=p.tipo==='entrega'?'entrega':p.tipo==='local'?'local':'retirada',TT={entrega:'Entrega',retirada:'Retirada',local:'No local'}[tipo],
   ab=p.aberta||p.criado,min=ab?(Date.now()-new Date(ab).getTime())/60000:0,al=mesaAlerta(),nv=!ab||!al.on?'':min>=al.dv?'lt':min>=al.da?'at':'',
   nIt=(p.itens||[]).reduce((a,i)=>a+i.qtd,0);
   const li=(ic,txt,c)=>`<li><span class="oc-ic" style="--c:${c}">${ic}</span><span class="oc-tx">${txt}</span></li>`;
   return `<article class="oc oc-${tipo} ${nv?'oc-'+nv:''}" role="button" tabindex="0" aria-label="Pedido ${p.num} de ${esc(p.cliente||'Cliente')}" onclick="abrirMesa('${p.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)abrirMesa('${p.id}')">
-    <div class="oc-h"><span class="oc-tp" title="${TT}">${OCI[tipo]}</span><span class="oc-nt"><b>Nº ${esc(String(p.num||''))}</b><small>${TT}${p.origem==='cardapio'?' · pelo cardápio':p.origem==='whatsapp'?' · WhatsApp':''}${p.retHora?' · retirar às '+esc(p.retHora):''}</small></span>
+    <div class="oc-h"><span class="oc-tp" title="${TT}">${OCI[tipo]}</span><span class="oc-nt"><b>Nº ${esc(String(p.num||''))}${delNovos().some(x=>x.id===p.id)?' <em class="oc-novo">NOVO</em>':''}</b><small>${TT}${p.origem==='cardapio'?' · pelo cardápio':p.origem==='whatsapp'?' · WhatsApp':''}${p.retHora?' · retirar às '+esc(p.retHora):''}</small></span>
       <span class="oc-st oc-st-${stt}">${S2}</span><button type="button" class="oc-x" title="Excluir pedido" aria-label="Excluir pedido ${esc(String(p.num||''))}" onclick="event.stopPropagation();cancelarMesa('${p.id}')">${duo('','<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
     <div class="oc-cli"><b>${esc(p.cliente||'Cliente')}</b></div>
     ${p.fone||(tipo==='entrega'&&p.endereco)||p.pagamento?`<ul class="oc-dd">${p.fone?li(OCI.fone,esc(fmtFone(p.fone)),'#10b981'):''}${tipo==='entrega'&&p.endereco?li(OCI.end,esc(p.endereco),'#ef4444'):''}${p.pagamento?li(OCI.pag,`${esc(p.pagamento)}${p.troco?' · troco para '+esc(p.troco):''}`,'#6366f1'):''}</ul>`:''}
@@ -5698,7 +5712,7 @@ async function copiar(t,msg){try{await navigator.clipboard.writeText(t);toast(ms
 function bipAviso(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.frequency.setValueAtTime(660,a.currentTime+.15);o.stop(a.currentTime+.3)}catch(e){}}
 let avisosCaixa=[];
 function mostrarAvisosCaixa(){const a=$('#alerta');if(!avisosCaixa.length){a.classList.add('hidden');return}
-  a.innerHTML=`<h4 style="color:var(--pri)">🔔 Avisos dos garçons <span style="float:right;cursor:pointer" onclick="event.stopPropagation();avisosCaixa=[];mostrarAvisosCaixa()">✕</span></h4>${avisosCaixa.map((x,i)=>`<div class="row" style="border-top:1px solid var(--line);padding:6px 0"><span style="flex:1">${x.html}</span>${x.print?`<button class="btn pri" onclick="event.stopPropagation();imprimirAviso(${i})">🖨️</button>`:''}${x.abrir?`<button class="btn" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa();abrirMesa('${x.abrir}')">Abrir</button>`:''}</div>`).join('')}`;
+  a.innerHTML=`<h4 style="color:var(--pri)">🔔 ${avisosCaixa.some(x=>x.del)?'Pedido novo':'Avisos dos garçons'} <span style="float:right;cursor:pointer" onclick="event.stopPropagation();avisosCaixa=[];mostrarAvisosCaixa()">✕</span></h4>${avisosCaixa.map((x,i)=>`<div class="row" style="border-top:1px solid var(--line);padding:6px 0"><span style="flex:1">${x.html}</span>${x.print?`<button class="btn pri" onclick="event.stopPropagation();imprimirAviso(${i})">🖨️</button>`:''}${x.abrir?`<button class="btn" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa();abrirMesa('${x.abrir}')">Abrir</button>`:''}</div>`).join('')}`;
   a.classList.remove('hidden');clearTimeout(a._h);a.onclick=null}
 function imprimirAviso(i){const x=avisosCaixa[i];avisosCaixa.splice(i,1);mostrarAvisosCaixa();imprimir(x.print,x.nome)}
 function novoAvisoCaixa(x){avisosCaixa.unshift(x);avisosCaixa=avisosCaixa.slice(0,6);bipAviso();mostrarAvisosCaixa()}
@@ -5717,7 +5731,7 @@ hooks.push((col,id,old,nw)=>{
   if(!GARCOM&&col==='mesas'&&nw&&!old&&isDel(id)&&nw.origem==='cardapio')ticketCozinha('del-'+id,{num:nw.num,rotulo:rotulo(id),mesa:id,origem:'delivery',por:'Cardápio',itens:nw.itens||[],obs:nw.obs||''});
   if(col==='cozinha'&&nw&&!old&&(view==='cozinha'||modoCozinha())){bipCozinha();if(!digitando())render(true)}
   if(col==='cozinha'&&nw&&old&&nw.status==='pronto'&&old.status!=='pronto'&&!modoCozinha()){if(GARCOM)toast('🍳 Pedido nº '+(nw.num||'')+' ('+(nw.rotulo||'')+') está PRONTO');else if(view!=='cozinha')novoAvisoCaixa({html:`🍳 <b>Pedido nº ${esc(nw.num||'')}</b> — ${esc(nw.rotulo||'')} está <b>pronto</b>`})}
-  if(!GARCOM&&col==='mesas'&&nw&&!old&&isDel(id)&&nw.origem==='cardapio')novoAvisoCaixa({html:`📲 <b>Novo pedido do cardápio nº ${esc(nw.num)}</b> — ${esc(nw.cliente||'')} · ${nw.tipo==='entrega'?'entrega':nw.tipo==='local'?'comer no local':'retirada'} · ${brl(totItens(nw.itens||[]))}`,abrir:id});
+  if(!GARCOM&&col==='mesas'&&nw&&!old&&isDel(id)&&nw.origem==='cardapio')novoAvisoCaixa({del:1,html:`📲 <b>Novo pedido do cardápio nº ${esc(nw.num)}</b> — ${esc(nw.cliente||'')} · ${nw.tipo==='entrega'?'entrega':nw.tipo==='local'?'comer no local':'retirada'} · ${brl(totItens(nw.itens||[]))}`,abrir:id});
   if(GARCOM||col!=='mesas'||!nw)return;
   const po=(old&&old.pedidos)||[],pn=nw.pedidos||[];
   const novos=pn.filter(p=>!po.some(q=>q.id===p.id)&&p.dev!==DEV);
