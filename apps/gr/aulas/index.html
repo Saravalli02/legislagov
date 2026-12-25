@@ -69,7 +69,7 @@ const SIS={restaurante:['GR Restaurante','../icone-restaurante-192.png','#e53935
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let P=null,cur=new URLSearchParams(location.search).get('s'),atual=null,modo='entrar';
-async function api(a,corpo){const t=ls.get('gr-aulas-sess');const r=await fetch('/api/central/aulas/'+a,{method:corpo?'POST':'GET',cache:'no-store',headers:Object.assign({'Content-Type':'application/json','X-LG':'1'},t?{Authorization:'Bearer '+t}:{}),body:corpo?JSON.stringify(corpo):undefined});
+async function api(a,corpo){const t=ls.get('gr-aulas-sess');const r=await fetch('/api/central/aulas/'+a,{method:corpo?'POST':'GET',cache:'no-store',headers:Object.assign({'Content-Type':'application/json','X-LG':'1'},t?(/-homolog\./.test(location.hostname)?{'X-LG-Token':t}:{Authorization:'Bearer '+t}):{}),body:corpo?JSON.stringify(corpo):undefined});
   let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.erro||'Não foi possível agora. Tente de novo.');e.status=r.status;throw e}return d}
 
 /* entrada: e-mail + senha; no primeiro acesso, e-mail + código de licença + senha nova */

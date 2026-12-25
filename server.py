@@ -417,6 +417,17 @@ def versao_homolog():
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def parse_request(self):
+        """25/12/2026: a sessão pode vir em X-LG-Token. Na homologação o navegador usa o cabeçalho Authorization
+        para a senha da porta (Caddy basicauth); por isso lá os apps mandam o token neste outro cabeçalho."""
+        ok = super().parse_request()
+        if ok:
+            t = (self.headers.get("X-LG-Token") or "").strip()
+            if t and len(t) < 400:
+                del self.headers["Authorization"]
+                self.headers["Authorization"] = "Bearer " + t
+        return ok
+
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".webp": "image/webp"}
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
                       ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",

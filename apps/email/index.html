@@ -146,7 +146,7 @@ const E={sess:null,orgs:[],org:'',caixas:[],busca:'',ordem:'email',menu:false,en
 try{E.org=localStorage.getItem('lge_org')||''}catch(e){}
 function toast(t,ms){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',ms||3200)}
 async function api(acao,{metodo='GET',corpo=null,q=''}={}){
-  const r=await fetch(API+acao+(q?'?'+q:''),{method:metodo,cache:'no-store',headers:Object.assign({'Content-Type':'application/json'},TOKEN?{Authorization:'Bearer '+TOKEN}:{}),body:corpo?JSON.stringify(corpo):undefined});
+  const r=await fetch(API+acao+(q?'?'+q:''),{method:metodo,cache:'no-store',headers:Object.assign({'Content-Type':'application/json'},TOKEN?(/-homolog\./.test(location.hostname)?{'X-LG-Token':TOKEN}:{Authorization:'Bearer '+TOKEN}):{}),body:corpo?JSON.stringify(corpo):undefined});
   let d={};try{d=await r.json()}catch(e){}
   if(r.status===401&&TOKEN&&!['entrar','primeiro'].includes(acao)){sairLocal();toast('Sua sessão terminou. Entre de novo.');throw new Error('sessao')}
   if(!r.ok){const e=new Error(d.erro||('Erro '+r.status));e.status=r.status;e.dados=d;throw e}

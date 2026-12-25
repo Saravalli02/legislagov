@@ -292,7 +292,7 @@ function marcar(txt){const e=$('#sync');if(e)e.textContent=txt}
 function marcarEstado(){const p=TOKEN&&ui.sess?pendentes().length:0;document.body.classList.toggle('offline',!online);
   marcar(!ui.sess?'':!online?(p?'sem internet · '+p+' a enviar':'sem internet'):p?'enviando…':'✓ em tempo real')}
 async function api(acao,{metodo='GET',corpo=null,q=''}={}){
-  const r=await fetch(API+acao+(q?'?'+q:''),{method:metodo,cache:'no-store',headers:Object.assign({'Content-Type':'application/json'},TOKEN?{Authorization:'Bearer '+TOKEN}:{}),body:corpo?JSON.stringify(corpo):undefined});
+  const r=await fetch(API+acao+(q?'?'+q:''),{method:metodo,cache:'no-store',headers:Object.assign({'Content-Type':'application/json'},TOKEN?(/-homolog\./.test(location.hostname)?{'X-LG-Token':TOKEN}:{Authorization:'Bearer '+TOKEN}):{}),body:corpo?JSON.stringify(corpo):undefined});
   let d={};try{d=await r.json()}catch(e){}
   if(r.status===410&&d.encerrada){demoEncerrada();throw new Error('sessao')}
   if(r.status===423&&d.suspensa){acessoSuspenso();throw new Error('sessao')}

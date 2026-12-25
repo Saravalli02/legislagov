@@ -122,7 +122,7 @@ const PERFIS={adm:'Administrador',recepcao:'Recepção',prof:'Profissional'};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
 function abrir(h){$('#md').innerHTML=h;$('#bg').classList.remove('hidden');setTimeout(()=>{const x=$('#md input:not([type=checkbox]),#md select,#md textarea');if(x&&!x.dataset.nf)x.focus()},30)}
 function fechar(){$('#bg').classList.add('hidden');$('#md').innerHTML=''}
-async function api(a,o={}){const r=await fetch(API+a,{method:o.metodo||'GET',headers:{'content-type':'application/json',...(TOK?{authorization:'Bearer '+TOK}:{})},body:o.corpo?JSON.stringify(o.corpo):undefined});
+async function api(a,o={}){const r=await fetch(API+a,{method:o.metodo||'GET',headers:{'content-type':'application/json',...(TOK?(/-homolog\./.test(location.hostname)?{'X-LG-Token':TOK}:{authorization:'Bearer '+TOK}):{})},body:o.corpo?JSON.stringify(o.corpo):undefined});
   const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.erro||'Erro '+r.status);e.dados=d;e.cod=r.status;throw e}return d}
 /* ---------- dados ---------- */
 const L=c=>Object.values(S[c]||{});const cfg=()=>(S.config||{}).geral||{};const pode=c=>SESS&&!({recepcao:['evolucoes'],prof:['financeiro']}[SESS.perfil]||[]).includes(c);
