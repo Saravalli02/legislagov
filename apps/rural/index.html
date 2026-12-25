@@ -579,8 +579,12 @@ async function baixarApp(){
   const ios=ehIOS(), android=/Android/i.test(navigator.userAgent);
   const passosIos=`<ol style="padding-left:20px;margin:6px 0"><li>Abra este link no <b>Safari</b>.</li><li>Toque em ${ICO_COMP} <b>Compartilhar</b>, embaixo da tela.</li><li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li><li>Abra pelo ícone verde e entre com o seu usuário e senha.</li></ol>`;
   const passosAnd=`<ol style="padding-left:20px;margin:6px 0"><li>Abra este link no <b>Chrome</b>.</li><li>Toque nos três pontinhos <b>⋮</b> no canto de cima.</li><li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>) e confirme.</li><li>Abra pelo ícone verde e entre com o seu usuário e senha.</li></ol>`;
+  const ua=navigator.userAgent,samsung=/SamsungBrowser/i.test(ua),dentroWa=/WhatsApp|FBAN|FBAV|Instagram|; wv\)/i.test(ua);
+  const passosSam=`<ol style="padding-left:20px;margin:6px 0"><li>No navegador da Samsung (o ícone do <b>mundo roxo</b>), toque nas <b>três linhas ☰</b> embaixo, à direita.</li><li>Toque em <b>Adicionar página a</b> e depois em <b>Tela inicial</b>.</li><li>Abra pelo ícone verde e entre com o seu usuário e senha.</li></ol>`;
+  const passosWa=`<div class="ajuda" style="margin:0 0 8px">Você abriu o link dentro do WhatsApp, e ali não dá para instalar. Toque nos <b>três pontinhos ⋮</b> no canto de cima e escolha <b>Abrir no navegador</b> (ou copie o link abaixo e cole no navegador). Depois siga os passos.</div>`;
   modal(`<h2>📲 Baixar o app</h2>
-    ${ios?`<b>iPhone</b>${passosIos}`:android?`<b>Android</b>${passosAnd}`:`<b>Android</b>${passosAnd}<b>iPhone</b>${passosIos}`}
+    ${dentroWa?passosWa+`<button class="btn sec" style="margin:0 0 10px" onclick="navigator.clipboard.writeText('${link.replace(/'/g,'')}').then(()=>toast('Link copiado'))">Copiar o link</button>`:''}
+    ${ios?`<b>iPhone</b>${passosIos}`:samsung?`<b>Navegador da Samsung</b>${passosSam}`:android?`<b>Android (Chrome)</b>${passosAnd}<b>Navegador da Samsung (mundo roxo)</b>${passosSam}`:`<b>Android</b>${passosAnd}<b>iPhone</b>${passosIos}`}
     <div class="ajuda" style="margin:10px 0 0">No iPhone, entre só depois de instalar: o app instalado pede a senha de novo.</div>
     <a class="btn" style="margin-top:12px;background:#25a244" href="https://wa.me/?text=${encodeURIComponent('Baixe o app GR Rural: '+link)}" target="_blank" rel="noopener">💬 Mandar o link pelo WhatsApp</a>
     <div class="acoes"><button class="btn sec" id="bxf">Fechar</button></div>`,f=>f.querySelector('#bxf').onclick=fecharModal);
