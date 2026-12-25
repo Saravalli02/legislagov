@@ -68,6 +68,10 @@ def _db():
         CREATE TABLE IF NOT EXISTS rural_empresas(codigo TEXT PRIMARY KEY, nome TEXT, bloqueada REAL, motivo TEXT, criado REAL, por TEXT);
         """)
         _estado["pronto"] = True
+        try:
+            ajuste_mendes(c)
+        except Exception:
+            pass
         if homolog():
             try:
                 semear_homolog(c)
@@ -311,6 +315,26 @@ def semear_homolog(c):
     for login, nm, perfil, vend in (("sueli", "Sueli (demonstração)", "adm", ""), ("ana", "Ana (exemplo)", "padrao", "v-ana"), ("joao", "João (exemplo)", "padrao", "v-joao")):
         c.execute("INSERT OR IGNORE INTO rural_usuarios(empresa, id, usuario, nome, perfil, vendedor, senha, criado) VALUES(?,?,?,?,?,?,?,?)",
                   (E_, "u-" + login, login, nm, perfil, vend, lgapi.hash_senha("123"), time.time()))
+    esquecer_cadastros()
+
+
+# ---------------------------------------------------------------- 25/12/2026, pedido do Ricardo: um só sistema, a "Horta Mendes"
+# A 1ª horta (horta-e3jbf3, com o usuário da Sueli e os dados dela) passa a se chamar Horta Mendes.
+# A horta "Mendes" criada vazia pela Central (mendes-d80ee3) sai, mas só se continuar sem nenhum usuário e sem nenhum dado.
+# A demo-rural sai da lista em ferramentas/aws/rural.txt (os dados dela continuam guardados).
+def ajuste_mendes(c):
+    r = c.execute("SELECT por FROM rural_empresas WHERE codigo='horta-e3jbf3'").fetchone()
+    if not r or r["por"] != "ajuste-25/12":
+        if not r:
+            c.execute("INSERT INTO rural_empresas(codigo, nome, criado, por) VALUES('horta-e3jbf3', 'Horta Mendes', ?, 'ajuste-25/12')", (time.time(),))
+        else:
+            c.execute("UPDATE rural_empresas SET nome='Horta Mendes', por='ajuste-25/12' WHERE codigo='horta-e3jbf3'")
+        cfg = next(iter(_docs(c, "horta-e3jbf3", "config")), None) or {"id": "geral"}
+        _doc(c, "horta-e3jbf3", "config", {**cfg, "nomeHorta": "Horta Mendes"})
+    vazia = not c.execute("SELECT 1 FROM rural_usuarios WHERE empresa='mendes-d80ee3'").fetchone() and \
+        not c.execute("SELECT 1 FROM rural_docs WHERE empresa='mendes-d80ee3'").fetchone()
+    if vazia:
+        c.execute("DELETE FROM rural_empresas WHERE codigo='mendes-d80ee3'")
     esquecer_cadastros()
 
 
