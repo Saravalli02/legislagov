@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v143">
+<meta name="lg-versao" content="lg-v144">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -853,6 +853,49 @@ const C={
  tag:S('<path d="M3.5 12.5V4h8.5l8.5 8.5-8 8z"/><circle cx="8" cy="8.5" r="1.4"/>','<path d="M3.5 12.5V4h8.5l8.5 8.5-8 8z"/>')};
 const R=[[/cervej|chopp|chope/i,'cerveja'],[/vinho|drink|coquet/i,'vinho'],[/caf[eé]/i,'cafe'],[/bebida|suco|refri|[aá]gua|soda/i,'bebida'],[/por[cç][oõ]|petisc|frit/i,'porcao'],[/orient|japon|sushi|temak/i,'oriental'],[/sobremes|sorvet|a[cç]a[ií]/i,'sobremesa'],[/doce|bala|chocol|bombom/i,'doce'],[/lanch|hamb[uú]rg|burger|sandu/i,'lanche'],[/pizza|esfi/i,'pizza'],[/carne|grelh|churras|espet|a[cç]oug/i,'carne'],[/prato|execut|refei|almo|massa/i,'prato']];
 window.gCatIc=c=>{const x=R.find(r=>r[0].test(String(c||'')));return C[x?x[1]:'tag']}})();</script>
+<style id="gr-np-wa">
+/* Novo pedido com WhatsApp (25/12/2026) */
+.np2{display:grid;gap:16px}#modal.largo .np2{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){#modal.largo{max-width:min(1040px,96vw)!important;width:96vw}#modal.largo .np2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.np2-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.np2-cab h2{margin:0}
+.np2-md{font-size:.78rem;font-weight:700;background:#eef4ff;color:#2f4a9e;border-radius:8px;padding:3px 8px}
+.np2-wa{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px 14px;border:1px solid #bfe3cc;border-radius:14px;background:#f2fbf5;color:#14532d;text-align:left;cursor:pointer}
+.np2-wa .gi{width:26px;height:26px;color:#16a34a}.np2-wa b{display:block}.np2-wa small{color:#3f6b50}
+.np2-wl{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:6px}
+.np2-wq{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.np2-wq input{flex:1;margin:0!important}
+.np2-wit{max-height:320px;overflow:auto}
+.np2-wi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;color:inherit}
+.np2-wi:hover{background:#f6f8fa}.np2-wi .wa-av{width:38px;height:38px;flex:none}
+.np2-wn{flex:1;min-width:0}.np2-wn b,.np2-wn small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.np2-wn small{color:var(--mut)}
+.np2-wu{font-size:.78rem}.np2-wm{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}.np2-wm small{color:var(--mut);font-size:.74rem}
+.np2-dup{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:10px 12px;border:1px solid #f3c98b;background:#fff8ec;border-radius:12px}
+.np2-dup .gi{color:#b45309;width:22px;height:22px}.np2-dup span{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.np2-dup small{color:#7c5a20}
+.np2-hr,.np2-hs{display:flex;flex-wrap:wrap;gap:6px}.np2-hr button,.np2-hs button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;color:inherit}
+.np2-hr button.on,.np2-hs button.on{border-color:#16a34a;background:#eef8f1;color:#14532d}.np2-hs{margin-top:8px;max-height:96px;overflow:auto}
+.np2-cv{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;height:100%;max-height:72vh;background:#f7f5f1}
+.np2-cvc{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}.np2-cvc b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.np2-cvc small{color:var(--mut)}
+.np2-cvm{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px;min-height:160px}
+.np2-b{position:relative;max-width:88%;padding:7px 10px 6px;border-radius:12px;background:#fff;border:1px solid #e6e2da;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
+.np2-b.o{align-self:flex-end;background:#e7f6ea;border-color:#cfe9d5}.np2-b.r{background:#eef2f7;border-color:#dde4ee}
+.np2-bq{display:block;font-size:.7rem;font-weight:700;color:var(--mut);margin-bottom:2px}
+.np2-cp{display:inline-block;margin-left:8px;border:0;background:none;color:#2f6fde;font-weight:700;font-size:.74rem;cursor:pointer;padding:2px}
+.np2-mais{align-self:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:.8rem;cursor:pointer}
+.np2-cva{display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:var(--card);border-top:1px solid var(--line)}.np2-cva .btn{flex:1;min-width:140px}
+.np2-ia textarea{width:100%}
+.np2-ia{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:14px}
+.np2-iat{margin:8px 0 6px;font-size:.84rem;color:var(--mut)}
+.np2-ii{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.np2-ii .chk{flex:1;margin:0}.np2-ii small{display:block;color:var(--mut)}
+.np2-ii.dv{background:#fffaf0}.np2-dvt{display:flex!important;align-items:center;gap:4px;color:#b45309!important;font-weight:700}.np2-dvt .gi{width:14px;height:14px}
+.np2-q{display:flex;align-items:center;gap:6px}.np2-q button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:1.2rem;font-weight:800;cursor:pointer}
+.np2-iato{display:flex;justify-content:space-between;padding:8px 0 0}.np2-nao{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fdf2f2;color:#8a2a2a;font-size:.88rem}
+.np2-or{display:inline-block;margin-top:4px;font-size:.76rem;font-weight:700;background:#eaf7ee;color:#14532d;border-radius:6px;padding:2px 6px}
+@media(min-width:1200px){body.np-gav main{margin-right:372px!important}}
+#npGav{position:fixed;right:12px;top:80px;bottom:12px;width:min(360px,92vw);z-index:40;box-shadow:0 18px 50px #0003;border-radius:14px;background:#f7f5f1}
+#npGav .np2-cv{max-height:none;height:100%}
+@media(max-width:700px){#npGav{left:8px;right:8px;top:auto;height:52vh;width:auto}}
+.wa-peds{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.wa-ped{border:1px solid #f3c98b;background:#fff8ec;color:#7c4a03;border-radius:8px;padding:2px 8px;font-size:.76rem;font-weight:700;cursor:pointer}
+.wa-cped{white-space:nowrap}
+</style>
 <style id="gr-garcom-v2">
 /* GR garçom v2 (25/12/2026): vale para todo estabelecimento que usa o app do garçom */
 body.gmode{background:#f5f6f8}
@@ -2245,7 +2288,7 @@ function menuOk(v){const a=menusUsu();return !a||a.includes(menuChave(v))}
 function menuPrimeiro(){const a=menusUsu();if(!a)return 'mesas';const k=a[0];return k==='mesas'&&ACG?'pdv':k}
 function menusAplicar(){const a=menusUsu();document.querySelectorAll('nav#nav button[data-v]').forEach(b=>b.classList.toggle('sem-acesso',!!a&&!menuOk(b.dataset.v)));
   document.documentElement.classList.toggle('menus-lim',!!a);if(a&&!menuOk(view)&&view!=='mesa'){view=menuPrimeiro()}}
-function go(v){if(!menuOk(v)){toast('🔒 Seu usuário não tem acesso a esta tela. Fale com o responsável.');return}if(ACG&&(v==='mesas'||v==='mesa'||v==='cardapio'))v='pdv';if(v==='whats'){WA.redesenhar=1;waPedirAviso()}view=v;numBuf='';if(v!=='mesa')curMesa=null;pendente=false;render(true);window.scrollTo(0,0)}
+function go(v){if(!menuOk(v)){toast('🔒 Seu usuário não tem acesso a esta tela. Fale com o responsável.');return}if(st.npGavF&&v!=='mesa')npGaveta(null);if(ACG&&(v==='mesas'||v==='mesa'||v==='cardapio'))v='pdv';if(v==='whats'){WA.redesenhar=1;waPedirAviso()}view=v;numBuf='';if(v!=='mesa')curMesa=null;pendente=false;render(true);window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendente&&!digitando())render()},50));
 const digitando=()=>{const a=document.activeElement;return a&&$('#view').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)};
@@ -2347,7 +2390,7 @@ function avisoMov(){return movAberto()?'':`<div class="aviso">⚠️ <span style
 /* ---------- COMANDAS (mesas e pedidos de retirada/entrega) ---------- */
 const BAL='balcao';
 const isDel=id=>String(id).startsWith('d-');
-function rotulo(id){if(id===BAL)return ACG?'Venda no caixa':'Venda no balcão';if(!isDel(id))return 'Mesa '+id;const m=S.mesas[id]||{};return (m.tipo==='entrega'?'🛵 Entrega':m.tipo==='local'?'🍽️ No local':'🥡 Retirada')+' nº '+(m.num||'?')+(m.cliente?' — '+m.cliente:'')}
+function rotulo(id){if(id===BAL)return ACG?'Venda no caixa':'Venda no balcão';if(!isDel(id))return 'Mesa '+id;const m=S.mesas[id]||{};return (m.tipo==='entrega'?'🛵 Entrega':m.tipo==='local'?'🍽️ No local':'🥡 Retirada')+' nº '+(m.num||'?')+(m.cliente?' — '+m.cliente:'')+(m.retHora?' · retirar às '+m.retHora:'')}
 const rotV=v=>v.rotulo||('Mesa '+v.mesa);
 const pedidosAbertos=()=>Object.entries(S.mesas).filter(([k])=>isDel(k)).map(([k,m])=>({...m,id:k})).sort((a,b)=>(a.num||0)-(b.num||0));
 function addNaComanda(m,pid,q,por,obs,env,ad){
@@ -2394,7 +2437,7 @@ async function confirmarTransferir(n){const d=String(parseInt(($('#tmDest')||{})
   if(!ok)return toast('Não foi possível transferir. Tente de novo.');await mutate('mesas',n,()=>null);
   const mv=movAtual();if(mv)mutate('movimentos',mv.id,x=>x?{...x,transferencias:[...(x.transferencias||[]),{de:String(n),para:d,itens:orig.itens.length,total:totItens(orig.itens),hora:new Date().toISOString()}].slice(-200)}:ABORT);
   fecharModal();toast(`✅ Mesa ${n} transferida para a Mesa ${d}`);if(view==='mesa'&&String(curMesa)===String(n)){curMesa=d}render(true)}
-function abrirMesa(n){curMesa=String(n);view='mesa';st.busca='';render(true);window.scrollTo(0,0)}
+function abrirMesa(n){curMesa=String(n);view='mesa';if(st.npGavF&&(S.mesas[n]||{}).waF!==st.npGavF)npGaveta(null);st.busca='';render(true);window.scrollTo(0,0)}
 
 /* ---------- RETIRADA / DELIVERY ---------- */
 const STATUS={preparo:['👨‍🍳','Em preparo'],pronto:['✅','Pronto'],saiu:['🛵','Saiu p/ entrega']};
@@ -2429,7 +2472,7 @@ function ocCard(p){const OCI=OCIf(),t=totItens(p.itens),stt=p.status||'preparo',
   nIt=(p.itens||[]).reduce((a,i)=>a+i.qtd,0);
   const li=(ic,txt,c)=>`<li><span class="oc-ic" style="--c:${c}">${ic}</span><span class="oc-tx">${txt}</span></li>`;
   return `<article class="oc oc-${tipo} ${nv?'oc-'+nv:''}" role="button" tabindex="0" aria-label="Pedido ${p.num} de ${esc(p.cliente||'Cliente')}" onclick="abrirMesa('${p.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)abrirMesa('${p.id}')">
-    <div class="oc-h"><span class="oc-tp" title="${TT}">${OCI[tipo]}</span><span class="oc-nt"><b>Nº ${esc(String(p.num||''))}</b><small>${TT}${p.origem==='cardapio'?' · pelo cardápio':''}</small></span>
+    <div class="oc-h"><span class="oc-tp" title="${TT}">${OCI[tipo]}</span><span class="oc-nt"><b>Nº ${esc(String(p.num||''))}</b><small>${TT}${p.origem==='cardapio'?' · pelo cardápio':p.origem==='whatsapp'?' · WhatsApp':''}${p.retHora?' · retirar às '+esc(p.retHora):''}</small></span>
       <span class="oc-st oc-st-${stt}">${S2}</span><button type="button" class="oc-x" title="Excluir pedido" aria-label="Excluir pedido ${esc(String(p.num||''))}" onclick="event.stopPropagation();cancelarMesa('${p.id}')">${duo('','<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
     <div class="oc-cli"><b>${esc(p.cliente||'Cliente')}</b></div>
     ${p.fone||(tipo==='entrega'&&p.endereco)||p.pagamento?`<ul class="oc-dd">${p.fone?li(OCI.fone,esc(fmtFone(p.fone)),'#10b981'):''}${tipo==='entrega'&&p.endereco?li(OCI.end,esc(p.endereco),'#ef4444'):''}${p.pagamento?li(OCI.pag,`${esc(p.pagamento)}${p.troco?' · troco para '+esc(p.troco):''}`,'#6366f1'):''}</ul>`:''}
@@ -2449,15 +2492,16 @@ function novoPedido(){
   <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" style="flex:2" onclick="criarPedido()">➡️ Criar e lançar itens</button></div>`);
   setTimeout(()=>$('#nc')&&$('#nc').focus(),50)}
 async function criarPedido(){
-  const cliente=$('#nc').value.trim();if(!cliente)return toast('Informe o nome do cliente.');
-  const dados={tipo:st.ntipo,cliente,fone:$('#nf').value.trim(),endereco:($('#ne')||{}).value?.trim()||'',obs:$('#no').value.trim()};
-  const rep=ASS()?npRepSel():[];
+  if(st.npCriando||!$('#nc'))return;const cliente=$('#nc').value.trim();if(!cliente)return toast('Informe o nome do cliente.');
+  st.npCriando=1;
+  const dados={tipo:st.ntipo,cliente,fone:$('#nf').value.trim(),endereco:st.ntipo==='entrega'?(($('#ne')||{}).value||'').trim():'',obs:$('#no').value.trim(),...(st.npWa?{origem:'whatsapp',waF:st.npWa}:{}),...(st.ntipo==='retirada'&&st.npHora?{retHora:st.npHora}:{})};
+  const rep=ASS()?[...npRepSel(),...npIaSel()]:[];const waF=st.npWa;st.npWa=null;st.npIa=null;
   fecharModal();
   await mutate('estado','atual',e=>({...(e||{}),seq:((e&&e.seq)||0)+1}));
   const id='d-'+uid();
   await put('mesas',id,{...dados,num:S.estado.seq,status:'preparo',itens:[],criado:new Date().toISOString(),movId:S.estado.movId});
   if(rep.length){await mutate('mesas',id,m=>{if(!m)return ABORT;rep.forEach(r=>addNaComanda(m,r.pid,r.qtd,null,r.obs));return m});alertaEstoque(rep.map(r=>r.pid))}
-  abrirMesa(id);toast('✅ Pedido nº '+S.estado.seq+' criado'+(rep.length?' com '+rep.length+' item(ns) do último pedido — confira':' — lance os itens'));
+  st.npCriando=0;abrirMesa(id);if(waF)npGaveta(waF);toast('Pedido nº '+S.estado.seq+' criado'+(rep.length?' com '+rep.length+' item(ns) — confira':' — lance os itens'));
 }
 function setStatus(id,stt){mutate('mesas',id,m=>m?{...m,status:stt}:ABORT)}
 function avisarCliente(id){const m=S.mesas[id];if(!m||!m.fone)return;let f=soDig(m.fone);if(f.length<=11)f='55'+f;
@@ -2487,7 +2531,7 @@ function vMesa(){
   if(dl&&!S.mesas[n]){setTimeout(()=>go('mesas'));return ''}
   let h=avisoMov()+`<div class="row" style="margin-bottom:12px"><button class="btn" onclick="${dl?"st.aba='delivery';":''}go('mesas')">← ${dl?'Pedidos':'Mesas'}</button><h2 style="margin:0;flex:1">${esc(rotulo(n))}</h2>${m.aberta&&its.length?`<span style="color:var(--mut)">aberta às ${hr(m.aberta)}${m.garcom?' · 👤 '+esc(m.garcom):''}</span>`:''}${!dl&&(its.length||m.conta)?`<button class="btn${window.L2?' bad':''}" ${window.L2?'':'style="color:#b42318;border-color:#f3b8b3"'} onclick="cancelarMesa('${n}')">🗑️ Cancelar mesa</button>`:''}${dl?`<button class="btn" style="color:#b42318;border-color:#f3b8b3" onclick="cancelarMesa('${n}')">🗑️ Excluir pedido</button>`:''}</div>`;
   if(m.conta)h+=`<div class="aviso" style="background:#fdecea;border-color:#f3a59c">🧾 <span style="flex:1"><b>${esc(m.conta.por||'Garçom')}</b> pediu a conta às ${hr(m.conta.hora)}.</span><button class="btn" onclick="mutate('mesas','${n}',x=>x?{...x,conta:null}:ABORT)">Limpar aviso</button></div>`;
-  if(dl)h+=`<div class="card" style="margin-bottom:12px"><div class="row"><div style="flex:1"><b>${esc(m.cliente)}</b>${m.fone?` · 📞 ${esc(fmtFone(m.fone))}`:''}${m.endereco?`<br>📍 ${esc(m.endereco)}`:''}${m.obs?`<br>📝 ${esc(m.obs)}`:''}${m.pagamento?`<br>💳 Vai pagar com ${esc(m.pagamento)}${m.troco?' · troco para '+esc(m.troco):''}`:''}</div>${m.fone?`<button class="btn" onclick="avisarCliente('${n}')">💬 WhatsApp</button>`:''}<button class="btn" onclick="imprimir(ticketPedido({...S.mesas['${n}'],id:'${n}'}),'pedido-${n}')">🖨️ Pedido</button><button class="btn" onclick="editarCliente('${n}')">✏️ Editar</button></div>
+  if(dl)h+=`<div class="card" style="margin-bottom:12px"><div class="row"><div style="flex:1"><b>${esc(m.cliente)}</b>${m.fone?` · 📞 ${esc(fmtFone(m.fone))}`:''}${m.endereco?`<br>📍 ${esc(m.endereco)}`:''}${m.obs?`<br>📝 ${esc(m.obs)}`:''}${m.pagamento?`<br>💳 Vai pagar com ${esc(m.pagamento)}${m.troco?' · troco para '+esc(m.troco):''}`:''}${m.retHora?`<br><b>Retirar às ${esc(m.retHora)}</b>`:''}${m.waF?`<br><span class="np2-or">WhatsApp · atendimento manual</span>`:''}</div>${m.waF&&waOn()?`<button class="btn pri" onclick="npGaveta('${esc(m.waF)}')">Ver conversa</button>`:''}${m.fone?`<button class="btn" onclick="avisarCliente('${n}')">💬 WhatsApp</button>`:''}<button class="btn" onclick="imprimir(ticketPedido({...S.mesas['${n}'],id:'${n}'}),'pedido-${n}')">🖨️ Pedido</button><button class="btn" onclick="editarCliente('${n}')">✏️ Editar</button></div>
   <div class="chips" style="margin-bottom:0">${Object.entries(STATUS).filter(([k])=>k!=='saiu'||m.tipo==='entrega').map(([k,[i,t]])=>`<button class="chip ${(m.status||'preparo')===k?'act':''}" onclick="setStatus('${n}','${k}')">${i} ${t}</button>`).join('')}</div></div>`;
   h+=`<div class="caixa"><section class="card"><h3>🧾 Comanda — tudo que ${dl?'o cliente pediu':'a mesa consumiu'}</h3>`;
   if(!its.length)h+=`<div class="vazio"><span style="display:inline-block;color:#8a6a4a">${dl?'🥡':MESA_LIVRE}</span><br>${dl?'Nenhum item ainda.':'Mesa livre.'} Toque nos produtos ao lado para lançar.</div>`;
@@ -3785,16 +3829,83 @@ function npRepetir(){const e=(st.npIdx||{})[st.npCli];if(!e||!e.ult)return;
     const pers=!!(i.ad&&i.ad.length),ok=!pers&&!!p&&!p.inativo&&+p.preco>0&&disponivel(p)>=i.qtd;const mud=ok&&Math.abs(+p.preco-(+i.preco||0))>.004;
     return `<label class="chk${ok?'':' off'}"><input type="checkbox" class="npr" data-pid="${esc(i.pid)}" data-q="${+i.qtd||1}" data-o="${esc(i.obs||'')}" ${ok?'checked':'disabled'}><span>${+i.qtd||1}x ${esc(p?nomeP(p):i.nome)}${i.obs?' · '+esc(i.obs):''} <b>${ok?brl(+p.preco):pers?'personalizado: escolha de novo':'indisponível'}</b>${mud?` <small>(antes ${brl(+i.preco)})</small>`:''}</span></label>`}).join('')}</div>`}
 const npRepSel=()=>[...document.querySelectorAll('.npr:checked')].map(c=>({pid:c.dataset.pid,qtd:+c.dataset.q||1,obs:c.dataset.o||''})).filter(r=>S.produtos[r.pid]);
-function novoPedidoL2(){st.ntipo='retirada';st.npIdx=null;st.npCli='';
-  abrirModal(`<h2>🥡 Novo pedido</h2>
-  <div class="pags" style="grid-template-columns:1fr 1fr;margin:0 0 6px"><button id="tR" class="act" onclick="st.ntipo='retirada';this.classList.add('act');$('#tE').classList.remove('act');$('#endBox').classList.add('hidden')"><i>🥡</i>Retirada</button><button id="tE" onclick="st.ntipo='entrega';this.classList.add('act');$('#tR').classList.remove('act');$('#endBox').classList.remove('hidden')"><i>🛵</i>Entrega</button></div>
+/* Novo pedido (layout novo). 25/12/2026: conversa do WhatsApp, modo de atendimento do comércio (só retirada / só entrega / os dois),
+   horário de retirada e "Identificar produtos do pedido" (sugestão, sempre conferida pelo atendente). */
+const delModo=()=>{const m=(S.config||{}).delModo;return m==='retirada'||m==='entrega'?m:'ambos'};
+const waFone2=f=>{let d=soDig(f);if(d.length>=12&&d.startsWith('55'))d=d.slice(2);return d};
+const npTipoBt=t=>{st.ntipo=t;const r=$('#tR'),e=$('#tE');if(r)r.classList.toggle('act',t==='retirada');if(e)e.classList.toggle('act',t==='entrega');const b=$('#endBox');if(b)b.classList.toggle('hidden',t!=='entrega');const h=$('#npHoraBox');if(h)h.classList.toggle('hidden',t!=='retirada')};
+function novoPedidoL2(waF){const md=delModo();st.ntipo=md==='entrega'?'entrega':'retirada';st.npIdx=null;st.npCli='';st.npWa=null;st.npHora='';st.npIa=null;st.npCriando=0;
+  const ehWa=waOn();
+  abrirModal(`<div class="np2"><div class="np2-esq">
+  <div class="np2-cab"><h2>Novo pedido</h2>${md==='retirada'?'<span class="np2-md">Somente retirada</span>':md==='entrega'?'<span class="np2-md">Somente entrega</span>':''}</div>
+  ${ehWa?`<button type="button" class="np2-wa" id="npWaBt" onclick="npWaLista()">${GI.conta.replace('class="gi"','class="gi"')}<span><b>Selecionar conversa do WhatsApp</b><small>Preenche nome e telefone e mostra o que o cliente pediu</small></span></button><div id="npWaBox"></div>`:''}
+  ${md==='ambos'?`<div class="pags" style="grid-template-columns:1fr 1fr;margin:8px 0 6px"><button type="button" id="tR" class="act" onclick="npTipoBt('retirada')"><i>🥡</i>Retirada</button><button type="button" id="tE" onclick="npTipoBt('entrega')"><i>🛵</i>Entrega</button></div>`:''}
   <label for="nf">Telefone <small class="mut">(digite para achar o cliente)</small></label><input id="nf" inputmode="tel" autocomplete="off" maxlength="16" placeholder="(17) 99999-9999" oninput="this.value=fmtFone(this.value);st.npCli='';npBusca()">
   <label for="nc">Nome do cliente *</label><input id="nc" autocomplete="off" placeholder="Ex.: João" oninput="npBusca(1)"><div id="npSug" class="bal-sug np-sug"></div>
-  <div id="endBox" class="hidden"><label for="ne">Endereço de entrega</label><div id="npEnds"></div><input id="ne" placeholder="Rua, nº, bairro"></div>
-  <div id="npRep"></div>
-  <label for="no">Observação</label><input id="no" placeholder="Ex.: sem cebola, troco p/ 100">${qk('no',OBS_DEL,'add')}
-  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" style="flex:2" onclick="criarPedido()">➡️ Criar e lançar itens</button></div>`);
+  <div id="npDup"></div>
+  <div id="endBox" class="${st.ntipo==='entrega'?'':'hidden'}"><label for="ne">Endereço de entrega</label><div id="npEnds"></div><input id="ne" placeholder="Rua, nº, bairro">${qk('no',OBS_DEL,'add')}</div>
+  <div id="npHoraBox" class="${st.ntipo==='retirada'?'':'hidden'}"><div class="lbl" style="margin-top:10px">Retirada</div><div class="np2-hr" role="radiogroup"><button type="button" role="radio" aria-checked="true" class="on" data-h="" onclick="npHora('')">Assim que estiver pronto</button><button type="button" role="radio" aria-checked="false" data-h="x" onclick="npHora('x')">Em horário marcado</button></div><div id="npHoraSel"></div></div>
+  <div id="npRep"></div><div id="npIaBox"></div>
+  <label for="no">Observação</label><input id="no" placeholder="Ex.: sem cebola">
+  <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" id="npOk" style="flex:2" onclick="criarPedido()">Criar e lançar itens</button></div>
+  </div><div class="np2-dir hidden" id="npConv"></div></div>`);
+  if(waF){npWaUsar(waF);return}
   setTimeout(()=>$('#nf')&&$('#nf').focus(),50)}
+function npHora(h){document.querySelectorAll('.np2-hr button').forEach(b=>{const on=b.dataset.h===(h?'x':'');b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+  const box=$('#npHoraSel');if(!h){st.npHora='';box.innerHTML='';return}
+  const op=[],d=new Date();d.setSeconds(0,0);d.setMinutes(Math.ceil((d.getMinutes()+10)/15)*15);for(let k=0;k<20;k++){op.push(d.toTimeString().slice(0,5));d.setMinutes(d.getMinutes()+15)}
+  if(!st.npHora||!op.includes(st.npHora))st.npHora=op[1]||op[0];
+  box.innerHTML=`<div class="np2-hs" role="radiogroup" aria-label="Horário de retirada">${op.map(x=>`<button type="button" role="radio" aria-checked="${x===st.npHora}" class="${x===st.npHora?'on':''}" onclick="st.npHora='${x}';npHora('x')">${x}</button>`).join('')}</div>`}
+/* lista de conversas dentro do Novo pedido */
+function npWaLista(){const box=$('#npWaBox');if(!box)return;st.npWaQ=st.npWaQ||'';
+  if(!WA.inic){box.innerHTML='<p class="mut" style="padding:8px">Carregando as conversas…</p>';waPuxar().then(()=>npWaLista());return}
+  box.innerHTML=`<div class="np2-wl"><div class="np2-wq"><span>${GI.busca}</span><input id="npWaQ" placeholder="Procurar nome ou número" autocomplete="off" value="${esc(st.npWaQ)}" oninput="st.npWaQ=this.value;npWaItens()"><button type="button" class="ib" aria-label="Fechar a lista" onclick="$('#npWaBox').innerHTML=''">✕</button></div><div id="npWaIt" class="np2-wit"></div></div>`;
+  npWaItens();setTimeout(()=>{const q=$('#npWaQ');if(q&&matchMedia('(pointer:fine)').matches)q.focus()},40)}
+function npWaItens(){const box=$('#npWaIt');if(!box)return;const q=N_(st.npWaQ||''),qd=soDig(st.npWaQ||'');
+  const l=Object.values(WA.chats).filter(c=>c.md!=='equipe-int'&&(!q||N_((c.n||'')+' '+waFone(c.f)).includes(q)||(qd.length>=3&&String(c.f).includes(qd)))).sort((a,b)=>(b.ue||0)-(a.ue||0)).slice(0,40);
+  box.innerHTML=l.length?l.map(c=>`<button type="button" class="np2-wi" onclick="npWaUsar('${c.f}')"><span class="wa-av" style="background:${waCor(c.f)}">${esc(waIni(c))}</span><span class="np2-wn"><b>${esc(waNome(c))}</b><small>${esc(waFone(c.f))}</small><small class="np2-wu">${esc(c.u||'')}</small></span><span class="np2-wm"><small>${c.ue?waQuando(c.ue):''}</small>${c.nl>0?`<b class="wa-nl">${c.nl}</b>`:''}${c.at?'<b class="wa-tag">ATENDENTE</b>':c.md==='equipe'?'<small>Equipe</small>':'<small>Robô</small>'}</span></button>`).join(''):'<p class="mut" style="padding:10px">Nenhuma conversa encontrada.</p>'}
+async function npWaUsar(f){const c=WA.chats[f]||{f};st.npWa=f;const box=$('#npWaBox');if(box)box.innerHTML='';
+  const fone=waFone2(f),nf=$('#nf'),nc=$('#nc');if(nf){nf.value=fmtFone(fone);st.npCli=''}
+  const nome=c.n&&!/^\+?\d[\d\s()-]+$/.test(c.n)?c.n:'';if(nc&&nome)nc.value=nome;
+  const bt=$('#npWaBt');if(bt)bt.innerHTML=`${GI.conta}<span><b>${esc(waNome(c))}</b><small>${esc(waFone(f))} · trocar conversa</small></span>`;
+  try{npBusca()}catch(e){}
+  /* pedido em aberto do mesmo cliente: avisa antes de criar outro */
+  const ab=pedidosAbertos().filter(p=>p.waF===f||(soDig(p.fone).slice(-10)&&soDig(p.fone).slice(-10)===fone.slice(-10)));
+  const dup=$('#npDup');if(dup)dup.innerHTML=ab.length?`<div class="np2-dup">${GI.alerta}<span><b>${esc(waNome(c))} já tem pedido em aberto</b>${ab.map(p=>`<button type="button" class="btn" onclick="fecharModal();abrirMesa('${p.id}')">Abrir o nº ${esc(String(p.num))} (${brl(totItens(p.itens||[]))})</button>`).join('')}<small>Se for um pedido novo, continue normalmente.</small></span></div>`:'';
+  if(!nome&&nc)setTimeout(()=>nc.focus(),60);
+  $('#modal').classList.add('largo');const cv=$('#npConv');if(cv){cv.classList.remove('hidden');cv.innerHTML='<p class="mut" style="padding:12px">Carregando a conversa…</p>'}
+  if(!WA.full[f])await waCarregarChat(f,true);npConvDesenha(f,'npConv',true)}
+/* prévia da conversa: usada no Novo pedido e na gaveta ao lado do pedido */
+function npMsgsCli(ch){const ms=(ch.msgs||[]).filter(m=>m.t&&m.tp!=='reaction');let k=ms.length-1;while(k>=0&&ms[k].d==='o')k--;const fim=k;while(k>=0&&ms[k].d==='i')k--;
+  return ms.slice(k+1,fim+1).filter(m=>Date.now()-m.em<12*3600e3).map(m=>m.t).join('\n')}
+function npConvDesenha(f,alvo,pedido){const el=$('#'+alvo),ch=WA.full[f]||WA.chats[f];if(!el||!ch)return;const ms=(ch.msgs||[]).filter(m=>m.tp!=='reaction');const n=st['npTudo_'+alvo]?ms.length:Math.min(ms.length,14);
+  st.npCop=st.npCop||{};const vis=ms.slice(-n);
+  el.innerHTML=`<div class="np2-cv"><div class="np2-cvc"><b>Conversa · ${esc(waNome(ch))}</b><small>${esc(waFone(f))}</small>${alvo==='npGav'?`<button type="button" class="ib" aria-label="Fechar a conversa" onclick="npGaveta(null)">✕</button>`:''}</div>
+  <div class="np2-cvm" id="${alvo}M">${ms.length>n?`<button type="button" class="np2-mais" onclick="st['npTudo_${alvo}']=1;npConvDesenha('${f}','${alvo}',${!!pedido})">Ver mensagens anteriores</button>`:''}${vis.map((m,i)=>{const o=m.d==='o',id='c'+alvo+i;st.npCop[id]=m.t||'';
+    return `<div class="np2-b ${o?'o':'i'}${m.q==='r'?' r':''}"><span class="np2-bq">${o?(m.q==='r'?'Robô':m.q==='p'?'Celular':esc(m.por||'Equipe')):'Cliente'} · ${waHora(m.em)}</span>${m.t?esc(m.t):'<i>'+esc({audio:'Áudio',image:'Foto',video:'Vídeo',document:'Documento',sticker:'Figurinha'}[m.tp]||'Mídia')+'</i>'}${m.t?`<button type="button" class="np2-cp" aria-label="Copiar mensagem" onclick="copiar(st.npCop['${id}'],'Mensagem copiada')">Copiar</button>`:''}</div>`}).join('')||'<p class="mut">Sem mensagens.</p>'}</div>
+  <div class="np2-cva"><button type="button" class="btn" onclick="copiar(npMsgsCli(WA.full['${f}']||{})||'','Pedido copiado')">Copiar pedido</button>${pedido?`<button type="button" class="btn pri" onclick="npIa()">Identificar produtos do pedido</button>`:''}</div></div>`;
+  const mm=$('#'+alvo+'M');if(mm)mm.scrollTop=mm.scrollHeight}
+/* "Identificar produtos do pedido": a IA sugere; o atendente marca, ajusta a quantidade e confirma */
+async function npIa(){const box=$('#npIaBox');if(!box)return;const tx=npMsgsCli(WA.full[st.npWa]||{});
+  box.innerHTML=`<div class="np2-ia"><label for="npIaT">Texto do pedido</label><textarea id="npIaT" rows="3" placeholder="Cole aqui o que o cliente pediu">${esc(tx)}</textarea><button type="button" class="btn pri" id="npIaGo" style="width:100%;margin-top:6px" onclick="npIaLer()">Identificar produtos</button><div id="npIaR"></div></div>`;
+  if(tx)npIaLer()}
+async function npIaLer(){const t=($('#npIaT')||{}).value||'',r=$('#npIaR'),b=$('#npIaGo');if(!t.trim())return toast('Cole o texto do pedido.');if(b)b.disabled=true;r.innerHTML='<p class="mut">Lendo o pedido…</p>';
+  const ps=prodList().filter(p=>!p.inativo&&+p.preco>0).map(p=>({i:p.id,n:nomeP(p)+(p.unidade?' ('+p.unidade+')':'')}));
+  try{const x=await apiFetch('/wa/pedido-ia',{method:'POST',body:JSON.stringify({t,p:ps})});if(b)b.disabled=false;
+    if(x.status!==200){r.innerHTML=`<p class="mut">${esc((x.body||{}).erro||'Não deu para identificar agora. Lance os itens à mão.')}</p>`;return}
+    st.npIa=(x.body.itens||[]).filter(i=>S.produtos[i.id]).map(i=>({...i,on:!i.duvida}));const nao=x.body.nao||[];
+    npIaDesenha(nao)}catch(e){if(b)b.disabled=false;r.innerHTML='<p class="mut">Sem internet. Lance os itens à mão.</p>'}}
+function npIaDesenha(nao){const r=$('#npIaR');if(!r)return;const L=st.npIa||[];if(nao)st.npIaNao=nao;nao=st.npIaNao||[];
+  const tot=L.filter(i=>i.on).reduce((a,i)=>a+i.q*(+S.produtos[i.id].preco||0),0);
+  r.innerHTML=`${L.length?`<p class="np2-iat">Confira antes de criar. Só entra o que estiver marcado.</p>${L.map((i,k)=>{const p=S.produtos[i.id];return `<div class="np2-ii ${i.on?'on':''}${i.duvida?' dv':''}"><label class="chk"><input type="checkbox" ${i.on?'checked':''} onchange="st.npIa[${k}].on=this.checked;npIaDesenha()"><span><b>${esc(nomeP(p))}</b><small>${brl(+p.preco)}${i.obs?' · '+esc(i.obs):''}</small>${i.duvida?`<small class="np2-dvt">${GI.alerta}Confirmar: ${esc(i.duvida)}</small>`:''}</span></label><div class="np2-q"><button type="button" aria-label="Menos" onclick="st.npIa[${k}].q=Math.max(1,st.npIa[${k}].q-1);npIaDesenha()">−</button><b>${i.q}</b><button type="button" aria-label="Mais" onclick="st.npIa[${k}].q++;npIaDesenha()">+</button></div></div>`}).join('')}<div class="np2-iato"><span>Total sugerido</span><b>${brl(tot)}</b></div>`:'<p class="mut">Nenhum produto do cardápio encontrado no texto. Lance os itens à mão.</p>'}
+  ${nao.length?`<div class="np2-nao"><b>Não achei no cardápio:</b> ${nao.map(esc).join(', ')}<br><small>Escolha esses itens à mão depois de criar o pedido.</small></div>`:''}`}
+const npIaSel=()=>(st.npIa||[]).filter(i=>i.on&&S.produtos[i.id]).map(i=>({pid:i.id,qtd:i.q,obs:i.obs||''}));
+/* gaveta com a conversa ao lado do pedido (não bloqueia a tela de lançar itens) */
+function npGaveta(f){let g=$('#npGav');document.body.classList.toggle('np-gav',!!f);if(!f){if(g)g.remove();st.npGavF=null;return}st.npGavF=f;
+  if(!g){g=document.createElement('aside');g.id='npGav';g.setAttribute('aria-label','Conversa do WhatsApp');document.body.appendChild(g)}
+  g.innerHTML='<p class="mut" style="padding:12px">Carregando a conversa…</p>';
+  (WA.full[f]?Promise.resolve():(WA.inic?Promise.resolve():waPuxar()).then(()=>waCarregarChat(f,true))).then(()=>npConvDesenha(f,'npGav',false))}
+
 
 function cupomReserva(r){return `<div class="cupom">${cupomCab()}<hr><div class="c"><b style="font-size:1.3rem">PEDIDO Nº ${r.num}</b><br>${esc(r.nome)} · ${esc(fmtFone(r.fone))}<br>Feito ${dt(r.criado)}${r.retirada?'<br>RETIRADA: '+esc(r.retirada):''}</div><hr>
   <table>${(r.itens||[]).map(i=>`<tr><td>${i.qtd}x</td><td>${esc(i.nome)}</td><td class="n">${i.porKg?'por peso':brl(i.preco*i.qtd)}</td></tr>`).join('')}</table><hr>
@@ -4479,6 +4590,7 @@ function vCardapio(){const c=cdp(),ps=prodList(),noc=ps.filter(p=>c.ids.includes
   ${window.TEMA_ESCURO?`<label>Fundo</label><div class="row" style="flex-wrap:wrap;gap:6px">\${[['auto','Igual ao celular do cliente'],['claro','Sempre claro'],['escuro','Sempre escuro']].map(([k,t])=>\`<button class="btn \${((c.visual||{}).tema||'auto')===k?'pri':''}" onclick="salvarCdp({visual:{...(cdp().visual||{}),tema:'\${k}'}})">\${t}</button>\`).join('')}</div>`:''}
   <small style="color:var(--mut);display:block;margin-top:6px">A foto do topo do cardápio é o logo salvo em Ajustes › Meu comércio.</small></div>
   <div class="card"><h3>⚙️ Como o cliente pode pedir</h3>${tg('retirada','🥡 Retirar no local')}${tg('local','🍽️ Comer no local')}${tg('entrega','🛵 Entrega (delivery)')}
+  <div class="lbl" style="margin-top:12px">Pedidos lançados no caixa (telefone e WhatsApp)</div><div class="np2-hr" role="radiogroup" aria-label="Modo dos pedidos do caixa">${[['ambos','Retirada e entrega'],['retirada','Somente retirada'],['entrega','Somente entrega']].map(([k,t])=>`<button type="button" role="radio" aria-checked="${delModo()===k}" class="${delModo()===k?'on':''}" onclick="mutate('config','geral',x=>({...(x||{}),delModo:'${k}'}));setTimeout(()=>render(true),120)">${t}</button>`).join('')}</div><small class="mut">Somente retirada: o Novo pedido já vem como retirada, sem endereço, taxa nem opções de entrega.</small>
   <div class="grid2"><div><label>Taxa de entrega R$</label><input inputmode="decimal" value="${c.taxa?String(c.taxa).replace('.',','):''}" placeholder="0,00" onchange="salvarCdp({taxa:Math.max(0,num(this.value))})"></div>
   <div><label>WhatsApp do restaurante</label><input inputmode="tel" value="${esc(c.whatsapp)}" placeholder="(17) 99999-9999" onchange="salvarCdp({whatsapp:this.value.trim()})"></div></div>
   <label>Formas de pagamento aceitas</label><div class="row" style="flex-wrap:wrap;gap:4px 14px">${['Pix','Crédito','Débito','Dinheiro'].map(pg).join('')}</div>
@@ -5187,8 +5299,10 @@ function waDirHtml(){const f=WA.aberto,c=f&&(WA.full[f]||WA.chats[f]);
   return `<div class="wa-cab" id="waCab">${waCabHtml(c)}</div><div id="waAl">${waAlertaHtml(c)}</div><div class="wa-msgs" id="waMsgs"></div>
     ${jan?'':`<div class="wa-aviso">⏰ Já passaram 24 horas desde a última mensagem desse cliente. Pela regra do WhatsApp, responda pelo <b>celular</b> (WhatsApp Business) ou espere ele escrever de novo.</div>`}
     <div class="wa-in" id="waIn">${waInHtml(jan)}</div>`}
-function waCabHtml(c){return `<button class="btn wa-voltar" onclick="WA.aberto=null;WA.redesenhar=1;render(true)">‹</button><div class="wa-av" style="background:${waCor(c.f)}">${esc(waIni(c))}</div>
-  <div class="nm"><b>${esc(waNome(c))}</b><br><small>${esc(waFone(c.f))}</small></div>
+function waPedAb(f){const fo=waFone2(f).slice(-10);return movAberto()?pedidosAbertos().filter(p=>p.waF===f||(fo&&soDig(p.fone).slice(-10)===fo)):[]}
+function waCabHtml(c){const ab=waPedAb(c.f);return `<button class="btn wa-voltar" onclick="WA.aberto=null;WA.redesenhar=1;render(true)">‹</button><div class="wa-av" style="background:${waCor(c.f)}">${esc(waIni(c))}</div>
+  <div class="nm"><b>${esc(waNome(c))}</b><br><small>${esc(waFone(c.f))}</small>${ab.length?`<div class="wa-peds">${ab.map(p=>`<button type="button" class="wa-ped" onclick="abrirMesa('${p.id}')">Pedido nº ${esc(String(p.num))} · ${brl(totItens(p.itens||[]))}</button>`).join('')}</div>`:''}</div>
+  <button class="btn ok wa-cped" onclick="if(!movAberto())return toast('Abra o movimento do dia primeiro.');novoPedidoL2('${c.f}')" title="Cria um pedido com o nome e o telefone desta conversa">Criar pedido</button>
   <div class="wa-modo">${c.md==='equipe'?`<span class="pt e">👤 Equipe atendendo</span><button class="btn" onclick="waModo('robo')" title="O robô volta a responder essa pessoa">🤖 Devolver ao robô</button>`
     :`<span class="pt r">🤖 Robô respondendo</span><button class="btn" onclick="waModo('equipe')" title="O robô para de responder essa pessoa">👤 Assumir conversa</button>`}</div>`}
 function waAlertaHtml(c){return c.at?`<div class="wa-alerta">🔔 <span style="flex:1">${esc(c.atm||'Este cliente precisa de um atendente.')}</span><button class="btn" onclick="waModo('equipe')">Ok, estou atendendo</button></div>`:''}

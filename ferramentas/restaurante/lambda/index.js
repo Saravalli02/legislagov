@@ -542,6 +542,24 @@ const mk=base=>async e=>{
       if(it.data.nl||it.data.at){await waChatMud(base,ss.cli,f,x=>{x.nl=0;return x});const ul=[...it.data.msgs].reverse().find(z=>z.d==='i');
         if(ul&&Date.now()-ul.em<24*3600e3&&it.data.p)await waEnviar(cfg,it.data.p,{status:'read',message_id:ul.i}).catch(()=>{})}
       return J(200,{ok:1})}
+    /* 25/12/2026: "Identificar produtos do pedido". Lê o texto que o cliente mandou e SUGERE itens do cardápio do próprio comércio.
+       Não cria pedido nem produto: o atendente confere tudo antes. Só devolve ids que estão na lista enviada. */
+    if(p==='/wa/pedido-ia'&&m==='POST'){const tx=String(b.t||'').slice(0,3000).trim(),ps=(Array.isArray(b.p)?b.p:[]).slice(0,600).map(x=>({i:String(x.i||'').slice(0,40),n:String(x.n||'').slice(0,120)})).filter(x=>x.i&&x.n);
+      if(!tx)return J(400,{erro:'Cole ou escolha o texto do pedido.'});if(!ps.length)return J(400,{erro:'Nenhum produto cadastrado.'});
+      const dia=new Date().toISOString().slice(0,10),lk='pia|'+dia,lim=await st.privGet(lk)||{n:0};if(lim.n>=300)return J(429,{erro:'Limite de leituras de hoje atingido.'});await st.privPut(lk,{n:lim.n+1});
+      const sys='Você lê o pedido que um cliente de restaurante mandou por WhatsApp e acha os produtos no CARDÁPIO abaixo (formato id|nome). '+
+        'Responda SOMENTE um JSON: {"itens":[{"id":"<id do cardápio>","q":<quantidade inteira>,"obs":"<pedido do cliente sobre esse item, ex.: sem cebola, zero>","duvida":"<o que precisa confirmar, ou vazio>"}],"nao":["<trecho que não achou no cardápio>"]}. '+
+        'Use só ids do cardápio. Se houver mais de um produto possível, escolha o mais provável e escreva a dúvida. Quantidade não escrita = 1. "duas"=2, "três"=3 etc. Não invente produtos nem preços.\nCARDÁPIO:\n'+ps.map(x=>x.i+'|'+x.n).join('\n');
+      let out='';
+      try{if(cfg.iaChave){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:AbortSignal.timeout(12000),headers:{'content-type':'application/json','x-api-key':cfg.iaChave,'anthropic-version':'2023-06-01'},
+          body:JSON.stringify({model:cfg.iaModelo||'claude-haiku-4-5',max_tokens:900,temperature:0,system:sys,messages:[{role:'user',content:tx}]})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error('ia '+r.status);out=(d.content||[]).map(x=>x.text||'').join('')}
+        else{const B=require('@aws-sdk/client-bedrock-runtime'),br=new B.BedrockRuntimeClient({region:'us-east-1'});
+          const r=await br.send(new B.ConverseCommand({modelId:process.env.IA_MODELO||'us.anthropic.claude-haiku-4-5-20251001-v1:0',system:[{text:sys}],messages:[{role:'user',content:[{text:tx}]}],inferenceConfig:{maxTokens:900,temperature:0}}),{abortSignal:AbortSignal.timeout(12000)});
+          out=(((r.output||{}).message||{}).content||[]).map(x=>x.text||'').join('')}}
+      catch(z){console.log('pedido-ia',String(z).slice(0,150));return J(503,{erro:'A inteligência artificial não respondeu agora. Lance os itens à mão.'})}
+      let j={};try{j=JSON.parse((String(out).match(/\{[\s\S]*\}/)||['{}'])[0])}catch(z){j={}}
+      const ids=new Set(ps.map(x=>x.i)),itens=(Array.isArray(j.itens)?j.itens:[]).filter(x=>x&&ids.has(String(x.id))).slice(0,60).map(x=>({id:String(x.id),q:Math.max(1,Math.min(99,Math.round(+x.q||1))),obs:String(x.obs||'').slice(0,120),duvida:String(x.duvida||'').slice(0,160)}));
+      return J(200,{ok:1,itens,nao:(Array.isArray(j.nao)?j.nao:[]).map(x=>String(x).slice(0,80)).slice(0,20)})}
     if(p==='/wa/sugerir'&&m==='POST'){const it=await abrir(f);if(!it)return J(404,{erro:'Conversa não encontrada.'});
       const g=await doc(st,'config','geral'),c=(g&&g.data)||{},a=await cliAtivo(ss.cli),tipo=(a&&a.tipo)||'restaurante',loja=c.razao||(tipo==='acougue'?'nosso açougue':'nosso restaurante');
       const hist=it.data.msgs.filter(z=>z.t&&z.tp!=='reaction').slice(-16).map(z=>({r:z.d==='i'?'u':'a',t:z.t,em:z.em}));
