@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v142">
+<meta name="lg-versao" content="lg-v143">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -754,9 +754,12 @@ var l2=document.querySelector('link[rel=apple-touch-icon]');if(l2)l2.href='https
   var f0 = window.fetch;
   if (f0) window.fetch = function (u, o) {
     var url = String((u && u.url) || u || '');
+    /* 25/12/2026: só mostra para gravações (salvar, enviar, excluir). Abrir menu, trocar de conversa ou ler dados não mostra mais o aviso. */
+    var met = String((o && o.method) || (u && u.method) || 'GET').toUpperCase();
+    if (met === 'GET' || met === 'HEAD' || /\/wa\/|\/whats/i.test(url) && !/enviar|send/i.test(url)) return f0.apply(this, arguments);
     if (Date.now() - ultimo > 1500 || FUNDO.test(url)) return f0.apply(this, arguments);
     pend++;
-    if (!timer && !vis) timer = setTimeout(function () { timer = null; if (pend > 0 && !manual) mostrar(); }, 500);
+    if (!timer && !vis) timer = setTimeout(function () { timer = null; if (pend > 0 && !manual) mostrar(); }, 700);
     function fim(ok, msg) {
       pend = Math.max(0, pend - 1);
       if (!ok) falhou = msg || falhou || 'Não foi concluído';
@@ -5554,7 +5557,7 @@ function vConfig(){const c=S.config||{},l=c.logo,gs=c.garcons||[];
     licenca:()=>cartaoLicenca(),
     extras:()=>cartaoSorteioCfg()+cartaoFidCfg()+(ACG?'':cartaoCozinhaCfg()+cartaoServCfg())+(typeof cartaoNfceCfg==='function'?cartaoNfceCfg():'')+cartaoWhatsCfg(),
     equipe:()=>`<div class="card" ${ACG?'style="display:none"':''}><h3>🧑‍🍳 Garçons (app do celular)</h3>
-  ${gs.length?gs.map(g=>`<div class="it"><div class="thumb">👤</div><div class="nm"><b>${esc(g.nome)}</b><small>PIN ••••</small></div><button class="btn" onclick="trocarPin('${g.id}')">🔑 PIN</button><button class="btn" onclick="removerGarcom('${g.id}')">🗑️</button></div>`).join(''):'<p style="color:var(--mut)">Nenhum garçom cadastrado.</p>'}
+  ${gs.length?gs.map(g=>`<div class="it"><div class="thumb">👤</div><div class="nm"><b>${esc(g.nome)}</b><small>PIN ••••${g.bloqueado?' · <b style="color:#c4261d">Bloqueado pela GR</b>':''}</small></div><button class="btn" onclick="trocarPin('${g.id}')">🔑 PIN</button><button class="btn" onclick="removerGarcom('${g.id}')">🗑️</button></div>`).join(''):'<p style="color:var(--mut)">Nenhum garçom cadastrado.</p>'}
   <div class="grid2" style="margin-top:6px"><div><label>Nome</label><input id="gn" placeholder="Ex.: João"></div><div><label>PIN (4 números)</label><input id="gp" inputmode="numeric" maxlength="4" placeholder="1234"></div></div>
   <button class="btn ok" style="margin-top:10px" onclick="addGarcom()">➕ Cadastrar garçom</button>
   <div class="calc" style="background:#eef3f8;margin-top:14px">📱 <b>Link do app do garçom</b><br><span style="word-break:break-all;font-weight:500">${esc(linkGarcom())}</span><br>

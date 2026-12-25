@@ -43,7 +43,7 @@ const atendTxt=a=>{if(!a||!a.dias)return '';const l=a.dias.map(d=>ATD_D[d]),dd=l
 const garcons=async st=>{const g=await doc(st,'config','geral');return ((g&&g.data&&g.data.garcons)||[]).filter(x=>x&&x.id&&x.nome)};
 const sessao=async(t,base)=>{if(!t)return{v:0};const c=SES.get(t),n=Date.now();if(c&&n-c.t<15000)return c.s;
   if(String(t).startsWith('g.')){const o=gLer(t);if(!o||!CLI_RE.test(o.cli||'')||o.exp<n)return{v:0};
-    const gs=await garcons(base(o.cli)),x=gs.find(y=>y.id===o.gid);if(!x||pinH(o.cli,o.gid,String(x.pin||''))!==o.ph)return{v:0};
+    const gs=await garcons(base(o.cli)),x=gs.find(y=>y.id===o.gid);if(!x||x.bloqueado||pinH(o.cli,o.gid,String(x.pin||''))!==o.ph)return{v:0};
     const a=await cliAtivo(o.cli);const s=!a?{v:3}:{v:a.ativo?1:2,cli:o.cli,tipo:a.tipo,nome:x.nome,garcom:true};
     if(SES.size>500)SES.clear();if(s.v!==3)SES.set(t,{t:n,s});return s}
   try{const r=await post('rest/sessao',{token:t});
@@ -398,11 +398,33 @@ const waCfgRota=async(base,e,h,m)=>{const o=h.origin||'',cors=WAORIG.has(o)?{'ac
     await waGl(base).privPut('wa|cfg',n);WAC.delete('c');cfg=n}
   return R(200,{ok:true,webhook:'https://restaurante.grsoftware.com.br/api/whatsapp',verify:cfg.verify,temSegredo:!!cfg.segredo,temToken:!!cfg.token,numeros:cfg.numeros||{},padrao:cfg.padrao||LEGADO,configId:cfg.configId||'',temIA:!!cfg.iaChave,iaModelo:cfg.iaModelo||'',saude:await waSaude(base),info:Object.fromEntries(Object.entries(cfg.info||{}).map(([k,v])=>{const {pin,...x}=v;return [k,x]}))})};
 const corpo=e=>{let b=e.body||'{}';if(e.isBase64Encoded)b=Buffer.from(b,'base64').toString();try{return JSON.parse(b)}catch(x){return{}}};
+/* 25/12/2026: a Central (GR) cadastra os garçons do app (nome + PIN) direto na lista do comércio, a mesma do Ajustes › Garçons.
+   Antes, o "garçom" criado na Central virava usuário com senha, que o app do garçom (nome + PIN) não enxerga. */
+const garconsCfgRota=async(base,e,h,m,q)=>{const o=h.origin||'',cors=WAORIG.has(o)?{'access-control-allow-origin':o,'access-control-allow-headers':'content-type,x-central','access-control-allow-methods':'GET,POST,OPTIONS',vary:'origin'}:{};
+  const R=(s,b)=>({statusCode:s,headers:{'content-type':'application/json','cache-control':'no-store',...cors},body:JSON.stringify(b)});
+  if(m==='OPTIONS')return{statusCode:204,headers:cors,body:''};
+  const r=await post('rest/socio',{token:String(h['x-central']||'')}).catch(()=>({s:0,b:{}}));if(r.s!==200||!r.b.ok)return R(403,{ok:false,erro:'Entre na Central de novo.'});
+  const b=m==='POST'?corpo(e):{},cli=String(b.c||q.c||'');if(!CLI_RE.test(cli))return R(400,{ok:false,erro:'Comércio inválido.'});
+  const st=base(cli),lista=gs=>R(200,{ok:true,garcons:gs.map(x=>({id:x.id,nome:x.nome,temPin:/^\d{4}$/.test(String(x.pin||'')),bloqueado:!!x.bloqueado}))});
+  if(m!=='POST')return lista(await garcons(st));
+  const nome=String(b.nome||'').replace(/\s+/g,' ').trim().slice(0,40),pin=String(b.pin||'').replace(/\D/g,''),id=String(b.id||'');
+  if(!b.excluir&&!id&&!nome)return R(400,{ok:false,erro:'Escreva o nome do garçom.'});
+  if(!b.excluir&&b.bloquear===undefined&&(pin||!id)&&!/^\d{4}$/.test(pin))return R(400,{ok:false,erro:'O PIN tem 4 números.'});
+  for(let t=0;t<4;t++){const x=await st.get('config','geral'),d={...((x&&!x.del&&x.data)||{})},gs=(d.garcons||[]).slice();
+    if(!b.excluir&&pin&&gs.some(y=>y&&y.id!==id&&String(y.pin||'')===pin))return R(409,{ok:false,erro:'Esse PIN já é de outro garçom. Escolha outro.'});
+    if(b.excluir){const i=gs.findIndex(y=>y.id===id);if(i<0)return lista(gs.filter(y=>y&&y.id&&y.nome));gs.splice(i,1)}
+    else if(id){const i=gs.findIndex(y=>y.id===id);if(i<0)return R(404,{ok:false,erro:'Garçom não encontrado.'});gs[i]={...gs[i],...(nome?{nome}:{}),...(pin?{pin}:{})};if(b.bloquear!==undefined){if(b.bloquear)gs[i].bloqueado=true;else delete gs[i].bloqueado}}
+    else{if(gs.some(y=>y&&String(y.nome||'').toLowerCase()===nome.toLowerCase()))return R(409,{ok:false,erro:'Já existe um garçom com esse nome.'});
+      gs.push({id:'g'+Date.now().toString(36)+CR.randomBytes(3).toString('hex'),nome,pin})}
+    d.garcons=gs;
+    if(await st.put({col:'config',id:'geral',ver:(x?x.ver:0)+1,ts:Date.now(),del:false,data:d},x?x.ver:0)){console.log('garcons-cfg',cli,b.excluir?'excluir':b.bloquear!==undefined?(b.bloquear?'bloquear':'liberar'):id?'editar':'novo',r.b.nome||'');return lista(gs.filter(y=>y&&y.id&&y.nome))}}
+  return R(409,{ok:false,erro:'O caixa estava salvando ao mesmo tempo. Tente de novo.'})};
 const mk=base=>async e=>{
   const m=e.requestContext.http.method,p=(e.rawPath||'').replace(/^\/api/,''),h=e.headers||{},t=h['x-lg-token'],q=e.queryStringParameters||{};
   if(p==='/ping')return J(200,{ok:1});
   if(p==='/whatsapp'&&(m==='GET'||m==='POST'))return waWebhook(base,e,h,q,m);
   if(p==='/wa-cfg')return waCfgRota(base,e,h,m);
+  if(p==='/garcons-cfg')return garconsCfgRota(base,e,h,m,q);
   // e-mail (código de confirmação etc.): a Central só manda o número; o conteúdo vem da própria Central (uma vez só)
   if(p==='/_email'&&m==='POST'){const b=corpo(e),id=String(b.id||'');if(!/^[A-Za-z0-9_-]{16,40}$/.test(id))return J(400,{ok:false});
     const r=await post('rest/saida',{id});if(r.s!==200||!r.b.para)return J(404,{ok:false});
@@ -417,11 +439,11 @@ const mk=base=>async e=>{
   if(p==='/reserva'&&m==='GET'){const v=await reservaInfo(pubSt());return J(200,v)}
   if(p==='/reserva'&&m==='POST')return reservar(pubSt(),e,corpo(e));
   if(p==='/qz-cert'&&m==='GET'){const x=await qzCert(base(LEGADO));return{statusCode:200,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=3600','content-disposition':q.baixar?'attachment; filename="gr-impressao.crt"':'inline'},body:x.cert}}
-  if(p==='/garcons'&&m==='GET'){const gs=await garcons(pubSt());return J(200,{garcons:gs.map(x=>({id:x.id,nome:x.nome}))})}
+  if(p==='/garcons'&&m==='GET'){const gs=(await garcons(pubSt())).filter(x=>!x.bloqueado);return J(200,{garcons:gs.map(x=>({id:x.id,nome:x.nome}))})}
   if(p==='/entrar-garcom'&&m==='POST'){const b=corpo(e),cli=CLI_RE.test(b.c||'')?b.c:LEGADO,st=base(cli),gid=String(b.id||''),pin=String(b.pin||'').replace(/\D/g,'');
     const fk='gfalha|'+gid,f=(await st.privGet(fk))||{n:0,ate:0},n=Date.now();
     if(f.ate>n)return J(429,{erro:'Muitas tentativas com PIN errado. Espere '+Math.ceil((f.ate-n)/60000)+' minuto(s) ou peça ao caixa para trocar o PIN.'});
-    const x=(await garcons(st)).find(y=>y.id===gid);
+    const x=(await garcons(st)).find(y=>y.id===gid);if(x&&x.bloqueado)return J(423,{erro:'Acesso deste garçom bloqueado. Fale com o responsável.'});
     if(!x||String(x.pin||'')!==pin||pin.length<4){const k=(f.n||0)+1;await st.privPut(fk,{n:k>=5?0:k,ate:k>=5?n+15*60000:0});return J(401,{erro:k>=5?'PIN errado 5 vezes. Bloqueado por 15 minutos.':'PIN errado.'})}
     const a=await cliAtivo(cli);if(!a)return J(503,{erro:'Sem conexão com o servidor. Tente de novo.'});if(!a.ativo)return J(423,{erro:'Acesso suspenso. Fale com o responsável.'});
     await st.privPut(fk,{n:0,ate:0});

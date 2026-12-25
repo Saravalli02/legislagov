@@ -1784,7 +1784,7 @@ function novoRest(x){
     ${seletorFuncao('adm')}${gradeTelas(null)}<label>E-mail da pessoa <small class="dica" style="font-weight:500">(no primeiro acesso ela confirma com um código de 6 números)</small><input id="eml" type="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="nome@exemplo.com"></label><p class="msg" id="nm"></p>
     <div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">Criar usuário</button></div>`,f=>{
     $('#cn',f).onclick=fechar;ligarEscolha(f);ligarTelas(f);
-    f.querySelectorAll('.esc[data-grupo="fun"] button').forEach(b=>b.addEventListener('click',()=>{const pr={adm:'tudo',caixa:'caixa'}[b.dataset.v];if(pr)f.querySelector(`[data-pr="${pr}"]`).click()}));
+    f.querySelectorAll('.esc[data-grupo="fun"] button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v==='garcom'&&!ehBarb(x)&&x.tipo!=='acougue'){fechar();garcomForm(x,null);return}const pr={adm:'tudo',caixa:'caixa'}[b.dataset.v];if(pr)f.querySelector(`[data-pr="${pr}"]`).click()}));
     $('#ok',f).onclick=async()=>{const ms=telasMarcadas(f);if(!ms.length){$('#nm',f).textContent='Marque pelo menos uma tela.';return}
       const corpo={cliente:x.id,nome:$('#nn',f).value.trim(),usuario:$('#nu',f).value.trim(),senha:$('#ns',f).value.trim(),perfil:escolhido(f,'fun'),email:$('#eml',f).value.trim(),menus:ms.length===Object.keys(TELAS_REST).length?null:ms};
       try{await api('admin/rest/usuario',{metodo:'POST',corpo});mostrarAcessoRest(corpo.nome,corpo.usuario,corpo.senha,x.tipo);carregarSistemas()}catch(e){if(e.message!=='sessao')$('#nm',f).textContent=e.message}};
@@ -2295,7 +2295,28 @@ function wsUsuarios(k,x,c){
     `<button class="btn pri" id="wsNovoU">${di('mais')}Novo usuário</button>`,'Quem entra no sistema desta empresa. Desligar o acesso tira a pessoa na hora; os dados ficam guardados.','sp0');
   $('#wsNovoU').onclick=()=>novoRest(x);
   c.querySelectorAll('tr[data-u]').forEach(r=>{const u=us.find(y=>y.id===r.dataset.u),q=s=>r.querySelector(s);
-    q('.sw').onclick=()=>trocarAcesso('restaurante',x,u);q('[data-sn]').onclick=()=>senhaRest(u);q('[data-fn]').onclick=()=>funcaoRest(u);q('[data-tel]').onclick=()=>telasRest(u);q('[data-eml]').onclick=()=>emailUsuario('restaurante',u);q('[data-ex]').onclick=()=>excluirRest(u)})}
+    q('.sw').onclick=()=>trocarAcesso('restaurante',x,u);q('[data-sn]').onclick=()=>senhaRest(u);q('[data-fn]').onclick=()=>funcaoRest(u);q('[data-tel]').onclick=()=>telasRest(u);q('[data-eml]').onclick=()=>emailUsuario('restaurante',u);q('[data-ex]').onclick=()=>excluirRest(u)});
+  if(rest&&x.tipo!=='acougue'){const d=document.createElement('div');d.id='gcBox';c.appendChild(d);garconsBox(x)}}
+/* Garçons do app (nome + PIN): a mesma lista do Ajustes › Garçons do caixa */
+const GC_API='https://restaurante.grsoftware.com.br/api/garcons-cfg';
+async function gcApi(b,cli){const r=await fetch(GC_API+(b?'':'?c='+encodeURIComponent(cli)),{method:b?'POST':'GET',headers:Object.assign({'x-central':TOKEN},b?{'content-type':'application/json'}:{}),body:b?JSON.stringify(b):undefined,cache:'no-store'});
+  const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.erro||'Não foi possível falar com o servidor do comércio.');return d}
+async function garconsBox(x){const box=document.getElementById('gcBox');if(!box)return;
+  const pinta=(corpo,n)=>{box.innerHTML=cx3(`Garçons do app <span class="bd3 np">${n==null?'…':n}</span>`,'celular',corpo,`<button class="btn" id="gcNovo">${di('mais')}Novo garçom</button>`,'Quem usa o app do garçom entra tocando no nome e digitando o PIN de 4 números. É a mesma lista de Ajustes › Garçons no caixa.','sp0');
+    const bn=document.getElementById('gcNovo');if(bn)bn.onclick=()=>garcomForm(x,null)};
+  pinta('<div class="vazio" style="margin:14px">Carregando os garçons…</div>');
+  let gs;try{gs=(await gcApi(null,x.id)).garcons}catch(e){pinta(`<div class="vazio" style="margin:14px">${esc(e.message)}</div>`);return}
+  pinta(gs.length?`<table class="tb"><thead><tr><th>Garçom</th><th>PIN</th><th>Acesso</th><th class="dir">Ações</th></tr></thead><tbody>${gs.map(g=>`<tr data-g="${esc(g.id)}"><td class="c1">${pessoa(g.nome,'App do garçom')}</td><td data-l="PIN">${g.temPin?'<span class="bd3 ok">Cadastrado</span>':'<span class="bd3 av">Sem PIN</span>'}</td><td data-l="Acesso">${chave(!g.bloqueado,g.bloqueado?'Bloqueado':'Liberado','gb')}</td><td class="acs-td"><div class="acs">${ibt('cadeado','Trocar PIN','data-pin')}${ibt('lixo','Excluir','data-ex')}</div></td></tr>`).join('')}</tbody></table>`:'<div class="vazio" style="margin:14px">Nenhum garçom ainda.</div>',gs.length);
+  box.querySelectorAll('tr[data-g]').forEach(r=>{const g=gs.find(y=>y.id===r.dataset.g);r.querySelector('[data-pin]').onclick=()=>garcomForm(x,g);const sw=r.querySelector('.sw');if(sw)sw.onclick=async()=>{sw.disabled=true;try{await gcApi({c:x.id,id:g.id,bloquear:!g.bloqueado});garconsBox(x)}catch(e){sw.disabled=false;alert(e.message)}};
+    r.querySelector('[data-ex]').onclick=()=>modal(`<h2>Excluir o garçom ${esc(g.nome)}?</h2><p class="dica">Ele não entra mais no app. Os pedidos que ele já lançou continuam nas mesas e nos relatórios.</p><p class="msg" id="gm"></p><div class="rod"><button class="btn" id="cn">Voltar</button><button class="btn pri" id="ok" style="background:var(--erro);border-color:var(--erro);color:#fff">Excluir</button></div>`,f=>{
+      $('#cn',f).onclick=fechar;$('#ok',f).onclick=async()=>{try{await gcApi({c:x.id,id:g.id,excluir:1});fechar();garconsBox(x)}catch(e){$('#gm',f).textContent=e.message}}})})}
+function garcomForm(x,g){
+  modal(`<h2>${g?'Trocar o PIN de '+esc(g.nome):'Novo garçom · '+esc(x.nome)}</h2><p class="dica">No app do garçom ele toca no nome e digita este PIN. Passe o PIN só para ele.</p>
+    ${g?'':'<label>Nome que aparece no app<input id="gn" maxlength="40" placeholder="Ex.: Pedro"></label>'}<label>PIN de 4 números<input id="gp" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" style="font-family:ui-monospace,monospace;letter-spacing:.3em"></label><p class="msg" id="gm"></p>
+    <div class="rod"><button class="btn" id="cn">Cancelar</button><button class="btn pri" id="ok">${g?'Salvar PIN':'Cadastrar garçom'}</button></div>`,f=>{
+    $('#cn',f).onclick=fechar;const p=$('#gp',f);p.oninput=()=>{p.value=p.value.replace(/\D/g,'').slice(0,4)};
+    $('#ok',f).onclick=async()=>{const pin=p.value,nome=g?'':$('#gn',f).value.trim();if(!g&&!nome){$('#gm',f).textContent='Escreva o nome.';return}if(!/^\d{4}$/.test(pin)){$('#gm',f).textContent='O PIN tem 4 números.';return}
+      try{await gcApi(g?{c:x.id,id:g.id,pin}:{c:x.id,nome,pin});fechar();garconsBox(x)}catch(e){$('#gm',f).textContent=e.message}}})}
 /* Permissões: área básica (função) e avançada (telas, painéis ou módulos) */
 const CK={sim:`<span class="ck3" title="Pode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>`,
   cons:`<span class="ck3 cs" title="Só consulta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/></svg></span>`,

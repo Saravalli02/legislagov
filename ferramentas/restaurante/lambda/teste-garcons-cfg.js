@@ -1,0 +1,46 @@
+const L=require('./index.js');
+const DB={};let falhaPut=0;
+const base=cli=>({async get(c,i){return DB[cli+'|'+c+'/'+i]||null},async put(it,ver){const k=cli+'|'+it.col+'/'+it.id,x=DB[k];if(falhaPut>0){falhaPut--;return false}if(ver?(!x||x.ver!==ver):x)return false;DB[k]={...it};return true},
+ async privGet(k){return DB['p|'+cli+'|'+k]||null},async privPut(k,o){DB['p|'+cli+'|'+k]=o},async since(){return{items:[],more:false}}});
+global.fetch=async(u,o)=>{const b=JSON.parse(o.body||'{}');let r={ok:true};
+  if(/rest\/socio/.test(u))r=b.token==='tok-ok'?{ok:true,nome:'Ricardo'}:{ok:false};
+  if(/rest\/ativo/.test(u))r={ok:true,ativo:true,tipo:'restaurante'};
+  return {status:(/rest\/socio/.test(u)&&!r.ok)?403:200,ok:true,json:async()=>r,text:async()=>JSON.stringify(r),headers:{get:()=>'application/json'}}};
+const H=L.mk(base);
+const ev=(m,path,body,hd,qs)=>({version:'2.0',rawPath:'/api'+path,headers:Object.assign({origin:'https://central.grsoftware.com.br'},hd||{}),queryStringParameters:qs||{},body:body?JSON.stringify(body):undefined,requestContext:{http:{method:m,sourceIp:'1.1.1.1',path:'/api'+path}}});
+const C=(b)=>H(ev('POST','/garcons-cfg',b,{'x-central':'tok-ok'})).then(r=>({s:r.statusCode,b:JSON.parse(r.body)}));
+(async()=>{
+ DB['restaurante-1|config/geral']={col:'config',id:'geral',ver:3,data:{garcons:[{id:'gA',nome:'Ana',pin:'1111'}],mesas:15}};
+ DB['carol|config/geral']={col:'config',id:'geral',ver:1,data:{garcons:[{id:'gC',nome:'Ana',pin:'1111'}]}};
+ const out=[];const ok=(n,c)=>out.push((c?'OK  ':'FALHA ')+n);
+ let r=await H(ev('POST','/garcons-cfg',{c:'restaurante-1',nome:'X',pin:'1234'},{'x-central':'ruim'}));ok('sem login na Central -> 403',r.statusCode===403);
+ r=await C({c:'restaurante-1',nome:'Pedro',pin:'2222'});ok('T1 criar garçom pela Central',r.s===200&&r.b.garcons.some(g=>g.nome==='Pedro'));
+ const pid=r.b.garcons.find(g=>g.nome==='Pedro').id;
+ ok('mantém outras configs do caixa',DB['restaurante-1|config/geral'].data.mesas===15&&DB['restaurante-1|config/geral'].ver===4);
+ r=await H(ev('GET','/garcons',null,{},{c:'restaurante-1'}));ok('T1 aparece na lista do app',JSON.parse(r.body).garcons.some(g=>g.id===pid));
+ r=await H(ev('POST','/entrar-garcom',{c:'restaurante-1',id:pid,pin:'2222'}));const tk=JSON.parse(r.body).token;ok('T1 entra no app com o PIN',r.statusCode===200&&!!tk);
+ r=await H(ev('GET','/sync',null,{'x-lg-token':tk},{since:'0'}));ok('T1 sessão do garçom vale (sync)',r.statusCode===200);
+ r=await C({c:'restaurante-1',nome:'Bia',pin:'2222'});ok('PIN repetido recusado',r.s===409);
+ r=await C({c:'restaurante-1',nome:'pedro',pin:'3333'});ok('nome repetido recusado',r.s===409);
+ // T2: criado no caixa aparece na Central
+ const d=DB['restaurante-1|config/geral'];d.data={...d.data,garcons:[...d.data.garcons,{id:'gZ',nome:'Zeca',pin:'5555'}]};d.ver++;
+ r=await H(ev('GET','/garcons-cfg',null,{'x-central':'tok-ok'},{c:'restaurante-1'}));ok('T2 criado no caixa aparece na Central',JSON.parse(r.body).garcons.some(g=>g.nome==='Zeca'));
+ ok('Central não devolve PIN',!JSON.stringify(JSON.parse(r.body)).includes('5555'));
+ r=await C({c:'restaurante-1',id:pid,pin:'4444'});ok('T3 trocar PIN',r.s===200);
+ await new Promise(x=>setTimeout(x,16000));
+ r=await H(ev('GET','/sync',null,{'x-lg-token':tk},{since:'0'}));ok('T3 sessão antiga cai após trocar PIN',r.statusCode===401||r.statusCode===403);
+ r=await H(ev('POST','/entrar-garcom',{c:'restaurante-1',id:pid,pin:'2222'}));ok('T3 PIN antigo não entra',r.statusCode===401);
+ r=await H(ev('POST','/entrar-garcom',{c:'restaurante-1',id:pid,pin:'4444'}));const tk2=JSON.parse(r.body).token;ok('T3 PIN novo entra',r.statusCode===200);
+ r=await C({c:'restaurante-1',id:pid,bloquear:true});ok('T4 bloquear',r.s===200&&r.b.garcons.find(g=>g.id===pid).bloqueado);
+ r=await H(ev('POST','/entrar-garcom',{c:'restaurante-1',id:pid,pin:'4444'}));ok('T4 bloqueado não entra',r.statusCode===423);
+ r=await H(ev('GET','/garcons',null,{},{c:'restaurante-1'}));ok('T4 some da lista do app',!JSON.parse(r.body).garcons.some(g=>g.id===pid));
+ await new Promise(x=>setTimeout(x,16000));
+ r=await H(ev('GET','/sync',null,{'x-lg-token':tk2},{since:'0'}));ok('T4 sessão aberta cai',r.statusCode===401||r.statusCode===403);
+ r=await C({c:'restaurante-1',id:pid,bloquear:false});r=await H(ev('POST','/entrar-garcom',{c:'restaurante-1',id:pid,pin:'4444'}));ok('liberar de novo',r.statusCode===200);
+ ok('T8 Carol intacta',JSON.stringify(DB['carol|config/geral'].data.garcons)==='[{"id":"gC","nome":"Ana","pin":"1111"}]'&&DB['carol|config/geral'].ver===1);
+ falhaPut=9;r=await C({c:'restaurante-1',nome:'Lia',pin:'7777'});ok('T9 falha de gravação não diz sucesso',r.s===409&&!DB['restaurante-1|config/geral'].data.garcons.some(g=>g.nome==='Lia'));falhaPut=0;
+ falhaPut=1;r=await C({c:'restaurante-1',nome:'Lia',pin:'7777'});ok('T9 conflito: tenta de novo sem duplicar',r.s===200&&DB['restaurante-1|config/geral'].data.garcons.filter(g=>g.nome==='Lia').length===1);
+ r=await C({c:'restaurante-1',nome:'Lia',pin:'7777'});ok('T9 repetir não duplica',r.s===409);
+ r=await C({c:'../x',nome:'Q',pin:'1234'});ok('empresa inválida recusada',r.s===400);
+ r=await C({c:'restaurante-1',id:pid,excluir:1});ok('excluir',r.s===200&&!r.b.garcons.some(g=>g.id===pid));
+ console.log(out.join('\n'))})().catch(e=>console.log('ERRO',e));
