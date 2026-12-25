@@ -499,7 +499,8 @@ const mk=base=>async e=>{
   if(p.startsWith('/wa/')){if(ss.garcom)return J(403,{erro:'O app do garçom não mexe no WhatsApp.'});
     const cfg=await waCfg(base),meus=Object.entries(cfg.numeros||{}).filter(([,c])=>c===ss.cli).map(([pid])=>({pid,...((cfg.info||{})[pid]||{})}));
     const pac=await cliAtivo(ss.cli),liberado=!pac||pac.whatsapp!==false;
-    if(p==='/wa/info'&&m==='GET'){const sd=await waSaude(base);return J(200,{ok:1,liberado,appId:WA_APP,configId:cfg.configId||'',pronto:!!(cfg.segredo&&cfg.configId),
+    if(p==='/wa/atendimento'&&m==='POST'){const b2=corpo(e);try{const r=await post('rest/atendimento',{token:t,atend:b2.atend||null});ATV.delete(ss.cli);return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor. Não foi salvo.'})}}
+    if(p==='/wa/info'&&m==='GET'){const sd=await waSaude(base);return J(200,{ok:1,liberado,atend:(pac&&pac.atend)||null,appId:WA_APP,configId:cfg.configId||'',pronto:!!(cfg.segredo&&cfg.configId),
       numeros:liberado?meus.map(x=>{const z=(sd.pausa||{})[x.pid];return {...x,pin:undefined,pausa:z&&z.ate>Date.now()?{ate:z.ate,motivo:z.motivo}:null}}):[]})}
     if(!liberado)return J(403,{erro:'O WhatsApp com robô é um pacote à parte. Fale com a GR Software para liberar.'});
     /* ---- painel 💬 WhatsApp: conversas, envio pela equipe, mídias, robô ligado/desligado por conversa ---- */

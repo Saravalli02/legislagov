@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v145">
+<meta name="lg-versao" content="lg-v146">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -4841,7 +4841,7 @@ function cartaoAulas(){const k=ACG?'acougue':'restaurante',ls=AULAS[k]||[],i=Mat
   <small style="color:var(--mut)">Mais aulas em breve: produtos, caixa e mesas, app do garçom, cardápio digital e relatórios.</small>
   <a class="btn" target="_blank" rel="noopener" href="https://grsoftware.com.br/aulas/?s=${k}">🌐 Abrir todas as aulas</a></div></div>`:`<p style="margin:0">As aulas do ${ACG?'açougue':'restaurante'} estão sendo gravadas e chegam em breve. <a target="_blank" rel="noopener" href="https://grsoftware.com.br/aulas/?s=${k}">Ver a página das aulas</a></p>`}
   </div>`}
-const CFG_ABAS=[['loja','🏪','Meu comércio','Tipo, logo, recibo'+(ACG?'':' e mesas')],['produtos','🗂️','Produtos e menus','Menus, códigos'+(ACG&&SEG().bal!==0?' e balança':'')],['importar','📥','Importação','Cardápio em foto, PDF, Excel, Word…'],['equipe','🧑‍🍳','Garçons','Cadastro, PIN e link do app'],['clientes','👤','Clientes e cobrança','Conta do cliente e Pix'],['impressora','🖨️','Impressora','Configurar e testar a impressora'],['licenca','🔑','Licença','Plano, vencimento e chave de acesso'],['extras','🧩','Recursos extras','Sorteio, fidelidade, cozinha, serviço, nota'],['aulas','🎬','Videoaulas','Aprenda a usar o sistema'],['conta','🔐','Minha conta','Usuário conectado e sair']].filter(a=>!(ACG&&a[0]==='equipe'));
+const CFG_ABAS=[['loja','🏪','Meu comércio','Tipo, logo, recibo'+(ACG?'':' e mesas')],['produtos','🗂️','Produtos e menus','Menus, códigos'+(ACG&&SEG().bal!==0?' e balança':'')],['importar','📥','Importação','Cardápio em foto, PDF, Excel, Word…'],['equipe','🧑‍🍳','Garçons','Cadastro, PIN e link do app'],['clientes','👤','Clientes e cobrança','Conta do cliente e Pix'],['impressora','🖨️','Impressora','Configurar e testar a impressora'],['licenca','🔑','Licença','Plano, vencimento e chave de acesso'],['whats','💬','WhatsApp','Conexão, robô e horário de atendimento'],['extras','🧩','Recursos extras','Sorteio, fidelidade, cozinha, serviço, nota'],['aulas','🎬','Videoaulas','Aprenda a usar o sistema'],['conta','🔐','Minha conta','Usuário conectado e sair']].filter(a=>!(ACG&&a[0]==='equipe'));
 /* ======================= IMPORTAÇÃO DE CARDÁPIO =======================
    Excel/CSV: lido aqui no navegador. Word, PDF e texto: o texto vai para a leitura do servidor.
    Foto (ou PDF escaneado): o servidor lê a foto (OCR) e, se a leitura inteligente estiver ligada, já devolve os produtos.
@@ -5205,6 +5205,26 @@ async function carregarNfce(){try{const r=await apiFetch('/nfce/config');st.nfSr
    A pessoa entra com o Facebook dela, escolhe "conectar o WhatsApp Business que já uso", lê o QR code no celular
    e pronto: o robô da GR responde no número dela, e o WhatsApp Business continua funcionando no celular. */
 function carregarWa(){if(st.waCarr)return;st.waCarr=1;apiFetch('/wa/info').then(r=>{st.waSrv=r.status===200?r.body:{erro:(r.body||{}).erro||'Não foi possível carregar.'};st.waCarr=0;render(true)}).catch(()=>{st.waSrv={erro:'Sem internet.'};st.waCarr=0;render(true)})}
+/* 25/12/2026: Ajustes › WhatsApp › Horário de atendimento do robô. Grava no servidor da GR (o mesmo campo que a Central mostra):
+   fora do horário o robô não responde ninguém (ou manda o aviso de fechado, se escolher). */
+const ATD_DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function cartaoWaAtend(){if(GARCOM||mode!=='api')return '';const sv=st.waSrv;if(!sv||sv.erro)return '';
+  const a=st.waAt||(st.waAt=JSON.parse(JSON.stringify(sv.atend||{dias:[],ini:'18:00',fim:'23:00',fora:'silencio',msg:''}))),on=st.waAtOn!=null?st.waAtOn:!!sv.atend;
+  const hrs=[];for(let h=0;h<24;h++)for(const m of ['00','10','20','30','40','50'])hrs.push(String(h).padStart(2,'0')+':'+m);
+  const sel=(k)=>`<select id="waAt_${k}" onchange="st.waAt.${k}=this.value">${hrs.map(x=>`<option ${a[k]===x?'selected':''}>${x}</option>`).join('')}</select>`;
+  return `<div class="card"><h3>Horário de atendimento do robô</h3><p class="mut" style="margin-top:0">Dentro do horário o robô responde e o cardápio digital aceita pedidos. Fora dele, segue a regra abaixo.</p>
+  <label class="chk"><input type="checkbox" ${on?'checked':''} onchange="st.waAtOn=this.checked;render(true)"><span><b>Usar horário de atendimento</b></span></label>
+  ${on?`<div class="lbl" style="margin-top:10px">Dias</div><div class="np2-hr" role="group" aria-label="Dias de atendimento">${ATD_DN.map((d,i)=>`<button type="button" role="checkbox" aria-checked="${(a.dias||[]).includes(i)}" class="${(a.dias||[]).includes(i)?'on':''}" onclick="const l=st.waAt.dias||(st.waAt.dias=[]),k=l.indexOf(${i});k<0?l.push(${i}):l.splice(k,1);render(true)">${d}</button>`).join('')}</div>
+  <div class="grid2" style="margin-top:8px"><div><label for="waAt_ini">Começa às</label>${sel('ini')}</div><div><label for="waAt_fim">Termina às</label>${sel('fim')}</div></div>
+  <div class="lbl" style="margin-top:10px">Fora do horário</div><div class="np2-hr" role="radiogroup">${[['silencio','Não responde ninguém'],['aviso','Avisa que está fechado'],['normal','Responde normalmente']].map(([k,t])=>`<button type="button" role="radio" aria-checked="${a.fora===k}" class="${a.fora===k?'on':''}" onclick="st.waAt.fora='${k}';render(true)">${t}</button>`).join('')}</div>
+  ${a.fora==='aviso'?`<label for="waAtMsg">Mensagem de fechado <small class="mut">(opcional; use {horario})</small></label><input id="waAtMsg" maxlength="400" value="${esc(a.msg||'')}" placeholder="Estamos fechados agora. Atendemos {horario}." oninput="st.waAt.msg=this.value">`:''}`:''}
+  <div class="row" style="margin-top:12px"><button class="btn ok" id="waAtOk" onclick="waAtSalvar()">Salvar horário</button><span id="waAtSt" class="mut" style="align-self:center"></span></div></div>`}
+async function waAtSalvar(){const on=st.waAtOn!=null?st.waAtOn:!!(st.waSrv||{}).atend,a=st.waAt,b=$('#waAtOk'),sp=$('#waAtSt');
+  if(on&&(!a.dias||!a.dias.length))return toast('Escolha pelo menos um dia.');if(b)b.disabled=true;if(sp)sp.textContent='Salvando…';
+  try{const r=await apiFetch('/wa/atendimento',{method:'POST',body:JSON.stringify({atend:on?{...a,dias:[...a.dias].sort()}:null})});if(b)b.disabled=false;
+    if(r.status!==200){if(sp)sp.textContent='';return toast((r.body||{}).erro||'Não foi salvo. Tente de novo.')}
+    st.waSrv.atend=r.body.atend||null;st.waAt=null;st.waAtOn=null;if(sp)sp.textContent='';toast('Horário salvo no servidor. O robô já segue o novo horário.');render(true)}
+  catch(e){if(b)b.disabled=false;if(sp)sp.textContent='';toast('Sem internet. Não foi salvo.')}}
 function cartaoWhatsCfg(){if(GARCOM)return '';const sv=st.waSrv;if(mode==='api'&&!sv)setTimeout(carregarWa,50);
   if(mode==='api'&&(!sv||sv.liberado===false))return '';   // pacote à parte: só aparece para quem a GR liberou
   const ns=(sv&&sv.numeros)||[],wc=cfgX('whatsapp');
@@ -5301,7 +5321,7 @@ function waLista(){const q=N_(WA.busca||''),l=Object.values(WA.chats).filter(c=>
     <div class="l2">${c.md==='equipe'?'<span title="Equipe atendendo" style="flex:0">👤</span>':'<span title="Robô respondendo" style="flex:0">🤖</span>'}<span>${esc(c.u||'')}</span>${c.at?'<b class="wa-tag">ATENDENTE</b>':''}${c.nl>0?`<b class="wa-nl">${c.nl}</b>`:''}</div></div></div>`).join('')}
 function waCotaHtml(){const n=Object.values(WA.cota||{}).reduce((s,x)=>s+(+x||0),0),lim=WA.lim||950,pc=Math.min(100,Math.round(n/lim*100));
   return `<div class="wa-cota" title="A Meta dá 1.000 respostas grátis por mês para cada número. O robô para sozinho em ${lim}.">Respostas do mês: <b>${n}</b> de ${lim} grátis${WA.robo===false?' · <b style="color:#d32f2f">robô desligado</b>':''}<div class="bar"><i style="width:${pc}%;${pc>=90?'background:#d32f2f':''}"></i></div></div>`}
-function vWhats(){if(!waOn())return `<div class="card"><h3>💬 WhatsApp</h3><p class="mut">${st.waSrv&&st.waSrv.liberado===false?'O WhatsApp com robô é um pacote à parte. Fale com a GR Software.':'Conecte o seu WhatsApp em ⚙️ Ajustes › Recursos extras.'}</p></div>`;
+function vWhats(){if(!waOn())return `<div class="card"><h3>💬 WhatsApp</h3><p class="mut">${st.waSrv&&st.waSrv.liberado===false?'O WhatsApp com robô é um pacote à parte. Fale com a GR Software.':'Conecte o seu WhatsApp em ⚙️ Ajustes › WhatsApp.'}</p></div>`;
   if(!WA.inic)setTimeout(waPuxar,10);
   return `<div class="wa ${WA.aberto?'chat':''}" id="waApp" data-fit><div class="wa-esq"><div class="wa-topo"><input id="waBusca" placeholder="🔎 Procurar nome ou número" value="${esc(WA.busca)}" oninput="WA.busca=this.value;waAtualizar()">
     <div class="wa-fil">${[['todas','Todas'],['at','🔔 Atendente'],['nl','Não lidas'],['eq','👤 Com a equipe']].map(([k,t])=>`<button class="${WA.filtro===k?'on':''}" onclick="WA.filtro='${k}';waAtualizar()">${t}</button>`).join('')}</div><div id="waCota">${waCotaHtml()}</div></div>
@@ -5683,7 +5703,8 @@ function vConfig(){const c=S.config||{},l=c.logo,gs=c.garcons||[];
   ${cartaoCodigos()}${ACG&&SEG().bal!==0?cartaoBalanca():''}`+cartaoAdicionais(),
     importar:()=>cartaoImportar(),
     licenca:()=>cartaoLicenca(),
-    extras:()=>cartaoSorteioCfg()+cartaoFidCfg()+(ACG?'':cartaoCozinhaCfg()+cartaoServCfg())+(typeof cartaoNfceCfg==='function'?cartaoNfceCfg():'')+cartaoWhatsCfg(),
+    extras:()=>cartaoSorteioCfg()+cartaoFidCfg()+(ACG?'':cartaoCozinhaCfg()+cartaoServCfg())+(typeof cartaoNfceCfg==='function'?cartaoNfceCfg():''),
+    whats:()=>cartaoWhatsCfg()+cartaoWaAtend(),
     equipe:()=>`<div class="card" ${ACG?'style="display:none"':''}><h3>🧑‍🍳 Garçons (app do celular)</h3>
   ${gs.length?gs.map(g=>`<div class="it"><div class="thumb">👤</div><div class="nm"><b>${esc(g.nome)}</b><small>PIN ••••${g.bloqueado?' · <b style="color:#c4261d">Bloqueado pela GR</b>':''}</small></div><button class="btn" onclick="trocarPin('${g.id}')">🔑 PIN</button><button class="btn" onclick="removerGarcom('${g.id}')">🗑️</button></div>`).join(''):'<p style="color:var(--mut)">Nenhum garçom cadastrado.</p>'}
   <div class="grid2" style="margin-top:6px"><div><label>Nome</label><input id="gn" placeholder="Ex.: João"></div><div><label>PIN (4 números)</label><input id="gp" inputmode="numeric" maxlength="4" placeholder="1234"></div></div>

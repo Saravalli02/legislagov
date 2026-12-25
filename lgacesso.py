@@ -52,6 +52,15 @@ def _db():
             c.execute("UPDATE ct_clientes SET atend=? WHERE sistema='restaurante' AND id='restaurante-1' AND atend=''",
                       (json.dumps({"dias": [5, 6], "ini": "19:00", "fim": "22:00", "fora": "aviso"}),))
             c.execute("INSERT INTO ct_migr VALUES('casa-saravalli-horario', ?)", (time.time(),))
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='casa-saravalli-horario-2'").fetchone():   # pedido do Ricardo 25/12/2026: robô a partir das 18h40; fora do horário não responde ninguém
+            r0 = c.execute("SELECT atend FROM ct_clientes WHERE sistema='restaurante' AND id='restaurante-1'").fetchone()
+            try:
+                a0 = json.loads(r0["atend"]) if r0 and r0["atend"] else {}
+            except Exception:
+                a0 = {}
+            a0 = {"dias": a0.get("dias") or [5, 6], "ini": "18:40", "fim": a0.get("fim") or "22:00", "fora": "silencio", "msg": a0.get("msg") or ""}
+            c.execute("UPDATE ct_clientes SET atend=? WHERE sistema='restaurante' AND id='restaurante-1'", (json.dumps(a0),))
+            c.execute("INSERT INTO ct_migr VALUES('casa-saravalli-horario-2', ?)", (time.time(),))
         try:   # app de celular: um usuário só (o dono), entra com PIN de 4 números (03/12/2026)
             c.execute("ALTER TABLE ct_clientes ADD COLUMN app_pin INTEGER NOT NULL DEFAULT 0")
         except Exception:
@@ -418,6 +427,22 @@ def rest_appinfo(c, cli):
         return 200, {"ok": True, "pin": False}
     k = c.execute("SELECT nome FROM ct_clientes WHERE sistema='restaurante' AND id=?", (str(cli),)).fetchone()
     return 200, {"ok": True, "pin": True, "nome": (u["nome"] or "").split(" ")[0], "loja": k["nome"] if k else ""}
+
+
+def rest_atendimento(c, token, atend):
+    """25/12/2026: Ajustes › WhatsApp do comércio grava o horário de atendimento do robô (o mesmo campo que a Central edita)"""
+    r = c.execute("SELECT * FROM ct_rest_sess WHERE token=?", (_resumo(token),)).fetchone() if token else None
+    if not r or r["expira"] < time.time():
+        return 401, {"ok": False, "erro": "Entre de novo no sistema."}
+    if not r["uid"].startswith("master:"):
+        u = c.execute("SELECT * FROM ct_rest_usuarios WHERE id=?", (r["uid"],)).fetchone()
+        if not u or (u["perfil"] or "adm") != "adm":
+            return 403, {"ok": False, "erro": "Só o administrador muda o horário de atendimento."}
+    a = limpar_atend(atend) if atend else None
+    if atend and not a:
+        return 400, {"ok": False, "erro": "Escolha pelo menos um dia e os horários de início e fim."}
+    c.execute("UPDATE ct_clientes SET atend=? WHERE sistema='restaurante' AND id=?", (json.dumps(a) if a else "", r["cliente"]))
+    return 200, {"ok": True, "atend": a}
 
 
 def rest_pin(c, token, atual, novo):

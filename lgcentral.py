@@ -658,6 +658,8 @@ def rota(h, metodo):
                     return _resp(h, *lgacesso.rest_sessao(rc, str(corpo.get("token") or "")))
                 if acao == "rest/appinfo":   # tela de entrada do app de celular: o cliente entra com PIN?
                     return _resp(h, *lgacesso.rest_appinfo(rc, str(corpo.get("cliente") or "")[:60]))
+                if acao == "rest/atendimento":   # Ajustes › WhatsApp: horário de atendimento do robô (25/12/2026)
+                    return _resp(h, *lgacesso.rest_atendimento(rc, str(corpo.get("token") or ""), corpo.get("atend")))
                 if acao == "rest/pin":   # o dono troca o PIN de entrada (Ajustes do app)
                     return _resp(h, *lgacesso.rest_pin(rc, str(corpo.get("token") or ""), corpo.get("atual"), corpo.get("novo")))
                 if acao == "rest/sair":
