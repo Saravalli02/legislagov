@@ -332,8 +332,9 @@ def ajuste_mendes(c):
         cfg = next(iter(_docs(c, "horta-e3jbf3", "config")), None) or {"id": "geral"}
         _doc(c, "horta-e3jbf3", "config", {**cfg, "nomeHorta": "Horta Mendes"})
     vazia = not c.execute("SELECT 1 FROM rural_usuarios WHERE empresa='mendes-d80ee3'").fetchone() and \
-        not c.execute("SELECT 1 FROM rural_docs WHERE empresa='mendes-d80ee3'").fetchone()
+        not c.execute("SELECT 1 FROM rural_docs WHERE empresa='mendes-d80ee3' AND col<>'config'").fetchone()
     if vazia:
+        c.execute("DELETE FROM rural_docs WHERE empresa='mendes-d80ee3' AND col='config'")   # só o nome que a Central gravou
         c.execute("DELETE FROM rural_empresas WHERE codigo='mendes-d80ee3'")
     esquecer_cadastros()
 
