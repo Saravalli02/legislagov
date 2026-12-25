@@ -477,7 +477,7 @@ function render(){
   if(!sessaoValida()){ui.sess=null;document.body.classList.add('login');$('#quem').textContent='Gestão da horta';$('#app').innerHTML=vLogin();ligarLogin();marcar('');return}
   document.body.classList.remove('login');
   const g=ehGestor();
-  $('#quem').innerHTML=`${g?'👑 '+esc(ui.sess.nome||'Administrador'):'🧑‍🌾 '+esc(ui.sess.nome||eu().nome)} · <u id="btnSair">sair</u>`;
+  $('#quem').innerHTML=`${g?esc(ui.sess.nome||'Administrador'):esc(ui.sess.nome||eu().nome)}<u id="btnSair" hidden>sair</u>`;
   $('#btnSair').onclick=e=>{e.stopPropagation();confirmarSair()};
   document.querySelectorAll('nav button').forEach(b=>b.style.display=g||ABAS_VEND.includes(b.dataset.tab)?'':'none');
   if(!g){bl.onclick=null;if(!ABAS_VEND.includes(ui.tab))ui.tab='inicio'}
@@ -591,7 +591,7 @@ async function carregarUsuarios(){try{USUARIOS=(await api('usuarios')).usuarios}
 function vUsuarios(){
   if(!USUARIOS){carregarUsuarios();return '<button class="voltar" data-ir="mais">‹ Mais</button><h2>Usuários</h2><div class="vazio">Carregando…</div>'}
   return `<button class="voltar" data-ir="mais">‹ Mais</button><h2>Usuários e senhas</h2>
-  <div class="ajuda"><b>Administrador</b>: acesso total. <b>Padrão</b>: vê só as rotas, os fornecedores, as saídas e os pedidos do vendedor dele, sem os valores gerais da horta.</div>
+  <div class="ajuda"><b>Administrador</b>: acesso total. <b>Padrão</b>: vê só as rotas, os clientes, as saídas e os pedidos do vendedor dele, sem os valores gerais da horta.</div>
   ${USUARIOS.map(u=>{const v=vend(u.vendedor);return `<div class="card item" data-usu="${u.id}" style="cursor:pointer"><div style="font-size:26px">${u.perfil==='adm'?'👑':'🧑‍🌾'}</div>
     <div class="info"><div class="t">${esc(u.nome)}${ui.sess.uid===u.id?' <span class="tag fe">você</span>':''}</div><div class="s">usuário: <b>${esc(u.usuario)}</b></div>
     <div class="s">${u.perfil==='adm'?'Administrador · acesso total':'Padrão · vendedor: '+esc(v?v.nome:'(removido)')}</div></div><div style="color:var(--sub)">›</div></div>`}).join('')}
@@ -642,7 +642,7 @@ function vInicioVend(){
   else topo=`<button class="tile grande" id="atalhoSaida" style="width:100%"><span>🚚</span><div><b>Começar saída de hoje</b><small>Registrar o que estou levando</small></div></button>`;
   return `<h2>Olá, ${esc(v.nome)} 👋</h2>${topo}${aberta?avisoGeo():''}
   ${aguard.map(s=>`<div class="card item" data-saida="${s.id}" style="margin-top:10px;background:#e8f0f8;border-color:#c9dbeb"><div style="font-size:24px">⏳</div><div class="info"><div class="t">Aguardando conferência</div><div class="s">${dataBR(s.data)} · você entregou ${R(s.declarado)}</div></div></div>`).join('')}
-  ${rs.length?`<h3>Minha rota</h3>`+rs.map(r=>{const lk=linkRota(r.pontos||[]);return `<div class="card"><div class="item" data-rota="${r.id}"><div style="font-size:24px">🗺️</div><div class="info"><div class="t">${esc(r.nome)}</div><div class="s">${(r.pontos||[]).length} fornecedor(es)${(r.dias||[]).length?' · '+r.dias.map(d=>DIAS[d]).join(', '):''}</div></div><div style="color:var(--sub)">›</div></div>
+  ${rs.length?`<h3>Minha rota</h3>`+rs.map(r=>{const lk=linkRota(r.pontos||[]);return `<div class="card"><div class="item" data-rota="${r.id}"><div style="font-size:24px">🗺️</div><div class="info"><div class="t">${esc(r.nome)}</div><div class="s">${(r.pontos||[]).length} cliente(es)${(r.dias||[]).length?' · '+r.dias.map(d=>DIAS[d]).join(', '):''}</div></div><div style="color:var(--sub)">›</div></div>
     ${lk?`<a class="btn sec" style="margin-top:10px" href="${lk}" target="_blank" rel="noopener">🧭 Abrir caminho no mapa</a>`:''}</div>`}).join(''):''}
   <h3>Minhas últimas saídas</h3>
   ${minhas.slice(0,5).map(cardSaida).join('')||'<div class="card s" style="color:var(--sub)">Nenhuma saída ainda.</div>'}
@@ -665,14 +665,14 @@ function vInicio(){
   const custos=lanc+sal, resultado=recebido+fiadoRec-custos;
   const abertas=S.saidas.filter(s=>s.status!=='fechada');
   let pend='';
-  const passos=[[S.vendedores.length,'1. Cadastrar quem vende','vendedores'],[S.produtos.length,'2. Cadastrar produtos e preços','produtos'],[S.pontos.length,'3. Cadastrar fornecedores','pontos'],[S.rotas.length,'4. Montar as rotas','rotas']];
+  const passos=[[S.vendedores.length,'1. Cadastrar quem vende','vendedores'],[S.produtos.length,'2. Cadastrar produtos e preços','produtos'],[S.pontos.length,'3. Cadastrar clientes','pontos'],[S.rotas.length,'4. Montar as rotas','rotas']];
   if(passos.some(p=>!p[0])){
     pend=`<div class="card"><b>Primeiros passos 👋</b><div class="ajuda" style="margin:4px 0 6px">Siga na ordem. Toque em cada item.</div>
     ${passos.map(p=>`<div class="chk" data-ir="${p[2]==='rotas'?'rotas':'cadastros'}" data-seg="${p[2]}" style="cursor:pointer"><span style="font-size:22px">${p[0]?'✅':'⬜'}</span><span style="flex:1;${p[0]?'color:var(--sub);text-decoration:line-through':''}">${p[1]}</span><span style="color:var(--sub)">›</span></div>`).join('')}</div>`;
   }
   return `
   ${S.saidas.filter(x=>x.status==='entregue').length?`<div class="card" id="irConferir" style="background:#e8f0f8;border-color:#c9dbeb;cursor:pointer"><div class="item"><div style="font-size:28px">📥</div><div class="info"><div class="t" style="color:var(--azul)">${S.saidas.filter(x=>x.status==='entregue').length} prestação(ões) de contas para conferir</div><div class="s">Vendedor entregou o dinheiro · toque para conferir</div></div><div>›</div></div></div>`:''}
-  ${devAtras?`<div class="card" data-ir="fiado" style="background:var(--verm-cl);border-color:#f3c2bd;cursor:pointer"><div class="item"><div style="font-size:28px">⚠️</div><div class="info"><div class="t neg">${devAtras} fornecedor(es) com pagamento atrasado</div><div class="s">Total atrasado ${R(valAtras)} · toque para cobrar</div></div><div class="neg">›</div></div></div>`:''}
+  ${devAtras?`<div class="card" data-ir="fiado" style="background:var(--verm-cl);border-color:#f3c2bd;cursor:pointer"><div class="item"><div style="font-size:28px">⚠️</div><div class="info"><div class="t neg">${devAtras} cliente(es) com pagamento atrasado</div><div class="s">Total atrasado ${R(valAtras)} · toque para cobrar</div></div><div class="neg">›</div></div></div>`:''}
   ${diasRestantes()<=5?`<div class="aviso" id="avisoLic" style="cursor:pointer">🔑 Sua licença vence em <b>${diasRestantes()} dia(s)</b>. Toque aqui para renovar e não parar o sistema.</div>`:''}
   <h2>O que você quer fazer?</h2>
   <div class="tiles">
@@ -793,7 +793,7 @@ function linhasVenda(s,v){
     return `<div style="display:flex;gap:6px;align-items:center;margin:2px 0 4px;flex-wrap:wrap">${c.semAssinatura?`<span class="neg" style="font-weight:600">⚠️ Sem assinatura: ${esc(c.motivo)}</span>`:`<span>✍️ Recebido por <b>${esc(c.nome)}</b></span>`}
       ${c.assinatura?`<img src="${c.assinatura}" data-verimg="${c.id}|a" style="height:34px;border:1px solid var(--borda);border-radius:6px;background:#fff">`:''}
       ${c.foto?`<img src="${c.foto}" data-verimg="${c.id}|f" style="height:34px;width:46px;object-fit:cover;border-radius:6px">`:''}
-      ${z?`<a class="mini" style="font-size:12px" href="${z}" target="_blank" rel="noopener">💬 enviar ao fornecedor</a>`:''}</div>`})()}
+      ${z?`<a class="mini" style="font-size:12px" href="${z}" target="_blank" rel="noopener">💬 enviar ao cliente</a>`:''}</div>`})()}
   ${v.itens.map(i=>{const it=s.itens.find(x=>x.produtoId===i.produtoId)||{};return `<div>• ${i.qtd?`<b>${i.qtd}</b> ${esc(it.nome||'')} × ${R(i.preco)} = <b>${R(i.qtd*i.preco)}</b>`:esc(it.nome||'')}${i.troca?` <span style="color:var(--azul)">+ ${i.troca} troca</span>`:''}</div>`}).join('')}</div>`;
 }
 function vSaidaDetalhe(){
@@ -830,7 +830,7 @@ function vSaidaDetalhe(){
   ${(()=>{const falta=daRota.filter(p=>!vendaDe(p.id)).map(p=>p.id);const l=falta.length?linkRota(falta):null;
     return l&&!fech?`<a class="btn" style="margin-top:10px" href="${l}" target="_blank" rel="noopener">🧭 Iniciar rota no GPS (${falta.length} parada${falta.length>1?'s':''} restante${falta.length>1?'s':''})</a>`:''})()}
   </div>
-  <div class="ajuda">O GPS abre no Google Maps saindo de onde você está, na ordem da rota. Em cada lugar, toque em <b>Entregar</b> e informe quanto foi <b>cobrado</b> e quanto foi <b>troca</b> (deixado sem cobrar). O preço já vem o do fornecedor.</div>
+  <div class="ajuda">O GPS abre no Google Maps saindo de onde você está, na ordem da rota. Em cada lugar, toque em <b>Entregar</b> e informe quanto foi <b>cobrado</b> e quanto foi <b>troca</b> (deixado sem cobrar). O preço já vem o do cliente.</div>
 
   <h3>Conferência da mercadoria</h3>
   <div class="card" style="padding:10px">
@@ -991,7 +991,7 @@ function modalProduto(p){
 
 /* ===================== CADASTROS ===================== */
 function vCadastros(){
-  const segs=[['vendedores','🧑‍🌾 Vendedores'],['produtos','🥬 Produtos'],['pontos','🏪 Fornecedores']];
+  const segs=[['vendedores','🧑‍🌾 Vendedores'],['produtos','🥬 Produtos'],['pontos','🏪 Clientes']];
   const ajuda={vendedores:'Quem sai com o carro para vender.',produtos:'O que a horta vende e o preço de cada um.',pontos:'Mercados, quitandas e restaurantes onde vocês entregam. Marque quem paga depois (fiado) e quem trabalha com troca.'};
   const corpo={vendedores:vVendedores,produtos:vProdutos,pontos:vPontos}[ui.cadSeg]();
   return `<h2>Cadastros</h2><div class="seg">${segs.map(s=>`<button data-cseg="${s[0]}" class="${ui.cadSeg===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
@@ -1005,12 +1005,12 @@ function vPontos(){
     <div class="info"><div class="t">${esc(p.nome)}${p.ativo===false?' <span class="tag ab">inativo</span>':''}${p.fiado?' <span class="tag ab">💳 fiado</span>':''}${p.troca?' <span class="tag fe">🔄 troca</span>':''}</div><div class="s">${esc(endereco(p))||'sem endereço'}</div>
     ${(()=>{const v=trocaValorPonto(p.id,mesAtual());const np=Object.values(p.precos||{}).filter(x=>num(x)).length;return (v?`<div class="s" style="color:var(--azul)">Trocas este mês: ${R(v)}</div>`:'')+(np?`<div class="s">💲 ${np} preço(s) especial(is)</div>`:'')})()}
     <div class="s">${rs.length?'Rota: '+rs.map(esc).join(', '):'<span class="neg">fora de rota</span>'}</div></div><div style="color:var(--sub)">›</div></div>`}).join('')
-  :`<div class="vazio"><b>🏪</b>Nenhum fornecedor cadastrado.<br>Cadastre os mercados e lojas que recebem a mercadoria.</div>`}
-  <button class="fab" id="novoPonto">+ Fornecedor</button>`;
+  :`<div class="vazio"><b>🏪</b>Nenhum cliente cadastrado.<br>Cadastre os mercados e lojas que recebem a mercadoria.</div>`}
+  <button class="fab" id="novoPonto">+ Cliente</button>`;
 }
 function modalPonto(p,depois){
   const cidades=[...new Set(S.pontos.map(x=>x.cidade).filter(Boolean))];
-  modal(`<h2>${p?'Editar fornecedor':'Novo fornecedor'}</h2>
+  modal(`<h2>${p?'Editar cliente':'Novo cliente'}</h2>
     <label>Nome</label><input id="on" value="${esc(p?.nome||'')}" placeholder="Ex.: Mercado Bom Preço">
     <label>Cidade</label><input id="oc" list="lcid" value="${esc(p?.cidade||'')}" placeholder="Ex.: Mirassol"><datalist id="lcid">${cidades.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
     <label>CEP</label><input id="ocep" inputmode="numeric" maxlength="9" value="${esc(p?.cep||'')}" placeholder="00000-000">
@@ -1022,7 +1022,7 @@ function modalPonto(p,depois){
     <label class="chk" style="color:var(--txt)"><input type="checkbox" id="of" ${p?.fiado?'checked':''}> 💳 Paga depois (fiado)</label>
  <label class="chk" style="color:var(--txt)"><input type="checkbox" id="otr" ${p?.troca?'checked':''}> 🔄 Trabalha com troca</label>
     <div id="prazoBox" style="${p?.fiado?'':'display:none'}"><label>Prazo para pagar (dias)</label><input id="op" inputmode="numeric" value="${p?.prazo||7}"></div>
-    <h3>Preço de venda para este fornecedor</h3>
+    <h3>Preço de venda para este cliente</h3>
     <div class="ajuda" style="margin:0 0 4px">Deixe em branco para usar o preço normal do produto.</div>
     <div class="card" style="padding:0 12px">${S.produtos.length?S.produtos.map(pr=>`<div class="prodsel"><div class="info"><div class="t">${esc(pr.nome)}</div><div class="s" style="font-size:13px;color:var(--sub)">normal ${R(pr.preco)}/${esc(pr.unidade)}</div></div><input style="width:96px;text-align:right" inputmode="decimal" data-pp="${pr.id}" value="${p?.precos&&num(p.precos[pr.id])?String(p.precos[pr.id]).replace('.',','):''}" placeholder="${String(num(pr.preco).toFixed(2)).replace('.',',')}"></div>`).join(''):'<div class="s" style="padding:10px 0;color:var(--sub)">Cadastre os produtos primeiro.</div>'}</div>
     <label class="chk" style="color:var(--txt)"><input type="checkbox" id="oa" ${p?.ativo===false?'':'checked'}> Ativo (ainda recebe entregas)</label>
@@ -1043,11 +1043,11 @@ function modalPonto(p,depois){
 /* ===================== ROTAS ===================== */
 function vRotas(){
   return `<h2>Rotas de entrega</h2>
-  <div class="ajuda">Cada rota é o caminho fixo que um vendedor faz, com os fornecedores na ordem de entrega.</div>
+  <div class="ajuda">Cada rota é o caminho fixo que um vendedor faz, com os clientes na ordem de entrega.</div>
   ${S.rotas.filter(r=>ehGestor()||r.vendedorId===ui.sess.id).length?S.rotas.filter(r=>ehGestor()||r.vendedorId===ui.sess.id).map(r=>{const v=vend(r.vendedorId);const n=(r.pontos||[]).filter(id=>ponto(id)?.ativo!==false).length;
     return `<div class="card item" data-rota="${r.id}"><div style="font-size:26px">🗺️</div><div class="info"><div class="t">${esc(r.nome)}</div>
     <div class="s">${esc(v?v.nome:'sem vendedor')}${r.cidade?' · '+esc(r.cidade):''}</div>
-    <div class="s">${n} fornecedor(es)${(r.dias||[]).length?' · '+r.dias.map(d=>DIAS[d]).join(', '):''}</div></div><div style="color:var(--sub)">›</div></div>`}).join('')
+    <div class="s">${n} cliente(es)${(r.dias||[]).length?' · '+r.dias.map(d=>DIAS[d]).join(', '):''}</div></div><div style="color:var(--sub)">›</div></div>`}).join('')
   :`<div class="vazio"><b>🗺️</b>Nenhuma rota ainda.<br>Ex.: "Rota Mirassol — Dona Sueli".</div>`}
   ${ehGestor()?'<button class="fab" id="novaRota">+ Nova rota</button>':''}`;
 }
@@ -1076,16 +1076,16 @@ function vRotaDetalhe(){
   <div class="s" style="color:var(--sub)">${esc(v?v.nome:'sem vendedor')}${r.cidade?' · '+esc(r.cidade):''}${(r.dias||[]).length?' · '+r.dias.map(d=>DIAS[d]).join(', '):''}</div></div>
   ${g?'<button class="btn sec peq" id="edRota">Editar</button>':''}</div>
   ${lk?`<a class="btn" style="margin:10px 0" href="${lk}" target="_blank" rel="noopener">🧭 Abrir caminho completo no mapa</a>`:''}
-  <h3>Fornecedores na ordem de entrega</h3>
+  <h3>Clientes na ordem de entrega</h3>
   <div class="card">
   ${(r.pontos||[]).length?r.pontos.map((id,k)=>{const p=ponto(id);if(!p)return'';return `<div class="parada ${p.ativo===false?'inativo':''}"><div class="n">${k+1}</div>
     <div class="info" style="flex:1"><div class="t">${esc(p.nome)}${p.ativo===false?' (inativo)':''}${p.fiado?' <span class="tag ab">💳 fiado</span>':''}</div><div class="s" style="color:var(--sub);font-size:13px">${esc(endereco(p))}</div></div>
     <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:130px">${g?`<button class="mini" data-sobe="${k}" ${k?'':'disabled'}>↑</button><button class="mini" data-desce="${k}" ${k<r.pontos.length-1?'':'disabled'}>↓</button>`:''}
     <a class="mini" href="${linkMapa(p)}" target="_blank" rel="noopener">📍</a>${g?`<button class="mini" style="color:var(--verm)" data-tira="${k}">✕</button>`:''}</div></div>`}).join('')
-  :'<div class="s" style="color:var(--sub)">Nenhum fornecedor nesta rota ainda.</div>'}
+  :'<div class="s" style="color:var(--sub)">Nenhum cliente nesta rota ainda.</div>'}
   </div>
   ${g?`<div class="ajuda">Use ↑ ↓ para colocar na ordem em que o vendedor passa. 📍 abre o endereço no mapa.</div>
-  <button class="btn" id="addPontos">+ Adicionar fornecedores à rota</button>`:'<div class="ajuda">📍 abre o endereço no mapa.</div>'}`;
+  <button class="btn" id="addPontos">+ Adicionar clientes à rota</button>`:'<div class="ajuda">📍 abre o endereço no mapa.</div>'}`;
 }
 function ligarRotaDetalhe(){
   const r=rota(ui.rotaId);if(!r){render();return}
@@ -1100,8 +1100,8 @@ function ligarRotaDetalhe(){
     const livres=S.pontos.filter(p=>p.ativo!==false&&!(r.pontos||[]).includes(p.id))
       .sort((a,b)=>((b.cidade===r.cidade)-(a.cidade===r.cidade))||a.nome.localeCompare(b.nome));
     modal(`<h2>Adicionar à rota</h2><div class="ajuda" style="margin:0 0 8px">Marque os lugares que fazem parte de "${esc(r.nome)}".</div>
-      <div class="card" style="padding:0 12px">${livres.length?livres.map(p=>`<label class="chk" style="margin:0;color:var(--txt)"><input type="checkbox" value="${p.id}"><span><b>${esc(p.nome)}</b><br><small style="color:var(--sub)">${esc(endereco(p))}</small></span></label>`).join(''):'<div class="s" style="padding:12px 0;color:var(--sub)">Todos os fornecedores já estão na rota.</div>'}</div>
-      <button class="btn sec" id="novoAqui">+ Cadastrar fornecedor novo</button>
+      <div class="card" style="padding:0 12px">${livres.length?livres.map(p=>`<label class="chk" style="margin:0;color:var(--txt)"><input type="checkbox" value="${p.id}"><span><b>${esc(p.nome)}</b><br><small style="color:var(--sub)">${esc(endereco(p))}</small></span></label>`).join(''):'<div class="s" style="padding:12px 0;color:var(--sub)">Todos os clientes já estão na rota.</div>'}</div>
+      <button class="btn sec" id="novoAqui">+ Cadastrar cliente novo</button>
       <div class="acoes"><button class="btn sec" id="ac">Cancelar</button><button class="btn" id="aok">Adicionar</button></div>`,f=>{
       f.querySelector('#ac').onclick=fecharModal;
       f.querySelector('#novoAqui').onclick=()=>modalPonto(null,n=>{r.pontos.push(n.id);salvar()});
@@ -1116,7 +1116,7 @@ function htmlComprovante(venda){
   const c=venda&&comp(venda.id);
   return `<div id="compBox" style="margin-top:14px">
   <h3 style="margin-top:4px">✍️ Comprovante de entrega</h3>
-  <div class="ajuda" style="margin:0 0 6px">Obrigatório para fornecedor: quem recebeu assina com o dedo.</div>
+  <div class="ajuda" style="margin:0 0 6px">Obrigatório para cliente: quem recebeu assina com o dedo.</div>
   ${c&&c.assinatura?`<div class="card" style="padding:8px" id="compAnt"><div class="s" style="font-size:13px;color:var(--sub)">Assinatura atual · ${esc(c.nome)}</div><img src="${c.assinatura}" style="width:100%;max-height:120px;object-fit:contain"><div class="s" style="font-size:12px;color:var(--sub)">Se mudar as quantidades, precisa assinar de novo.</div></div>`:''}
   <label>Nome de quem recebeu</label><input id="cnome" value="${esc(c?.nome||'')}" placeholder="Ex.: Sr. João (dono)">
   <label>Assinatura</label>
@@ -1174,7 +1174,7 @@ function modalEntrega(s,venda,pontoIdIni){
     if(!venda&&pe)pe.itens.forEach(i=>{q[i.produtoId]={qtd:i.qtd}});
     return s.itens.map(i=>{const pr=venda&&q[i.produtoId]?num(q[i.produtoId].preco):precoPara(pid,i);const resta=num(i.qtd)-usadoOutros(i.produtoId);
       return `<div style="padding:10px 0;border-top:1px solid var(--borda)"><div class="item"><div class="info"><div class="t">${esc(i.nome)}</div>
-      <div class="s" style="color:var(--sub);font-size:13px">${R(pr)}/${esc(i.unidade)}${pr!==num(i.preco)?' <span class="tag fe">preço do fornecedor</span>':''} · no carro: ${resta}${pq[i.produtoId]?` · <b style="color:#7a5400">pediu ${pq[i.produtoId]}</b>`:''}</div></div></div>
+      <div class="s" style="color:var(--sub);font-size:13px">${R(pr)}/${esc(i.unidade)}${pr!==num(i.preco)?' <span class="tag fe">preço do cliente</span>':''} · no carro: ${resta}${pq[i.produtoId]?` · <b style="color:#7a5400">pediu ${pq[i.produtoId]}</b>`:''}</div></div></div>
       <div class="linha" style="margin-top:6px;align-items:center">
         <div><div style="font-size:12px;color:var(--sub);margin-bottom:2px">💵 Cobrar</div><div class="qtd"><button data-m="c${i.produtoId}">−</button><input inputmode="decimal" data-c="${i.produtoId}" data-preco="${pr}" value="${q[i.produtoId]?.qtd||''}" placeholder="0"><button data-p="c${i.produtoId}">+</button></div></div>
         <div><div style="font-size:12px;color:var(--azul);margin-bottom:2px">🔄 Troca (grátis)</div><div class="qtd"><button data-m="t${i.produtoId}">−</button><input inputmode="decimal" data-t="${i.produtoId}" value="${q[i.produtoId]?.troca||''}" placeholder="0"><button data-p="t${i.produtoId}">+</button></div></div>
@@ -1322,12 +1322,12 @@ function ligarLicenca(){
 function modalFiado(fi,pre){
   pre=pre||{};
   const forn=[...S.pontos].filter(p=>p.ativo!==false||p.id===(fi?.pontoId||pre.pontoId)).sort((a,b)=>(!!b.fiado-!!a.fiado)||a.nome.localeCompare(b.nome));
-  if(!forn.length){toast('Cadastre um fornecedor primeiro');fecharModal();irPara('cadastros','pontos');return}
+  if(!forn.length){toast('Cadastre um cliente primeiro');fecharModal();irPara('cadastros','pontos');return}
   const pid=fi?.pontoId||pre.pontoId||forn[0].id, dt=fi?.data||pre.data||hoje();
   const venc=p=>somaDias(dt,(ponto(p)?.prazo)||7);
   modal(`<h2>${fi?'Editar fiado':'Venda fiado'}</h2>
-    <div class="ajuda" style="margin:0">O fornecedor recebeu e vai pagar depois.</div>
-    <label>Fornecedor</label><select id="xf">${forn.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(p.nome)}${p.fiado?' 💳':''}</option>`).join('')}</select>
+    <div class="ajuda" style="margin:0">O cliente recebeu e vai pagar depois.</div>
+    <label>Cliente</label><select id="xf">${forn.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(p.nome)}${p.fiado?' 💳':''}</option>`).join('')}</select>
     <label>Valor que ficou devendo (R$)</label><input id="xv" inputmode="decimal" value="${fi?String(fi.valor).replace('.',','):''}" placeholder="0,00">
     <div class="linha"><div><label>Data da venda</label><input type="date" id="xd" value="${dt}"></div>
     <div><label>Pagar até</label><input type="date" id="xp" value="${fi?.vencimento||venc(pid)}"></div></div>
@@ -1361,13 +1361,13 @@ function vFiado(){
   const ord=Object.entries(grupos).map(([pid,l])=>({p:ponto(pid),pid,l:l.sort((a,b)=>a.data.localeCompare(b.data)),tot:l.reduce((a,f)=>a+num(f.valor),0),atr:Math.max(...l.map(f=>statusFiado(f).atraso))})).sort((a,b)=>b.atr-a.atr);
   return `<h2>Fiado</h2>${seg}
   <div class="kpi dest" style="margin-bottom:10px"><div class="l">Total a receber</div><div class="n" style="font-size:26px">${R(tot)}</div></div>
-  ${ord.length?ord.map(g=>{const p=g.p||{nome:'(fornecedor removido)'};
+  ${ord.length?ord.map(g=>{const p=g.p||{nome:'(cliente removido)'};
     const msg=`Olá${p.contato?' '+p.contato:''}! Aqui é da horta (GR Rural). Consta em aberto ${R(g.tot)} referente a: ${g.l.map(f=>`${dataBR(f.data)} – ${R(f.valor)}`).join('; ')}. Podemos combinar o pagamento? Obrigado!`;
     const zap=linkZap(p.telefone,msg);
     return `<div class="card" style="${g.atr>0?'border-color:#f3c2bd':''}">
     <div class="item"><div style="font-size:24px">${g.atr>0?'⚠️':'🏪'}</div><div class="info"><div class="t">${esc(p.nome)}</div><div class="s">devendo há ${statusFiado(g.l[0]).dias} dia(s)</div></div><div class="v ${g.atr>0?'neg':''}">${R(g.tot)}</div></div>
     ${g.l.map(f=>`<div class="parada"><div class="info" style="flex:1" data-edfiado="${f.id}"><div class="t" style="font-size:15px">${R(f.valor)} <span style="font-weight:400;color:var(--sub);font-size:13px">· vendido ${dataBR(f.data)}</span></div><div class="s" style="font-size:13px">${textoAtraso(f)} · prazo ${dataBR(f.vencimento)}</div></div><button class="btn sec peq" data-recebi="${f.id}">✓ Recebi</button></div>`).join('')}
-    ${zap?`<a class="btn" style="margin-top:8px;background:#25a244" href="${zap}" target="_blank" rel="noopener">💬 Cobrar no WhatsApp</a>`:`<div class="ajuda" style="margin:8px 0 0">Cadastre o WhatsApp do fornecedor para cobrar com um toque.</div>`}
+    ${zap?`<a class="btn" style="margin-top:8px;background:#25a244" href="${zap}" target="_blank" rel="noopener">💬 Cobrar no WhatsApp</a>`:`<div class="ajuda" style="margin:8px 0 0">Cadastre o WhatsApp do cliente para cobrar com um toque.</div>`}
     </div>`}).join(''):`<div class="vazio"><b>🎉</b>Ninguém devendo no momento.</div>`}
   <button class="fab" id="novoFiado">+ Fiado</button>`;
 }
@@ -1402,11 +1402,11 @@ function vPedidos(){
 }
 function modalPedido(pe){
   const forn=pontosVisiveis().filter(p=>p.ativo!==false);
-  if(!forn.length){toast('Cadastre os fornecedores primeiro');return}
+  if(!forn.length){toast('Cadastre os clientes primeiro');return}
   if(!S.produtos.length){toast('Cadastre os produtos primeiro');return}
   const q={};(pe?.itens||[]).forEach(i=>q[i.produtoId]=i.qtd);
   modal(`<h2>${pe?'Editar pedido':'Novo pedido'}</h2>
-    <label>Fornecedor</label><select id="pf">${forn.map(p=>`<option value="${p.id}" ${pe?.pontoId===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select>
+    <label>Cliente</label><select id="pf">${forn.map(p=>`<option value="${p.id}" ${pe?.pontoId===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select>
     <label>Entregar no dia</label><input type="date" id="pd" value="${pe?.data||ui.pedData||hoje()}">
     <h3>O que pediu</h3>
     <div class="card" style="padding:4px 12px">${S.produtos.filter(p=>p.ativo!==false).map(p=>`<div class="prodsel"><div class="info"><div class="t">${esc(p.nome)}</div><div class="s" style="color:var(--sub);font-size:13px">${esc(p.unidade)}</div></div>
@@ -1421,7 +1421,7 @@ function modalPedido(pe){
       if(!itens.length){toast('Informe pelo menos um produto');return}
       const dados={pontoId:f.querySelector('#pf').value,data:f.querySelector('#pd').value||hoje(),itens,obs:f.querySelector('#po').value.trim()};
       const ja=!pe&&pedidoDe(dados.pontoId,dados.data);
-      if(ja){toast('Já existe pedido desse fornecedor nesse dia — edite o existente');return}
+      if(ja){toast('Já existe pedido desse cliente nesse dia — edite o existente');return}
       if(pe)Object.assign(pe,dados);else S.pedidos.push({id:uid(),status:'aberto',criadoPor:ui.sess?.tipo==='vendedor'?ui.sess.id:'gestor',criado:Date.now(),...dados});
       ui.pedData=dados.data;salvar();fecharModal();render();toast('Pedido salvo');
     };
@@ -1431,7 +1431,7 @@ function modalPedido(pe){
 function vMais(){
   return `<h2>Mais opções</h2>
   <div class="tiles">
-  <button class="tile" data-ir="cadastros"><span>📋</span><b>Cadastros</b><small>vendedores, produtos, fornecedores</small></button>
+  <button class="tile" data-ir="cadastros"><span>📋</span><b>Cadastros</b><small>vendedores, produtos, clientes</small></button>
   <button class="tile" data-ir="custos"><span>💸</span><b>Gastos</b><small>combustível, luz, adubo…</small></button>
   ${LICENCA_OBRIGATORIA?'':'<!--'}<button class="tile" id="maisLic"><span>🔑</span><b>Chave de ativação</b><small>${diasRestantes()} dias restantes</small></button>${LICENCA_OBRIGATORIA?'':'-->'}
   <button class="tile" data-ir="equipe"><span>📍</span><b>Vendedores</b><small>acompanhar no mapa</small></button>

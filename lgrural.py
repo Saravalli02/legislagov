@@ -68,6 +68,11 @@ def _db():
         CREATE TABLE IF NOT EXISTS rural_empresas(codigo TEXT PRIMARY KEY, nome TEXT, bloqueada REAL, motivo TEXT, criado REAL, por TEXT);
         """)
         _estado["pronto"] = True
+        if homolog():
+            try:
+                semear_homolog(c)
+            except Exception:
+                pass
     return c
 
 
@@ -187,6 +192,126 @@ def semear_demo(c, empresa, cliente=""):
         c.execute("INSERT OR IGNORE INTO rural_usuarios(empresa, id, usuario, nome, perfil, vendedor, senha, criado) VALUES(?,?,?,?,?,?,?,?)",
                   (empresa, "u" + secrets.token_hex(6), login, nome, perfil, vend, "!" + secrets.token_hex(24), time.time()))
     esquecer_demos()
+
+
+# ---------------------------------------------------------------- horta de demonstração da HOMOLOGAÇÃO (25/12/2026)
+# Só existe com LG_HOMOLOG=1 (rural-homolog.grsoftware.com.br, banco separado, protegido pela senha da porta).
+# Pedido do Ricardo para a apresentação: usuário "sueli" com senha de demonstração "123" (e vendedores "ana" e "joao").
+# Essas senhas simples nunca são criadas na produção: a função sai na hora se LG_HOMOLOG não for 1.
+DEMO_HOMOLOG = "demo-horta"
+ASSIN_DEMO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMzAwIDEwMCI+PHBhdGggZD0iTTIwIDcwYzIwLTQwIDMwLTQwIDM1LTEwczE1IDIwIDMwLTI1IDIwIDQwIDQwIDE1IDI1LTM1IDM1IDAgMzAtMTAgNDUtMjAgMzAgMTUgNTUtNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWQzYjJhIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+
+
+def homolog():
+    return os.environ.get("LG_HOMOLOG") == "1"
+
+
+def semear_homolog(c):
+    if not homolog():
+        return
+    if c.execute("SELECT 1 FROM rural_empresas WHERE codigo=?", (DEMO_HOMOLOG,)).fetchone():
+        return
+    import datetime as dt
+    E_ = DEMO_HOMOLOG
+    c.execute("INSERT OR IGNORE INTO rural_empresas(codigo, nome, criado, por) VALUES(?,?,?,?)", (E_, "Horta Modelo (demonstração)", time.time(), "homologação"))
+    hoje = dt.date.today()
+    dia = lambda n: (hoje - dt.timedelta(days=n)).isoformat()
+    hora = lambda n, h, m=10: dt.datetime.combine(hoje - dt.timedelta(days=n), dt.time(h, m)).isoformat()
+    _doc(c, E_, "config", {"id": "geral", "nomeHorta": "Horta Modelo (demonstração)"})
+    P = [("alface", "Alface crespa", "pé", 3.5), ("americana", "Alface americana", "pé", 4.0), ("rucula", "Rúcula", "maço", 3.0),
+         ("couve", "Couve", "maço", 3.0), ("cheiro", "Cheiro-verde", "maço", 2.5), ("almeirao", "Almeirão", "maço", 3.0),
+         ("espinafre", "Espinafre", "maço", 4.0), ("agriao", "Agrião", "maço", 3.5)]
+    pr = {k: v for k, _, _, v in P}
+    for k, n, u, v in P:
+        _doc(c, E_, "produtos", {"id": "p-" + k, "nome": n, "unidade": u, "preco": v, "ativo": True})
+    _doc(c, E_, "vendedores", {"id": "v-ana", "nome": "Ana (exemplo)", "telefone": "", "veiculo": "Saveiro"})
+    _doc(c, E_, "vendedores", {"id": "v-joao", "nome": "João (exemplo)", "telefone": "", "veiculo": "Strada"})
+    # clientes: com troca (preço cheio) e sem troca (tabela mais barata)
+    barato = {"p-" + k: round(v - 0.5, 2) for k, v in pr.items()}
+    C = [("mercado-central", "Mercado Central (exemplo)", "Mirassol", True, True, {}),
+         ("sacolao-bom-preco", "Sacolão Bom Preço (exemplo)", "Mirassol", False, False, barato),
+         ("restaurante-sabor", "Restaurante Sabor da Terra (exemplo)", "Mirassol", True, True, {}),
+         ("super-rio-preto", "Supermercado Rio Preto (exemplo)", "São José do Rio Preto", True, True, {}),
+         ("hortifruti-vila-nova", "Hortifrúti Vila Nova (exemplo)", "São José do Rio Preto", False, True, barato),
+         ("dona-maria", "Dona Maria (pessoa física, exemplo)", "São José do Rio Preto", False, False, {}),
+         ("padaria-sol", "Padaria do Sol (exemplo)", "Neves Paulista", False, False, {}),
+         ("mercadinho-ze", "Mercadinho do Zé (exemplo)", "Neves Paulista", True, True, {}),
+         ("banca-feira", "Banca da Feira (exemplo)", "Neves Paulista", False, False, barato)]
+    for oid, n, cid, troca, fiado, precos in C:
+        _doc(c, E_, "pontos", {"id": "o-" + oid, "nome": n, "cidade": cid, "cep": "", "endereco": "Rua de exemplo, 100", "bairro": "Centro", "contato": "",
+                               "telefone": "", "doc": "", "fiado": fiado, "troca": troca, "precos": precos, "prazo": 15 if fiado else 0, "ativo": True})
+    R = [("r-mirassol", "Rota Mirassol", "Mirassol", "v-ana", [1, 3, 5], ["mercado-central", "sacolao-bom-preco", "restaurante-sabor"]),
+         ("r-rio-preto", "Rota Rio Preto", "São José do Rio Preto", "v-ana", [2, 4], ["super-rio-preto", "hortifruti-vila-nova", "dona-maria"]),
+         ("r-neves", "Rota Neves Paulista", "Neves Paulista", "v-joao", [2, 4, 6], ["padaria-sol", "mercadinho-ze", "banca-feira"])]
+    for rid, n, cid, vid, dias, pts in R:
+        _doc(c, E_, "rotas", {"id": rid, "nome": n, "cidade": cid, "vendedorId": vid, "dias": dias, "pontos": ["o-" + p for p in pts]})
+    cpreco = {("o-" + oid): precos for oid, _, _, _, _, precos in C}
+    ctroca = {("o-" + oid): troca for oid, _, _, troca, _, _ in C}
+    carga0 = {"alface": 50, "americana": 20, "rucula": 30, "couve": 25, "cheiro": 30, "almeirao": 15, "espinafre": 12, "agriao": 10}
+    nome = {k: n for k, n, _, _ in P}
+    un = {k: u for k, _, u, _ in P}
+    n_ = 0
+    # histórico: viagens dos últimos 30 dias, já fechadas e conferidas
+    for d_ in range(30, 0, -1):
+        wd = (hoje - dt.timedelta(days=d_)).isoweekday() % 7   # 0 = domingo
+        for rid, _, _, vid, dias, pts in R:
+            if wd not in dias:
+                continue
+            n_ += 1
+            itens = [{"produtoId": "p-" + k, "nome": nome[k], "unidade": un[k], "preco": pr[k], "qtd": q,
+                      "perda": (1 if k in ("alface", "rucula") and n_ % 2 else 0), "sobra": (2 if k == "cheiro" else 0)} for k, q in carga0.items()]
+            vendas = []
+            for i, pt in enumerate(pts):
+                frac = [0.4, 0.3, 0.25][i]
+                po = "o-" + pt
+                vit = [{"produtoId": "p-" + k, "qtd": int(q * frac), "troca": (2 if k == "alface" and ctroca[po] else 0),
+                        "preco": cpreco[po].get("p-" + k, pr[k])} for k, q in carga0.items()]
+                vendas.append({"id": f"h{n_}-{i}", "pontoId": po, "itens": vit, "hora": hora(d_, 8 + i), "por": vid})
+            total = round(sum(it["qtd"] * it["preco"] for v in vendas for it in v["itens"]), 2)
+            fiado_v = round(sum(it["qtd"] * it["preco"] for it in vendas[0]["itens"]), 2) if d_ in (3, 10, 17) and next(x for x in C if x[0] == pts[0])[4] else 0
+            for i, v in enumerate(vendas):   # comprovante com a assinatura de quem recebeu (uma entrega ficou sem, com o motivo)
+                sem = (d_ == 6 and i == 2)
+                _doc(c, E_, "comprovantes", {"id": v["id"], "saidaId": f"s{n_}", "pontoId": v["pontoId"], "hora": v["hora"], "por": vid,
+                                             "nome": "Responsável (exemplo)", "assinatura": None if sem else ASSIN_DEMO, "semAssinatura": sem,
+                                             "motivo": "Dono ausente, deixei com o funcionário (exemplo)" if sem else "", "foto": None})
+            entregue = round(total - fiado_v + 50 - 70, 2)
+            _doc(c, E_, "saidas", {"id": f"s{n_}", "criado": time.time() - d_ * 86400, "vendedorId": vid, "data": dia(d_), "itens": itens, "rotaId": rid,
+                                   "troco": 50, "vendas": vendas, "criadoPor": "gestor", "status": "fechada",
+                                   "despesas": [{"tipo": "Combustível", "valor": 70, "obs": "", "litros": 11, "km": "", "hora": hora(d_, 11)}],
+                                   "contado": entregue, "declarado": entregue, "entregueEm": hora(d_, 13), "conferidoEm": hora(d_, 14)})
+            if fiado_v:
+                _doc(c, E_, "fiados", {"id": f"f{n_}", "pontoId": "o-" + pts[0], "saidaId": f"s{n_}", "valor": fiado_v, "data": dia(d_),
+                                       "vencimento": dia(d_ - 15), "pago": d_ == 10, "obs": "Prazo de 15 dias (exemplo)"})
+    # hoje: a vendedora Ana com a rota em andamento (1 entrega feita com troca; as outras pendentes)
+    hoje_wd = hoje.isoweekday() % 7
+    rota_hoje = next((r for r in R if hoje_wd in r[4]), R[0])
+    rid, _, _, vid, _, pts = rota_hoje
+    itens = [{"produtoId": "p-" + k, "nome": nome[k], "unidade": un[k], "preco": pr[k], "qtd": q, "perda": 0, "sobra": 0} for k, q in carga0.items()]
+    po0 = "o-" + pts[0]
+    v0 = [{"produtoId": "p-" + k, "qtd": int(q * 0.4), "troca": (3 if k == "alface" and ctroca[po0] else 0), "preco": cpreco[po0].get("p-" + k, pr[k])} for k, q in carga0.items()]
+    _doc(c, E_, "comprovantes", {"id": "hj-0", "saidaId": "s-hoje", "pontoId": po0, "hora": hora(0, 8, 20), "por": vid, "nome": "Responsável (exemplo)",
+                                 "assinatura": ASSIN_DEMO, "semAssinatura": False, "motivo": "", "foto": None})
+    _doc(c, E_, "saidas", {"id": "s-hoje", "criado": time.time() - 3 * 3600, "vendedorId": vid, "data": dia(0), "itens": itens, "rotaId": rid, "troco": 50,
+                           "vendas": [{"id": "hj-0", "pontoId": po0, "itens": v0, "hora": hora(0, 8, 20), "por": vid}], "criadoPor": "gestor", "status": "aberta",
+                           "despesas": [], "contado": None, "declarado": None})
+    # pedidos de hoje e de amanhã (vieram pelo WhatsApp)
+    for i, pt in enumerate(pts):
+        _doc(c, E_, "pedidos", {"id": f"pe-hoje-{i}", "pontoId": "o-" + pt, "data": dia(0), "status": "entregue" if i == 0 else "",
+                                "itens": [{"produtoId": "p-alface", "qtd": [20, 15, 12][i]}, {"produtoId": "p-rucula", "qtd": [12, 8, 6][i]}, {"produtoId": "p-couve", "qtd": [10, 8, 5][i]}],
+                                "obs": "Pediu pelo WhatsApp (exemplo)"})
+    amanha = next((r for r in R if ((hoje_wd + 1) % 7) in r[4]), R[2])
+    for i, pt in enumerate(amanha[5]):
+        _doc(c, E_, "pedidos", {"id": f"pe-amanha-{i}", "pontoId": "o-" + pt, "data": dia(-1), "status": "",
+                                "itens": [{"produtoId": "p-alface", "qtd": [25, 18, 10][i]}, {"produtoId": "p-cheiro", "qtd": [15, 10, 8][i]}, {"produtoId": "p-espinafre", "qtd": [6, 4, 3][i]}],
+                                "obs": ""})
+    for i, (cat, val, desc, d_) in enumerate((("Sementes e mudas", 380, "Mudas de alface e rúcula", 20), ("Adubo", 520, "Adubo orgânico", 15),
+                                              ("Água e energia", 290, "Conta do mês", 8), ("Embalagens", 140, "Sacolas e elásticos", 4))):
+        _doc(c, E_, "custos", {"id": f"c{i}", "categoria": cat, "data": dia(d_), "valor": val, "descricao": desc + " (exemplo)"})
+    _doc(c, E_, "funcionarios", {"id": "func1", "nome": "Carlos (exemplo)", "funcao": "Plantio e colheita", "salario": 1700, "ativo": True})
+    for login, nm, perfil, vend in (("sueli", "Sueli (demonstração)", "adm", ""), ("ana", "Ana (exemplo)", "padrao", "v-ana"), ("joao", "João (exemplo)", "padrao", "v-joao")):
+        c.execute("INSERT OR IGNORE INTO rural_usuarios(empresa, id, usuario, nome, perfil, vendedor, senha, criado) VALUES(?,?,?,?,?,?,?,?)",
+                  (E_, "u-" + login, login, nm, perfil, vend, lgapi.hash_senha("123"), time.time()))
+    esquecer_cadastros()
 
 
 # ---------------------------------------------------------------- administração pela Central (Ricardo e Geraldo)
@@ -346,6 +471,8 @@ def _usuarios(c, empresa):
 
 
 def _empresa_padrao():
+    if homolog():   # na homologação o app abre sempre na horta de demonstração
+        return DEMO_HOMOLOG
     try:
         with open(ARQ_EMPRESAS, encoding="utf-8") as f:
             for linha in f:
