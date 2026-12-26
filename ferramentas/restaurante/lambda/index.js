@@ -119,7 +119,10 @@ const pedido=async(st,e,b)=>{
   await st.put({col:'mesas',id,ver:1,ts:Date.now(),del:false,data:ped},0);
   await st.put({col:'fila',id:'f'+id,ver:1,ts:Date.now()+1,del:false,data:{tipo:'pedido',rotulo:'Pedido nº '+num+' (cardápio)',por:'Cardápio digital',ped:{...ped,id},ts:Date.now()}},0);
   l.push(now);ipM.set(ip,l);
-  return J(200,{ok:1,num,total:its.reduce((s,i)=>s+i.preco*i.qtd,0),tipo})};
+  /* 26/12/2026: posição na fila — pedidos de delivery/retirada deste movimento que ainda estão em preparo (este incluído) */
+  let fila=0;try{let ts=Date.now()-14*3600e3,vis=new Map();for(let k=0;k<8;k++){const r=await st.since(ts,800);for(const x of r.items)if(x.col==='mesas'&&/^d-/.test(x.id))vis.set(x.id,x);if(!r.more||!r.items.length)break;ts=Math.max(...r.items.map(x=>x.ts))}
+    fila=[...vis.values()].filter(x=>!x.del&&x.data&&(x.data.status||'preparo')==='preparo'&&(!movId||!x.data.movId||x.data.movId===movId)).length;if(!vis.has(id))fila++}catch(z){fila=0}
+  return J(200,{ok:1,num,total:its.reduce((s,i)=>s+i.preco*i.qtd,0),tipo,fila})};
 // ---- pedido digital do açougue (reserva sem pagamento: paga na retirada; produtos por peso sem preço)
 const reservaInfo=async st=>{
   const g=await doc(st,'config','geral'),c=(g&&g.data)||{},rv=c.reserva||{};

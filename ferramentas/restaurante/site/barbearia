@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v151">
+<meta name="lg-versao" content="lg-v152">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -879,6 +879,12 @@ window.gCatIc=c=>{const x=R.find(r=>r[0].test(String(c||'')));return C[x?x[1]:'t
 @media(max-width:360px){.cfg2-g{grid-template-columns:1fr}}
 .cfg2-mais{display:none}
 @media(max-width:700px){.cfg2-g:not(.abr) .cfg2-b:not(.on){display:none}.cfg2-g:not(.abr){grid-template-columns:1fr 1fr}.cfg2-mais{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;border:1px dashed var(--line,#cfd4db);background:transparent;color:var(--txt);font-weight:700;font:inherit;font-weight:700;cursor:pointer}}
+</style>
+<style id="gr-del-pronto">
+.oc-pr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.oc-prb{flex:1;min-height:42px;border-radius:12px;border:0;background:#15803d;color:#fff;font-weight:700;font:inherit;font-weight:700;cursor:pointer;padding:0 12px}
+.oc-prb:hover{background:#166534}.oc-prb.sec{flex:none;background:#fff;color:#15803d;border:1px solid #bbe3c6}
+.oc-av{flex:1;font-size:.86rem;font-weight:700;color:#15803d}
 </style>
 <style id="gr-modal-x">
 .mx-bar{position:sticky;top:0;height:0;z-index:30;display:flex;justify-content:flex-end;pointer-events:none}
@@ -2381,7 +2387,7 @@ function render(force){try{marcaTopo()}catch(e){}try{menusAplicar()}catch(e){}do
   {const fin=['relatorios','movimento','historico','clientes'].includes(view);['#view','#modal'].forEach(q=>{const e=$(q);if(e)e.toggleAttribute('data-ocultavel',fin)})}
   syncPags();if(view==='clientes'&&!usaCli())view=ACG?'pdv':'mesas';
   const V={whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,agenda:vAgenda,cozinha:()=>vCozinha(false),inicio:()=>L2?l2Inicio():vMesas()}[view];
-  $('#view').innerHTML=V();lgEnfeitar($('#view'));if(L2)l2Depois();if(view==='whats'){WA.redesenhar=0;waDepois()}
+  $('#view').innerHTML=V();lgEnfeitar($('#view'));if(L2&&typeof l2Depois==='function')l2Depois();if(view==='whats'){WA.redesenhar=0;waDepois()}
   if(emPdv()&&$('#modalBg').classList.contains('hidden')){const q=$('#pdq');if(q)q.focus()}
   if(view==='mesa'||view==='produtos'||view==='historico'){const f=$('#view [data-focus]');if(f&&f._restore)f.focus()}
   ajustarTela();
@@ -2539,7 +2545,8 @@ function ocCard(p){const OCI=OCIf(),t=totItens(p.itens),stt=p.status||'preparo',
     ${p.fone||(tipo==='entrega'&&p.endereco)||p.pagamento?`<ul class="oc-dd">${p.fone?li(OCI.fone,esc(fmtFone(p.fone)),'#10b981'):''}${tipo==='entrega'&&p.endereco?li(OCI.end,esc(p.endereco),'#ef4444'):''}${p.pagamento?li(OCI.pag,`${esc(p.pagamento)}${p.troco?' · troco para '+esc(p.troco):''}`,'#6366f1'):''}</ul>`:''}
     ${p.obs?`<div class="oc-obs"><span class="oc-ic">${OCI.obs}</span><span>${esc(p.obs)}</span></div>`:''}
     <div class="oc-f"><span class="oc-tm"><span class="oc-ic">${OCI.relogio}</span>${ab?`<span class="oc-hr">desde ${hr(ab)} · <b class="oc-min">${l2Tempo(ab)}</b></span>`:''}${nv?`<span class="oc-al">${nv==='lt'?'Atrasado':'Atenção'}</span>`:''}</span>
-      <span class="oc-vl"><small>${nIt} ${nIt===1?'item':'itens'}</small><b>${brl(t)}</b></span></div></article>`}
+      <span class="oc-vl"><small>${nIt} ${nIt===1?'item':'itens'}</small><b>${brl(t)}</b></span></div>
+    <div class="oc-pr">${p.avisadoEm?`<span class="oc-av">Cliente avisado às ${hr(p.avisadoEm)}</span><button type="button" class="oc-prb sec" onclick="event.stopPropagation();avisarPronto('${p.id}')">Avisar de novo</button>`:stt==='preparo'?`<button type="button" class="oc-prb" onclick="event.stopPropagation();avisarPronto('${p.id}')">${tipo==='entrega'?'Saiu para entrega · avisar':'Está pronto · avisar cliente'}</button>`:`<button type="button" class="oc-prb sec" onclick="event.stopPropagation();avisarPronto('${p.id}')">Avisar o cliente</button>`}</div></article>`}
 function novoPedido(){
   if(!movAberto())return toast('Abra o movimento do dia primeiro (menu 🔐 Movimento).');
   if(ASS())return novoPedidoL2();
@@ -2565,6 +2572,20 @@ async function criarPedido(){
   st.npCriando=0;abrirMesa(id);if(waF)npGaveta(waF);toast('Pedido nº '+S.estado.seq+' criado'+(rep.length?' com '+rep.length+' item(ns) — confira':' — lance os itens'));
 }
 function setStatus(id,stt){mutate('mesas',id,m=>m?{...m,status:stt}:ABORT)}
+/* 26/12/2026: "Está pronto" — marca o pedido como pronto e o robô manda a mensagem no WhatsApp do cliente.
+   O WhatsApp só deixa o robô escrever até 24 h depois da última mensagem do cliente; fora disso abre o WhatsApp do computador já com o texto. */
+function waNumPed(m){if(m.waF)return String(m.waF);let f=soDig(m.fone||'');if(!f)return '';if(f.length<=11)f='55'+f;return f}
+function txtPronto(m){const loja=(S.config||{}).razao||'';return m.tipo==='entrega'?`Olá${m.cliente?', '+m.cliente.split(' ')[0]:''}! Seu pedido nº ${m.num}${loja?' da '+loja:''} saiu para entrega.`:`Olá${m.cliente?', '+m.cliente.split(' ')[0]:''}! Seu pedido nº ${m.num}${loja?' da '+loja:''} está pronto e já pode ser retirado. 😊`}
+async function avisarPronto(id){const m=S.mesas[id];if(!m)return;if(st.avPr===id)return;st.avPr=id;
+  const novo=m.tipo==='entrega'?'saiu':'pronto';if((m.status||'preparo')!==novo)setStatus(id,novo);
+  const f=waNumPed(m),txt=txtPronto(m);
+  if(!f){st.avPr=null;toast('Pedido marcado como pronto. Este pedido não tem telefone para avisar.');return render(true)}
+  let ok=false,erro='';
+  if(mode==='api'&&!st.waSrv){try{const r=await apiFetch('/wa/info');if(r.status===200)st.waSrv=r.body}catch(e){}}
+  if(mode==='api'&&waOn()){try{const r=await apiFetch('/wa/enviar',{method:'POST',body:JSON.stringify({f,t:txt})});ok=r.status===200;erro=(r.body||{}).erro||''}catch(e){erro='Sem internet.'}}
+  st.avPr=null;
+  if(ok){mutate('mesas',id,x=>x?{...x,avisadoEm:new Date().toISOString(),avisoPor:'robo'}:ABORT);toast('Pronto! O cliente '+(m.cliente||'')+' recebeu a mensagem no WhatsApp.');return render(true)}
+  confirmar(`${erro?esc(erro)+'<br><br>':''}Abrir o WhatsApp com a mensagem pronta para mandar ao cliente?`,()=>{mutate('mesas',id,x=>x?{...x,avisadoEm:new Date().toISOString(),avisoPor:'manual'}:ABORT);window.open('https://wa.me/'+f+'?text='+encodeURIComponent(txt),'_blank')})}
 function avisarCliente(id){const m=S.mesas[id];if(!m||!m.fone)return;let f=soDig(m.fone);if(f.length<=11)f='55'+f;
   const nome=(S.config||{}).razao||'o restaurante';
   const txt=`Olá, ${m.cliente||''}! Seu pedido nº ${m.num} foi recebido com sucesso por ${nome}.\n${(m.itens||[]).map(i=>i.qtd+'x '+i.nome).join('\n')}\nTotal: ${brl(totItens(m.itens||[]))}\n${m.tipo==='entrega'?'Já estamos preparando para entregar.':m.tipo==='local'?'Já estamos preparando. Te esperamos!':'Avisamos quando estiver pronto para retirar.'}`;
@@ -2592,7 +2613,7 @@ function vMesa(){
   if(dl&&!S.mesas[n]){setTimeout(()=>go('mesas'));return ''}
   let h=avisoMov()+`<div class="row" style="margin-bottom:12px"><button class="btn" onclick="${dl?"st.aba='delivery';":''}go('mesas')">← ${dl?'Pedidos':'Mesas'}</button><h2 style="margin:0;flex:1">${esc(rotulo(n))}</h2>${m.aberta&&its.length?`<span style="color:var(--mut)">aberta às ${hr(m.aberta)}${m.garcom?' · 👤 '+esc(m.garcom):''}</span>`:''}${!dl&&(its.length||m.conta)?`<button class="btn${window.L2?' bad':''}" ${window.L2?'':'style="color:#b42318;border-color:#f3b8b3"'} onclick="cancelarMesa('${n}')">🗑️ Cancelar mesa</button>`:''}${dl?`<button class="btn" style="color:#b42318;border-color:#f3b8b3" onclick="cancelarMesa('${n}')">🗑️ Excluir pedido</button>`:''}</div>`;
   if(m.conta)h+=`<div class="aviso" style="background:#fdecea;border-color:#f3a59c">🧾 <span style="flex:1"><b>${esc(m.conta.por||'Garçom')}</b> pediu a conta às ${hr(m.conta.hora)}.</span><button class="btn" onclick="mutate('mesas','${n}',x=>x?{...x,conta:null}:ABORT)">Limpar aviso</button></div>`;
-  if(dl)h+=`<div class="card" style="margin-bottom:12px"><div class="row"><div style="flex:1"><b>${esc(m.cliente)}</b>${m.fone?` · 📞 ${esc(fmtFone(m.fone))}`:''}${m.endereco?`<br>📍 ${esc(m.endereco)}`:''}${m.obs?`<br>📝 ${esc(m.obs)}`:''}${m.pagamento?`<br>💳 Vai pagar com ${esc(m.pagamento)}${m.troco?' · troco para '+esc(m.troco):''}`:''}${m.retHora?`<br><b>Retirar às ${esc(m.retHora)}</b>`:''}${m.waF?`<br><span class="np2-or">WhatsApp · atendimento manual</span>`:''}</div>${m.waF&&waOn()?`<button class="btn pri" onclick="npGaveta('${esc(m.waF)}')">Ver conversa</button>`:''}${m.fone?`<button class="btn" onclick="avisarCliente('${n}')">💬 WhatsApp</button>`:''}<button class="btn" onclick="imprimir(ticketPedido({...S.mesas['${n}'],id:'${n}'}),'pedido-${n}')">🖨️ Pedido</button><button class="btn" onclick="editarCliente('${n}')">✏️ Editar</button></div>
+  if(dl)h+=`<div class="card" style="margin-bottom:12px"><div class="row"><div style="flex:1"><b>${esc(m.cliente)}</b>${m.fone?` · 📞 ${esc(fmtFone(m.fone))}`:''}${m.endereco?`<br>📍 ${esc(m.endereco)}`:''}${m.obs?`<br>📝 ${esc(m.obs)}`:''}${m.pagamento?`<br>💳 Vai pagar com ${esc(m.pagamento)}${m.troco?' · troco para '+esc(m.troco):''}`:''}${m.retHora?`<br><b>Retirar às ${esc(m.retHora)}</b>`:''}${m.waF?`<br><span class="np2-or">WhatsApp · atendimento manual</span>`:''}</div>${isDel(n)?`<button class="btn ok" onclick="avisarPronto('${n}')">${m.avisadoEm?'Avisar de novo':m.tipo==='entrega'?'Saiu para entrega · avisar':'Está pronto · avisar cliente'}</button>`:''}${m.waF&&waOn()?`<button class="btn pri" onclick="npGaveta('${esc(m.waF)}')">Ver conversa</button>`:''}${m.fone?`<button class="btn" onclick="avisarCliente('${n}')">💬 WhatsApp</button>`:''}<button class="btn" onclick="imprimir(ticketPedido({...S.mesas['${n}'],id:'${n}'}),'pedido-${n}')">🖨️ Pedido</button><button class="btn" onclick="editarCliente('${n}')">✏️ Editar</button></div>
   <div class="chips" style="margin-bottom:0">${Object.entries(STATUS).filter(([k])=>k!=='saiu'||m.tipo==='entrega').map(([k,[i,t]])=>`<button class="chip ${(m.status||'preparo')===k?'act':''}" onclick="setStatus('${n}','${k}')">${i} ${t}</button>`).join('')}</div></div>`;
   h+=`<div class="caixa"><section class="card"><h3>🧾 Comanda — tudo que ${dl?'o cliente pediu':'a mesa consumiu'}</h3>`;
   if(!its.length)h+=`<div class="vazio"><span style="display:inline-block;color:#8a6a4a">${dl?'🥡':MESA_LIVRE}</span><br>${dl?'Nenhum item ainda.':'Mesa livre.'} Toque nos produtos ao lado para lançar.</div>`;
@@ -5831,7 +5852,7 @@ async function copiar(t,msg){try{await navigator.clipboard.writeText(t);toast(ms
 function bipAviso(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.frequency.setValueAtTime(660,a.currentTime+.15);o.stop(a.currentTime+.3)}catch(e){}}
 let avisosCaixa=[];
 function mostrarAvisosCaixa(){const a=$('#alerta');if(!avisosCaixa.length){a.classList.add('hidden');return}
-  a.innerHTML=`<div class="avc-cab"><b>${avisosCaixa.some(x=>x.del)?'Pedido novo':'Avisos'}${avisosCaixa.length>1?' ('+avisosCaixa.length+')':''}</b><button type="button" class="avc-x" aria-label="Fechar todos os avisos" title="Fechar" onclick="event.stopPropagation();avisosCaixa=[];mostrarAvisosCaixa()">✕ Fechar</button></div>${avisosCaixa.map((x,i)=>`<div class="avc-it"><span style="flex:1;min-width:0">${x.html}</span>${x.print?`<button class="btn pri" onclick="event.stopPropagation();imprimirAviso(${i})">🖨️</button>`:''}${x.abrir?`<button class="btn" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa();abrirMesa('${x.abrir}')">Abrir</button>`:''}<button type="button" class="avc-x1" aria-label="Fechar este aviso" title="Fechar este aviso" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa()">✕</button></div>`).join('')}`;
+  a.innerHTML=`<div class="avc-cab"><b>${avisosCaixa.some(x=>x.del)?'Pedido novo':'Avisos'}${avisosCaixa.length>1?' ('+avisosCaixa.length+')':''}</b><button type="button" class="avc-x" aria-label="Fechar todos os avisos" title="Fechar" onclick="event.stopPropagation();avisosCaixa=[];mostrarAvisosCaixa()">✕ Fechar</button></div>${avisosCaixa.map((x,i)=>`<div class="avc-it"><span style="flex:1;min-width:0">${x.html}</span>${x.print?`<button class="btn pri" onclick="event.stopPropagation();imprimirAviso(${i})">🖨️</button>`:''}${x.acao?`<button class="btn ok" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa();avisarPronto('${x.acao.id}')">${esc(x.acao.t)}</button>`:''}${x.abrir?`<button class="btn" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa();abrirMesa('${x.abrir}')">Abrir</button>`:''}<button type="button" class="avc-x1" aria-label="Fechar este aviso" title="Fechar este aviso" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa()">✕</button></div>`).join('')}`;
   a.classList.remove('hidden');clearTimeout(a._h);a.onclick=null}
 function imprimirAviso(i){const x=avisosCaixa[i];avisosCaixa.splice(i,1);mostrarAvisosCaixa();imprimir(x.print,x.nome)}
 function novoAvisoCaixa(x){avisosCaixa.unshift(x);avisosCaixa=avisosCaixa.slice(0,6);bipAviso();mostrarAvisosCaixa()}
@@ -5849,7 +5870,7 @@ hooks.push((col,id,old,nw)=>{
   if(col==='*'||col==='fila')processaFila();
   if(!GARCOM&&col==='mesas'&&nw&&!old&&isDel(id)&&nw.origem==='cardapio')ticketCozinha('del-'+id,{num:nw.num,rotulo:rotulo(id),mesa:id,origem:'delivery',por:'Cardápio',itens:nw.itens||[],obs:nw.obs||''});
   if(col==='cozinha'&&nw&&!old&&(view==='cozinha'||modoCozinha())){bipCozinha();if(!digitando())render(true)}
-  if(col==='cozinha'&&nw&&old&&nw.status==='pronto'&&old.status!=='pronto'&&!modoCozinha()){if(GARCOM)toast('🍳 Pedido nº '+(nw.num||'')+' ('+(nw.rotulo||'')+') está PRONTO');else if(view!=='cozinha')novoAvisoCaixa({html:`🍳 <b>Pedido nº ${esc(nw.num||'')}</b> — ${esc(nw.rotulo||'')} está <b>pronto</b>`})}
+  if(col==='cozinha'&&nw&&old&&nw.status==='pronto'&&old.status!=='pronto'&&!modoCozinha()){if(GARCOM)toast('🍳 Pedido nº '+(nw.num||'')+' ('+(nw.rotulo||'')+') está PRONTO');else if(view!=='cozinha'){const dm=nw.mesa&&isDel(String(nw.mesa))&&S.mesas[nw.mesa];novoAvisoCaixa({html:`🍳 <b>Pedido nº ${esc(nw.num||'')}</b> — ${esc(nw.rotulo||'')} está <b>pronto</b>${dm&&!dm.avisadoEm&&waNumPed(dm)?' · falta avisar o cliente':''}`,...(dm&&!dm.avisadoEm&&waNumPed(dm)?{acao:{t:'Avisar cliente',id:String(nw.mesa)}}:{})})}}
   if(!GARCOM&&col==='mesas'&&nw&&!old&&isDel(id)&&nw.origem==='cardapio')novoAvisoCaixa({del:1,html:`📲 <b>Novo pedido do cardápio nº ${esc(nw.num)}</b> — ${esc(nw.cliente||'')} · ${nw.tipo==='entrega'?'entrega':nw.tipo==='local'?'comer no local':'retirada'} · ${brl(totItens(nw.itens||[]))}`,abrir:id});
   if(GARCOM||col!=='mesas'||!nw)return;
   const po=(old&&old.pedidos)||[],pn=nw.pedidos||[];
