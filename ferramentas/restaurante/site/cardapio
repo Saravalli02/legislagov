@@ -119,6 +119,46 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
   nav.cats button.act{background:#eef0f3;color:#0b0c0f}.opc button.act{border-color:#eef0f3;box-shadow:inset 0 0 0 1px #eef0f3}.lg{background:#fff}}
 .adg.falta{box-shadow:inset 3px 0 0 #d97706}.adg h4 small{font-weight:500;color:var(--mut)}.adrod{display:flex;gap:10px;align-items:center}.adrod .adenv{flex:1;margin-top:0}.enviar:disabled{opacity:.55}.opc button:disabled{opacity:.5}
 .meia{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;font-size:.9rem}.meia span{font-weight:600}.meia button{padding:8px 12px;border-radius:999px;border:1px solid #d6dce5;background:#fff;font:600 .85rem/1 inherit;cursor:pointer;color:#111}.meia button.act{background:#c62828;border-color:#c62828;color:#fff}
+/* pedido guiado */
+.wz{padding-bottom:110px}
+.wz-cab{margin:18px 2px 14px}.wz-cab h2{margin:6px 0 4px;font-size:1.45rem;letter-spacing:-.01em}.wz-cab p{margin:0;color:var(--mut)}
+.wz-v{background:none;border:0;color:var(--acc);font-weight:700;font-size:1rem;padding:8px 0;cursor:pointer;min-height:44px}
+.wz-ops{display:grid;gap:10px}
+.wz-op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px 10px 10px;cursor:pointer;color:inherit;font:inherit;min-height:80px}
+.wz-op:active{transform:scale(.99)}.wz-op .im{width:64px;height:64px;border-radius:14px;overflow:hidden;flex:none;display:grid;place-items:center;font-size:2rem;background:var(--chip)}.wz-op .im img{width:100%;height:100%;object-fit:cover}
+.wz-op .tx{flex:1;min-width:0}.wz-op b{display:block;font-size:1.08rem}.wz-op small{color:var(--mut)}.wz-op .seta{font-size:1.8rem;color:var(--acc);font-weight:300}
+.wz-tams{display:grid;gap:10px}
+.wz-tam{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;color:inherit;font:inherit;text-align:left;min-height:96px}
+.wz-tam svg{flex:none;margin:0 auto 0 0}.wz-tam>svg{width:78px}.wz-tam .tx{flex:1}.wz-tam b{font-size:1.15rem;display:block}.wz-tam small{display:block;color:var(--mut)}.wz-tam em{display:block;font-style:normal;font-weight:700;color:var(--acc);margin-top:4px}
+.wz-tam{justify-content:flex-start}.wz-tam svg{min-width:42px}.wz-tam:disabled{opacity:.5}
+.wz-dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wz-big{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 10px;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.wz-big svg{width:min(130px,100%)}.wz-big b{font-size:1.1rem;margin-top:6px}.wz-big small{color:var(--mut);font-size:.85rem}
+.wz-qtd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wz-qtd button{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 6px;cursor:pointer;color:inherit;font:inherit;min-height:88px}
+.wz-qtd b{display:block;font-size:2rem;color:var(--acc)}.wz-qtd small{color:var(--mut)}
+.wz-nota{color:var(--mut);font-size:.88rem;margin:10px 0}
+.wz-pzs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.wz-pzc{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px 14px}.wz-pzc.ok{border-color:var(--ok)}
+.wz-pzh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.wz-pzh span{color:var(--mut);font-size:.9rem;flex:1}
+.wz-tira{background:none;border:0;color:var(--acc);font-weight:700;cursor:pointer;padding:8px 0;min-height:40px}
+.wz-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:12px;padding:4px;margin:8px 0}
+.wz-seg button{border:0;background:none;border-radius:9px;padding:10px 6px;font-weight:700;color:var(--mut);cursor:pointer;font:inherit;font-weight:700}.wz-seg button.act{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+svg.pz{display:block;width:min(260px,82%);margin:8px auto 4px}
+.pz-t{font:700 11px Inter,system-ui,sans-serif;fill:#3b2a12;paint-order:stroke;stroke:#fff6df;stroke-width:4px;stroke-linejoin:round}.pz-t.m{font-size:10px}
+.wz-pzp{text-align:center;font-weight:700;color:var(--mut)}.wz-pzc.ok .wz-pzp{color:var(--ok)}
+.wz-add{margin-top:12px}.wz-add p{margin:4px 2px 8px}
+.wz-addl{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.wz-addl button{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;color:inherit;font:inherit;font-weight:700;text-align:left;min-height:56px}.wz-addl small{display:block;color:var(--mut);font-weight:500}
+.wz-sabs{display:grid;gap:8px}
+.wz-sabs button{display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:inherit;font:inherit;min-height:54px}
+.wz-sabs button.act{border-color:var(--acc);box-shadow:0 0 0 2px var(--accs)}.wz-sabs small{display:block;color:var(--mut);font-size:.84rem}.wz-sabs em{font-style:normal;font-weight:700;white-space:nowrap}
+.wz-rod{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:center}
+.wz-rod .tt{display:flex;flex-direction:column;min-width:88px}.wz-rod .tt small{color:var(--mut);font-size:.78rem}.wz-rod .tt b{font-size:1.05rem}
+.wz-rod .enviar{flex:1;max-width:560px;margin:0}.wz-rod .enviar.sec2{background:var(--chip);color:var(--ink);box-shadow:none}
+.wz-fin{margin:0 0 14px}
+.wz-cats{position:static;padding-top:0}
+@media(min-width:700px){.wz-ops{grid-template-columns:1fr 1fr}}
 </style>
 <!--v2-->
 <script>
@@ -265,7 +305,7 @@ const ordemCat=c=>{const oc=(D&&D.ordemCats)||[];if(oc.length){const k=oc.indexO
 function irCat(c){if(c&&!cat)try{history.pushState({cat:c},'')}catch(e){}else if(c)try{history.replaceState({cat:c},'')}catch(e){}
   cat=c;busca='';tela();window.scrollTo(0,0)}
 function irMenus(){if(cat&&history.state&&history.state.cat){history.back();return}cat='';tela();window.scrollTo(0,0)}
-addEventListener('popstate',()=>{if(folha&&!fim){folha=null}cat=(history.state&&history.state.cat)||'';tela()});
+addEventListener('popstate',()=>{if(D&&wLigado()&&!cat&&W.h.length&&!(folha&&!fim)){wVoltar();return}if(folha&&!fim){folha=null}cat=(history.state&&history.state.cat)||'';tela()});
 /* foto do menu: a primeira foto de verdade de um produto do menu; se não tiver, a ilustração */
 const fotoMenu=c=>{const p=D.produtos.find(x=>x.cat===c&&x.img);return p?p.img:(D.genericas!==false?fotoGenerica('',c):'')};
 const TIPOS={retirada:['Retirar no local','Busco quando ficar pronto'],local:['Comer no local','Já deixa pronto pra mim'],entrega:['Entrega','Receber em casa']};
@@ -338,15 +378,101 @@ function fAd(){const c=adCalcC(),p=c.p,un=Math.round((p.preco+c.ex)*100)/100;
 function cartaoProd(p){const q=temAdC(p)?Object.entries(carro).filter(([k])=>kp(k)===p.id&&String(k).includes('~')).reduce((s,[,v])=>s+v,0):(carro[p.id]||0);
   return `<div class="prod ${p.esgotado?'esg':''} ${q?'tem':''}"><div class="ft">${foto(p)?`<img src="${foto(p)}" alt="" loading="lazy">${p.img?'':'<span class="ilu">Ilustração</span>'}`:'🍽️'}</div><div class="tx"><b>${esc(p.nome)}</b>${p.desc?`<small>${esc(bonito(p.desc))}</small>`:''}${p.unidade?`<span class="un">${esc(p.unidade)}</span>`:''}
   <div class="pr"><span>${brl(p.preco)}</span>${p.esgotado?'<em style="color:var(--mut);font-size:.85rem">Esgotado</em>':!D.aberto?'':temAdC(p)?`<button class="add" onclick="escolherAd('${p.id}')">${q?'Mais um ('+q+')':'Escolher'}</button>`:q?`<div class="qt"><button aria-label="Tirar um" onclick="mudar('${p.id}',-1)">−</button><span>${q}</span><button aria-label="Pôr mais um" onclick="mudar('${p.id}',1)">+</button></div>`:`<button class="add" onclick="mudar('${p.id}',1)">Adicionar</button>`}</div></div></div>`}
+/* ===== Pedido guiado, passo a passo (26/12/2026). Liga em Ajustes › Cardápio digital › “Pedido guiado”.
+   Pizza: tipo → tamanho → 1 ou 2 sabores → quantas → monta cada pizza (desenho, metade por metade). Depois sobremesa e bebida.
+   Cada pizza vira uma linha do carrinho com o grupo de sabores do produto (o servidor confere e cobra o sabor mais caro). */
+let W={e:'ini',h:[],f:{}},WOFF=false,WPZ=null,WSEL=null;
+const wRe={beb:/bebida|cerveja|chop|dose|drink|suco|refri|vinho|whisk|caipir/i,sob:/sobremesa|doce|sorvete|a[çc]a[ií]|bolo/i};
+const ehPizza=p=>!!(p&&/pizza/i.test(p.cat)&&temAdC(p)&&p.ad.some(g=>g.max>=2));
+const gSab=p=>p.ad.find(g=>g.max>=2);
+const pzCats=()=>(window.CATS_||[]).filter(c=>D.produtos.some(p=>p.cat===c&&ehPizza(p)));
+const bebCats=()=>(window.CATS_||[]).filter(c=>wRe.beb.test(c)&&!pzCats().includes(c));
+const sobCats=()=>(window.CATS_||[]).filter(c=>wRe.sob.test(c)&&!pzCats().includes(c));
+const aPartir=p=>{const g=gSab(p);return Math.round((p.preco+Math.min(...g.opcoes.map(o=>o.preco)))*100)/100};
+const wLigado=()=>!!(D&&D.passos&&!WOFF&&(window.CATS_||[]).length>1);
+const wSnap=()=>JSON.stringify({e:W.e,pc:W.pc,pid:W.pid,n:W.n,cat:W.cat,bc:W.bc,f:W.f});
+function wIr(e,o){W.h.push(wSnap());Object.assign(W,o||{});W.e=e;try{history.pushState({w:W.h.length},'')}catch(z){}tela();wTopo()}
+function wVoltar(){if(!W.h.length)return;const o=JSON.parse(W.h.pop());const h=W.h;W=Object.assign({h},o);if(W.e!=='pMonta')WPZ=null;tela();wTopo()}
+function wVolta(){if(history.state&&history.state.w)history.back();else wVoltar()}
+function wInicio(){W={e:'ini',h:[],f:{}};WPZ=null;tela();scrollTo(0,0)}
+function wCompleto(){WOFF=true;cat='';tela();scrollTo(0,0)}
+function wGuiado(){WOFF=false;wInicio()}
+function wTopo(){const z=document.querySelector('.wz');scrollTo(0,W.e==='ini'||!z?0:Math.max(0,z.getBoundingClientRect().top+scrollY-70))}
+const wCab=(t,sub)=>`<div class="wz-cab">${W.h.length?`<button class="wz-v" onclick="wVolta()">← Voltar</button>`:''}<h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div>`;
+/* desenho da pizza: inteira ou em duas metades; cada metade é um botão */
+const PZC=['#d9481c','#2f7d32','#b5651d','#c2185b','#6d4c41','#e0a100'];
+function pzSvg(pz,i,grande){const p=prod(pz.pid),g=gSab(p),nm=id=>{const o=g.opcoes.find(x=>x.id===id);return o?o.nome:''};
+  const fat=(cx,cy,r,a0,a1)=>{const R=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const[x0,y0]=R(a0),[x1,y1]=R(a1);return `M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}Z`};
+  const pep=(seed,lado)=>{let s='';for(let k=0;k<5;k++){const a=(lado===1?Math.PI:0)+((k*1.9+seed)%(lado?3:6.2))-(lado?1.45:0),d=28+((k*23+seed*7)%44);s+=`<circle cx="${100+d*Math.cos(a)}" cy="${100+d*Math.sin(a)}" r="8" fill="${PZC[(seed+k)%PZC.length]}" opacity=".85"/>`}return s};
+  const sem=(sl)=>!pz.s[sl];
+  const lab=(sl,y)=>`<text x="100" y="${y}" text-anchor="middle" class="pz-t">${esc(pz.s[sl]?nm(pz.s[sl]):'Toque para escolher')}</text>`;
+  if(pz.n===1)return `<svg viewBox="0 0 200 200" class="pz${grande?' g':''}" role="img" aria-label="Pizza ${i+1}"><circle cx="100" cy="100" r="96" fill="#e3a857"/><g role="button" tabindex="0" aria-label="Escolher o sabor da pizza ${i+1}" onclick="wSab(${i},0)" onkeydown="if(event.key==='Enter')wSab(${i},0)" style="cursor:pointer"><circle cx="100" cy="100" r="84" fill="${sem(0)?'#f3e3bf':'#f7c948'}" ${sem(0)?'stroke="#c9a35c" stroke-width="3" stroke-dasharray="7 6"':''}/>${sem(0)?'<text x="100" y="94" text-anchor="middle" font-size="34">＋</text>':pep(3,0)}${lab(0,sem(0)?128:112)}</g></svg>`;
+  return `<svg viewBox="0 0 200 200" class="pz${grande?' g':''}" role="img" aria-label="Pizza ${i+1} meio a meio"><circle cx="100" cy="100" r="96" fill="#e3a857"/>
+  ${[0,1].map(sl=>`<g role="button" tabindex="0" aria-label="Escolher o sabor da ${sl?'segunda':'primeira'} metade da pizza ${i+1}" onclick="wSab(${i},${sl})" onkeydown="if(event.key==='Enter')wSab(${i},${sl})" style="cursor:pointer"><path d="${sl?fat(100,100,84,-Math.PI/2,Math.PI/2):fat(100,100,84,Math.PI/2,Math.PI*1.5)}" fill="${sem(sl)?'#f3e3bf':'#f7c948'}"/>${sem(sl)?`<text x="${sl?138:62}" y="96" text-anchor="middle" font-size="26">＋</text>`:pep(sl?5:2,sl?2:1)}
+    <text x="${sl?140:60}" y="${sem(sl)?124:110}" text-anchor="middle" class="pz-t m">${esc(pz.s[sl]?nm(pz.s[sl]).split(' ').slice(0,2).join(' '):'Metade '+(sl+1))}</text></g>`).join('')}
+  <line x1="100" y1="12" x2="100" y2="188" stroke="#fff" stroke-width="5"/></svg>`}
+const pzPreco=pz=>{const p=prod(pz.pid),g=gSab(p),os=pz.s.slice(0,pz.n).map(id=>g.opcoes.find(o=>o.id===id)).filter(Boolean);return os.length?Math.round((p.preco+Math.max(...os.map(o=>o.preco)))*100)/100:null};
+const pzOk=pz=>pz.s.slice(0,pz.n).filter(Boolean).length===pz.n;
+const pzNome=pz=>{const p=prod(pz.pid);return (pzCats().length>1?p.cat.replace(/^pizzas?\s*/i,'').replace(/^./,c=>c.toUpperCase())+' · ':'')+p.nome};
+function wSab(i,sl){WSEL={i,sl,b:''};folha=fSab;tela()}
+function fSab(){const pz=WPZ[WSEL.i],p=prod(pz.pid),g=gSab(p),b=WSEL.b.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const ops=g.opcoes.filter(o=>!b||o.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(b));
+  return `<div class="folha" onclick="if(event.target===this){WSEL=null;fechar()}"><div class="in" role="dialog" aria-modal="true" aria-label="Escolher o sabor">
+  <div class="topo"><h3>${pz.n===2?'Sabor da '+(WSEL.sl?'2ª':'1ª')+' metade':'Sabor da pizza'}</h3><button class="x" onclick="WSEL=null;fechar()" aria-label="Fechar">×</button></div>
+  <p class="wz-nota">${esc(pzNome(pz))}${pz.n===2?' · na meio a meio vale o preço do sabor mais caro':''}</p>
+  ${g.opcoes.length>8?`<input class="busca" style="margin:0 0 10px" placeholder="Buscar sabor" value="${esc(WSEL.b)}" oninput="WSEL.b=this.value;tela();const i=$('.folha .busca');i.focus();i.setSelectionRange(i.value.length,i.value.length)">`:''}
+  <div class="wz-sabs">${ops.map(o=>{const on=pz.s[WSEL.sl]===o.id;return `<button class="${on?'act':''}" aria-pressed="${on}" onclick="wSabOk('${o.id}')"><span><b>${esc(o.nome)}</b>${o.desc?`<small>${esc(o.desc)}</small>`:''}</span><em>${brl(Math.round((p.preco+o.preco)*100)/100)}</em></button>`}).join('')||'<p class="vazio">Nenhum sabor com esse nome.</p>'}</div></div></div>`}
+function wSabOk(id){const pz=WPZ[WSEL.i];pz.s[WSEL.sl]=id;WSEL=null;folha=null;tela()}
+function wModo(i,n){const pz=WPZ[i];pz.n=n;if(n===1)pz.s=[pz.s[0]||pz.s[1]].filter(Boolean);tela()}
+function wTira(i){WPZ.splice(i,1);tela()}
+function wMais(pid){WPZ.push({pid,n:W.n||1,s:[]});W.add=false;tela();setTimeout(()=>{const l=document.querySelectorAll('.wz-pzc');if(l.length)l[l.length-1].scrollIntoView({behavior:'smooth',block:'center'})},30)}
+function wPzCarrinho(){if(!WPZ.every(pzOk))return;for(const pz of WPZ){const p=prod(pz.pid),g=gSab(p),ids=[...new Set(pz.s.slice(0,pz.n))].sort(),sel={[g.id]:ids};
+    const nm=id=>g.opcoes.find(o=>o.id===id).nome,txt=ids.length>1?'½ '+nm(pz.s[0])+' + ½ '+nm(pz.s[1]):nm(ids[0])+' (inteira)';
+    const k=p.id+'~'+btoa(unescape(encodeURIComponent(JSON.stringify(sel)))).replace(/[^a-z0-9]/gi,'').slice(-24);
+    carro[k]=Math.min(50,(carro[k]||0)+1);carad[k]={sel,txt,ex:Math.round((pzPreco({...pz,s:ids,n:ids.length})-p.preco)*100)/100}}
+  salvarAd();salvar();const q=WPZ.length;WPZ=null;W.f.pizza=1;alerta(q>1?q+' pizzas no carrinho 🍕':'Pizza no carrinho 🍕');wProx()}
+function wProx(){const e=W.e;if(e==='cat'&&W.cat){if(sobCats().includes(W.cat))W.f.sob=1;if(bebCats().includes(W.cat))W.f.beb=1}if(e==='sob')W.f.sob=1;if(e==='beb')W.f.beb=1;
+  if(sobCats().length&&!W.f.sob&&e!=='sob'&&e!=='beb')return wIr('sob');
+  if(bebCats().length&&!W.f.beb&&e!=='beb')return wIr('beb',{bc:bebCats()[0]});
+  wIr('mais')}
+function wOpcoes(){const pc=pzCats(),l=[];if(pc.length)l.push({t:'Pizza',s:pc.length>1?pc.map(c=>c.replace(/^pizzas?\s*/i,'')).join(' ou '):'Monte do seu jeito',f:wFoto(pc[0],'pizza'),go:'wPizza()'});
+  (window.CATS_||[]).forEach((c,i)=>{if(pc.includes(c))return;const q=D.produtos.filter(p=>p.cat===c).length;l.push({t:c,s:q+(q===1?' opção':' opções'),f:wFoto(c),go:`wIr('cat',{cat:CATS_[${i}]})`})});return l}
+function wPizza(){const pc=pzCats();if(pc.length>1)wIr('pTipo');else wIr('pTam',{pc:pc[0]})}
+const wFoto=(c,n)=>{const p=D.produtos.find(x=>x.cat===c&&x.img);if(p)return p.img;if(D.genericas===false)return '';const q=D.produtos.find(x=>x.cat===c);return fotoGenerica(n||c+' '+(q?q.nome:''),c)};
+const wCard=o=>`<button class="wz-op" onclick="${o.go}"><span class="im">${o.f?`<img src="${o.f}" alt="" loading="lazy">`:'🍽️'}</span><span class="tx"><b>${esc(o.t)}</b><small>${esc(o.s)}</small></span><span class="seta" aria-hidden="true">›</span></button>`;
+function wTela(){const e=W.e,n=itens().reduce((s,x)=>s+x.q,0);let h='',rod='';
+  if(e==='ini'){h=wCab('O que você vai querer hoje?','Toque numa opção. A gente te ajuda a montar o pedido.')+`<div class="wz-ops">${wOpcoes().map(wCard).join('')}</div>`+pecaNovo()+`<button class="outros" onclick="wCompleto()">Ver o cardápio completo</button>`}
+  else if(e==='pTipo'){h=wCab('Qual pizza?','Escolha o tipo.')+`<div class="wz-ops">${pzCats().map((c,i)=>{const ps=D.produtos.filter(p=>p.cat===c&&ehPizza(p)),m=Math.min(...ps.map(aPartir));
+      return wCard({t:c,s:'A partir de '+brl(m),f:wFoto(c,'pizza'),go:`wIr('pTam',{pc:pzCats()[${i}]})`})}).join('')}</div>`}
+  else if(e==='pTam'){const ps=D.produtos.filter(p=>p.cat===W.pc&&ehPizza(p));h=wCab('Qual tamanho?',esc(W.pc))+`<div class="wz-tams">${ps.map((p,i)=>`<button class="wz-tam" ${p.esgotado?'disabled':''} onclick="wIr('pSab',{pid:'${p.id}'})"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:${Math.round(78-i*(36/Math.max(1,ps.length-1||1)))}px"><circle cx="50" cy="50" r="48" fill="#e3a857"/><circle cx="50" cy="50" r="41" fill="#f7c948"/><circle cx="34" cy="38" r="6" fill="#d9481c"/><circle cx="62" cy="62" r="6" fill="#d9481c"/><circle cx="64" cy="34" r="5" fill="#2f7d32"/><circle cx="38" cy="66" r="5" fill="#2f7d32"/></svg><span class="tx"><b>${esc(p.nome)}</b>${p.desc?`<small>${esc(p.desc)}</small>`:''}<em>${p.esgotado?'Esgotado':'A partir de '+brl(aPartir(p))}</em></span></button>`).join('')}</div>`}
+  else if(e==='pSab'){const p=prod(W.pid),mx=Math.min(2,gSab(p).max);h=wCab('Quantos sabores?',esc(p.nome)+' · '+esc(W.pc))+`<div class="wz-dois">
+      <button class="wz-big" onclick="wIr('pQtd',{n:1})">${pzSvg({pid:p.id,n:1,s:['x']},0).replace(/onclick="[^"]*"|onkeydown="[^"]*"|role="button"|tabindex="0"/g,'').replace(/>[^<]*<\/text>/g,'></text>')}<b>1 sabor</b><small>Pizza inteira de um sabor só</small></button>
+      ${mx>=2?`<button class="wz-big" onclick="wIr('pQtd',{n:2})">${pzSvg({pid:p.id,n:2,s:['x','y']},0).replace(/onclick="[^"]*"|onkeydown="[^"]*"|role="button"|tabindex="0"/g,'').replace(/>[^<]*<\/text>/g,'></text>')}<b>2 sabores</b><small>Meio a meio · vale o sabor mais caro</small></button>`:''}</div>`}
+  else if(e==='pQtd'){const p=prod(W.pid);h=wCab('Quantas pizzas?',esc(p.nome)+' · '+(W.n===2?'meio a meio':'1 sabor'))+`<div class="wz-qtd">${[1,2,3,4,5,6].map(q=>`<button onclick="WPZ=Array.from({length:${q}},()=>({pid:'${p.id}',n:${W.n},s:[]}));wIr('pMonta')"><b>${q}</b><small>${q===1?'pizza':'pizzas'}</small></button>`).join('')}</div><p class="wz-nota" style="text-align:center">Depois você ainda pode tirar ou pôr outra pizza, de outro tamanho.</p>`}
+  else if(e==='pMonta'){const pz=WPZ||[],tot=pz.reduce((s,x)=>s+(pzPreco(x)||0),0),falta=pz.findIndex(x=>!pzOk(x));
+    h=wCab('Escolha os sabores',pz.length>1?'Toque em cada pizza (ou em cada metade) para escolher.':'Toque na pizza (ou em cada metade) para escolher.')+
+    `<div class="wz-pzs">${pz.map((x,i)=>{const p=prod(x.pid),mx=Math.min(2,gSab(p).max),pr=pzPreco(x);return `<div class="wz-pzc${pzOk(x)?' ok':''}"><div class="wz-pzh"><b>Pizza ${i+1}</b><span>${esc(pzNome(x))}</span><button class="wz-tira" onclick="wTira(${i})" aria-label="Remover a pizza ${i+1}">Remover</button></div>
+      ${mx>=2?`<div class="wz-seg" role="group" aria-label="Sabores da pizza ${i+1}"><button class="${x.n===1?'act':''}" aria-pressed="${x.n===1}" onclick="wModo(${i},1)">1 sabor</button><button class="${x.n===2?'act':''}" aria-pressed="${x.n===2}" onclick="wModo(${i},2)">Meio a meio</button></div>`:''}
+      ${pzSvg(x,i,1)}<div class="wz-pzp">${pr!=null&&pzOk(x)?brl(pr):x.n===2?'Escolha as duas metades':'Escolha o sabor'}</div></div>`}).join('')||'<p class="vazio" style="padding:20px">Nenhuma pizza. Adicione uma abaixo.</p>'}</div>
+    <div class="wz-add">${W.add?`<p><b>Qual pizza?</b></p><div class="wz-addl">${pzCats().flatMap(c=>D.produtos.filter(p=>p.cat===c&&ehPizza(p)&&!p.esgotado)).map(p=>`<button onclick="wMais('${p.id}')">${esc(pzNome({pid:p.id}))}<small>a partir de ${brl(aPartir(p))}</small></button>`).join('')}</div>`:`<button class="outros" onclick="W.add=true;tela()">＋ Adicionar outra pizza</button>`}</div>`;
+    rod=`<div class="wz-rod"><div class="tt"><small>${pz.length} ${pz.length===1?'pizza':'pizzas'}</small><b>${brl(tot)}</b></div><button class="enviar" ${falta>=0||!D.aberto?'disabled':''} onclick="${pz.length?'wPzCarrinho()':'wProx()'}">${!D.aberto?'Fechado agora':falta>=0?'Falta o sabor da pizza '+(falta+1):pz.length?'Pôr no carrinho':'Continuar sem pizza'}</button></div>`}
+  else if(e==='cat'||e==='sob'||e==='beb'){const cs=e==='sob'?sobCats():e==='beb'?bebCats():[W.cat],cc=e==='beb'?(cs.includes(W.bc)?W.bc:cs[0]):null,ps=D.produtos.filter(p=>e==='beb'?p.cat===cc:cs.includes(p.cat));
+    const noC=itens().some(x=>cs.includes(x.p.cat));
+    h=wCab(e==='sob'?'Vai querer uma sobremesa?':e==='beb'?'E para beber?':esc(W.cat),e==='cat'?'Toque em Adicionar no que você quer.':'Toque em Adicionar ou pule esta etapa.')+
+      (e==='beb'&&cs.length>1?`<nav class="cats wz-cats">${cs.map((c,i)=>`<button class="${cc===c?'act':''}" onclick="W.bc=bebCats()[${i}];tela()">${esc(c)}</button>`).join('')}</nav>`:'')+ps.map(cartaoProd).join('');
+    rod=`<div class="wz-rod"><div class="tt"><small>No carrinho</small><b>${brl(subtotal())}</b></div><button class="enviar${noC||e==='cat'?'':' sec2'}" onclick="wProx()">${noC||e==='cat'?'Continuar':e==='sob'?'Não, obrigado':'Pular'}</button></div>`}
+  else if(e==='mais'){h=wCab(n?'Quer mais alguma coisa?':'O que você vai querer?',n?'Seu pedido está no carrinho. Se quiser, escolha mais coisas.':'')+(n?`<button class="enviar wz-fin" onclick="abrir()">Ir para o carrinho e finalizar · ${brl(subtotal())}</button>`:'')+`<div class="wz-ops">${wOpcoes().map(wCard).join('')}</div><button class="outros" onclick="wCompleto()">Ver o cardápio completo</button>`}
+  return {h:`<div class="wz">${h}</div>`,rod}}
 function tela(){if(!D)return;const L=D.loja,cats=[...new Set(D.produtos.map(p=>p.cat))].sort((a,b)=>ordemCat(a)-ordemCat(b));window.CATS_=cats;
   if(cat&&!cats.includes(cat))cat='';
   const umSo=cats.length<=1,b=busca.trim().toLowerCase(),emCat=cat||umSo;
   const ps=D.produtos.filter(p=>b?(p.nome+' '+p.desc).toLowerCase().includes(b):(umSo||p.cat===cat));
   const n=itens().reduce((s,x)=>s+x.q,0);
-  let corpo;
+  let corpo,wr=null;
   if(!D.produtos.length)corpo='<div class="vazio">O cardápio ainda está sendo montado.</div>';
   else if(b)corpo=`<div class="ctit"><h2>Busca</h2><button class="vt" onclick="busca='';tela()">Limpar</button></div>${ps.length?ps.map(cartaoProd).join(''):'<div class="vazio">Nada encontrado.</div>'}`;
-  else if(!emCat)corpo=`${pecaNovo()}<div class="monte"><h2>Monte seu pedido</h2><p>Escolha um menu para ver os itens</p></div>
+  else if(!emCat&&wLigado()){wr=wTela();corpo=wr.h}
+  else if(!emCat)corpo=`${D.passos&&WOFF?'<button class="enviar wz-fin" style="margin-top:16px" onclick="wGuiado()">✨ Me ajude a montar o pedido</button>':''}${pecaNovo()}<div class="monte"><h2>Monte seu pedido</h2><p>Escolha um menu para ver os itens</p></div>
     <div class="menus">${cats.map((c,i)=>{const f=fotoMenu(c),q=D.produtos.filter(p=>p.cat===c).length;
       return `<button onclick="irCat(CATS_[${i}])"><span class="im">${f?`<img src="${f}" alt="" loading="lazy">`:(ICONE[c]||'🍽️')}</span><span class="nm"><span><b>${esc(c)}</b><br><small>${q} ${q===1?'item':'itens'}</small></span><span class="seta" aria-hidden="true">›</span></span></button>`}).join('')}</div>`;
   else corpo=`${umSo?'':`<div class="ctit"><h2>${ICONE[cat]||''} ${esc(cat)}</h2></div>`}${ps.map(cartaoProd).join('')}
@@ -361,7 +487,7 @@ function tela(){if(!D)return;const L=D.loja,cats=[...new Set(D.produtos.map(p=>p
   ${cat&&!umSo&&!b?`<nav class="cats"><button class="mn" onclick="irMenus()">☰ Menus</button>${cats.map((c,i)=>`<button class="${cat===c?'act':''}" onclick="irCat(CATS_[${i}])">${ICONE[c]||''} ${esc(c)}</button>`).join('')}</nav>`:''}</div>
   ${corpo}
   <p class="rod">Cardápio digital · GR Restaurante</p></div>
-  ${n&&D.aberto?`<div class="barra"><button onclick="abrir()"><span><span class="n">${n}</span>Ver carrinho</span><span>${brl(subtotal())}</span></button></div>`:''}${folha?folha():''}`}
+  ${wr&&wr.rod?wr.rod:''}${n&&D.aberto&&!(wr&&wr.rod)?`<div class="barra"><button onclick="abrir()"><span><span class="n">${n}</span>Ver carrinho</span><span>${brl(subtotal())}</span></button></div>`:''}${folha?folha():''}`}
 function abrir(){fim=null;folha=fFolha;tela()}
 /* “Peça de novo”: itens dos últimos pedidos deste aparelho que ainda estão no cardápio */
 function pecaNovo(){const vis=new Set(),l=[];for(const h of HIST)for(const i of h.itens||[]){const p=prod(i.id);if(p&&!p.esgotado&&!vis.has(p.id)){vis.add(p.id);l.push(p)}}

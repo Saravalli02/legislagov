@@ -62,7 +62,7 @@ const doc=async(st,c,i)=>{const x=await st.get(c,i);return x&&!x.del?x:null};
 const adR2=n=>Math.round(n*100)/100;
 const adPub=(c,p)=>{if(!(c.adicionais&&c.adicionais.on)||p.porKg)return [];const G=c.adGrupos||{};
   return (p.adGrupos||[]).map(id=>G[id]).filter(g=>g&&g.on!==false).map(g=>{const un=g.tipo==='unica',mn=un?(g.obrig?1:0):Math.max(g.obrig?1:0,+g.min||0),mx=un?1:(+g.max>0?+g.max:99);
-    return {id:String(g.id),nome:String(g.nome||''),tipo:un?'unica':'multipla',min:mn,max:mx,maior:!un&&!!g.maior,metade:!!g.metade,opcoes:(g.opcoes||[]).filter(o=>o&&o.on!==false&&o.nome).map(o=>({id:String(o.id),nome:String(o.nome),preco:Math.max(0,adR2(+o.preco||0)),tira:!!o.tira}))}}).filter(g=>g.opcoes.length)};
+    return {id:String(g.id),nome:String(g.nome||''),tipo:un?'unica':'multipla',min:mn,max:mx,maior:!un&&!!g.maior,metade:!!g.metade,opcoes:(g.opcoes||[]).filter(o=>o&&o.on!==false&&o.nome).map(o=>({id:String(o.id),nome:String(o.nome),preco:Math.max(0,adR2(+o.preco||0)),tira:!!o.tira,...(o.desc?{desc:String(o.desc).slice(0,160)}:{})}))}}).filter(g=>g.opcoes.length)};
 // valida a escolha do cliente: devolve {ad,adx,obs} ou {erro}
 const adValida=(p,sel)=>{const gs=p.ad||[];if(!gs.length)return{ad:[],adx:0,obs:''};sel=sel&&typeof sel==='object'?sel:{};const ad=[];let ex=0;
   for(const g of gs){const ids=[...new Set((Array.isArray(sel[g.id])?sel[g.id]:[]).map(String))],ops=ids.map(id=>{const me=g.metade&&id.endsWith('~m'),o=g.opcoes.find(x=>x.id===(me?id.slice(0,-2):id));return o&&(me?{...o,nome:o.nome+' (\u00bd metade)',preco:adR2(o.preco/2),m:1}:o)});
@@ -84,7 +84,7 @@ const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Dat
   const ps=(await Promise.all(ids.map(id=>doc(st,'produtos',id)))).filter(x=>x&&x.data).map(x=>({...x.data,id:x.id}));
   const e=await doc(st,'estado','atual'),ed=(e&&e.data)||{},mv=ed.movId?await doc(st,'movimentos',ed.movId):null;
   const ag=(await cliAtivo(st.cli)||{}).atend,noHor=atendAgora(ag),ativo=cd.ativo!==false,aberto=ativo&&noHor!==false&&!!(mv&&mv.data&&!mv.data.fechamento);
-  const v={ordemCats:Array.isArray(c.ordemCats)?c.ordemCats.slice(0,80).map(String):[],loja:{nome:c.razao||'Restaurante',logo:c.logo||'',fone:c.fone||'',endereco:c.endereco||'',whatsapp:cd.whatsapp||''},ativo,aberto,genericas:cd.genericas!==false,
+  const v={ordemCats:Array.isArray(c.ordemCats)?c.ordemCats.slice(0,80).map(String):[],loja:{nome:c.razao||'Restaurante',logo:c.logo||'',fone:c.fone||'',endereco:c.endereco||'',whatsapp:cd.whatsapp||''},ativo,aberto,genericas:cd.genericas!==false,passos:!!cd.passos,
     tipos:((t,md)=>md==='retirada'?{...t,entrega:false}:md==='entrega'?{...t,retirada:false,local:false,entrega:true}:t)(cd.tipos||{retirada:true,local:true,entrega:false},ajModo((await cliAtivo(st.cli)||{}).aj)),taxa:+cd.taxa||0,pagamentos:cd.pagamentos||['Pix','Crédito','Débito','Dinheiro'],aviso:cd.aviso||(noHor===false?'Estamos fechados agora. Horário de atendimento: '+atendTxt(ag)+'.':''),horario:cd.horario||atendTxt(ag),foraHorario:noHor===false,fecha:cd.fecha||'',min:+cd.min||0,visual:{cor:(cd.visual&&cd.visual.cor)||'vermelho',tema:(cd.visual&&cd.visual.tema)||'auto'},
     produtos:ps.map(p=>({id:p.id,nome:p.nome,unidade:p.unidade||'',cat:p.cat||'Outros',preco:+p.preco||0,custo:+p.custo||0,desc:p.desc||'',img:p.img||'',
       esgotado:!(p.estoque===''||p.estoque==null)&&+p.estoque<=0,ad:adPub(c,p)}))};
