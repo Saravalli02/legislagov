@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v149">
+<meta name="lg-versao" content="lg-v150">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="/icone-gr-192.png">
@@ -879,6 +879,16 @@ window.gCatIc=c=>{const x=R.find(r=>r[0].test(String(c||'')));return C[x?x[1]:'t
 @media(max-width:360px){.cfg2-g{grid-template-columns:1fr}}
 .cfg2-mais{display:none}
 @media(max-width:700px){.cfg2-g:not(.abr) .cfg2-b:not(.on){display:none}.cfg2-g:not(.abr){grid-template-columns:1fr 1fr}.cfg2-mais{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;border:1px dashed var(--line,#cfd4db);background:transparent;color:var(--txt);font-weight:700;font:inherit;font-weight:700;cursor:pointer}}
+</style>
+<style id="gr-avisos-fechar">
+#alerta{max-height:72vh;overflow:auto}
+#alerta .avc-cab{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:0 0 8px;position:sticky;top:0;background:inherit;z-index:1}
+#alerta .avc-cab b{font-size:1rem;color:var(--txt,#16181d)}
+#alerta .avc-x{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid #cbd2da;background:#fff;color:#16181d;font-weight:700;cursor:pointer}
+#alerta .avc-x:hover{background:#f1f5f9}
+#alerta .avc-it{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+#alerta .avc-x1{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid #e3e6eb;background:#fff;color:#475569;font-size:1rem;cursor:pointer}
+#alerta .avc-x1:hover{background:#fee2e2;color:#b91c1c}
 </style>
 <style id="gr-del-novo">
 .del-novo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1px solid #f3c98b;background:#fff7e8;color:#7c4a03}
@@ -5813,7 +5823,7 @@ async function copiar(t,msg){try{await navigator.clipboard.writeText(t);toast(ms
 function bipAviso(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.frequency.setValueAtTime(660,a.currentTime+.15);o.stop(a.currentTime+.3)}catch(e){}}
 let avisosCaixa=[];
 function mostrarAvisosCaixa(){const a=$('#alerta');if(!avisosCaixa.length){a.classList.add('hidden');return}
-  a.innerHTML=`<h4 style="color:var(--pri)">🔔 ${avisosCaixa.some(x=>x.del)?'Pedido novo':'Avisos dos garçons'} <span style="float:right;cursor:pointer" onclick="event.stopPropagation();avisosCaixa=[];mostrarAvisosCaixa()">✕</span></h4>${avisosCaixa.map((x,i)=>`<div class="row" style="border-top:1px solid var(--line);padding:6px 0"><span style="flex:1">${x.html}</span>${x.print?`<button class="btn pri" onclick="event.stopPropagation();imprimirAviso(${i})">🖨️</button>`:''}${x.abrir?`<button class="btn" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa();abrirMesa('${x.abrir}')">Abrir</button>`:''}</div>`).join('')}`;
+  a.innerHTML=`<div class="avc-cab"><b>${avisosCaixa.some(x=>x.del)?'Pedido novo':'Avisos'}${avisosCaixa.length>1?' ('+avisosCaixa.length+')':''}</b><button type="button" class="avc-x" aria-label="Fechar todos os avisos" title="Fechar" onclick="event.stopPropagation();avisosCaixa=[];mostrarAvisosCaixa()">✕ Fechar</button></div>${avisosCaixa.map((x,i)=>`<div class="avc-it"><span style="flex:1;min-width:0">${x.html}</span>${x.print?`<button class="btn pri" onclick="event.stopPropagation();imprimirAviso(${i})">🖨️</button>`:''}${x.abrir?`<button class="btn" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa();abrirMesa('${x.abrir}')">Abrir</button>`:''}<button type="button" class="avc-x1" aria-label="Fechar este aviso" title="Fechar este aviso" onclick="event.stopPropagation();avisosCaixa.splice(${i},1);mostrarAvisosCaixa()">✕</button></div>`).join('')}`;
   a.classList.remove('hidden');clearTimeout(a._h);a.onclick=null}
 function imprimirAviso(i){const x=avisosCaixa[i];avisosCaixa.splice(i,1);mostrarAvisosCaixa();imprimir(x.print,x.nome)}
 function novoAvisoCaixa(x){avisosCaixa.unshift(x);avisosCaixa=avisosCaixa.slice(0,6);bipAviso();mostrarAvisosCaixa()}
