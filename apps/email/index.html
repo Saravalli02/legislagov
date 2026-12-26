@@ -132,6 +132,13 @@ h1{font-size:24px;margin:0 0 2px;letter-spacing:-.01em}
 <script>GRLogin({alvo:".cx.entrada",sistema:"LegislaGov",frase:"E-mails oficiais da Câmara, criados e cuidados num só lugar."})</script>
 <script src="/_gr/gr-entrar.js?v=1"></script>
 <style>.gre-email-app{width:min(420px,100%);margin:10px auto 0}@media (min-width:901px){.gre-email-app{display:none}}.cx.entrada{padding-top:clamp(10px,3vh,32px)}</style>
+<style>/* X para fechar janelas (26/12/2026) */
+.mx-bar{position:sticky;top:0;height:0;z-index:30;display:flex;justify-content:flex-end;pointer-events:none}
+.mx-bar .mx-x{pointer-events:auto;margin:-8px -8px 0 0;width:40px;height:40px;flex:none;border-radius:11px;border:1px solid #d3d9e1;background:#fff;color:#1f2937;font-size:1.25rem;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 3px #0000001a;padding:0}
+.mx-bar .mx-x:hover{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.mx-bar .mx-x:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.mx-com>h2:first-of-type,.mx-com>h3:first-of-type,.mx-com>.mx-bar+h2,.mx-com>.mx-bar+h3,.mx-com>.mx-bar+*>h2:first-child{padding-right:44px}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -160,10 +167,11 @@ const ICO={ed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   ex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>'};
 
 /* ===================== janelas ===================== */
-function modal(html,ligar){fechar();const f=document.createElement('div');f.id='fundoModal';f.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+function modal(html,ligar){fechar();const f=document.createElement('div');f.id='fundoModal';const comX=/\bfechar\(\)/.test(html);f.innerHTML=`<div class="modal ${comX?'mx-com':''}" role="dialog" aria-modal="true">${comX?'<div class="mx-bar"><button type="button" class="mx-x" aria-label="Fechar" title="Fechar (Esc)" onclick="fechar()">✕</button></div>':''}${html}</div>`;
   f.addEventListener('click',e=>{if(e.target===f)fechar()});document.body.appendChild(f);document.body.style.overflow='hidden';
   const m=f.querySelector('.modal');ligar&&ligar(m);const p=m.querySelector('input,textarea,select');if(p&&innerWidth>640)setTimeout(()=>p.focus(),40);return m}
 function fechar(){const f=$('#fundoModal');if(f)f.remove();document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#fundoModal .mx-x'))fechar()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){fechar();if(E.menu){E.menu=false;render()}}});
 function resultado(m,r){const box=document.createElement('div');box.className=r.aplicado===false||r.enviado===false?'prep-msg':'ok-msg';box.textContent=r.mensagem;m.querySelector('.rodape').before(box)}
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v150">
+<meta name="lg-versao" content="lg-v151">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="/icone-gr-192.png">
@@ -879,6 +879,14 @@ window.gCatIc=c=>{const x=R.find(r=>r[0].test(String(c||'')));return C[x?x[1]:'t
 @media(max-width:360px){.cfg2-g{grid-template-columns:1fr}}
 .cfg2-mais{display:none}
 @media(max-width:700px){.cfg2-g:not(.abr) .cfg2-b:not(.on){display:none}.cfg2-g:not(.abr){grid-template-columns:1fr 1fr}.cfg2-mais{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;border:1px dashed var(--line,#cfd4db);background:transparent;color:var(--txt);font-weight:700;font:inherit;font-weight:700;cursor:pointer}}
+</style>
+<style id="gr-modal-x">
+.mx-bar{position:sticky;top:0;height:0;z-index:30;display:flex;justify-content:flex-end;pointer-events:none}
+.mx-bar .mx-x{pointer-events:auto;margin:-8px -8px 0 0;width:40px;height:40px;flex:none;border-radius:11px;border:1px solid #d3d9e1;background:#fff;color:#1f2937;font-size:1.25rem;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 3px #0000001a;padding:0}
+.mx-bar .mx-x:hover{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.mx-bar .mx-x:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.mx-com>h2:first-of-type,.mx-com>h3:first-of-type,.mx-com>.mx-bar+h2,.mx-com>.mx-bar+h3,.mx-com>.mx-bar+*>h2:first-child{padding-right:44px}
+#modal.largo .np2-cvc{padding-right:44px}
 </style>
 <style id="gr-avisos-fechar">
 #alerta{max-height:72vh;overflow:auto}
@@ -6199,7 +6207,12 @@ async function gFinalizar(){if(GARCOM)return toast('O fechamento da mesa é feit
 
 /* ---------- modal ---------- */
 let modalTipo=null;
-function abrirModal(h,tipo){modalTipo=tipo||null;$('#modal').classList.remove('largo');$('#modal').innerHTML=h;lgEnfeitar($('#modal'));$('#modalBg').classList.remove('hidden')}
+/* 26/12/2026: toda janela que já pode ser fechada ganha o X no canto (as obrigatórias, sem fecharModal, continuam sem) */
+const MX_BAR='<div class="mx-bar"><button type="button" class="mx-x" aria-label="Fechar" title="Fechar (Esc)" onclick="fecharModal()">✕</button></div>';
+function mxPor(){const m=$('#modal');if(!m||!m.firstChild||m.querySelector('.mx-bar'))return;
+  const temX=m.querySelector('[aria-label="Fechar"]'),fecha=m.querySelector('[onclick*="fecharModal"]')||[...m.querySelectorAll('button')].some(b=>/^\s*(✕|×)?\s*(cancelar|fechar|voltar|agora não|não|sair)\b/i.test(b.textContent));
+  if(temX||!fecha)return;m.classList.add('mx-com');m.insertAdjacentHTML('afterbegin',MX_BAR)}
+function abrirModal(h,tipo){modalTipo=tipo||null;$('#modal').classList.remove('largo','mx-com');$('#modal').innerHTML=h;mxPor();setTimeout(mxPor,60);lgEnfeitar($('#modal'));$('#modalBg').classList.remove('hidden')}
 function fecharModal(){modalTipo=null;$('#modalBg').classList.add('hidden');$('#modal').innerHTML=''}
 /* fecha clicando fora só se o clique COMEÇOU fora (arrastar a barra de rolagem ou selecionar texto não fecha)
    e nunca fecha assim um formulário (cadastro de produto, cliente...): aí só pelo Cancelar/Salvar ou Esc */

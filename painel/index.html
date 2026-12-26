@@ -444,6 +444,13 @@ body.nao-master .so-master,body.nao-master [data-v31="linhaTempo"],body.nao-mast
 html.grl-on #auth-screen .auth-card{box-shadow:none!important}
 </style>
 <link rel="stylesheet" href="lg-ds.css?v=5399fc23af">
+<style>/* X para fechar janelas (26/12/2026) */
+.mx-bar{position:sticky;top:0;height:0;z-index:30;display:flex;justify-content:flex-end;pointer-events:none}
+.mx-bar .mx-x{pointer-events:auto;margin:-8px -8px 0 0;width:40px;height:40px;flex:none;border-radius:11px;border:1px solid #d3d9e1;background:#fff;color:#1f2937;font-size:1.25rem;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 3px #0000001a;padding:0}
+.mx-bar .mx-x:hover{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.mx-bar .mx-x:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.mx-com>h2:first-of-type,.mx-com>h3:first-of-type,.mx-com>.mx-bar+h2,.mx-com>.mx-bar+h3,.mx-com>.mx-bar+*>h2:first-child{padding-right:44px}
+</style>
 </head>
 <body>
 
@@ -931,7 +938,7 @@ html.grl-on #auth-screen .auth-card{box-shadow:none!important}
 
 <!-- ============ MODAL: editar usuário (admin) ============ -->
 <div class="modal-overlay" id="edit-user-overlay" onclick="if(event.target===this) fecharEdicaoUsuario()">
-  <div class="modal-card">
+  <div class="modal-card mx-com"><div class="mx-bar"><button type="button" class="mx-x" aria-label="Fechar" title="Fechar (Esc)" onclick="fecharEdicaoUsuario()">✕</button></div>
     <h2>Editar usuário</h2>
     <p class="modal-sub" id="edit-user-sub">—</p>
     <form onsubmit="return salvarEdicaoUsuario(event)">

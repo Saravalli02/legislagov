@@ -91,6 +91,13 @@ table.t td{padding:10px 8px;border-bottom:1px solid var(--line)}table.t tr.cl{cu
 <script src="/_gr/gr-login.js?v=2"></script>
 <script>GRLogin({alvo:"#login",sistema:"GR Saúde",frase:"Agenda, pacientes, prontuário e financeiro da clínica num só lugar."})</script>
 <script src="/_gr/gr-entrar.js?v=1"></script>
+<style>/* X para fechar janelas (26/12/2026) */
+.mx-bar{position:sticky;top:0;height:0;z-index:30;display:flex;justify-content:flex-end;pointer-events:none}
+.mx-bar .mx-x{pointer-events:auto;margin:-8px -8px 0 0;width:40px;height:40px;flex:none;border-radius:11px;border:1px solid #d3d9e1;background:#fff;color:#1f2937;font-size:1.25rem;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 1px 3px #0000001a;padding:0}
+.mx-bar .mx-x:hover{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.mx-bar .mx-x:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.mx-com>h2:first-of-type,.mx-com>h3:first-of-type,.mx-com>.mx-bar+h2,.mx-com>.mx-bar+h3,.mx-com>.mx-bar+*>h2:first-child{padding-right:44px}
+</style>
 </head>
 <body>
 <div id="login" class="hidden"></div>
@@ -120,8 +127,9 @@ const COLS=['config','profissionais','procedimentos','convenios','pacientes','ag
 const ST={agendado:'Agendado',confirmado:'Confirmado',chegou:'Chegou',atendido:'Atendido',faltou:'Faltou',cancelado:'Cancelado'};
 const PERFIS={adm:'Administrador',recepcao:'Recepção',prof:'Profissional'};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
-function abrir(h){$('#md').innerHTML=h;$('#bg').classList.remove('hidden');setTimeout(()=>{const x=$('#md input:not([type=checkbox]),#md select,#md textarea');if(x&&!x.dataset.nf)x.focus()},30)}
+function abrir(h){const comX=/\bfechar\(\)/.test(h);$('#md').classList.toggle('mx-com',comX);$('#md').innerHTML=(comX?'<div class="mx-bar"><button type="button" class="mx-x" aria-label="Fechar" title="Fechar (Esc)" onclick="fechar()">✕</button></div>':'')+h;$('#bg').classList.remove('hidden');setTimeout(()=>{const x=$('#md input:not([type=checkbox]),#md select,#md textarea');if(x&&!x.dataset.nf)x.focus()},30)}
 function fechar(){$('#bg').classList.add('hidden');$('#md').innerHTML=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bg').classList.contains('hidden')&&$('#md .mx-x'))fechar()});
 async function api(a,o={}){const r=await fetch(API+a,{method:o.metodo||'GET',headers:{'content-type':'application/json',...(TOK?(/-homolog\./.test(location.hostname)?{'X-LG-Token':TOK}:{authorization:'Bearer '+TOK}):{})},body:o.corpo?JSON.stringify(o.corpo):undefined});
   const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.erro||'Erro '+r.status);e.dados=d;e.cod=r.status;throw e}return d}
 /* ---------- dados ---------- */
