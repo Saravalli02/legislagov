@@ -78,6 +78,17 @@ def _db():
             b0 = sorted(set(a0.get("bloq") or []) | {"tipo", "pin", "agenda", "clientes", "fidelidade", "sorteio", "waTec", "licenca"})
             c.execute("UPDATE ct_clientes SET ajustes=? WHERE sistema='restaurante' AND id='restaurante-1'", (json.dumps({"bloq": b0, "delModo": a0.get("delModo") or "retirada"}),))
             c.execute("INSERT INTO ct_migr VALUES('casa-saravalli-ajustes-2', ?)", (time.time(),))
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='esquinao-pizzaria'").fetchone():   # pedido do Ricardo 26/12/2026: Esquinão Pizzaria pré-pronta para demonstração
+            if not c.execute("SELECT 1 FROM ct_clientes WHERE sistema='restaurante' AND id='esquinao-pizzaria'").fetchone():
+                c.execute("INSERT INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante','esquinao-pizzaria','Esquinão Pizzaria','','Pré-pronto para demonstração (26/12/2026)',?,'restaurante')", (time.time(),))
+                c.execute("UPDATE ct_clientes SET ajustes=? WHERE sistema='restaurante' AND id='esquinao-pizzaria'",
+                          (json.dumps({"bloq": ["agenda", "licenca", "pin", "tipo", "waTec"], "delModo": "ambos"}),))
+            c.execute("INSERT INTO ct_migr VALUES('esquinao-pizzaria', ?)", (time.time(),))
+            try:
+                import lgassin
+                lgassin.renovar(c, "esquinao-pizzaria", "cortesia")
+            except Exception:
+                pass
         try:   # app de celular: um usuário só (o dono), entra com PIN de 4 números (03/12/2026)
             c.execute("ALTER TABLE ct_clientes ADD COLUMN app_pin INTEGER NOT NULL DEFAULT 0")
         except Exception:
