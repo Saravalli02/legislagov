@@ -296,24 +296,27 @@ const waResponder=async(base,cfg,pid,cli,de,texto,botao,mid,tipoMsg)=>{
   if(ct0.calar&&ct0.calar>n0){await st.privPut('wa|ct|'+de,{...ct0,ent});return}
   if(ent.length>8||env.length>=20||(texto&&ct0.ultBot&&tn===ct0.ultBot)){await st.privPut('wa|ct|'+de,{...ct0,ent,calar:n0+30*60e3});console.log('wa freio',de.slice(-4),ent.length,env.length);return}
   ct0={...ct0,ent,env,ult:mid||n0};await st.privPut('wa|ct|'+de,ct0);
-  const iaOn=w.ia!==false&&!botao&&!(ct0.humano&&ct0.humano>n0);
+  const iaOn=w.ia!==false&&!w.soSaud&&!botao&&!(ct0.humano&&ct0.humano>n0);
   if(iaOn&&texto){await waHistAdd(st,de,[{r:'u',t:String(texto).slice(0,1500),em:n0}]);
     waLido(cfg,pid,mid,true);await waDormir(2500);         // espera um pouco: se a pessoa mandar várias mensagens seguidas, responde tudo junto
     const ctx=(await st.privGet('wa|ct|'+de))||{};if(ctx.ult&&ctx.ult!==(mid||n0))return}
   const ct=(await st.privGet('wa|ct|'+de))||ct0;
   const marca=async(ex,txt)=>{const n=Date.now();if(ex.humano)await waChamar(base,cli,de,ex.motivo||'O cliente precisa de um atendente');delete ex.motivo;await st.privPut('wa|ct|'+de,{...ct,...ex,env:[...((ct.env)||[]),n].filter(t=>n-t<3600e3),ultBot:txt?String(txt).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim().slice(0,300):ct.ultBot})};
-  if(!texto&&!botao&&tipoMsg){if(/sticker|reaction|unsupported|system/.test(tipoMsg)||(ct.humano&&ct.humano>n0))return;
+  // modo “só saudação” (economiza mensagens): a primeira mensagem da pessoa em 6 h recebe a saudação com o cardápio; o resto fica com a equipe
+  if(w.soSaud&&((ct.humano&&ct.humano>n0)||(ct.saud&&n0-ct.saud<6*3600e3)))return;
+  if(!texto&&!botao&&tipoMsg&&!w.soSaud){if(/sticker|reaction|unsupported|system/.test(tipoMsg)||(ct.humano&&ct.humano>n0))return;
     const r=tipoMsg==='audio'?waSorte(['Opa, por aqui eu não consigo ouvir áudio 🙈 Pode me mandar por escrito?','Recebi seu áudio, mas não consigo ouvir por aqui. Consegue escrever pra mim?'])
       :waSorte(['Recebi! Vou pedir pra alguém da equipe dar uma olhada e já te respondem.','Chegou aqui! Já chamo alguém da equipe pra ver isso com você.']);
     await marca(tipoMsg==='audio'?{}:{humano:n0+2*3600e3,motivo:'O cliente mandou '+({image:'uma foto',video:'um vídeo',document:'um documento',location:'a localização',contacts:'um contato'}[tipoMsg]||'um arquivo')},r);return waTexto(cfg,pid,de,r)}
   // "oi", "boa noite"…: resposta pronta (sem IA, sem custo): saudação + link do cardápio, uma vez a cada 6 h
-  if(texto&&!botao&&!(ct.humano&&ct.humano>n0)){const hs=iaOn?await waHist(st,de):[{r:'u',t:texto}];let k=hs.length;while(k>0&&hs[k-1].r==='u')k--;const us=hs.slice(k).map(x=>String(x.t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim());
-    if(us.length&&us.every(x=>WA_OI.test(x))&&!(ct.saud&&n0-ct.saud<6*3600e3)){const tipo=(a&&a.tipo)||'restaurante',loja=c.razao||(tipo==='acougue'?'nosso açougue':'nosso restaurante'),link=waLink(cli,tipo),v=await cardapio(st);
+  if((texto||w.soSaud)&&!botao&&!(ct.humano&&ct.humano>n0)){const hs=iaOn&&!w.soSaud?await waHist(st,de):[{r:'u',t:texto}];let k=hs.length;while(k>0&&hs[k-1].r==='u')k--;const us=hs.slice(k).map(x=>String(x.t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim());
+    if((w.soSaud||us.length&&us.every(x=>WA_OI.test(x)))&&!(ct.saud&&n0-ct.saud<6*3600e3)){const tipo=(a&&a.tipo)||'restaurante',loja=c.razao||(tipo==='acougue'?'nosso açougue':'nosso restaurante'),link=waLink(cli,tipo),v=await cardapio(st);
       const h=+new Intl.DateTimeFormat('en-US',{hour:'numeric',hourCycle:'h23',timeZone:'America/Sao_Paulo'}).format(new Date()),sd=h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite';
       let r=w.boas?String(w.boas).replace(/\{link\}/g,link).replace(/\{loja\}/g,loja):waSorte([`${sd}! 😊 Que bom falar com você!\nNosso cardápio está aqui — dá pra pedir direto por ele:\n${link}\n\nSe preferir, pode fazer o pedido por aqui mesmo que a gente anota pra você.`,`${sd}! Tudo bem? 😊\nPra ver o cardápio e pedir é só acessar:\n${link}\n\nOu, se for mais fácil, manda o seu pedido aqui pelo WhatsApp que a gente lança.`,`${sd}! Seja bem-vindo(a) 😊\nO cardápio de hoje está aqui e dá pra pedir por ele:\n${link}\n\nTambém pode pedir por aqui mesmo, é só escrever o que deseja.`]);
       if(!w.boas&&!v.aberto)r+=`\n\n⚠️ No momento não estamos recebendo pedidos${v.horario?' — horário: '+v.horario:''}.`;
       if(!r.includes(link))r+='\n'+link;
       if(iaOn)await waHistAdd(st,de,[{r:'a',t:r,em:Date.now()}]);await marca({saud:Date.now(),menu:Date.now()},r);await waDormir(900);return waTexto(cfg,pid,de,r)}}
+  if(w.soSaud)return;
   if(iaOn&&texto){try{const tipo=(a&&a.tipo)||'restaurante',loja=c.razao||(tipo==='acougue'?'nosso açougue':'nosso restaurante');
       const r=await waIA(cfg,st,c,w,loja,waLink(cli,tipo),tipo,await waHist(st,de));
       if(r){await waHistAdd(st,de,[{r:'a',t:r.texto,em:Date.now()}]);await marca(r.atendente?{humano:Date.now()+2*3600e3,menu:Date.now(),motivo:'O cliente precisa de um atendente: '+String(texto).slice(0,80)}:{menu:Date.now()},r.texto);

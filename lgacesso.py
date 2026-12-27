@@ -89,6 +89,16 @@ def _db():
                 lgassin.renovar(c, "esquinao-pizzaria", "cortesia")
             except Exception:
                 pass
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='esquinao-whatsapp'").fetchone():   # 26/12/2026: o dono conecta o WhatsApp dele (Facebook) pelo Ajustes
+            r = c.execute("SELECT ajustes FROM ct_clientes WHERE sistema='restaurante' AND id='esquinao-pizzaria'").fetchone()
+            if r:
+                try:
+                    aj = json.loads(r[0] or "{}")
+                except Exception:
+                    aj = {}
+                aj["bloq"] = [x for x in (aj.get("bloq") or []) if x != "waTec"]
+                c.execute("UPDATE ct_clientes SET whatsapp=1, ajustes=? WHERE sistema='restaurante' AND id='esquinao-pizzaria'", (json.dumps(aj),))
+            c.execute("INSERT INTO ct_migr VALUES('esquinao-whatsapp', ?)", (time.time(),))
         try:   # app de celular: um usuário só (o dono), entra com PIN de 4 números (03/12/2026)
             c.execute("ALTER TABLE ct_clientes ADD COLUMN app_pin INTEGER NOT NULL DEFAULT 0")
         except Exception:

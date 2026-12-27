@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v154">
+<meta name="lg-versao" content="lg-v155">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="/icone-gr-192.png">
@@ -1120,6 +1120,24 @@ html.l2.l2-mini nav#nav button[data-v=whats] .wa-bdg,html.l2 #l2side.mini nav#na
 .wa-rec{flex:1;display:flex;align-items:center;gap:8px;color:#d32f2f;font-weight:700;padding:0 8px}
 .wa-vazio{flex:1;display:grid;place-items:center;text-align:center;color:var(--mut);padding:20px;background:#efeae2}:root[data-tema=escuro] .wa-vazio{background:#0b141a}
 .wa-voltar{display:none}
+/* respostas rápidas do WhatsApp */
+.wa-mid{flex:1;display:flex;min-height:0;min-width:0}.wa-mid .wa-msgs{flex:1}
+.wa-rap{width:250px;flex:none;border-left:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-height:0}
+.wa-rap.fe{width:auto}.wa-rap.fe .wa-rap-t{writing-mode:vertical-rl;padding:12px 8px}
+.wa-rap-h{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.wa-rap-t{flex:1;background:none;border:0;font:inherit;font-size:.9rem;white-space:nowrap;font-weight:800;color:var(--txt);text-align:left;cursor:pointer;padding:8px 4px;min-height:40px}
+.wa-rap-ed{background:none;border:0;color:var(--acc,#1f6feb);font:inherit;font-weight:700;cursor:pointer;padding:8px;min-height:40px}
+.wa-rap-l{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.wa-rap-b{flex:none;text-align:left;background:var(--chip,#eef2f6);border:1px solid var(--line);border-radius:12px;padding:9px 10px;cursor:pointer;color:var(--txt);font:inherit;min-height:48px}
+.wa-rap-b:hover{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 8%,var(--card))}.wa-rap-b b{display:block;font-size:.9rem}.wa-rap-b small{display:block;color:var(--mut);font-size:.76rem;line-height:1.3;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wa-rap-m{border-top:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:6px;font-size:.82rem}
+.wa-rap-m label{display:grid!important;grid-template-columns:18px 1fr;gap:6px;align-items:start;cursor:pointer;text-align:left;margin:0;font-weight:400}.wa-rap-m input{margin:3px 0 0;width:16px!important;height:16px;padding:0;min-height:0}.wa-rap-m b{font-size:.82rem}.wa-rap-m small{display:block;color:var(--mut);font-size:.74rem}
+.wa-rap-e{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.wa-rap-e input,.wa-rap-e textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt)}
+.wa-rap-ea{display:flex;gap:6px;justify-content:flex-end}
+@media(max-width:1180px){.wa-mid{flex-direction:column}.wa-rap,.wa-rap.fe{width:auto;border-left:0;border-top:1px solid var(--line);flex:none}.wa-rap.fe .wa-rap-t{writing-mode:horizontal-tb;padding:6px 4px}
+ .wa-rap-l{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:6px 8px;scrollbar-width:thin}.wa-rap-b{flex:0 0 auto;max-width:200px;min-height:44px;padding:7px 10px}.wa-rap-b small{display:none}
+ .wa-rap-h{padding:2px 8px;border-bottom:0}.wa-rap-t{min-height:34px;padding:4px}.wa-rap-m{flex-direction:row;flex-wrap:wrap;padding:4px 8px 6px;gap:4px 14px}.wa-rap-m label{flex:1;min-width:140px}.wa-rap-m small{display:none}}
+
 @media(max-width:760px){.wa{grid-template-columns:1fr;height:calc(100vh - 150px)}.wa.chat .wa-esq{display:none}.wa:not(.chat) .wa-dir{display:none}.wa-voltar{display:inline-flex}.wa-b{max-width:88%}}
 </style>
 
@@ -1932,7 +1950,7 @@ function perguntarSeg(){barbAjustar();if(GARCOM||!apiKey||(S.config||{}).segment
   <p style="margin-top:12px;color:var(--mut);font-size:.88rem">Dica: em <b>Ajustes › Importação</b> você manda o cardápio ou a lista de produtos (foto, Excel, PDF…) e o sistema cadastra tudo.</p>`)}
 function catsExtra(){((S.config||{}).catsExtra||[]).forEach(c=>{if(c&&!TODAS_CATS.includes(c))TODAS_CATS.splice(Math.max(0,TODAS_CATS.length-1),0,c)})}
 Object.assign(CATIC,{Pizzas:'🍕','Pizzas doces':'🍫',Esfihas:'🥟',Massas:'🍝',Saladas:'🥗',Hambúrgueres:'🍔',Açaí:'🍇',Cafés:'☕',Sucos:'🧃',Cervejas:'🍺',Drinks:'🍹',Vinhos:'🍷',Refrigerantes:'🥤',Petiscos:'🍢',Combos:'🍱',Pastéis:'🥟',Salgados:'🥐',Sopas:'🍲',Infantil:'🧒',Grelhados:'🥩',Executivos:'🍛',Espetinhos:'🍢',Peixes:'🐟',Frutos:'🦐'});
-function atualizarCats(){catsExtra();const e=catsEscolhidas(),usadas=new Set(Object.values(S.produtos||{}).map(p=>p.cat));CATS=TODAS_CATS.filter(x=>e.includes(x)||usadas.has(x));
+function atualizarCats(){catsExtra();const e=catsEscolhidas(),usadas=new Set(Object.values(S.produtos||{}).map(p=>p.cat));usadas.forEach(x=>{if(x&&!TODAS_CATS.includes(x))TODAS_CATS.splice(Math.max(0,TODAS_CATS.length-1),0,x)});   /* menu usado num produto sempre aparece (27/12/2026) */CATS=TODAS_CATS.filter(x=>e.includes(x)||usadas.has(x));
   const o=(S.config||{}).ordemCats;if(Array.isArray(o)&&o.length){const ix=c=>{const i=o.indexOf(c);return i<0?999:i};CATS=CATS.map((c,i)=>[c,i]).sort((a,b)=>ix(a[0])-ix(b[0])||a[1]-b[1]).map(x=>x[0])}}
 /* ordem dos menus (categorias) escolhida pelo comércio: arrastar ou ↑↓ (17/12/2026) */
 let ORD=null;
@@ -2059,7 +2077,7 @@ async function apiSync(){if(syncing||!apiKey)return;syncing=true;
   try{let since=Math.max(0,lastTs-5000),r;
     do{r=await apiFetch('/sync?since='+since);
       if(r.status===401){pedirChave();return}if(r.status!==200)throw 0;
-      if(r.body.cliente)lsSet('lg-cli',r.body.cliente);window.LG_GR=!!r.body.gr;
+      if(r.body.cliente){if(r.body.cliente!==lsGet('lg-cli',''))lsSet('lg-unidade','');lsSet('lg-cli',r.body.cliente)}window.LG_GR=!!r.body.gr;
       if(r.body.tipo&&r.body.tipo!==TIPO){lsSet('lg-tipo',r.body.tipo);location.reload();return}
       for(const it of r.body.items){apiApply(it);if(it.ts>lastTs)lastTs=it.ts}
       since=lastTs-1}while(r.body.more);
@@ -5204,9 +5222,9 @@ async function ativarChave(){const ch=($('#licCh')||{}).value||'';if(ch.replace(
   try{const r=await apiFetch('/chave',{method:'POST',body:JSON.stringify({chave:ch})});if(r.status===200){st.plano=null;abrirModal(`<div style="text-align:center"><div style="font-size:3rem">✅</div><h2>Chave ativada!</h2><p><b>${esc(r.body.plano)}</b><br>Seu sistema vale até <b>${esc(r.body.venceTxt||'')}</b>.</p></div><button class="btn pri big" style="width:100%;margin-top:12px" onclick="fecharModal();render(true)">OK</button>`);const b=$('#avPlano');if(b)b.remove()}
     else toast('⚠️ '+((r.body||{}).erro||'Não foi possível ativar.'))}catch(e){toast('Sem internet.')}}
 /* faixa quando a GR entra pelo suporte (link da Central) */
-function faixaSuporte(){if(GARCOM||!/suporte/.test(lsGet('lg-nome','')))return;let b=$('#supGR');if(b)return;b=document.createElement('div');b.id='supGR';
-  b.innerHTML=`🛠️ Suporte GR · <b>${esc(lsGet('lg-unidade','')||lsGet('lg-cli',''))}</b> <button onclick="pedirSair()">Sair</button>`;document.body.appendChild(b)}
-setTimeout(faixaSuporte,1500);
+function faixaSuporte(){if(GARCOM||!/suporte/.test(lsGet('lg-nome','')))return;let b=$('#supGR');const nm=(S.config||{}).razao||lsGet('lg-unidade','')||lsGet('lg-cli','');if(b){if(b.dataset.nm!==nm){b.dataset.nm=nm;b.querySelector('b').textContent=nm}return}b=document.createElement('div');b.id='supGR';b.dataset.nm=nm;
+  b.innerHTML=`🛠️ Suporte GR · <b>${esc(nm)}</b> <button onclick="pedirSair()">Sair</button>`;document.body.appendChild(b)}
+setTimeout(faixaSuporte,1500);setInterval(faixaSuporte,5000);
 function cfgAba(k){st.cfgAba=k;st.cfgAbr=false;lsSet('lg-cfgaba',k);render(true);}
 /* ======================= RECURSOS EXTRAS (cada um liga/desliga em Ajustes › Recursos extras) =======================
    Cozinha (KDS) · Taxa de serviço · Cartão fidelidade · Sangria e reforço do caixa */
@@ -5355,6 +5373,9 @@ function cartaoWhatsCfg(){if(GARCOM)return '';const sv=st.waSrv;if(mode==='api'&
   const robo=ns.length?`<div class="card" data-aj="waRobo"><h3>Robô de atendimento</h3><p class="mut" style="margin-top:0">O atendente virtual da GR responde sozinho no seu número: tira dúvidas do cardápio, preços, horário e endereço, manda o link para pedir e chama alguém da equipe quando precisa. Quando alguém da equipe responde pelo celular, o robô fica quieto naquela conversa por 2 horas.</p>
   ${ns.filter(n=>n.pausa).map(n=>`<div class="calc" style="margin:8px 0;border-color:#e0a100;background:#fff8e1">⏸️ <b>Robô pausado por segurança</b> até ${new Date(n.pausa.ate).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}.<br><small>${esc(n.pausa.motivo||'')} — Nesse tempo, responda pelo celular. Isso protege o seu número.</small></div>`).join('')}
   ${ns.length?`<label class="chk"><input type="checkbox" ${wc.ativo!==false?'checked':''} onchange="salvarX('whatsapp',{ativo:this.checked})"><span><b>Robô respondendo sozinho</b> <small class="mut">(desmarque se quiser <b>só ver e responder as conversas</b> aqui no sistema ou pelo celular, sem respostas automáticas; o número continua conectado)</small></span></label>
+  ${wc.ativo!==false?`<div class="rad" role="radiogroup" aria-label="O que o robô responde" style="margin-top:10px"><b style="display:block;margin-bottom:4px">O que o robô responde</b>
+   <label class="chk"><input type="radio" name="waSoS" ${wc.soSaud?'checked':''} onchange="salvarX('whatsapp',{soSaud:true})"><span><b>Só a saudação com o cardápio</b> <small class="mut">(economiza mensagens: cada cliente recebe 1 resposta automática a cada 6 horas; o resto vocês respondem, de preferência pelas <b>respostas rápidas</b>)</small></span></label>
+   <label class="chk"><input type="radio" name="waSoS" ${wc.soSaud?'':'checked'} onchange="salvarX('whatsapp',{soSaud:false})"><span><b>Saudação e também tira dúvidas</b> <small class="mut">(cardápio, preços, horário; usa mais mensagens)</small></span></label></div>`:''}
   <label style="display:block;margin-top:10px"><b>O que o robô deve saber</b> <small class="mut">(entrega, taxa, formas de pagamento, promoções do dia… escreva do seu jeito)</small></label>
   <textarea rows="4" maxlength="2500" style="width:100%" placeholder="Ex.: Entregamos em Neves Paulista e Mirassol. Taxa de entrega R$ 5. Aceitamos Pix, cartão e dinheiro. Marmita só no almoço." onchange="salvarX('whatsapp',{sobre:this.value.trim()})">${esc(wc.sobre||'')}</textarea>
   <button class="btn ok" style="margin-top:8px" onclick="go('whats')">💬 Abrir as conversas</button>
@@ -5447,9 +5468,44 @@ function vWhats(){if(!waOn())return `<div class="card"><h3>💬 WhatsApp</h3><p 
 function waDirHtml(){const f=WA.aberto,c=f&&(WA.full[f]||WA.chats[f]);
   if(!c)return `<div class="wa-vazio"><div><div style="font-size:3rem">💬</div><h3 style="margin:6px 0">WhatsApp do ${esc((S.config||{}).razao||'comércio')}</h3><p>Escolha uma conversa ao lado.<br><small>O robô continua respondendo sozinho; quando alguém precisar de uma pessoa, a conversa aparece com <b class="wa-tag">ATENDENTE</b> e toca um aviso.</small></p></div></div>`;
   const jan=waJanela(c);
-  return `<div class="wa-cab" id="waCab">${waCabHtml(c)}</div><div id="waAl">${waAlertaHtml(c)}</div><div class="wa-msgs" id="waMsgs"></div>
+  return `<div class="wa-cab" id="waCab">${waCabHtml(c)}</div><div id="waAl">${waAlertaHtml(c)}</div><div class="wa-mid"><div class="wa-msgs" id="waMsgs"></div>${waRapHtml(c)}</div>
     ${jan?'':`<div class="wa-aviso">⏰ Já passaram 24 horas desde a última mensagem desse cliente. Pela regra do WhatsApp, responda pelo <b>celular</b> (WhatsApp Business) ou espere ele escrever de novo.</div>`}
     <div class="wa-in" id="waIn">${waInHtml(jan)}</div>`}
+/* ===== Respostas rápidas do WhatsApp (27/12/2026): quadradinhos com mensagens prontas, editáveis.
+   “Pelo celular” abre o WhatsApp do comércio (Web, computador ou celular) com o texto pronto: não conta nas 1.000 grátis da Meta.
+   “Pelo sistema” manda daqui mesmo (conta nas 1.000). Variáveis: {nome} {num} {loja} {link} */
+const WA_RAP0=[{id:'r1',t:'Pedido recebido',m:'Recebemos o seu pedido nº {num}! 😊 Já foi para a cozinha. Avisamos assim que sair.'},
+ {id:'r2',t:'Saiu para entrega',m:'Seu pedido nº {num} saiu para entrega! 🛵 Daqui a pouco chega aí.'},
+ {id:'r3',t:'Pronto para retirar',m:'Seu pedido nº {num} está pronto e já pode ser retirado. 😊'},
+ {id:'r4',t:'Cardápio',m:'Nosso cardápio está aqui, dá para pedir direto por ele: {link}'},
+ {id:'r5',t:'Movimento grande',m:'Hoje o movimento está grande: o seu pedido deve demorar um pouco mais. Obrigado pela paciência! 🙏'},
+ {id:'r6',t:'Obrigado',m:'Obrigado pela preferência, {nome}! Volte sempre 😊'}];
+const waRaps=()=>{const w=(S.config||{}).whatsapp||{};return Array.isArray(w.rapidas)?w.rapidas:WA_RAP0};
+const waRapModo=()=>((S.config||{}).whatsapp||{}).rapModo==='sistema'?'sistema':'celular';
+function waRapTexto(r,c){const ab=waPedAb(c.f),p=ab[ab.length-1],nm=String(waNome(c)||'').split(' ')[0];
+  let t=String(r.m||'');if(!p)t=t.replace(/\s*n[ºo°]\s*\{num\}/gi,'').replace(/\{num\}/g,'');
+  return t.replace(/\{num\}/g,p?String(p.num):'').replace(/\{nome\}/g,/^\+?\d/.test(nm)?'':nm).replace(/\{loja\}/g,(S.config||{}).razao||'').replace(/\{link\}/g,linkCardapio()).replace(/,\s*!/g,'!').replace(/ +([!?.,])/g,'$1').trim()}
+function waRapHtml(c){const ab=lsGet('lg-wa-rap','1')!=='0',m=waRapModo();
+  return `<aside class="wa-rap${ab?'':' fe'}" aria-label="Respostas rápidas"><div class="wa-rap-h"><button type="button" class="wa-rap-t" onclick="lsSet('lg-wa-rap','${ab?'0':'1'}');waRapRedesenha()" aria-expanded="${ab}">⚡ Respostas rápidas <span aria-hidden="true">${ab?'▾':'▸'}</span></button>
+   ${ab?`<button type="button" class="wa-rap-ed" onclick="waRapEditar()" title="Editar as mensagens prontas">✏️ Editar</button>`:''}</div>
+   ${ab?`<div class="wa-rap-l">${waRaps().map((r,i)=>`<button type="button" class="wa-rap-b" onclick="waRapUsar(${i})" title="${esc(waRapTexto(r,c))}"><b>${esc(r.t||'Mensagem')}</b><small>${esc(waRapTexto(r,c)).slice(0,90)}</small></button>`).join('')}</div>
+   <div class="wa-rap-m" role="radiogroup" aria-label="Como enviar"><label><input type="radio" name="waRapM" ${m==='celular'?'checked':''} onchange="salvarX('whatsapp',{rapModo:'celular'})"> <span><b>Pelo WhatsApp do comércio</b><small>grátis: abre o WhatsApp com o texto pronto, é só apertar enviar</small></span></label>
+    <label><input type="radio" name="waRapM" ${m==='sistema'?'checked':''} onchange="salvarX('whatsapp',{rapModo:'sistema'})"> <span><b>Direto daqui</b><small>1 clique, mas conta nas 1.000 mensagens grátis do mês</small></span></label></div>`:''}</aside>`}
+function waRapRedesenha(){const a=$('.wa-rap'),f=WA.aberto,c=f&&(WA.full[f]||WA.chats[f]);if(a&&c)a.outerHTML=waRapHtml(c)}
+async function waRapUsar(i){const f=WA.aberto,c=f&&(WA.full[f]||WA.chats[f]),r=waRaps()[i];if(!c||!r)return;const tx=waRapTexto(r,c);
+  if(waRapModo()==='celular'){const n=soDig(c.f).length>=12?soDig(c.f):'55'+waFone2(c.f);window.open('https://wa.me/'+n+'?text='+encodeURIComponent(tx),'_blank','noopener');toast('Abrimos o WhatsApp com a mensagem. É só apertar enviar.');return}
+  if(!waJanela(c))return toast('Já passaram 24 horas: mande pelo WhatsApp do comércio.');
+  const t=$('#waTxt');if(!t)return;const v0=t.value;t.value=tx;await waEnviar();if(t.isConnected&&!t.value&&v0)t.value=v0}
+function waRapEditar(){const l=waRaps().map(r=>({...r}));window.WRAP=l;
+  const lin=()=>WRAP.map((r,i)=>`<div class="wa-rap-e"><input value="${esc(r.t||'')}" maxlength="40" placeholder="Nome do botão" aria-label="Nome do botão ${i+1}" oninput="WRAP[${i}].t=this.value">
+    <textarea rows="2" maxlength="600" placeholder="Mensagem" aria-label="Mensagem ${i+1}" oninput="WRAP[${i}].m=this.value">${esc(r.m||'')}</textarea>
+    <div class="wa-rap-ea"><button type="button" class="btn" ${i?'':'disabled'} onclick="WRAP.splice(${i-1},0,WRAP.splice(${i},1)[0]);$('#wrapL').innerHTML=WRAPLIN()" aria-label="Subir">↑</button><button type="button" class="btn" ${i<WRAP.length-1?'':'disabled'} onclick="WRAP.splice(${i+1},0,WRAP.splice(${i},1)[0]);$('#wrapL').innerHTML=WRAPLIN()" aria-label="Descer">↓</button><button type="button" class="btn" onclick="WRAP.splice(${i},1);$('#wrapL').innerHTML=WRAPLIN()">Apagar</button></div></div>`).join('');
+  window.WRAPLIN=lin;
+  abrirModal(`<h3>⚡ Respostas rápidas</h3><p class="mut" style="margin-top:0">Use <b>{nome}</b> (primeiro nome do cliente), <b>{num}</b> (número do pedido aberto dele), <b>{loja}</b> e <b>{link}</b> (link do cardápio). Eles são trocados na hora de enviar.</p>
+   <div id="wrapL">${lin()}</div>
+   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" onclick="if(WRAP.length>=12)return toast('Até 12 respostas.');WRAP.push({id:'r'+Date.now().toString(36),t:'',m:''});$('#wrapL').innerHTML=WRAPLIN()">＋ Nova resposta</button>
+    <button class="btn" onclick="WRAP=WA_RAP0.map(r=>({...r}));$('#wrapL').innerHTML=WRAPLIN()">Voltar ao padrão</button><span style="flex:1"></span>
+    <button class="btn" onclick="fecharModal()">Cancelar</button><button class="btn ok" onclick="const l=WRAP.filter(r=>String(r.m||'').trim()).map(r=>({id:r.id||('r'+Math.random().toString(36).slice(2,8)),t:String(r.t||'').trim().slice(0,40)||String(r.m).trim().slice(0,24),m:String(r.m).trim().slice(0,600)}));salvarX('whatsapp',{rapidas:l});fecharModal();toast('✅ Respostas salvas');setTimeout(waRapRedesenha,50)">Salvar</button></div>`)}
 function waPedAb(f){const fo=waFone2(f).slice(-10);return movAberto()?pedidosAbertos().filter(p=>p.waF===f||(fo&&soDig(p.fone).slice(-10)===fo)):[]}
 function waCabHtml(c){const ab=waPedAb(c.f);return `<button class="btn wa-voltar" onclick="WA.aberto=null;WA.redesenhar=1;render(true)">‹</button><div class="wa-av" style="background:${waCor(c.f)}">${esc(waIni(c))}</div>
   <div class="nm"><b>${esc(waNome(c))}</b><br><small>${esc(waFone(c.f))}</small>${ab.length?`<div class="wa-peds">${ab.map(p=>`<button type="button" class="wa-ped" onclick="abrirMesa('${p.id}')">Pedido nº ${esc(String(p.num))} · ${brl(totItens(p.itens||[]))}</button>`).join('')}</div>`:''}</div>
