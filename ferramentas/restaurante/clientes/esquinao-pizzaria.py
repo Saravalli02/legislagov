@@ -10,8 +10,8 @@ def grupo(gid,nome,sab):return {'id':gid,'nome':nome,'tipo':'multipla','obrig':T
 G={'ag-esq-sal':grupo('ag-esq-sal','Sabores (meio a meio)',SAL),'ag-esq-doc':grupo('ag-esq-doc','Sabores doces (meio a meio)',DOC)}
 P=[]
 def add(cat,nome,preco,desc='',**k):P.append({'nome':nome,'cat':cat,'preco':preco,'desc':desc,**k})
-for nm,pr,f in [('Grande',64,8),('Média',56,6),('Brotinho',44,4)]:add('Pizzas Salgadas',nm,pr,f'Pizza com até 2 sabores e {f} fatias',adGrupos=['ag-esq-sal'],unidade='Pizza')
-for nm,pr,f in [('Grande',60,8),('Média',52,6),('Brotinho',44,4)]:add('Pizzas Doces',nm,pr,f'Pizza com até 2 sabores e {f} fatias',adGrupos=['ag-esq-doc'],unidade='Pizza')
+for nm,pr,f in [('Pizza Grande',64,8),('Pizza Média',56,6),('Pizza Brotinho',44,4)]:add('Pizzas Salgadas',nm,pr,f'Pizza com até 2 sabores e {f} fatias',adGrupos=['ag-esq-sal'],unidade='Pizza')
+for nm,pr,f in [('Pizza Doce Grande',60,8),('Pizza Doce Média',52,6),('Pizza Doce Brotinho',44,4)]:add('Pizzas Doces',nm,pr,f'Pizza com até 2 sabores e {f} fatias',adGrupos=['ag-esq-doc'],unidade='Pizza')
 for x in [('Amendoim',8,'Com casca e sem casca (salgados)'),('Azeitona',30,'Azeitona'),('Mussarela e Presunto',42,'Mussarela, presunto e azeitona'),('Ovo de Codorna com Salsicha',42,'Ovo de codorna, azeitona e salsicha'),
   ('Porção com 2 Opções',64,'A escolher'),('Salame',50,'Salame e azeitona'),('Tábua de Frios',74,'Salame, presunto, mussarela, palmito, azeitona, ovo de codorna, tomate e salsicha'),('Tábua de Frios (Média)',68,'Salame, presunto, mussarela, palmito, azeitona, ovo de codorna, tomate e salsicha')]:add('Porções Frias',*x)
 for x in [('Batata Frita',38,'Adicionais são cobrados à parte'),('Batata Frita (Média)',32,'Adicionais são cobrados à parte'),('Calabresa Acebolada',56,'Calabresa defumada com cebola, torradas e vinagrete'),('Cebola Empanada',28,'Cebola natural fatiada e empanada'),
@@ -26,9 +26,9 @@ for x in [('Pão Recheado · Frango com Catupiry',48,'Frango desfiado, catupiry 
   ('Pão Recheado · Catupiry',38,'Catupiry cremoso'),('Pão Recheado · Cheddar',38,'Cheddar cremoso'),('Pão Recheado · Chocolate ao Leite',38,'Chocolate ao leite cremoso')]:add('Pão Recheado',*x)
 prods={}
 for i,p in enumerate(P):
-  pid='esq-'+slug(p['cat']+'-'+p['nome'])
+  pid='esq-'+slug(p['cat']+'-'+re.sub(r'^Pizza (Doce )?','',p['nome']))
   assert pid not in prods,pid
-  prods[pid]={'codigo':i+1,'barras':'','unidade':p.get('unidade',''),'custo':0,'estoque':'','estoqueMin':0,'img':'','porKg':False,'pedeObs':False,'obsDica':'',**p}
+  prods[pid]={'codigo':i+1,'barras':'','unidade':p.get('unidade',''),'custo':0,'estoque':10,'estoqueMin':0,'img':'','porKg':False,'pedeObs':False,'obsDica':'',**p}
 CATS=['Pizzas Salgadas','Pizzas Doces','Porções Quentes','Porções Frias','Pão Recheado','Sobremesas','Bebidas','Cervejas','Doses']
 cfg={'razao':'Esquinão Pizzaria e Petiscaria','logo':LOGO,'segmento':'pizzaria','ordemCats':CATS,'adicionais':{'on':True},'adGrupos':G,
   'cardapio':{'ativo':True,'passos':True,'genericas':True,'ids':list(prods),'tipos':{'retirada':True,'local':False,'entrega':True},'taxa':0,'min':4,'fecha':'23h',
