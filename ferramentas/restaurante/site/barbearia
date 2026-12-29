@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v158">
+<meta name="lg-versao" content="lg-v159">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -685,6 +685,17 @@ body.tela-fixa{overflow:hidden!important;padding-bottom:0!important}.pdv-tab th{
 .pap-li{max-height:300px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}.pap-lr{display:grid;grid-template-columns:1fr 70px 90px auto;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}
 .pap-lr input{padding:6px;text-align:center}.pap-lr b{text-align:right}.pap-lr .btn{padding:4px 9px}.pap-ltot{text-align:right;margin-top:8px;font-size:1.1rem}.pap-colar{margin:12px 0;border:1px dashed var(--line);border-radius:12px;padding:8px 12px}
 .pap-colar summary{cursor:pointer;font-weight:700}.pap-colar textarea{width:100%;margin:8px 0}.pap-nao{margin:4px 0 0;padding-left:18px;font-size:.88rem}.pap-fx{display:block;color:var(--mut)}
+
+/* assinantes da loja */
+.ass-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.ass-card{text-align:left;background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-left:5px solid var(--c);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.ass-card.act{box-shadow:0 0 0 2px var(--c)}.ass-card b{display:block;font-size:1.6rem}.ass-card span{color:var(--mut,#64748b);font-size:.9rem}
+.ass-l{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.ass-i{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px 14px}
+.ass-h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.ass-h b{font-size:1.05rem}
+.ass-d{display:grid;gap:3px;margin-top:6px;font-size:.92rem;color:var(--mut,#475569)}.ass-d span{overflow-wrap:anywhere}
+.ass-sit{font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:99px}.ass-sit.ok{background:#dcfce7;color:#166534}.ass-sit.esp{background:#fef3c7;color:#92400e}.ass-sit.off{background:#fee2e2;color:#991b1b}.ass-sit.cz{background:#e2e8f0;color:#334155}
+.vazio-ass{background:var(--card,#fff);border:1px dashed var(--line,#cbd5e1);border-radius:14px;padding:18px;text-align:center}
 </style>
 <script>/* LegislaGov Açougue: mesmo sistema, cores amarelas (troca os vermelhos do tema) */
 (function(){var ph=/^papelaria\./i.test(location.hostname)||/[#?&]papelaria\b/i.test(location.href),bb=/^barbearia\./i.test(location.hostname)||/[#?&]barbearia\b/i.test(location.href),a=ph||bb||/^\/acougue/i.test(location.pathname)||/^acougue\./i.test(location.hostname)||/[#?&]acougue\b/i.test(location.href),t=null,sg=null;
@@ -1866,6 +1877,7 @@ html.l2 .l2home{gap:clamp(12px,1.2vw,20px);min-height:0}
 <nav id="nav">
   <button data-v="mesas"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></i>Caixa<small>F2</small></button>
   <button data-v="whats" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M8.5 9.5c.3 2.6 3.2 5.5 5.8 5.8l1.2-1.3-1.8-1-1 .8a5 5 0 0 1-2.2-2.2l.8-1-1-1.8z"/></svg></i>WhatsApp<small class="wa-bdg" id="waBdg"></small></button>
+  <button data-v="assinantes" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1.5 10.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5z"/><path d="M8 9l4-5 4 5"/></svg></i>Assinantes</button>
   <button data-v="agenda" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M8 14h2M14 14h2M8 17.5h2"/></svg></i>Agenda</button>
   <button data-v="produtos"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1.5 16h-7z"/><path d="M7.6 10h8.8"/><path d="M12 4l2-2"/></svg></i>Produtos<small>F3</small></button>
   <button data-v="estoque"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></i>Estoque<small>F4</small></button>
@@ -2404,7 +2416,7 @@ function render(force){try{marcaTopo()}catch(e){}try{menusAplicar()}catch(e){}do
   pendente=false;
   {const fin=['relatorios','movimento','historico','clientes'].includes(view);['#view','#modal'].forEach(q=>{const e=$(q);if(e)e.toggleAttribute('data-ocultavel',fin)})}
   syncPags();if(view==='clientes'&&!usaCli())view=ACG?'pdv':'mesas';
-  const V={whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,agenda:vAgenda,cozinha:()=>vCozinha(false),inicio:()=>L2?l2Inicio():vMesas()}[view];
+  const V={assinantes:vAssinantes,whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,agenda:vAgenda,cozinha:()=>vCozinha(false),inicio:()=>L2?l2Inicio():vMesas()}[view];
   $('#view').innerHTML=V();lgEnfeitar($('#view'));if(L2&&typeof l2Depois==='function')l2Depois();if(view==='whats'){WA.redesenhar=0;waDepois()}
   if(emPdv()&&$('#modalBg').classList.contains('hidden')){const q=$('#pdq');if(q)q.focus()}
   if(view==='mesa'||view==='produtos'||view==='historico'){const f=$('#view [data-focus]');if(f&&f._restore)f.focus()}
@@ -3284,6 +3296,42 @@ function centralizarFotos(){const ps=Object.values(S.produtos).filter(p=>p&&p.im
   confirmar(`Centralizar as fotos de <b>${ps.length}</b> produto(s)? O sistema acha o produto na foto e deixa ele no meio, em quadrado.`,async()=>{let k=0;
     for(const p of ps){await new Promise(ok=>{const im=new Image();im.onload=()=>{try{const u=centralizarImg(im,480);mutate('produtos',p.id,x=>x?{...x,img:u,imgCentro:1}:ABORT);k++}catch(e){}ok()};im.onerror=ok;im.src=p.img})}
     toast(`🎯 ${k} foto(s) centralizada(s)`)})}
+/* ===== Assinantes da loja (29/12/2026, Quitanda da Roça): quem tem conta, plano, situação do pagamento e lista das entregas. Aparece só com a loja de assinatura ligada. */
+let ASSN={lista:null,carregando:false,f:'todos',erro:''};
+const assOn=()=>!!((((S.config||{}).cardapio||{}).assinatura)||{}).on;
+async function assCarregar(){if(ASSN.carregando||mode!=='api'||!apiKey)return;ASSN.carregando=true;ASSN.erro='';try{const r=await apiFetch('/loja-adm/contas');if(r.status===200)ASSN.lista=r.body.contas||[];else ASSN.erro=r.body.erro||'Não foi possível carregar.'}catch(e){ASSN.erro='Sem conexão.'}ASSN.carregando=false;if(view==='assinantes')render(true)}
+const assFimMes=()=>{const h=new Date(),f=new Date(h.getFullYear(),h.getMonth()+1,0);return f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0')};
+const assSitN={ativa:['Ativa','ok'],'aguardando pagamento':['Aguardando pagamento','esp'],atrasada:['Atrasada','off'],cancelada:['Cancelada','cz']};
+function assMarcar(id,sit){const x=(ASSN.lista||[]).find(c=>c.id===id);if(!x)return;
+  const ir=async()=>{const r=await apiFetch('/loja-adm/assin',{method:'POST',body:JSON.stringify({id,situacao:sit,...(sit==='ativa'?{pagoAte:assFimMes()}:{})})});
+    if(r.status===200){x.sit=sit;if(sit==='ativa')x.pg=assFimMes();toast(sit==='ativa'?'✅ Pagamento confirmado: entregas do mês liberadas':'Situação atualizada');render(true)}else toast(r.body.erro||'Não foi possível salvar.')};
+  if(sit==='cancelada')confirmar(`Cancelar a assinatura de <b>${esc(x.n)}</b>? As entregas dele param.`,ir);else ir()}
+function assEntregas(){const A=(((S.config||{}).cardapio||{}).assinatura)||{},l=(ASSN.lista||[]).filter(c=>c.sit==='ativa'),dias=(A.entregas||[5,20]).join(' e ');
+  const w=window.open('','_blank');if(!w)return toast('Libere as janelas do navegador para imprimir.');
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Entregas · ${esc((S.config||{}).razao||'')}</title><style>body{font:14px/1.4 Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:14px}td,th{border:1px solid #ccc;padding:7px 8px;text-align:left;vertical-align:top}th{background:#f2f2f2}</style>
+   <h1>Entregas dos assinantes · dia ${esc(dias)}</h1><div>${l.length} assinante(s) ativo(s) · impresso em ${new Date().toLocaleString('pt-BR')}</div>
+   <table><tr><th>#</th><th>Cliente</th><th>Plano</th><th>Endereço</th><th>WhatsApp</th><th>✓</th></tr>${l.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.n)}</td><td>${esc(c.pl)}</td><td>${esc(c.end)}${c.ref?'<br><small>'+esc(c.ref)+'</small>':''}</td><td>${esc(c.f)}</td><td></td></tr>`).join('')}</table><script>print()<\/script>`);w.document.close()}
+function vAssinantes(){if(!ASSN.lista&&!ASSN.carregando&&!ASSN.erro)setTimeout(assCarregar,10);
+  const l=(ASSN.lista||[]).slice().sort((a,b)=>String(b.cr||'').localeCompare(String(a.cr||''))),cnt=k=>l.filter(c=>k==='sem'?!c.pl:c.sit===k).length;
+  const fl=l.filter(c=>ASSN.f==='todos'||(ASSN.f==='sem'?!c.pl:c.sit===ASSN.f));
+  const A=(((S.config||{}).cardapio||{}).assinatura)||{},lk=linkCardapio();
+  return `<div class="ass-v"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center"><div><h2 style="margin:0">Assinantes</h2><div class="mut">Clientes com conta na loja, plano e pagamento. Entregas no dia ${esc((A.entregas||[5,20]).join(' e '))}.</div></div>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="ASSN.lista=null;assCarregar()">↻ Atualizar</button><button class="btn pri" onclick="assEntregas()">🖨️ Lista de entregas</button></div></div>
+   <div class="ass-cards">${[['ativa','Ativos','#16794a'],['aguardando pagamento','Aguardando pagamento','#b45309'],['atrasada','Atrasados','#b91c1c'],['sem','Sem plano','#475569']].map(([k,t,cor])=>`<button class="ass-card${ASSN.f===k?' act':''}" onclick="ASSN.f=ASSN.f==='${k}'?'todos':'${k}';render(true)" style="--c:${cor}"><b>${cnt(k)}</b><span>${t}</span></button>`).join('')}</div>
+   ${ASSN.erro?`<p class="mut">${esc(ASSN.erro)}</p>`:ASSN.carregando&&!ASSN.lista?'<p class="mut">Carregando…</p>':''}
+   ${ASSN.lista&&!fl.length?`<div class="vazio-ass"><b>${l.length?'Nenhum cliente neste filtro.':'Ainda não tem clientes com conta.'}</b>${l.length?'':`<div class="mut">Mande o link da loja para os clientes: <a href="${esc(lk)}" target="_blank" rel="noopener">${esc(lk)}</a></div>`}</div>`:''}
+   <div class="ass-l">${fl.map(c=>{const s=assSitN[c.sit]||['Sem plano','cz'];return `<div class="ass-i"><div class="ass-h"><b>${esc(c.n)}</b><span class="ass-sit ${s[1]}">${c.pl?s[0]:'Sem plano'}</span></div>
+     <div class="ass-d">${c.pl?`<span>🧺 ${esc(c.pl)}${c.pg&&c.sit==='ativa'?' · pago até '+c.pg.split('-').reverse().join('/'):''}</span>`:''}<span>📍 ${esc(c.end||'')}${c.ref?' · '+esc(c.ref):''}</span><span>📱 ${esc(c.f||'')} · ✉️ ${esc(c.e||'')}${c.ok?'':' <i>(e-mail não confirmado)</i>'}</span></div>
+     ${c.pl?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${c.sit!=='ativa'?`<button class="btn ok" onclick="assMarcar('${c.id}','ativa')">✓ Confirmar pagamento do mês</button>`:''}${c.sit==='ativa'?`<button class="btn" onclick="assMarcar('${c.id}','atrasada')">Marcar atrasado</button>`:''}${c.sit!=='cancelada'?`<button class="btn" onclick="assMarcar('${c.id}','cancelada')">Cancelar</button>`:''}
+       ${c.f?`<a class="btn" href="https://wa.me/${(String(c.f).replace(/\D/g,'').length<=11?'55':'')+String(c.f).replace(/\D/g,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`}).join('')}</div></div>`}
+/* site da loja: capa, frase e quem somos (Ajustes › Cardápio digital) */
+function cartaoSiteLoja(){const c=cdp(),A=c.assinatura||{};if(!A.on)return '';
+  return `<div class="card"><h3>🌐 Site da loja</h3><div class="mut" style="margin:-4px 0 10px">O que aparece no topo e na apresentação da loja online.</div>
+   <label><b>Foto de capa</b></label><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 12px">${c.capa?`<img src="${esc(c.capa)}" alt="Capa atual" style="width:180px;aspect-ratio:21/9;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`:'<span class="mut">Sem capa (usa o logo).</span>'}
+    <label class="btn" style="cursor:pointer">📷 ${c.capa?'Trocar a capa':'Pôr uma capa'}<input type="file" accept="image/*" style="display:none" onchange="lerImg(this.files[0],1400,u=>{salvarCdp({capa:u});toast('✅ Capa trocada')})"></label>${c.capa?`<button class="btn" onclick="salvarCdp({capa:''})">Tirar</button>`:''}</div>
+   <label for="slFrase"><b>Frase de destaque</b></label><input id="slFrase" maxlength="120" value="${esc(A.frase||'')}" placeholder="Ex.: Sua feira na porta de casa" onchange="salvarCdp({assinatura:{...cdp().assinatura,frase:this.value.trim()}});toast('✅ Salvo')">
+   <label for="slSobre" style="margin-top:10px;display:block"><b>Quem somos</b></label><textarea id="slSobre" rows="4" maxlength="1200" style="width:100%;box-sizing:border-box" placeholder="Conte quem vocês são e de onde vêm os produtos" onchange="salvarCdp({assinatura:{...cdp().assinatura,sobre:this.value.trim()}});toast('✅ Salvo')">${esc(A.sobre||'')}</textarea>
+   <div class="mut" style="margin-top:8px">As fotos de cada produto e dos menus você troca em <b>Produtos</b> (a primeira foto de cada menu vira a foto do menu na loja).</div></div>`}
 function lerImg(file,max,cb){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
   const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.78))};im.src=r.result};r.readAsDataURL(file)}
@@ -4677,6 +4725,7 @@ function vCardapio(){const c=cdp(),ps=prodList(),noc=ps.filter(p=>c.ids.includes
   const pg=x=>`<label class="chk"><input type="checkbox" ${c.pagamentos.includes(x)?'checked':''} onchange="const l=cdp().pagamentos.filter(y=>y!=='${x}');if(this.checked)l.push('${x}');salvarCdp({pagamentos:l})"><span>${x}</span></label>`;
   return `<div class="row" style="margin-bottom:12px"><h2 style="margin:0;flex:1">📖 Monte seu cardápio</h2><button class="btn" onclick="window.open(linkCardapio(),'_blank')">👀 Ver como o cliente vê</button></div>
   <div class="cfg">
+  ${cartaoSiteLoja()}
   <div class="card"><h3>🔗 Link do cardápio digital</h3><p style="color:var(--mut);margin-top:0">Mande este link no WhatsApp ou no Instagram. O cliente escolhe os produtos, diz se vai retirar, comer no local ou receber em casa, escolhe como vai pagar e faz o pedido. O pedido cai em <b>Retirada / Delivery</b> e sai na impressora do caixa.</p>
   <div class="calc" style="word-break:break-all;font-weight:600">${esc(linkCardapio())}</div>
   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" onclick="copiar(linkCardapio(),'Link do cardápio copiado')">📋 Copiar link</button><button class="btn" onclick="window.open('https://wa.me/?text='+encodeURIComponent('Confira nosso cardápio e faça seu pedido: '+linkCardapio()),'_blank')">💬 Enviar no WhatsApp</button></div>
@@ -5850,7 +5899,7 @@ function cartaoSorteioCfg(){const on=sorteioOn();
   <label class="chk"><input type="checkbox" ${on?'checked':''} onchange="ligarSorteio(this.checked)"><span><b>Usar sorteio neste comércio</b></span></label>
   ${on?`<button class="btn pri" style="margin-top:10px" onclick="go('sorteio')">🎁 Abrir o sorteio</button>`:''}</div>`}
 function ligarSorteio(on){mutate('config','geral',c=>({...(c||{}),sorteio:{...((c||{}).sorteio||{}),on}}));toast(on?'🎁 Sorteio ligado — veja a aba Sorteio no menu':'Sorteio desligado');render(true)}
-function navSorteio(){{const ba=document.querySelector('nav [data-v="agenda"]');if(ba){if(agendaOn()&&!GARCOM)ba.style.removeProperty('display');else ba.style.setProperty('display','none','important')}}{const bw=document.querySelector('nav [data-v="whats"]');if(bw){if(waOn())bw.style.removeProperty('display');else bw.style.setProperty('display','none','important')}}const bl=document.querySelector('nav [data-v="listas"]');if(bl){if(PAP()&&!GARCOM)bl.style.removeProperty('display');else bl.style.setProperty('display','none','important')}const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
+function navSorteio(){{const bs=document.querySelector('nav [data-v="assinantes"]');if(bs){if(assOn()&&!GARCOM)bs.style.removeProperty('display');else bs.style.setProperty('display','none','important')}}{const ba=document.querySelector('nav [data-v="agenda"]');if(ba){if(agendaOn()&&!GARCOM)ba.style.removeProperty('display');else ba.style.setProperty('display','none','important')}}{const bw=document.querySelector('nav [data-v="whats"]');if(bw){if(waOn())bw.style.removeProperty('display');else bw.style.setProperty('display','none','important')}}const bl=document.querySelector('nav [data-v="listas"]');if(bl){if(PAP()&&!GARCOM)bl.style.removeProperty('display');else bl.style.setProperty('display','none','important')}const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
   const b=document.querySelector('nav [data-v="sorteio"]');if(!b)return;const on=sorteioOn()||fidOn();
   if(on)b.style.removeProperty('display');else b.style.setProperty('display','none','important');
   const s=sorteioOn()?sAtual():null,fim=s&&sEst(s)==='encerrado';b.classList.toggle('sor-fim',!!fim);
@@ -6373,7 +6422,7 @@ const L2I={
   prem:L2SV('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')
 };
 const L2TIT={inicio:['Início','Escolha por onde começar'],mesas:['Caixa','Venda no balcão, mesas e delivery'],mesa:['Mesa','Pedido da mesa'],pdv:['Caixa','Venda rápida no balcão'],
-  whats:['WhatsApp','Pedidos e atendimento com o cliente'],agenda:['Agenda','Horários marcados'],produtos:['Produtos','Cadastro e gestão de produtos'],estoque:['Estoque','Controle de entradas, saídas e saldo'],
+  whats:['WhatsApp','Pedidos e atendimento com o cliente'],assinantes:['Assinantes','Planos, pagamentos e entregas da loja'],agenda:['Agenda','Horários marcados'],produtos:['Produtos','Cadastro e gestão de produtos'],estoque:['Estoque','Controle de entradas, saídas e saldo'],
   historico:['Histórico','Consultas de vendas e operações'],relatorios:['Relatórios','Análise de vendas, faturamento e desempenho'],movimento:['Movimento','Abertura, fechamento e conferência do caixa'],
   cardapio:['Cardápio','Categorias, produtos e o cardápio digital'],config:['Ajustes','Configurações do sistema e preferências'],clientes:['Clientes','Cadastro e conta dos clientes'],
   pedidos:['Pedidos','Pedidos feitos pelo link'],listas:['Listas escolares','Pedidos por lista de material'],sorteio:['Sorteio','Promoções, sorteios e fidelidade'],cozinha:['Cozinha','Pedidos para preparar']};

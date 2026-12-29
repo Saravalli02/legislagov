@@ -1,7 +1,7 @@
 """Quitanda da Roça (dono Juan) — loja de assinatura de cestas. Catálogo de EXEMPLO (29/12/2026): o Juan troca nomes, itens e preços."""
 import json,re,sys,unicodedata,base64,os
 D=os.path.dirname(os.path.abspath(__file__))
-LOGO='data:image/png;base64,'+base64.b64encode(open(os.path.join(D,'quitanda-logo-360.png'),'rb').read()).decode()
+LOGO='data:image/png;base64,'+base64.b64encode(open(os.path.join(D,'quitanda-logo-512.png'),'rb').read()).decode()
 def slug(t):t=unicodedata.normalize('NFD',t).encode('ascii','ignore').decode().lower();return re.sub(r'[^a-z0-9]+','-',t).strip('-')[:40]
 P=[]
 def add(cat,nome,preco,desc='',**k):P.append({'nome':nome,'cat':cat,'preco':preco,'desc':desc,**k})
@@ -34,6 +34,6 @@ CATS=[PL,CA,OL,HF,EM]
 cfg={'razao':'Quitanda da Roça','logo':LOGO,'segmento':'hortifruti','ordemCats':CATS,
   'cardapio':{'ativo':True,'capa':CAPA,'semCaixa':True,'genericas':True,'ids':list(prods),'tipos':{'retirada':False,'local':False,'entrega':True},'taxa':8,'min':0,
     'pagamentos':['Crédito','Pix'],'visual':{'cor':'verde','tema':'claro'},'whatsapp':'','aviso':'',
-    'assinatura':{'on':True,'entregas':[5,20],'pagaAte':1,'pagaMax':3,'frase':'Sua feira na porta de casa','regiao':''}}}
+    'assinatura':{'on':True,'entregas':[5,20],'pagaAte':1,'pagaMax':3,'frase':'Sua feira na porta de casa','regiao':'','sobre':'Somos a Quitanda da Roça: frutas, legumes e verduras fresquinhos, ovos caipira, queijo fresco, couve caipira e leite da roça, entregues na porta da sua casa. Você assina um plano, a gente monta a cesta e leva até você duas vezes por mês.'}}}
 json.dump({'config':cfg,'produtos':prods},open(sys.argv[1] if len(sys.argv)>1 else '/tmp/wz/qr.json','w'),ensure_ascii=False,indent=1)
 print(len(prods),'produtos')
