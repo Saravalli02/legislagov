@@ -346,7 +346,7 @@ const TIPOS={retirada:['Retirar no local','Busco quando ficar pronto'],local:['C
 const CLI_Q=(()=>{const c=new URLSearchParams(location.search).get('c');return c&&/^[a-z0-9-]{1,60}$/.test(c)?'?c='+c:''})();
 async function carregar(){try{const r=await fetch('/api/cardapio'+CLI_Q,{cache:'no-store'});D=await r.json();
   const ids=new Set(D.produtos.map(p=>p.id));for(const k in carro)if(!ids.has(k))delete carro[k];
-  document.title=(D.loja.nome||'Cardápio')+(D.assin?'':' · Cardápio');aparencia();tela();if(D.assin){ljManifest();if(!window._ljIni){window._ljIni=1;ljConfirmarLink();ljEu()}}}
+  document.title=(D.loja.nome||'Cardápio')+(D.assin?'':' · Cardápio');aparencia();tela();if(D.assin){ljManifest();if(!window._ljIni){window._ljIni=1;ljConfirmarLink();ljEu();const pq=new URLSearchParams(location.search),pl=pq.get('plano'),en=pq.get('entrar');if(pl&&prod(pl)&&prod(pl).plano)setTimeout(()=>assinar(pl),300);else if(en)setTimeout(()=>ljAbrir(en==='criar'?'criar':'entrar'),300)}}}
   catch(e){$('#app').innerHTML='<div class="vazio" style="padding-top:80px">Não deu para abrir o cardápio. Confira a internet e recarregue a página.</div>'}}
 /* foto genérica (ilustração) para produto sem foto, escolhida pelo nome e pela categoria */
 function fotoGenerica(nome,cat){const n=String(nome||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),c=String(cat||'');

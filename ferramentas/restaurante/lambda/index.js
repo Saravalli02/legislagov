@@ -515,7 +515,7 @@ const mk=base=>async e=>{
       return J(200,{ok:true})}catch(x){console.log('email',String(x).slice(0,300));return J(502,{ok:false})}}
   // cardápio digital público: ?c=cliente (sem c = o primeiro restaurante)
   const pubSt=()=>base(CLI_RE.test(q.c||'')?q.c:LEGADO);
-  if(p==='/cardapio'&&m==='GET'){const v=await cardapio(pubSt());return J(200,{...v,produtos:v.produtos.map(({custo,...x})=>x)})}
+  if(p==='/cardapio'&&m==='GET'){const v=await cardapio(pubSt()),r=J(200,{...v,produtos:v.produtos.map(({custo,...x})=>x)});if(v.assin)r.headers['access-control-allow-origin']='*';return r}   /* loja de assinatura: o site da loja (outro endereço) lê os planos */
   if(p==='/pedido'&&m==='POST')return pedido(pubSt(),e,corpo(e));
   if(p.startsWith('/loja/'))return lojaRota(base,e,p,m,q);
   if(p==='/reserva'&&m==='GET'){const v=await reservaInfo(pubSt());return J(200,v)}
