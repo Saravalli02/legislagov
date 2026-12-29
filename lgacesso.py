@@ -89,6 +89,17 @@ def _db():
                 lgassin.renovar(c, "esquinao-pizzaria", "cortesia")
             except Exception:
                 pass
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='quitanda-da-roca'").fetchone():   # 29/12/2026: cliente novo (Juan), loja de assinatura de cestas
+            if not c.execute("SELECT 1 FROM ct_clientes WHERE sistema='restaurante' AND id='quitanda-da-roca'").fetchone():
+                c.execute("INSERT INTO ct_clientes(sistema, id, nome, responsavel, obs, criado, tipo) VALUES('restaurante','quitanda-da-roca','Quitanda da Roça','Juan','Loja de assinatura de cestas (29/12/2026)',?,'restaurante')", (time.time(),))
+                c.execute("UPDATE ct_clientes SET ajustes=? WHERE sistema='restaurante' AND id='quitanda-da-roca'",
+                          (json.dumps({"bloq": ["agenda", "licenca", "pin", "tipo"], "delModo": "entrega"}),))
+            c.execute("INSERT INTO ct_migr VALUES('quitanda-da-roca', ?)", (time.time(),))
+            try:
+                import lgassin
+                lgassin.renovar(c, "quitanda-da-roca", "cortesia")
+            except Exception:
+                pass
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='esquinao-whatsapp'").fetchone():   # 26/12/2026: o dono conecta o WhatsApp dele (Facebook) pelo Ajustes
             r = c.execute("SELECT ajustes FROM ct_clientes WHERE sistema='restaurante' AND id='esquinao-pizzaria'").fetchone()
             if r:

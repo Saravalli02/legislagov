@@ -83,11 +83,11 @@ const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Dat
   const ids=(cd.ids||[]).slice(0,300);
   const ps=(await Promise.all(ids.map(id=>doc(st,'produtos',id)))).filter(x=>x&&x.data).map(x=>({...x.data,id:x.id}));
   const e=await doc(st,'estado','atual'),ed=(e&&e.data)||{},mv=ed.movId?await doc(st,'movimentos',ed.movId):null;
-  const ag=(await cliAtivo(st.cli)||{}).atend,noHor=atendAgora(ag),ativo=cd.ativo!==false,aberto=ativo&&noHor!==false&&!!(mv&&mv.data&&!mv.data.fechamento);
-  const v={ordemCats:Array.isArray(c.ordemCats)?c.ordemCats.slice(0,80).map(String):[],loja:{nome:c.razao||'Restaurante',logo:c.logo||'',capa:/^https:\/\//.test(cd.capa||'')?cd.capa:'',fone:c.fone||'',endereco:c.endereco||'',whatsapp:cd.whatsapp||''},ativo,aberto,genericas:cd.genericas!==false,passos:!!cd.passos,
+  const ag=(await cliAtivo(st.cli)||{}).atend,noHor=atendAgora(ag),ativo=cd.ativo!==false,aberto=ativo&&noHor!==false&&(!!cd.semCaixa||!!(mv&&mv.data&&!mv.data.fechamento));   /* semCaixa: loja por encomenda/assinatura aceita pedido sem caixa aberto (29/12/2026) */
+  const v={ordemCats:Array.isArray(c.ordemCats)?c.ordemCats.slice(0,80).map(String):[],loja:{nome:c.razao||'Restaurante',logo:c.logo||'',capa:/^https:\/\//.test(cd.capa||'')?cd.capa:'',fone:c.fone||'',endereco:c.endereco||'',whatsapp:cd.whatsapp||''},ativo,aberto,genericas:cd.genericas!==false,passos:!!cd.passos,assin:cd.assinatura&&cd.assinatura.on?{entregas:(Array.isArray(cd.assinatura.entregas)?cd.assinatura.entregas:[5,20]).map(Number).filter(n=>n>=1&&n<=28).slice(0,4),pagaAte:+cd.assinatura.pagaAte||1,pagaMax:+cd.assinatura.pagaMax||3,frase:String(cd.assinatura.frase||'').slice(0,120),regiao:String(cd.assinatura.regiao||'').slice(0,120)}:null,
     tipos:((t,md)=>md==='retirada'?{...t,entrega:false}:md==='entrega'?{...t,retirada:false,local:false,entrega:true}:t)(cd.tipos||{retirada:true,local:true,entrega:false},ajModo((await cliAtivo(st.cli)||{}).aj)),taxa:+cd.taxa||0,pagamentos:cd.pagamentos||['Pix','Crédito','Débito','Dinheiro'],aviso:cd.aviso||(noHor===false?'Estamos fechados agora. Horário de atendimento: '+atendTxt(ag)+'.':''),horario:cd.horario||atendTxt(ag),foraHorario:noHor===false,fecha:cd.fecha||'',min:+cd.min||0,visual:{cor:(cd.visual&&cd.visual.cor)||'vermelho',tema:(cd.visual&&cd.visual.tema)||'auto'},
     produtos:ps.map(p=>({id:p.id,nome:p.nome,unidade:p.unidade||'',cat:p.cat||'Outros',preco:+p.preco||0,custo:+p.custo||0,desc:p.desc||'',img:p.img||'',
-      esgotado:!(p.estoque===''||p.estoque==null)&&+p.estoque<=0,ad:adPub(c,p)}))};
+      esgotado:!(p.estoque===''||p.estoque==null)&&+p.estoque<=0,ad:adPub(c,p),...(p.plano?{plano:true}:{})}))};
   if(pubM.size>200)pubM.clear();pubM.set(st.cli,{t:Date.now(),v});return v};
 const pedido=async(st,e,b)=>{
   const ip=(e.requestContext.http&&e.requestContext.http.sourceIp)||'?',now=Date.now(),l=(ipM.get(ip)||[]).filter(t=>now-t<600000);
@@ -108,16 +108,18 @@ const pedido=async(st,e,b)=>{
     const it=its.find(i=>i.pid===p.id&&(i.obs||'')===a.obs&&i.preco===pr);if(it)it.qtd+=q;else its.push({pid:p.id,nome:p.nome+(p.unidade?' '+p.unidade:''),preco:pr,custo:p.custo,qtd:q,...(a.ad.length?{obs:a.obs,ad:a.ad,adx:a.adx,pb:p.preco}:{})})}
   if(!its.length)return J(400,{erro:'Escolha pelo menos um item.'});
   {const sub=its.reduce((a,i)=>a+(+i.preco||0)*(+i.qtd||0),0);if(v.min>0&&sub+1e-9<v.min)return J(400,{erro:'O pedido mínimo é de R$ '+v.min.toFixed(2).replace('.',',')+'.'})}
-  if(tipo==='entrega'&&v.taxa>0)its.push({pid:'taxa-entrega',nome:'Taxa de entrega',preco:v.taxa,custo:0,qtd:1});
+  /* assinatura (29/12/2026): plano vai 1 por pedido e quem assina não paga a taxa de entrega */
+  const pls=its.filter(i=>(mp.get(i.pid)||{}).plano);pls.forEach(i=>{i.qtd=1});
+  if(tipo==='entrega'&&v.taxa>0&&!pls.length)its.push({pid:'taxa-entrega',nome:'Taxa de entrega',preco:v.taxa,custo:0,qtd:1});
   let num=0,movId='';
   for(let k=0;k<6&&!num;k++){const x=await st.get('estado','atual'),ed=(x&&!x.del&&x.data)||{},nd={...ed,seq:(+ed.seq||0)+1};
     if(await st.put({col:'estado',id:'atual',ver:(x?x.ver:0)+1,ts:Date.now(),del:false,data:nd},x?x.ver:0)){num=nd.seq;movId=ed.movId||''}}
   if(!num)return J(503,{erro:'Não deu para registrar agora. Tente de novo.'});
   const id='d-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),agora=new Date().toISOString();
   const ped={tipo,cliente:nome,fone,endereco:tipo==='entrega'?end:'',obs:String(b.obs||'').trim().slice(0,200),num,status:'preparo',itens:its,criado:agora,aberta:agora,
-    movId,origem:'cardapio',pagamento:pag,troco:pag==='Dinheiro'?String(b.troco||'').slice(0,20):''};
+    movId,origem:'cardapio',pagamento:pag,troco:pag==='Dinheiro'?String(b.troco||'').slice(0,20):'',...(pls.length?{assinatura:{planos:pls.map(i=>i.nome),situacao:'aguardando pagamento'}}:{})};
   await st.put({col:'mesas',id,ver:1,ts:Date.now(),del:false,data:ped},0);
-  await st.put({col:'fila',id:'f'+id,ver:1,ts:Date.now()+1,del:false,data:{tipo:'pedido',rotulo:'Pedido nº '+num+' (cardápio)',por:'Cardápio digital',ped:{...ped,id},ts:Date.now()}},0);
+  await st.put({col:'fila',id:'f'+id,ver:1,ts:Date.now()+1,del:false,data:{tipo:'pedido',rotulo:(pls.length?'Assinatura nº ':'Pedido nº ')+num+' (cardápio)',por:'Cardápio digital',ped:{...ped,id},ts:Date.now()}},0);
   l.push(now);ipM.set(ip,l);
   /* 26/12/2026: posição na fila — pedidos de delivery/retirada deste movimento que ainda estão em preparo (este incluído) */
   let fila=0;try{let ts=Date.now()-14*3600e3,vis=new Map();for(let k=0;k<8;k++){const r=await st.since(ts,800);for(const x of r.items)if(x.col==='mesas'&&/^d-/.test(x.id))vis.set(x.id,x);if(!r.more||!r.items.length)break;ts=Math.max(...r.items.map(x=>x.ts))}

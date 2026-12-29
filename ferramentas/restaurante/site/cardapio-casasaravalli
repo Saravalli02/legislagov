@@ -166,6 +166,21 @@ svg.pz{display:block;width:min(260px,82%);margin:8px auto 4px}
 .wz-fin{margin:0 0 14px}
 .wz-cats{position:static;padding-top:0}
 @media(min-width:700px){.wz-ops{grid-template-columns:1fr 1fr}}
+
+/* loja de assinatura */
+.as h2{font-size:1.3rem;margin:24px 2px 6px}.as-sub{color:var(--mut);margin:0 2px 12px}.as-frase{font-size:1.1rem;font-weight:700;text-align:center;margin:18px 0 4px;color:var(--acc)}
+.as-como ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.as-como li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.as-como li b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center}
+.as-como strong{display:block}.as-como span{color:var(--mut);font-size:.92rem}.as-como span strong{color:var(--ink)}
+.as-planos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));align-items:stretch}
+.as-pl{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 16px 16px;display:flex;flex-direction:column}
+.as-pl.dest{border:2px solid var(--acc);box-shadow:0 8px 24px #0001}.as-selo{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:.78rem;font-weight:800;padding:3px 12px;border-radius:99px;white-space:nowrap}
+.as-pl img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;margin-bottom:10px}
+.as-pl h3{margin:0;font-size:1.15rem}.as-pr{margin:4px 0 8px}.as-pr b{font-size:1.7rem}.as-pr small{color:var(--mut);margin-left:3px}
+.as-pl ul{margin:0 0 14px;padding-left:18px;color:var(--mut);font-size:.93rem;flex:1}.as-pl li{margin:3px 0}
+.as-pl .enviar{margin:0;width:100%}
+.as-nota{color:var(--mut);font-size:.9rem;margin:12px 2px 0}
 </style>
 <!--v2-->
 <script>
@@ -362,7 +377,7 @@ const salvarAd=()=>{try{localStorage.setItem('lg-cdp-carad',JSON.stringify(carad
 const unK=(k,p)=>Math.round((p.preco+((carad[k]||{}).ex||0))*100)/100;
 const itens=()=>Object.entries(carro).map(([k,q])=>({k,p:prod(kp(k)),q,a:carad[k]})).filter(x=>x.p&&x.q>0&&(!temAdC(x.p)||(x.a&&String(x.k).includes('~'))));
 const subtotal=()=>itens().reduce((s,x)=>s+unK(x.k,x.p)*x.q,0);
-function mudar(id,d){if(d>0&&!String(id).includes('~')&&temAdC(prod(id)))return escolherAd(id);
+function mudar(id,d){{const q=prod(kp(id));if(q&&q.plano&&d>0&&(carro[id]||0)>=1)return alerta('A assinatura vai uma por pedido.')}if(d>0&&!String(id).includes('~')&&temAdC(prod(id)))return escolherAd(id);
   carro[id]=Math.max(0,Math.min(50,(carro[id]||0)+d));if(!carro[id]){delete carro[id];if(carad[id]){delete carad[id];salvarAd()}}salvar();tela()}
 let AD=null;
 function escolherAd(id){const p=prod(id);if(!p||!temAdC(p))return;AD={id,sel:{},meia:{},q:1};folha=fAd;tela()}
@@ -472,6 +487,31 @@ function wTela(){const e=W.e,n=itens().reduce((s,x)=>s+x.q,0);let h='',rod='';
     rod=`<div class="wz-rod"><div class="tt"><small>No carrinho</small><b>${brl(subtotal())}</b></div><button class="enviar${noC||e==='cat'?'':' sec2'}" onclick="wProx()">${noC||e==='cat'?'Continuar':e==='sob'?'Não, obrigado':'Pular'}</button></div>`}
   else if(e==='mais'){h=wCab(n?'Quer mais alguma coisa?':'O que você vai querer?',n?'Seu pedido está no carrinho. Se quiser, escolha mais coisas.':'')+(n?`<button class="enviar wz-fin" onclick="abrir()">Ir para o carrinho e finalizar · ${brl(subtotal())}</button>`:'')+`<div class="wz-ops">${wOpcoes().map(wCard).join('')}</div><button class="outros" onclick="wCompleto()">Ver o cardápio completo</button>`}
   return {h:`<div class="wz">${h}</div>`,rod}}
+/* ===== Loja de assinatura (29/12/2026, Quitanda da Roça): capa, como funciona, planos e avulsos.
+   Liga em cardapio.assinatura.on. Plano = produto com plano:true (1 por pedido); quem assina não paga a taxa de entrega. */
+const planos=()=>D.produtos.filter(p=>p.plano);
+const temPlanoCarro=()=>itens().some(x=>x.p&&x.p.plano);
+const aLigado=()=>!!(D&&D.assin&&planos().length);
+function assinar(id){const p=prod(id);if(!p)return;Object.keys(carro).forEach(k=>{const q=prod(kp(k));if(q&&q.plano&&q.id!==id)delete carro[k]});carro[id]=1;salvar();PED.tipo=D.tipos.entrega?'entrega':PED.tipo;abrir()}
+function aTela(){const A=D.assin,ps=planos(),meio=ps.length>=3?1:-1,ent=A.entregas.length?A.entregas.map(n=>'dia '+n).join(' e '):'';
+  const cats=(window.CATS_||[]).filter(c=>D.produtos.some(p=>p.cat===c&&!p.plano));
+  return `<div class="as">
+  ${A.frase?`<p class="as-frase">${esc(A.frase)}</p>`:''}
+  <section class="as-como" aria-label="Como funciona"><h2>Como funciona</h2><ol>
+   <li><b>1</b><span><strong>Escolha seu plano</strong>A cesta do mês do seu tamanho.</span></li>
+   <li><b>2</b><span><strong>Cadastre a entrega</strong>Seu endereço ou condomínio.</span></li>
+   <li><b>3</b><span><strong>Pagamento no cartão</strong>Todo mês, até o dia ${A.pagaAte}${A.pagaMax>A.pagaAte?' (no máximo dia '+A.pagaMax+')':''}.</span></li>
+   <li><b>4</b><span><strong>Receba em casa</strong>${ent?'Entregas no '+ent+' de cada mês.':'Entregas combinadas com você.'}</span></li></ol></section>
+  <section aria-label="Planos de assinatura"><h2>Planos de assinatura</h2>${A.regiao?`<p class="as-sub">${esc(A.regiao)}</p>`:''}
+   <div class="as-planos">${ps.map((p,i)=>`<article class="as-pl${i===meio?' dest':''}">${i===meio?'<span class="as-selo">Mais escolhido</span>':''}
+     ${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:''}<h3>${esc(p.nome)}</h3><p class="as-pr"><b>${brl(p.preco)}</b><small>/mês</small></p>
+     ${p.desc?`<ul>${String(p.desc).split(/\s*[;\n•]\s*/).filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+     <button class="enviar" ${!D.aberto||p.esgotado?'disabled':''} onclick="assinar('${p.id}')">${p.esgotado?'Vagas esgotadas':(carro[p.id]?'✓ Escolhido · ver carrinho':'Assinar o '+esc(p.nome.replace(/^plano\s+/i,'')))}</button></article>`).join('')}</div>
+   <p class="as-nota">✓ Assinante não paga a entrega dos avulsos.</p></section>
+  ${cats.length?`<section aria-label="Compre avulso"><h2>Compre avulso</h2><p class="as-sub">Ovos, queijo, frutas e mais${D.taxa?' · para quem não é assinante, entrega '+brl(D.taxa):''}.</p>
+   <div class="menus">${cats.map(c=>{const f=fotoMenu(c),q=D.produtos.filter(p=>p.cat===c).length,i=CATS_.indexOf(c);
+     return `<button onclick="irCat(CATS_[${i}])"><span class="im">${f?`<img src="${f}" alt="" loading="lazy">`:(ICONE[c]||'🧺')}</span><span class="nm"><span><b>${esc(c)}</b><br><small>${q} ${q===1?'item':'itens'}</small></span><span class="seta" aria-hidden="true">›</span></span></button>`}).join('')}</div></section>`:''}
+  </div>`}
 function tela(){if(!D)return;const L=D.loja,cats=[...new Set(D.produtos.map(p=>p.cat))].sort((a,b)=>ordemCat(a)-ordemCat(b));window.CATS_=cats;
   if(cat&&!cats.includes(cat))cat='';
   const umSo=cats.length<=1,b=busca.trim().toLowerCase(),emCat=cat||umSo;
@@ -480,6 +520,7 @@ function tela(){if(!D)return;const L=D.loja,cats=[...new Set(D.produtos.map(p=>p
   let corpo,wr=null;
   if(!D.produtos.length)corpo='<div class="vazio">O cardápio ainda está sendo montado.</div>';
   else if(b)corpo=`<div class="ctit"><h2>Busca</h2><button class="vt" onclick="busca='';tela()">Limpar</button></div>${ps.length?ps.map(cartaoProd).join(''):'<div class="vazio">Nada encontrado.</div>'}`;
+  else if(!emCat&&aLigado())corpo=aTela();
   else if(!emCat&&wLigado()){wr=wTela();corpo=wr.h}
   else if(!emCat)corpo=`${D.passos&&WOFF?'<button class="enviar wz-fin" style="margin-top:16px" onclick="wGuiado()">✨ Me ajude a montar o pedido</button>':''}${pecaNovo()}<div class="monte"><h2>Monte seu pedido</h2><p>Escolha um menu para ver os itens</p></div>
     <div class="menus">${cats.map((c,i)=>{const f=fotoMenu(c),q=D.produtos.filter(p=>p.cat===c).length;
@@ -495,7 +536,7 @@ function tela(){if(!D)return;const L=D.loja,cats=[...new Set(D.produtos.map(p=>p
   <button class="carro ${n?'cheio':''}" onclick="abrir()" aria-label="Abrir o carrinho, ${n} itens"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2l1.6-7.3H6.2"/></svg><span class="tx">Carrinho</span>${n?`<span class="ct">${n}</span>`:''}</button>${HIST.length?`<button class="mped" onclick="folha=fHist;tela()" aria-label="Meus pedidos">🧾<span class="tx"> Meus pedidos</span></button>`:''}</div>
   ${cat&&!umSo&&!b?`<nav class="cats"><button class="mn" onclick="irMenus()">☰ Menus</button>${cats.map((c,i)=>`<button class="${cat===c?'act':''}" onclick="irCat(CATS_[${i}])">${ICONE[c]||''} ${esc(c)}</button>`).join('')}</nav>`:''}</div>
   ${corpo}
-  <p class="rod">Cardápio digital · GR Restaurante</p></div>
+  <p class="rod">${aLigado()?'Loja online':'Cardápio digital'} · GR Software</p></div>
   ${wr&&wr.rod?wr.rod:''}${n&&D.aberto&&!(wr&&wr.rod)?`<div class="barra"><button onclick="abrir()"><span><span class="n">${n}</span>Ver carrinho</span><span>${brl(subtotal())}</span></button></div>`:''}${folha?folha():''}`}
 function abrir(){fim=null;folha=fFolha;tela()}
 /* “Peça de novo”: itens dos últimos pedidos deste aparelho que ainda estão no cardápio */
@@ -517,19 +558,19 @@ async function compartilhar(){const u=location.href.split('#')[0],t=(D.loja.nome
 function alerta(m){let d=$('#toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:99;font-weight:600';document.body.appendChild(d)}d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2200)}
 function fechar(){folha=null;tela()}
 function fFolha(){if(fim)return fSucesso();const its=itens(),tps=Object.keys(TIPOS).filter(k=>D.tipos[k]);if(!PED.tipo&&tps.length===1)PED.tipo=tps[0];
-  const taxa=PED.tipo==='entrega'?D.taxa:0;
+  const taxa=PED.tipo==='entrega'&&!temPlanoCarro()?D.taxa:0,pl=temPlanoCarro();
   return `<div class="folha" onclick="if(event.target===this)fechar()"><div class="in" role="dialog" aria-modal="true" aria-label="Seu pedido">
   <div class="topo"><h3>Seu carrinho</h3><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>
   <button class="voltar" onclick="fechar()">← Continuar escolhendo</button>
-  <div class="bloco">${its.map(x=>`<div class="li"><div class="nm"><b>${esc(x.p.nome)}</b>${x.a&&x.a.txt?`<small>${esc(x.a.txt)}</small>`:''}<small>${brl(unK(x.k,x.p))} cada</small></div><div class="qt"><button onclick="mudar('${x.k}',-1)" aria-label="Tirar um">−</button><span>${x.q}</span><button onclick="mudar('${x.k}',1)" aria-label="Pôr mais um">+</button></div></div>`).join('')||'<p style="color:var(--mut);margin:0">Seu carrinho está vazio. Toque em <b>Adicionar</b> nos produtos do cardápio.</p>'}</div>
-  ${its.length&&D.aberto?`<div class="bloco"><h4>Como você quer?</h4><div class="opc">${tps.map(k=>`<button class="${PED.tipo===k?'act':''}" onclick="PED.tipo='${k}';tela()">${TIPOS[k][0]}<small>${k==='entrega'&&D.taxa?'Taxa '+brl(D.taxa):TIPOS[k][1]}</small></button>`).join('')}</div></div>
+  <div class="bloco">${its.map(x=>`<div class="li"><div class="nm"><b>${esc(x.p.nome)}</b>${x.a&&x.a.txt?`<small>${esc(x.a.txt)}</small>`:''}<small>${brl(unK(x.k,x.p))} ${x.p.plano?'por mês':'cada'}</small></div><div class="qt"><button onclick="mudar('${x.k}',-1)" aria-label="Tirar um">−</button><span>${x.q}</span><button onclick="mudar('${x.k}',1)" aria-label="Pôr mais um">+</button></div></div>`).join('')||'<p style="color:var(--mut);margin:0">Seu carrinho está vazio. Toque em <b>Adicionar</b> nos produtos do cardápio.</p>'}</div>
+  ${its.length&&D.aberto?`<div class="bloco"><h4>Como você quer?</h4><div class="opc">${tps.map(k=>`<button class="${PED.tipo===k?'act':''}" onclick="PED.tipo='${k}';tela()">${TIPOS[k][0]}<small>${k==='entrega'&&D.taxa?(pl?'Grátis para assinante':'Taxa '+brl(D.taxa)):TIPOS[k][1]}</small></button>`).join('')}</div></div>
   <div class="bloco"><h4>Seus dados</h4><label for="fn">Nome</label><input id="fn" class="campo" autocomplete="name" value="${esc(PED.nome)}" oninput="PED.nome=this.value">
   <label for="ff">WhatsApp</label><input id="ff" class="campo" inputmode="tel" autocomplete="tel" placeholder="(17) 99999-9999" value="${esc(PED.fone)}" oninput="PED.fone=this.value">
   ${PED.tipo==='entrega'?`<label for="fe">Endereço de entrega</label><input id="fe" class="campo" autocomplete="street-address" placeholder="Rua, número, bairro" value="${esc(PED.endereco)}" oninput="PED.endereco=this.value">`:''}</div>
-  <div class="bloco"><h4>Forma de pagamento</h4><div class="opc">${D.pagamentos.map(x=>`<button class="${PED.pagamento===x?'act':''}" onclick="PED.pagamento='${esc(x)}';tela()">${esc(x)}<small>${x==='Pix'?'Na entrega ou no balcão':x==='Dinheiro'?'Informe o troco':'Na maquininha'}</small></button>`).join('')}</div>
+  <div class="bloco"><h4>Forma de pagamento</h4><div class="opc">${D.pagamentos.map(x=>`<button class="${PED.pagamento===x?'act':''}" onclick="PED.pagamento='${esc(x)}';tela()">${esc(x)}<small>${pl&&/cr[eé]dito|cart/i.test(x)?'Cobrança todo mês no cartão':x==='Pix'?(pl?'Mandamos a chave pelo WhatsApp':'Na entrega ou no balcão'):x==='Dinheiro'?'Informe o troco':'Na maquininha'}</small></button>`).join('')}</div>
   ${PED.pagamento==='Dinheiro'?`<label for="ft">Troco para quanto? (opcional)</label><input id="ft" class="campo" inputmode="decimal" placeholder="Ex.: 100" value="${esc(PED.troco)}" oninput="PED.troco=this.value">`:''}
-  <label for="fo">Observação (opcional)</label><textarea id="fo" class="campo" maxlength="200" placeholder="Ex.: sem cebola, ponto da carne" oninput="PED.obs=this.value">${esc(PED.obs)}</textarea></div>
-  <div class="bloco"><div class="tot"><span>Itens</span><span>${brl(subtotal())}</span></div>${taxa?`<div class="tot"><span>Taxa de entrega</span><span>${brl(taxa)}</span></div>`:''}<div class="tot g"><span>Total</span><span>${brl(subtotal()+taxa)}</span></div>${D.min>0&&subtotal()<D.min?`<div class="minw">O pedido mínimo é de <b>${brl(D.min)}</b>. Faltam ${brl(D.min-subtotal())}.</div>`:''}</div>
+  <label for="fo">Observação (opcional)</label><textarea id="fo" class="campo" maxlength="200" placeholder="${aLigado()?'Ex.: portaria, bloco e apartamento':'Ex.: sem cebola, ponto da carne'}" oninput="PED.obs=this.value">${esc(PED.obs)}</textarea></div>
+  <div class="bloco"><div class="tot"><span>Itens</span><span>${brl(subtotal())}</span></div>${taxa?`<div class="tot"><span>Taxa de entrega</span><span>${brl(taxa)}</span></div>`:''}${pl&&PED.tipo==='entrega'&&D.taxa?'<div class="tot"><span>Entrega</span><span>Grátis (assinante)</span></div>':''}<div class="tot g"><span>${pl?'Total do 1º mês':'Total'}</span><span>${brl(subtotal()+taxa)}</span></div>${pl&&D.assin&&D.assin.entregas.length?`<p class="as-nota" style="margin:8px 0 0">Entregas no dia ${D.assin.entregas.join(' e ')} de cada mês. Pagamento até o dia ${D.assin.pagaAte}.</p>`:''}${D.min>0&&subtotal()<D.min?`<div class="minw">O pedido mínimo é de <b>${brl(D.min)}</b>. Faltam ${brl(D.min-subtotal())}.</div>`:''}</div>
   <button class="enviar" id="env" onclick="enviar()">Fazer pedido</button><p class="erro" id="err" role="alert"></p>`:!D.aberto&&its.length?'<p class="vazio" style="padding:14px">O restaurante não está recebendo pedidos agora.</p>':''}</div></div>`}
 async function enviar(){const e=$('#err'),bt=$('#env');e.textContent='';
   if(!PED.tipo)return e.textContent='Escolha se vai retirar, comer no local ou receber em casa.';
