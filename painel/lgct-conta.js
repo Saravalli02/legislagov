@@ -239,7 +239,7 @@
   .lgct-vazio,.lgct-dica{color:var(--lg28-muted)}
   .lgct-alerta td{color:#b42318}
   .user-avatar.lgct-com-foto{color:transparent!important}
-  #lgv32-av.lgct-com-foto{color:transparent!important}
+  #lgv32-av.lgct-com-foto{color:transparent!important;flex:0 0 32px;width:32px;height:32px;aspect-ratio:1/1;border-radius:50%}
   .lgct-largo{grid-column:1/-1}
   .lgct-pf-fundo{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.45);display:grid;place-items:center;padding:16px;animation:lgctPf .14s ease-out}
   @keyframes lgctPf{from{opacity:0}to{opacity:1}}
