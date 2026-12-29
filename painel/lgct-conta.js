@@ -28,7 +28,7 @@
   /* ---------------- foto no topo e no menu ---------------- */
   function aplicarAvatar() {
     const u = eu(); const f = u.foto;
-    document.querySelectorAll('.user-avatar, #user-avatar').forEach(el => {
+    document.querySelectorAll('.user-avatar, #user-avatar, #lgv32-av').forEach(el => {
       if (f) { el.style.backgroundImage = `url("${f}")`; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; el.classList.add('lgct-com-foto'); if (!el.dataset.lgctTxt) el.dataset.lgctTxt = el.textContent; el.textContent = ''; el.setAttribute('aria-label', 'Foto de ' + (u.nome || '')); }
       else if (el.classList.contains('lgct-com-foto')) { el.style.backgroundImage = ''; el.classList.remove('lgct-com-foto'); el.textContent = el.dataset.lgctTxt || iniciais(u.nome); el.removeAttribute('aria-label'); }
     });
@@ -37,6 +37,48 @@
       c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lgctAbrir(); } }); });
   }
   setInterval(aplicarAvatar, 2500); document.addEventListener('DOMContentLoaded', () => setTimeout(aplicarAvatar, 800));
+
+
+  /* ---------------- "Meu perfil": janela no centro ao tocar no nome lá em cima (29/12/2026) ---------------- */
+  const fmtData = n => /^\d{4}-\d{2}-\d{2}$/.test(n || '') ? n.split('-').reverse().join('/') : '';
+  window.lgctPerfilFechar = function () { const m = $('#lgct-pf'); if (m) { m.remove(); const b = $('#lgv32-me'); if (b) b.focus(); } };
+  window.lgctPerfil = function () {
+    const a = atual(); if (!a) return; const u = eu(); const perfil = window.lgPerfil ? lgPerfil(a) : '';
+    const foto = u.foto || '', mun = municipio();
+    const lin = (rot, v, vazio) => `<div class="lgct-pf-l"><span>${rot}</span><b>${v ? esc(v) : `<i>${vazio || 'Não informado'}</i>`}</b></div>`;
+    const ac = (icn, t, fn, cls) => `<button type="button" class="lgct-pf-ac${cls ? ' ' + cls : ''}" onclick="lgctPerfilFechar();${fn}">${ic(icn)}<span>${t}</span></button>`;
+    const html = `<div id="lgct-pf" class="lgct-pf-fundo" onclick="if(event.target===this)lgctPerfilFechar()">
+      <div class="lgct-pf" role="dialog" aria-modal="true" aria-labelledby="lgct-pf-t">
+        <button type="button" class="lgct-pf-x" aria-label="Fechar" title="Fechar (Esc)" onclick="lgctPerfilFechar()">✕</button>
+        <div class="lgct-pf-top">
+          <label class="lgct-pf-av" title="${foto ? 'Trocar a foto' : 'Pôr uma foto'}">${foto ? `<img src="${esc(foto)}" alt="Sua foto">` : `<span>${esc(iniciais(u.nome || a.nome))}</span>`}<em aria-hidden="true">${ic('foto') || '📷'}</em>
+            <input type="file" accept="image/jpeg,image/png,image/webp" id="lgct-pf-foto" class="lgct-pf-arq" aria-label="${foto ? 'Trocar a foto' : 'Pôr uma foto'}"></label>
+          <div><h2 id="lgct-pf-t">${esc(u.nome || a.nome || 'Usuário')}</h2><small>${esc(PERFIL[perfil] || a.cargo || '')}${a.cargo && PERFIL[perfil] && a.cargo !== PERFIL[perfil] ? ' · ' + esc(a.cargo) : ''}</small>
+            <small>Usuário: <b>${esc(u.usuario || a.usuario || '')}</b></small></div>
+        </div>
+        <p class="lgt-erro" role="alert" id="lgct-erro"></p>
+        <div class="lgct-pf-dados">
+          ${lin('CPF', fmtCPF(u.cpf))}${lin('Nascimento', fmtData(u.nascimento))}
+          ${lin('Celular', fmtCel(u.celular))}${lin('E-mail', u.email && /@/.test(u.email) ? u.email : '')}
+          ${lin('Endereço', u.endereco)}${lin('Local de trabalho', 'Câmara Municipal de ' + mun.replace(/\s[—-]\s[A-Z]{2}$/, ''))}
+        </div>
+        <div class="lgct-pf-bts"><button type="button" class="lgt-btn primario" onclick="lgctPerfilFechar();lgctAbrir('conta')">${ic('editar')}Editar meus dados</button>
+          <button type="button" class="lgt-btn" onclick="lgctPerfilFechar();lgctAbrir('emails')">E-mails</button><button type="button" class="lgt-btn" onclick="lgctPerfilFechar();lgctAbrir('historico')">Histórico</button></div>
+        <div class="lgct-pf-acs">
+          ${ac('grade', 'Trocar de painel', 'window.lgpEscolherPainel&&lgpEscolherPainel()')}
+          ${ac('config', 'Configurações', "window.lgv31Go&&lgv31Go('config')")}
+          ${ac('aparencia', 'Aparência', 'window.lgv31Pop&&lgv31Pop()')}
+          ${ac('melhorias', 'Sugestões e melhorias', "window.lgv31Go&&lgv31Go('melhorias')")}
+          ${ac('sair', 'Sair', 'window.fazerLogout&&fazerLogout()', 'sair')}
+        </div>
+      </div></div>`;
+    const v = $('#lgct-pf'); if (v) v.remove();
+    document.body.insertAdjacentHTML('beforeend', html);
+    $('#lgct-pf-foto').onchange = async e => { const file = e.target.files[0]; if (!file) return; try { await salvar({ foto: await reduzir(file) }, 'Foto atualizada.'); } catch (x) { const er = $('#lgct-erro'); if (er) er.textContent = 'Não foi possível ler a imagem.'; } };
+    setTimeout(() => { const x = $('#lgct-pf .lgct-pf-x'); if (x) x.focus(); }, 30);
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#lgct-pf')) { e.stopPropagation(); lgctPerfilFechar(); } }, true);
+  document.addEventListener('keydown', e => { const m = $('#lgct-pf .lgct-pf'); if (!m || e.key !== 'Tab') return; const f = [...m.querySelectorAll('button,input,[tabindex="0"]')].filter(x => !x.disabled && x.offsetParent !== null); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } });
 
   /* ---------------- tela ---------------- */
   function criarView() {
@@ -85,6 +127,7 @@
         ${ro('Usuário (login)', u.usuario || a.usuario)}
         <label class="lgct-campo"><span>CPF</span><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" value="${esc(fmtCPF(u.cpf))}" maxlength="14"><small>Opcional. Usado só para identificar você em documentos assinados.</small></label>
         <label class="lgct-campo"><span>Data de nascimento</span><input name="nascimento" type="date" value="${esc(u.nascimento || '')}" max="${new Date().toISOString().slice(0, 10)}"><small>Opcional.</small></label>
+        <label class="lgct-campo lgct-largo"><span>Endereço</span><input name="endereco" autocomplete="street-address" maxlength="200" placeholder="Rua, número, bairro, cidade" value="${esc(u.endereco || '')}"><small>Opcional.</small></label>
         <label class="lgct-campo"><span>Celular</span><input name="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="(17) 99999-9999" value="${esc(fmtCel(u.celular))}" maxlength="15"><small>Para avisos de segurança e de tarefas pelo WhatsApp.</small></label>
       </div></fieldset>
       <fieldset><legend>Local de trabalho</legend><div class="lgct-grade">
@@ -113,8 +156,8 @@
     if (!SYNC() || !SYNC().api) { if (er) er.textContent = 'Sem conexão com o servidor: os dados da conta só podem ser salvos com o sistema on-line.'; return false; }
     const r = await SYNC().api('/api/minha-conta', campos);
     if (!r.ok) { if (er) er.textContent = r.erro || 'Não foi possível salvar.'; return false; }
-    if (r.eu && SYNC()) { SYNC().eu = Object.assign(SYNC().eu || {}, r.eu); ['foto', 'cpf', 'celular', 'nascimento', 'email', 'email2'].forEach(k => { if (!(k in r.eu)) delete SYNC().eu[k]; }); }
-    fotoNova = null; aplicarAvatar(); aviso(r.mudou && r.mudou.length ? okMsg : 'Nada mudou.'); desenhar(); return true;
+    if (r.eu && SYNC()) { SYNC().eu = Object.assign(SYNC().eu || {}, r.eu); ['foto', 'cpf', 'celular', 'nascimento', 'email', 'email2', 'endereco'].forEach(k => { if (!(k in r.eu)) delete SYNC().eu[k]; }); }
+    fotoNova = null; aplicarAvatar(); aviso(r.mudou && r.mudou.length ? okMsg : 'Nada mudou.'); desenhar(); if (document.getElementById('lgct-pf')) lgctPerfil(); return true;
   }
   function ligarConta(u) {
     const f = $('#lgct-f'), er = $('#lgct-erro');
@@ -128,15 +171,15 @@
       const cpf = so(f.cpf.value), cel = so(f.celular.value);
       if (cpf && !cpfValido(cpf)) { er.textContent = 'Confira o CPF: os números não conferem.'; f.cpf.focus(); return; }
       if (cel && ![10, 11].includes(cel.length)) { er.textContent = 'Confira o celular: DDD + número.'; f.celular.focus(); return; }
-      const campos = { cpf, celular: cel, nascimento: f.nascimento.value };
+      const campos = { cpf, celular: cel, nascimento: f.nascimento.value, endereco: f.endereco.value };
       if (fotoNova !== null) campos.foto = fotoNova;
       await salvar(campos, 'Conta atualizada.');
     };
   }
   // troca a foto sem perder o que já foi digitado
   function desenharPreservando() {
-    const f = $('#lgct-f'); const v = f ? { cpf: f.cpf.value, celular: f.celular.value, nascimento: f.nascimento.value } : null;
-    desenhar(); const g = $('#lgct-f'); if (v && g) { g.cpf.value = v.cpf; g.celular.value = v.celular; g.nascimento.value = v.nascimento; }
+    const f = $('#lgct-f'); const v = f ? { cpf: f.cpf.value, celular: f.celular.value, nascimento: f.nascimento.value, endereco: f.endereco.value } : null;
+    desenhar(); const g = $('#lgct-f'); if (v && g) { g.cpf.value = v.cpf; g.celular.value = v.celular; g.nascimento.value = v.nascimento; g.endereco.value = v.endereco; }
     const b = $('#lgct-foto')?.closest('label'); if (b) b.focus();
   }
   function emails(u) {
@@ -196,6 +239,30 @@
   .lgct-vazio,.lgct-dica{color:var(--lg28-muted)}
   .lgct-alerta td{color:#b42318}
   .user-avatar.lgct-com-foto{color:transparent!important}
+  #lgv32-av.lgct-com-foto{color:transparent!important}
+  .lgct-largo{grid-column:1/-1}
+  .lgct-pf-fundo{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.45);display:grid;place-items:center;padding:16px;animation:lgctPf .14s ease-out}
+  @keyframes lgctPf{from{opacity:0}to{opacity:1}}
+  .lgct-pf{position:relative;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--lg28-panel,#fff);color:var(--lg28-ink,#0f172a);border:1px solid var(--lg28-stroke,#e2e8f0);border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.28);padding:22px 20px 14px}
+  .lgct-pf-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:10px;border:1px solid var(--lg28-stroke,#e2e8f0);background:var(--lg28-panel,#fff);color:var(--lg28-muted,#64748b);font-size:17px;cursor:pointer}
+  .lgct-pf-x:hover{color:var(--lg28-ink,#0f172a)}
+  .lgct-pf-top{display:flex;gap:14px;align-items:center;padding-right:40px}
+  .lgct-pf-top h2{margin:0 0 2px;font-size:18px;line-height:1.25}.lgct-pf-top small{display:block;color:var(--lg28-muted,#64748b);font-size:13px}
+  .lgct-pf-av{position:relative;width:76px;height:76px;border-radius:50%;flex:none;cursor:pointer;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,#1f4e79 14%,var(--lg28-panel,#fff));border:1px solid var(--lg28-stroke,#e2e8f0)}
+  .lgct-pf-av img{width:100%;height:100%;object-fit:cover}.lgct-pf-av span{font-size:26px;font-weight:700;color:#1f4e79}
+  .lgct-pf-av em{position:absolute;right:0;bottom:0;width:26px;height:26px;border-radius:50%;background:#1f4e79;color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;border:2px solid var(--lg28-panel,#fff)}
+  .lgct-pf-av em svg{width:14px;height:14px}
+  .lgct-pf-av:focus-within{outline:3px solid #1f4e7966;outline-offset:2px}
+  .lgct-pf-arq{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .lgct-pf-dados{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:16px 0 14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--lg28-stroke,#e2e8f0) 30%,var(--lg28-panel,#fff))}
+  .lgct-pf-l{min-width:0}.lgct-pf-l span{display:block;font-size:12px;color:var(--lg28-muted,#64748b);font-weight:600}
+  .lgct-pf-l b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}.lgct-pf-l i{font-style:normal;font-weight:400;color:var(--lg28-muted,#64748b)}
+  .lgct-pf-bts{display:flex;gap:8px;flex-wrap:wrap}.lgct-pf-bts .primario{flex:1 1 auto}
+  .lgct-pf-acs{margin-top:12px;border-top:1px solid var(--lg28-stroke,#e2e8f0);padding-top:6px;display:grid}
+  .lgct-pf-ac{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 6px;border:0;background:none;border-radius:10px;color:inherit;font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+  .lgct-pf-ac:hover,.lgct-pf-ac:focus-visible{background:color-mix(in srgb,#1f4e79 8%,transparent)}.lgct-pf-ac svg{width:19px;height:19px;flex:none}
+  .lgct-pf-ac.sair{color:#c0352b}
+  @media(max-width:480px){.lgct-pf-fundo{place-items:end center;padding:0}.lgct-pf{width:100%;border-radius:18px 18px 0 0;max-height:92dvh;padding-bottom:calc(14px + env(safe-area-inset-bottom))}}@media(max-width:340px){.lgct-pf-dados{grid-template-columns:1fr}}
   @media(max-width:640px){.lgct-grade{grid-template-columns:1fr}.lgct-foto{flex-direction:column;text-align:center}.lgct-foto-bts{justify-content:center}.lgct-seg{flex-direction:column;align-items:flex-start}.lgct-rod .lgt-btn{width:100%;justify-content:center}}`;
   document.head.appendChild(css);
 })();

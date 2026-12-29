@@ -177,7 +177,7 @@
     box.addEventListener('input', e => { if (e.isTrusted && e.target.matches('input:not([type=search]),textarea,select,[contenteditable]')) sujo = e.target; }, true);
     box.addEventListener('change', e => { if (e.isTrusted && e.target.matches('input:not([type=search]),textarea,select')) sujo = e.target; }, true);
     box.addEventListener('click', e => { const b = e.target.closest('[onclick]'); if (!b || !/^\s*lgtFechar\(\)\s*;?\s*$/.test(b.getAttribute('onclick'))) return; if (!temAlt()) return; e.preventDefault(); e.stopImmediatePropagation(); avisoSujo(); }, true);
-    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const pv = $('#lgt-previa'); if (pv) { e.stopImmediatePropagation(); $('#lgt-previa-volta').click(); return; } if (!$('#lgt-modal').hidden) { e.stopImmediatePropagation(); fecharPeloUsuario(); } }, true);
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const pv = $('#lgt-previa'); if (pv) { e.stopImmediatePropagation(); $('#lgt-previa-volta').click(); return; } const md = $('#lgt-modal'); if (md && !md.hidden) { e.stopImmediatePropagation(); fecharPeloUsuario(); } }, true);
   }
 
   window.lgtAbrir = function (qual) {

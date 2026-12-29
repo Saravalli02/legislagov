@@ -884,6 +884,8 @@ def minha_conta(camara, u, d, ip=""):
         if n and (not re.fullmatch(r"\d{4}-\d{2}-\d{2}", n) or not ("1900" <= n[:4] <= time.strftime("%Y"))):
             return "Confira a data de nascimento.", []
         novo["nascimento"] = n
+    if "endereco" in d:   # 29/12/2026: endereço para contato (opcional)
+        novo["endereco"] = re.sub(r"\s+", " ", str(d.get("endereco") or "")).strip()[:200]
     for k in ("email", "email2"):
         if k in d:
             em = str(d.get(k) or "").strip().lower()[:120]
@@ -902,7 +904,7 @@ def minha_conta(camara, u, d, ip=""):
                 x.pop(k, None)
     _gravar_dados_usuario(u["id"], aplicar)
     _marcar_usuarios(camara)
-    NOMES = {"foto": "foto", "cpf": "CPF", "celular": "celular", "nascimento": "data de nascimento", "email": "e-mail", "email2": "e-mail secundário"}
+    NOMES = {"foto": "foto", "cpf": "CPF", "celular": "celular", "nascimento": "data de nascimento", "email": "e-mail", "email2": "e-mail secundário", "endereco": "endereço"}
     registrar(camara, u["usuario"], "Dados da conta atualizados", ", ".join(NOMES[k] for k in mudou), ip)
     return "", mudou
 

@@ -3344,12 +3344,13 @@ function build(){
  const se=top.querySelector('.lg28-search'); if(se){ const t=[...se.childNodes].find(n=>n.nodeType===3); if(t) t.remove(); se.insertAdjacentHTML('afterbegin','<svg class="lgv32-search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'); const inp=se.querySelector('input'); if(inp) inp.placeholder='Buscar no sistema…'; }
  const tools=document.getElementById('lgv31-tools');
  if(tools && !document.getElementById('lgv32-me')){
-  tools.insertAdjacentHTML('beforeend','<span class="lgv32-sep" aria-hidden="true"></span><button type="button" class="lgv32-me" id="lgv32-me" aria-haspopup="menu" aria-label="Minha conta" onclick="lgv32User()"><span class="av" id="lgv32-av">—</span><span class="nm"><b id="lgv32-nm">—</b><small id="lgv32-cg">—</small></span></button>');
+  tools.insertAdjacentHTML('beforeend','<span class="lgv32-sep" aria-hidden="true"></span><button type="button" class="lgv32-me" id="lgv32-me" aria-haspopup="dialog" aria-label="Meu perfil" onclick="lgv32User()"><span class="av" id="lgv32-av">—</span><span class="nm"><b id="lgv32-nm">—</b><small id="lgv32-cg">—</small></span></button>');
  }
  refreshUser();
 }
 function refreshUser(){const u=me();const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};if(!u)return;set('lgv32-av',ini(u.nome));set('lgv32-nm',String(u.nome||'').split(' ')[0]);set('lgv32-cg',u.cargo||'');}
 window.lgv32User=function(){
+ if(window.lgctPerfil&&!document.getElementById('lgct-pf')){const mm=document.getElementById('lgv32-usermenu');if(mm&&mm.classList.contains('open')){mm.classList.remove('open');return}lgctPerfil();return}
  const m=document.getElementById('lgv32-usermenu'); const u=me()||{};
  if(m.classList.contains('open')){m.classList.remove('open');return}
  m.innerHTML='<div class="hd"><b>'+(u.nome||'Usuário')+'</b><small>'+(u.cargo||'')+'</small></div>'+
@@ -3412,7 +3413,7 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.blo
 </style>
 
 <script src="../assets/transparencia-catalogo.js?v=7d836e0eda"></script>
-<script src="lgt-publicacoes.js?v=16ac886f82"></script>
+<script src="lgt-publicacoes.js?v=530433d2eb"></script>
 <script src="lgok-confirmar.js?v=1753eb0138"></script>
 <script src="lgf-financeiro.js?v=dfb962bfa3"></script>
 <script src="lgs-assinatura.js?v=1c48c95b97"></script>
@@ -3437,7 +3438,7 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.blo
 <script src="lgau-auditoria.js?v=969d69a0bb"></script>
 <script src="lgrl-relatorios.js?v=54e8e60cea"></script>
 <script src="lglt-linha-tempo.js?v=95889dc214"></script>
-<script src="lgct-conta.js?v=482ad55603"></script>
+<script src="lgct-conta.js?v=a386356844"></script>
 <script src="lgsg-seguranca.js?v=b4af348c99"></script>
 <script src="lgsc-site.js?v=7b6fe667a0"></script>
 <script src="lgtr-treinamento.js?v=6612dfa3c0"></script>
@@ -3450,7 +3451,7 @@ html[data-lgv31-layout="simples"] :is(body,#v32) #lgp-escolha .lgp-card:not(.blo
 document.addEventListener('lgseg-pronto',()=>LGSEG.botao(()=>{const S=window.LG_SYNC||{},e=S.eu||{};return{sistema:'camara',cliente:S.camaraNome||S.camara||'',nome:e.nome||''}},{lado:'esq'}));</script>
 <!-- GR Entrar (24/12/2026): tela de entrada no padrão comum da GR, compacta para 1280×720 e 1366×768 -->
 <link rel="stylesheet" href="/_gr/gr-entrar.css?v=a51b0718a6">
-<script src="/_gr/gr-entrar.js?v=133b4c5444"></script>
+<script src="/_gr/gr-entrar.js?v=57f1851293"></script>
 <style id="gre-legislagov">
 html body #auth-screen{align-items:safe center!important;padding-top:clamp(10px,2vh,24px);padding-bottom:clamp(10px,2vh,24px);box-sizing:border-box}
 html body #auth-screen .auth-card.gre-cartao{position:relative;width:min(420px,calc(100vw - 24px))!important;max-width:420px!important;padding:clamp(14px,2.6vh,26px) clamp(18px,2.2vw,28px) clamp(12px,2vh,20px)!important;margin:0 auto!important;border-radius:16px!important;font-family:var(--gre-fonte)!important}
