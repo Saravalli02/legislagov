@@ -236,7 +236,7 @@ footer{border-top:1px solid var(--bd);margin-top:clamp(48px,6vw,80px);padding:40
 <div class="barra" aria-label="Atalhos"><a class="bt cl" data-app="loja" href="#">Comprar avulso</a><a class="bt pri" href="#planos">Assinar</a></div>
 
 <script>
-const LOJA='quitanda-da-roca',APP='https://restaurante.grsoftware.com.br/cardapio?c='+LOJA;
+const LOJA='quitanda-da-roca',PROPRIO=/(^|\.)quitandavonena\.com\.br$/.test(location.hostname),APP=PROPRIO?'/app?':'https://restaurante.grsoftware.com.br/cardapio?c='+LOJA;   /* no domínio da quitanda o app abre em /app */
 /* fotos de cada produto, guardadas no próprio site (imagens ilustrativas, não são fotos da produção) */
 const IMG={'qr-plano-basico':'plano-basico','qr-plano-premium':'plano-premium','qr-plano-ultra':'plano-ultra','qr-cesta-pequena':'cesta-pequena','qr-cesta-media':'cesta-media','qr-cesta-grande':'cesta-grande','qr-ovos-caipira':'ovos','qr-queijo-fresco':'queijo','qr-leite-fresco':'leite','qr-couve-caipira':'couve','qr-alface':'alface','qr-banana':'banana','qr-laranja':'laranja','qr-tomate':'tomate','qr-cenoura':'cenoura','qr-linguica-caseira':'linguica'};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -18,7 +18,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(AQUI, "site")
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 COPIAS = ["garcom", "acougue", "novo"]
-BARBEARIA = [('<link rel="icon" href="/icone-gr-192.png">', '<link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">'),
+BARBEARIA = [('<link rel="icon" type="image/png" sizes="192x192" href="/favicon-gr.png"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-gr-48.png">', '<link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">'),
              ('<link rel="apple-touch-icon" href="/apple-touch-icon.png">', '<link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/barbearia-180.png">'),
              ('<title>GR Restaurante</title>', '<title>GR Barbearia</title>')]
 

@@ -451,7 +451,7 @@ addEventListener('popstate',()=>{if(D&&wLigado()&&!cat&&W.h.length&&!(folha&&!fi
 /* foto do menu: a primeira foto de verdade de um produto do menu; se não tiver, a ilustração */
 const fotoMenu=c=>{const p=D.produtos.find(x=>x.cat===c&&x.img);return p?p.img:(D.genericas!==false?fotoGenerica('',c):'')};
 const TIPOS={retirada:['Retirar no local','Busco quando ficar pronto'],local:['Comer no local','Já deixa pronto pra mim'],entrega:['Entrega','Receber em casa']};
-const CLI_Q=(()=>{const c=new URLSearchParams(location.search).get('c');return c&&/^[a-z0-9-]{1,60}$/.test(c)?'?c='+c:''})();
+const CLI_Q=(()=>{const c=new URLSearchParams(location.search).get('c')||window.LG_CLI;return c&&/^[a-z0-9-]{1,60}$/.test(c)?'?c='+c:''})();
 async function carregar(){try{const r=await fetch('/api/cardapio'+CLI_Q,{cache:'no-store'});D=await r.json();
   const ids=new Set(D.produtos.map(p=>p.id));for(const k in carro)if(!ids.has(k))delete carro[k];
   document.title=(D.loja.nome||'Cardápio')+(D.assin?'':' · Cardápio');aparencia();tela();if(D.assin){ljManifest();if(!window._ljIni){window._ljIni=1;ljConfirmarLink();apNovaLink();apVoltouPg();ljEu();const pq=new URLSearchParams(location.search),pl=pq.get('plano'),en=pq.get('entrar');if(pl&&prod(pl)&&prod(pl).plano)setTimeout(()=>assinar(pl),300);else if(en)setTimeout(()=>ljAbrir(en==='criar'?'criar':'entrar'),300)}}}
@@ -483,7 +483,7 @@ function fotoGenerica(nome,cat){const n=String(nome||'').toLowerCase().normalize
 /* cor e fundo escolhidos no sistema (Cardápio › Aparência) */
 const CORES={vermelho:['#d62828','#a51d1d'],laranja:['#ea6a12','#c2540a'],verde:['#16794a','#0f5c37'],azul:['#1f6feb','#1650b8'],roxo:['#7c3aed','#5b21b6'],vinho:['#8e1b3a','#6b1029'],dourado:['#b8892b','#8f6a1f']};
 function aparencia(){const v=D.visual||{},c=CORES[v.cor]||CORES.vermelho,r=document.documentElement;r.style.setProperty('--acc',c[0]);r.style.setProperty('--acc2',c[1]);r.style.setProperty('--accs',c[0]+'22');
-  /* 22/12/2026: só tema claro (pedido do Ricardo) */r.classList.remove('tema-escuro');r.classList.add('tema-claro','so-claro');r.classList.toggle('qv',!!D.assin);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c[0]}
+  /* 22/12/2026: só tema claro (pedido do Ricardo) */r.classList.remove('tema-escuro');r.classList.add('tema-claro','so-claro');r.classList.toggle('qv',!!D.assin);{const f=document.getElementById('fav'),lg=D.loja&&D.loja.logo;if(f&&lg)f.href=lg}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c[0]}
 /* descrição toda em MAIÚSCULAS vira letra normal */
 function bonito(t){t=String(t||'').replace(/\s+([,.;:])/g,'$1').replace(/\s+/g,' ').trim();const le=t.replace(/[^A-Za-zÀ-ú]/g,''),m=le.replace(/[^A-ZÀ-Þ]/g,'').length;
   if(le.length>8&&m/le.length>.6)t=t.toLowerCase().replace(/(^|[.!?]\s+)([a-zà-ú])/g,(x,a,b)=>a+b.toUpperCase());return t}

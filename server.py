@@ -32,6 +32,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -297,6 +298,9 @@ CONTEUDO = os.environ.get("LG_CONTEUDO", "")   # na Amazon: /var/lib/legislagov/
 _dominios = {"lido": 0.0, "mapa": {}}
 
 
+LOJA_DO_SITE = {"quitanda": "quitanda-da-roca"}   # pasta do site -> cliente no GR Comércio
+
+
 def camara_do_host(host):
     """dominios.txt: 'dominio  camara  modo  [plano]' (modo = site ou sistema; plano = completo ou protocolo).
     Endereço desconhecido -> LG_CAMARA_PADRAO."""
@@ -417,6 +421,58 @@ def versao_homolog():
 
 
 class Handler(SimpleHTTPRequestHandler):
+
+    # ===== Loja com domínio próprio (30/12/2026): o app do cliente abre no domínio dele, em /app,
+    # sem aparecer "restaurante" no endereço. O que não é arquivo do site vai para o GR Comércio.
+    LOJA_ORIGEM = os.environ.get("LG_LOJA_ORIGEM", "https://restaurante.grsoftware.com.br")
+
+    def _loja_dominio(self, metodo):
+        camara_l, modo_l = camara_do_host(self.headers.get("Host"))
+        if modo_l != "lojasite" or not re.fullmatch(r"[a-z0-9-]{2,40}", camara_l or ""):
+            return False
+        caminho = urllib.parse.urlsplit(self.path).path
+        if ".." in caminho or caminho == "/sw.js":   # sem service worker do GR Comércio no domínio do cliente
+            self.send_error(404)
+            return True
+        pasta = os.path.join(PASTA, "apps", "gr", camara_l)
+        if metodo == "GET" and caminho not in ("/app", "/app/"):
+            local = os.path.join(pasta, caminho.lstrip("/"))
+            if caminho == "/" or os.path.isfile(local) or os.path.isdir(local):
+                return False   # arquivo do site: segue o caminho normal
+        if metodo == "POST" and not caminho.startswith("/api/"):
+            self.send_error(404)
+            return True
+        cli = LOJA_DO_SITE.get(camara_l, camara_l)
+        try:
+            corpo = None
+            if metodo == "POST":
+                n = min(int(self.headers.get("Content-Length") or 0), 2_000_000)
+                corpo = self.rfile.read(n) if n else b""
+            alvo = self.path
+            if caminho in ("/app", "/app/"):
+                alvo = "/cardapio"
+            cab = {"User-Agent": "Mozilla/5.0 (GR Software; loja)"}
+            for h in ("Content-Type", "Authorization", "x-lg-token", "Accept"):
+                if self.headers.get(h):
+                    cab[h] = self.headers.get(h)
+            req = urllib.request.Request(self.LOJA_ORIGEM + alvo, data=corpo, method=metodo, headers=cab)
+            try:
+                r = urllib.request.urlopen(req, timeout=30)
+                status, dados, tipo = r.status, r.read(), r.headers.get("Content-Type", "application/octet-stream")
+            except urllib.error.HTTPError as e:
+                status, dados, tipo = e.code, e.read(), e.headers.get("Content-Type", "application/json")
+            if caminho in ("/app", "/app/") and status == 200:
+                tipo = "text/html; charset=utf-8"
+                dados = dados.replace(b"<head>", ("<head><script>window.LG_CLI=%s</script>" % json.dumps(cli)).encode(), 1)
+            self.send_response(status)
+            self.send_header("Content-Type", tipo)
+            self.send_header("Content-Length", str(len(dados)))
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            self.wfile.write(dados)
+        except Exception:
+            self.send_error(502)
+        return True
     def parse_request(self):
         """25/12/2026: a sessão pode vir em X-LG-Token. Na homologação o navegador usa o cabeçalho Authorization
         para a senha da porta (Caddy basicauth); por isso lá os apps mandam o token neste outro cabeçalho."""
@@ -1170,6 +1226,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, versao_homolog())
         if self._comercio_homolog():
             return
+        if self._loja_dominio("GET"):
+            return
         if lgwhats.rota(self, "GET", camara_do_host):
             return
         if lgrural.rota(self, "GET"):
@@ -1322,6 +1380,8 @@ class Handler(SimpleHTTPRequestHandler):
         if self._barrado():
             return
         if self._comercio_homolog():
+            return
+        if self._loja_dominio("POST"):
             return
         if lgwhats.rota(self, "POST", camara_do_host):
             return
