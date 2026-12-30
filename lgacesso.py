@@ -590,7 +590,10 @@ PERFIS_REST = {"adm": "Administrador", "caixa": "Caixa", "garcom": "Garçom"}
 MENUS_REST = {"inicio": "Início", "mesas": "Caixa e mesas", "movimento": "Movimento (abrir e fechar o caixa)", "historico": "Histórico de vendas",
               "cozinha": "Cozinha", "pedidos": "Pedidos", "clientes": "Clientes", "agenda": "Agenda", "whats": "WhatsApp",
               "produtos": "Produtos", "estoque": "Estoque", "cardapio": "Cardápio digital", "listas": "Listas",
-              "relatorios": "Relatórios e financeiro", "sorteio": "Sorteio", "config": "Ajustes"}
+              "relatorios": "Relatórios e financeiro", "sorteio": "Sorteio", "config": "Ajustes",
+              # Quitanda / hortifrúti e assinaturas (30/12/2026)
+              "qped": "Pedidos da loja online", "qsep": "Separação", "qent": "Entregas", "assinantes": "Assinantes", "qplan": "Planos e cestas",
+              "qcal": "Calendário de entregas", "qcomp": "Compras e fornecedores", "qperd": "Perdas e validade", "qfin": "Financeiro", "qrel": "Relatórios da quitanda"}
 
 
 def rest_menus_de(u):
