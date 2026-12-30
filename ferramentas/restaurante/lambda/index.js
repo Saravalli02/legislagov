@@ -514,7 +514,7 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
       if(x&&x.tok===tok){if(x.tokExp<Date.now())return J(410,{erro:'Este link venceu. Entre com seu e-mail para receber outro.'});x.confirmado=true;delete x.tok;await grava(x);return J(200,{ok:1,token:lTok(cli,id),conta:lPub(x)})}}
     return J(404,{erro:'Link já usado ou inválido. Entre com seu e-mail e senha.'})}
   if(p==='/loja/entrar'&&m==='POST'){if(lLimite(e,'ent',20))return J(429,{erro:'Muitas tentativas. Espere alguns minutos.'});
-    const u=String(b.usuario||'').trim(),dg=u.replace(/\D/g,''),r=/@/.test(u)?await st.privGet('contaE|'+lMail(u)):dg.length===11?await st.privGet('contaC|'+dg):null,x=r&&await ler(r.id);
+    const u=String(b.usuario||'').trim(),dg=u.replace(/\D/g,''),r=/@/.test(u)?await st.privGet('contaE|'+lMail(u)):dg.length===11?await st.privGet('contaC|'+dg):/^[a-z0-9._-]{3,30}$/i.test(u)?await st.privGet('contaU|'+u.toLowerCase()):null,x=r&&await ler(r.id);
     if(!x||lHash(String(b.senha||''),x.sal)!==x.hash)return J(401,{erro:'E-mail/CPF ou senha não conferem.'});
     if(!x.confirmado)return J(403,{erro:'Falta confirmar seu e-mail. Abra o link que mandamos para '+x.email+'.',confirmar:true,email:x.email});
     return J(200,{ok:1,token:lTok(cli,x.id),conta:lPub(x)})}
