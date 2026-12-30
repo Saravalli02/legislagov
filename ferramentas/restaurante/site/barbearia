@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v167">
+<meta name="lg-versao" content="lg-v168">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -5229,7 +5229,8 @@ function fotoGenerica(nome,cat){const n=String(nome||'').toLowerCase().normalize
 
 const CDP_CORES={vermelho:'#d62828',laranja:'#ea6a12',verde:'#16794a',azul:'#1f6feb',roxo:'#7c3aed',vinho:'#8e1b3a',dourado:'#b8892b'};
 const cdp=()=>({ativo:true,genericas:true,tipos:{retirada:true,local:true,entrega:false},taxa:0,pagamentos:['Pix','Crédito','Débito','Dinheiro'],whatsapp:'',aviso:'',ids:[],...((S.config||{}).cardapio||{})});
-const linkCardapio=()=>{const c=lsGet('lg-cli','');if(/grsoftware\.com\.br$/.test(location.hostname)&&(!c||c==='restaurante-1'))return 'https://casasaravalli.grsoftware.com.br/';
+const APP_DOM={'quitanda-da-roca':'https://www.quitandavonena.com.br/app'};   /* cliente com domínio próprio: link do app no domínio dele */
+const linkCardapio=()=>{const c=lsGet('lg-cli','');if(APP_DOM[c])return APP_DOM[c];if(/grsoftware\.com\.br$/.test(location.hostname)&&(!c||c==='restaurante-1'))return 'https://casasaravalli.grsoftware.com.br/';
   return location.origin+'/cardapio'+(c&&c!=='restaurante-1'?'?c='+encodeURIComponent(c):'')};
 function salvarCdp(m){return mutate('config','geral',c=>({...(c||{}),cardapio:{...cdp(),...((c&&c.cardapio)||{}),...m}}))}
 function cdpTem(id){return cdp().ids.includes(id)}

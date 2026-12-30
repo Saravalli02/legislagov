@@ -435,7 +435,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(404)
             return True
         pasta = os.path.join(PASTA, "apps", "gr", camara_l)
-        if metodo == "GET" and caminho not in ("/app", "/app/"):
+        ALIAS = {"/app": "/cardapio", "/app/": "/cardapio", "/painel": "/novo", "/painel/": "/novo"}   # app do cliente e painel da loja
+        if metodo == "GET" and caminho not in ALIAS:
             local = os.path.join(pasta, caminho.lstrip("/"))
             if caminho == "/" or os.path.isfile(local) or os.path.isdir(local):
                 return False   # arquivo do site: segue o caminho normal
@@ -449,8 +450,9 @@ class Handler(SimpleHTTPRequestHandler):
                 n = min(int(self.headers.get("Content-Length") or 0), 2_000_000)
                 corpo = self.rfile.read(n) if n else b""
             alvo = self.path
-            if caminho in ("/app", "/app/"):
-                alvo = "/cardapio"
+            if caminho in ALIAS:
+                q = urllib.parse.urlsplit(self.path).query
+                alvo = ALIAS[caminho] + ("?" + q if q else "")
             cab = {"User-Agent": "Mozilla/5.0 (GR Software; loja)"}
             for h in ("Content-Type", "Authorization", "x-lg-token", "Accept"):
                 if self.headers.get(h):

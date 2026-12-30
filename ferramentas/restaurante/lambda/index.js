@@ -138,7 +138,7 @@ const pedido=async(st,e,b)=>{
   /* 26/12/2026: posição na fila — pedidos de delivery/retirada deste movimento que ainda estão em preparo (este incluído) */
   let fila=0;try{let ts=Date.now()-14*3600e3,vis=new Map();for(let k=0;k<8;k++){const r=await st.since(ts,800);for(const x of r.items)if(x.col==='mesas'&&/^d-/.test(x.id))vis.set(x.id,x);if(!r.more||!r.items.length)break;ts=Math.max(...r.items.map(x=>x.ts))}
     fila=[...vis.values()].filter(x=>!x.del&&x.data&&(x.data.status||'preparo')==='preparo'&&(!movId||!x.data.movId||x.data.movId===movId)).length;if(!vis.has(id))fila++}catch(z){fila=0}
-  let pagar='';if(v.assin&&v.mp&&['Pix','Crédito','Débito'].includes(pag)){const tot=its.reduce((s,i)=>s+i.preco*i.qtd,0),pr=await mpPreferencia(st,{titulo:'Pedido nº '+num+' · '+v.loja.nome,valor:tot,ref:'ped|'+id,volta:lOrigem(e)+'/cardapio?c='+st.cli+'&pago='+num,email:lc&&lc.email,nome:lc&&lc.nome});if(pr){pagar=pr.url;const x=await st.get('mesas',id);if(x&&x.data)await st.put({col:'mesas',id,ver:x.ver+1,ts:Date.now(),del:false,data:{...x.data,mpPref:pr.id}},x.ver)}}
+  let pagar='';if(v.assin&&v.mp&&['Pix','Crédito','Débito'].includes(pag)){const tot=its.reduce((s,i)=>s+i.preco*i.qtd,0),pr=await mpPreferencia(st,{titulo:'Pedido nº '+num+' · '+v.loja.nome,valor:tot,ref:'ped|'+id,volta:lApp(e,st.cli)+'&pago='+num,email:lc&&lc.email,nome:lc&&lc.nome});if(pr){pagar=pr.url;const x=await st.get('mesas',id);if(x&&x.data)await st.put({col:'mesas',id,ver:x.ver+1,ts:Date.now(),del:false,data:{...x.data,mpPref:pr.id}},x.ver)}}
   return J(200,{ok:1,num,total:its.reduce((s,i)=>s+i.preco*i.qtd,0),tipo,fila,...(pagar?{pagar}:{})})};
 // ---- pedido digital do açougue (reserva sem pagamento: paga na retirada; produtos por peso sem preço)
 const reservaInfo=async st=>{
@@ -188,7 +188,10 @@ const waEnviar=async(cfg,pid,msg)=>{try{const r=await fetch(`https://graph.faceb
     headers:{'content-type':'application/json',authorization:'Bearer '+(((cfg.tokens||{})[pid])||cfg.token)},body:JSON.stringify({messaging_product:'whatsapp',recipient_type:'individual',...msg}),signal:AbortSignal.timeout(7000)});
   if(!r.ok){const tx=(await r.text()).slice(0,400);console.log('wa envio',r.status,tx);let cd=0;try{cd=+((JSON.parse(tx).error||{}).code)||0}catch(x){}if(cd)WAERR.push({pid,cd,to:msg.to});return false}
   const d=await r.json().catch(()=>({})),id=((d.messages||[])[0]||{}).id||'';if(!msg.status)WASENT.push({pid,to:msg.to,msg,id});return id||true}catch(x){console.log('wa erro',String(x).slice(0,200));return false}};
-const waLink=(cli,tipo)=>cli===LEGADO?'https://casasaravalli.grsoftware.com.br/':tipo==='acougue'?`https://acougue.grsoftware.com.br/reserva?c=${cli}`:`https://restaurante.grsoftware.com.br/cardapio?c=${cli}`;
+/* clientes com domínio próprio (30/12/2026): os links do app saem no domínio deles, sem "restaurante" */
+const APP_DOM={'quitanda-da-roca':'https://www.quitandavonena.com.br/app'};
+const lApp=(e,cli)=>APP_DOM[cli]?APP_DOM[cli]+'?':lOrigem(e)+'/cardapio?c='+cli;
+const waLink=(cli,tipo)=>cli===LEGADO?'https://casasaravalli.grsoftware.com.br/':tipo==='acougue'?`https://acougue.grsoftware.com.br/reserva?c=${cli}`:(APP_DOM[cli]||`https://restaurante.grsoftware.com.br/cardapio?c=${cli}`);
 const waTexto=(cfg,pid,to,body)=>waEnviar(cfg,pid,{to,type:'text',text:{preview_url:true,body:String(body).slice(0,4000)}});
 /* ---- Conversas para o painel 💬 WhatsApp do caixa ----
    Cada contato é um item "chat" numa área separada do cliente (base 'wa-<cliente>'), fora da sincronia normal do caixa e do garçom.
@@ -483,7 +486,7 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
   const ler=async id=>id?await st.privGet('conta|'+id):null,grava=async x=>{await st.privPut('conta|'+x.id,x);await lIdx(st,x)};
   const auth=(e.headers||{}).authorization||'',tk=lTokLer(auth.replace(/^Bearer\s+/i,''));
   const mandarLink=async x=>{x.tok=CR.randomBytes(18).toString('base64url');x.tokExp=Date.now()+48*3600000;x.envio=Date.now();await grava(x);await st.privPut('contaT|'+x.tok,{id:x.id});
-    const link=lOrigem(e)+'/cardapio?c='+cli+'&confirmar='+x.tok;
+    const link=lApp(e,cli)+'&confirmar='+x.tok;
     return lEmail(x.email,'Confirme seu e-mail · '+v.loja.nome,`Olá, ${x.nome.split(' ')[0]}!\n\nPara ativar sua conta na ${v.loja.nome}, abra o link abaixo (vale 48 horas):\n\n${link}\n\nDepois de confirmar, você pode instalar o app no celular, escolher seu plano e acompanhar suas entregas.\n\nSe não foi você, é só ignorar este e-mail.\n\n${v.loja.nome}`)};
   if(p==='/loja/cadastro'&&m==='POST'){if(lLimite(e,'cad',8))return J(429,{erro:'Muitos cadastros deste aparelho. Tente mais tarde.'});
     const nome=String(b.nome||'').trim().replace(/\s+/g,' ').slice(0,80),cpf=String(b.cpf||'').replace(/\D/g,''),email=lMail(b.email),fone=String(b.fone||'').replace(/\D/g,'').slice(0,13),end=String(b.endereco||'').trim().slice(0,200),ref=String(b.ref||'').trim().slice(0,120),senha=String(b.senha||'');
@@ -501,7 +504,7 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
   /* recuperar a senha (30/12/2026): link de 1 hora no e-mail; a resposta é sempre igual (não revela se a conta existe) */
   if(p==='/loja/esqueci'&&m==='POST'){if(lLimite(e,'esq',5))return J(429,{erro:'Espere um pouco antes de pedir de novo.'});const u=String(b.usuario||'').trim(),dg=u.replace(/\D/g,''),r=/@/.test(u)?await st.privGet('contaE|'+lMail(u)):dg.length===11?await st.privGet('contaC|'+dg):null,x=r&&await ler(r.id);
     if(x&&!(x.renvio&&Date.now()-x.renvio<120000)){x.rtok=CR.randomBytes(18).toString('base64url');x.rtokExp=Date.now()+3600000;x.renvio=Date.now();await grava(x);await st.privPut('contaR|'+x.rtok,{id:x.id});
-      const link=lOrigem(e)+'/cardapio?c='+cli+'&nova='+x.rtok;await lEmail(x.email,'Nova senha · '+v.loja.nome,`Olá, ${x.nome.split(' ')[0]}!\n\nRecebemos um pedido para trocar a senha da sua conta na ${v.loja.nome}. Para criar uma senha nova, abra o link abaixo (vale 1 hora):\n\n${link}\n\nSe não foi você, ignore este e-mail: sua senha continua a mesma.\n\n${v.loja.nome}`)}
+      const link=lApp(e,cli)+'&nova='+x.rtok;await lEmail(x.email,'Nova senha · '+v.loja.nome,`Olá, ${x.nome.split(' ')[0]}!\n\nRecebemos um pedido para trocar a senha da sua conta na ${v.loja.nome}. Para criar uma senha nova, abra o link abaixo (vale 1 hora):\n\n${link}\n\nSe não foi você, ignore este e-mail: sua senha continua a mesma.\n\n${v.loja.nome}`)}
     return J(200,{ok:1})}
   if(p==='/loja/nova-senha'&&m==='POST'){const tok=String(b.tok||''),senha=String(b.senha||'');if(tok.length<20)return J(400,{erro:'Link inválido.'});if(senha.length<6)return J(400,{erro:'A senha precisa ter pelo menos 6 letras ou números.'});
     const rt=await st.privGet('contaR|'+tok),x=rt&&await ler(rt.id);if(!x||x.rtok!==tok)return J(404,{erro:'Link já usado ou inválido. Peça outro em “Esqueci a senha”.'});if(x.rtokExp<Date.now())return J(410,{erro:'Este link venceu. Peça outro em “Esqueci a senha”.'});
@@ -521,7 +524,7 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
   if(p==='/loja/solicitar'&&m==='POST'){const t=['pausa','troca','cancelar','voltar'].includes(b.tipo)?b.tipo:'';if(!t)return J(400,{erro:'Escolha o que deseja.'});if(!x.assin||!x.assin.plano)return J(400,{erro:'Você ainda não tem assinatura.'});
     x.sol={tipo:t,obs:String(b.obs||'').trim().slice(0,300),plano:String(b.plano||'').slice(0,60),em:new Date().toISOString(),aberta:true};await grava(x);return J(200,{ok:1,sol:x.sol})}
   /* pagar online: a assinatura (renovação do ciclo) ou um pedido aberto da conta */
-  if(p==='/loja/pagar'&&m==='POST'){if(!v.mp)return J(400,{erro:'O pagamento online ainda não está ligado nesta loja.'});const volta=lOrigem(e)+'/cardapio?c='+cli+'&pago=1';
+  if(p==='/loja/pagar'&&m==='POST'){if(!v.mp)return J(400,{erro:'O pagamento online ainda não está ligado nesta loja.'});const volta=lApp(e,cli)+'&pago=1';
     if(b.pedido){const o=(x.peds||[]).find(z=>z.id===String(b.pedido)),md=o&&await st.get('mesas',o.id);if(!md||md.del||!md.data)return J(404,{erro:'Este pedido não está mais em aberto.'});if(md.data.pago)return J(400,{erro:'Este pedido já está pago.'});
       const tot=(md.data.itens||[]).reduce((s,i)=>s+(+i.preco||0)*(+i.qtd||0),0),pr=await mpPreferencia(st,{titulo:'Pedido nº '+md.data.num+' · '+v.loja.nome,valor:tot,ref:'ped|'+o.id,volta,email:x.email,nome:x.nome});return pr?J(200,{ok:1,pagar:pr.url}):J(502,{erro:'Não foi possível abrir o pagamento. Tente de novo.'})}
     const a=x.assin,pl=a&&v.produtos.find(z=>z.plano&&(z.id===a.pid||z.nome===a.plano));if(!a||!pl)return J(400,{erro:'Você ainda não tem assinatura.'});if(['cancelada','encerrada'].includes(a.situacao))return J(400,{erro:'Sua assinatura está cancelada.'});
@@ -548,7 +551,7 @@ const lojaAdm=async(st,e,p,m)=>{if(p==='/loja-adm/contas'&&m==='GET'){const ix=(
       nv={...nv,token:tk,nome:String(r.d.nickname||r.d.first_name||'').slice(0,60),teste:tk.startsWith('TEST-'),em:new Date().toISOString()}}
     if(b.desconectar)nv={on:false};if(nv.on&&!nv.token)return J(400,{erro:'Cole o Access Token antes de ligar.'});await st.privPut('mp',nv);pubM.delete(st.cli);return J(200,{ok:1,on:!!nv.on,conectado:!!nv.token,nome:nv.nome||'',teste:!!nv.teste})}
   if(p==='/loja-adm/mp-link'&&m==='POST'){const b=corpo(e),x=await st.privGet('conta|'+String(b.id||''));if(!x||!x.assin)return J(404,{erro:'Assinante não encontrado.'});const v=await cardapio(st),pl=v.produtos.find(z=>z.plano&&(z.id===x.assin.pid||z.nome===x.assin.plano));if(!pl)return J(400,{erro:'Plano não encontrado.'});
-    const ate=mpFimCiclo(pl.cesta&&pl.cesta.cobranca),pr=await mpPreferencia(st,{titulo:pl.nome+' · '+v.loja.nome,valor:pl.preco,ref:'assin|'+x.id+'|'+ate,volta:'https://restaurante.grsoftware.com.br/cardapio?c='+st.cli+'&pago=1',email:x.email,nome:x.nome});
+    const ate=mpFimCiclo(pl.cesta&&pl.cesta.cobranca),pr=await mpPreferencia(st,{titulo:pl.nome+' · '+v.loja.nome,valor:pl.preco,ref:'assin|'+x.id+'|'+ate,volta:lApp(e,st.cli)+'&pago=1',email:x.email,nome:x.nome});
     return pr?J(200,{ok:1,url:pr.url,ate,fone:x.fone,nome:x.nome,plano:pl.nome}):J(400,{erro:'Ligue o pagamento online (Mercado Pago) antes.'})}
   if(p==='/loja-adm/conta'&&m==='GET'){const x=await st.privGet('conta|'+String(((e.queryStringParameters||{}).id)||''));if(!x)return J(404,{erro:'Cliente não encontrado.'});return J(200,{ok:1,conta:{...lPub(x),peds:(x.peds||[]).slice(0,30),sol:x.sol||null,criado:x.criado}})}
   if(p==='/loja-adm/assin'&&m==='POST'){const b=corpo(e),x=await st.privGet('conta|'+String(b.id||''));if(!x)return J(404,{erro:'Cliente não encontrado.'});
@@ -616,7 +619,7 @@ const mk=base=>async e=>{
       icons:[{src:I+'192.png',sizes:'192x192',type:'image/png'},{src:I+'512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:I+'512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]})}}
   if((p==='/manifest-loja'||p==='/loja-icone')&&m==='GET'){const c=String(q.c||'');if(!CLI_RE.test(c))return J(404,{});const v=await cardapio(base(c));if(!v.assin)return J(404,{});
     if(p==='/loja-icone'){const mm=/^data:(image\/[a-z]+);base64,(.+)$/.exec(v.loja.logo||'');if(!mm)return J(404,{});return{statusCode:200,headers:{'content-type':mm[1],'cache-control':'public, max-age=3600'},body:mm[2],isBase64Encoded:true}}
-    const ic='/api/loja-icone?c='+c;return{statusCode:200,headers:{'content-type':'application/manifest+json','cache-control':'public, max-age=3600'},body:JSON.stringify({name:v.loja.nome,short_name:v.loja.nome.slice(0,24),start_url:'/cardapio?c='+c+'&app=1',scope:'/',display:'standalone',background_color:'#ffffff',theme_color:'#16794a',
+    const ic='/api/loja-icone?c='+c;return{statusCode:200,headers:{'content-type':'application/manifest+json','cache-control':'public, max-age=3600'},body:JSON.stringify({name:v.loja.nome,short_name:v.loja.nome.slice(0,24),start_url:(APP_DOM[c]?'/app?':'/cardapio?c='+c)+'&app=1',scope:'/',display:'standalone',background_color:'#ffffff',theme_color:'#16794a',
       icons:[{src:ic,sizes:'512x512',type:'image/png',purpose:'any'},{src:ic,sizes:'192x192',type:'image/png',purpose:'any'}]})}}
   if(p==='/app-pin'&&m==='GET'){const c=String((e.queryStringParameters||{}).c||'');if(!CLI_RE.test(c))return J(200,{ok:true,pin:false});
     try{const r=await post('rest/appinfo',{cliente:c});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
