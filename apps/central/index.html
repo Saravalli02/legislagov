@@ -965,9 +965,11 @@ async function escolherUnidade(tipo,titulo,acao){let l;try{l=await unidades(tipo
     <div class="rod"><button class="btn" id="cn">Fechar</button></div>`,f=>{$('#cn',f).onclick=fechar;
     f.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>usarUnidade(tipo,acao,l.find(x=>x.id===b.dataset.u)));
     const t=$('#unTeste',f);if(t)t.onclick=async()=>{t.disabled=true;try{const r=await api('admin/rest/teste',{metodo:'POST',corpo:{tipo}});fechar();window.open(r.url,'_blank','noopener')}catch(e){t.disabled=false}}})}
-async function usarUnidade(tipo,acao,x){const dom='https://'+(tipo==='acougue'?'acougue':'restaurante')+'.grsoftware.com.br/',q=x.id==='restaurante-1'?'':'?c='+encodeURIComponent(x.id);
+/* 30/12/2026: empresas com endereço próprio (o endereço já diz qual é a empresa) */
+const HOST_DE={'quitanda-da-roca':'quitandavonena.grsoftware.com.br','esfiharia-carol':'esfihariadacarol.grsoftware.com.br','barbearia-pedro':'pedrobarbearia.grsoftware.com.br'};
+async function usarUnidade(tipo,acao,x){const hp=HOST_DE[x.id],dom=hp?'https://'+hp+'/':'https://'+(tipo==='acougue'?'acougue':'restaurante')+'.grsoftware.com.br/',q=hp||x.id==='restaurante-1'?'':'?c='+encodeURIComponent(x.id);
   if(acao==='caixa'){try{const r=await api('admin/rest/abrir',{metodo:'POST',corpo:{cliente:x.id}});fechar();window.open(r.url,'_blank','noopener')}catch(e){}return}
-  const url=acao==='garcom'?dom+'garcom'+q:acao==='pedido'?dom+'reserva?c='+encodeURIComponent(x.id):x.id==='restaurante-1'?'https://casasaravalli.grsoftware.com.br/':dom+'cardapio'+q;
+  const url=acao==='garcom'?dom+'garcom'+q:acao==='pedido'?dom+'reserva?c='+encodeURIComponent(x.id):x.id==='restaurante-1'?'https://casasaravalli.grsoftware.com.br/':hp?(x.id==='quitanda-da-roca'?'https://www.quitandavonena.com.br/app':dom):dom+'cardapio'+q;
   fechar();verQR(url,(acao==='garcom'?'App do garçom':acao==='pedido'?'Pedido digital':'Cardápio digital')+' · '+x.nome,x.nome)}
 async function telaChaves(){let d;try{d=await api('admin/chaves')}catch(e){return}
   const ch=d.chaves||[];

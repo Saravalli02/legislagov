@@ -174,7 +174,7 @@ async function iniciar(){if(!TOK)return telaLogin();try{await carregar()}catch(e
 /* ---------- navegação ---------- */
 const MENU=[['inicio','🏠','Início'],['agenda','📅','Agenda'],['pacientes','👥','Pacientes'],['financeiro','💰','Financeiro','financeiro'],['cadastros','🗂️','Cadastros'],['relatorios','📊','Relatórios','financeiro'],['ajustes','⚙️','Ajustes']];
 function ir(v){view=MENU.some(m=>m[0]===v)||v==='paciente'?v:'inicio';if(view!=='paciente')history.replaceState(null,'','#'+view);$('#side').classList.remove('on');render();scrollTo(0,0)}
-function menu(){try{const l=cfg().logo,f=document.getElementById('fav');if(f&&l)f.href=l}catch(e){}$('#side').innerHTML=`<div class="marca">${LOGO}<div><b>${esc(cfg().nome||'GR Saúde')}</b><small>GR Saúde</small></div></div>`+
+function menu(){try{const l=cfg().logo,f=document.getElementById('fav');if(f&&l)f.href=l}catch(e){}$('#side').innerHTML=`<div class="marca"><img src="favicon-gr.png" alt="GR Software" width="34" height="34" style="flex:none;object-fit:contain"><div><b>GR Software</b><small>Saúde${cfg().nome?' · '+esc(cfg().nome):''}</small></div></div>`+
   MENU.filter(m=>!m[3]||pode(m[3])).map(([k,i,n])=>`<button class="m ${view===k||(k==='pacientes'&&view==='paciente')?'on':''}" onclick="ir('${k}')"><i>${i}</i>${n}</button>`).join('')+
   `<div class="rodape">${esc(SESS.nome)} · ${PERFIS[SESS.perfil]||''}<br><a href="#" onclick="sair();return false">Sair</a></div>`}
 function render(){if(!SESS)return;menu();const V={inicio:vInicio,agenda:vAgenda,pacientes:vPacientes,paciente:vPaciente,financeiro:vFin,cadastros:vCad,relatorios:vRel,ajustes:vAjustes};
