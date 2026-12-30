@@ -603,7 +603,7 @@ const mk=base=>async e=>{
   if(p==='/reserva'&&m==='GET'){const v=await reservaInfo(pubSt());return J(200,v)}
   if(p==='/reserva'&&m==='POST')return reservar(pubSt(),e,corpo(e));
   if(p==='/qz-cert'&&m==='GET'){const x=await qzCert(base(LEGADO));return{statusCode:200,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=3600','content-disposition':q.baixar?'attachment; filename="gr-impressao.crt"':'inline'},body:x.cert}}
-  if(p==='/garcons'&&m==='GET'){const gs=(await garcons(pubSt())).filter(x=>!x.bloqueado);return J(200,{garcons:gs.map(x=>({id:x.id,nome:x.nome}))})}
+  if(p==='/garcons'&&m==='GET'){const st0=pubSt(),g=await doc(st0,'config','geral'),gc=(g&&g.data)||{},gs=((gc.garcons)||[]).filter(x=>x&&x.id&&x.nome&&!x.bloqueado);return J(200,{empresa:gc.razao||'',logo:/^https:\/\//.test(gc.logo||'')?gc.logo:'',garcons:gs.map(x=>({id:x.id,nome:x.nome}))})}   /* 30/12/2026: o app do garçom mostra de qual empresa é a lista */
   if(p==='/entrar-garcom'&&m==='POST'){const b=corpo(e),cli=CLI_RE.test(b.c||'')?b.c:LEGADO,st=base(cli),gid=String(b.id||''),pin=String(b.pin||'').replace(/\D/g,'');
     const fk='gfalha|'+gid,f=(await st.privGet(fk))||{n:0,ate:0},n=Date.now();
     if(f.ate>n)return J(429,{erro:'Muitas tentativas com PIN errado. Espere '+Math.ceil((f.ate-n)/60000)+' minuto(s) ou peça ao caixa para trocar o PIN.'});

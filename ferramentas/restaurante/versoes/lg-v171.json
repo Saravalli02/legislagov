@@ -1,0 +1,236 @@
+{
+ "versao": "lg-v171",
+ "arquivos": [
+  {
+   "nome": "acougue",
+   "bytes": 1297950,
+   "sha256": "d08b4164b1dfe83bb1972eeab4536c0b2dd98fe432d974fbfb0a2b9f4de15154"
+  },
+  {
+   "nome": "acougue-180.png",
+   "bytes": 23531,
+   "sha256": "483d89e3ece37138d99e2f91cb6dffd95f92f943b4bdb068662eb296b5c8f743"
+  },
+  {
+   "nome": "acougue-192.png",
+   "bytes": 27947,
+   "sha256": "32f132abdf6af485142436bba860b231b6e06b237b423b3f90de2f8c169b8aad"
+  },
+  {
+   "nome": "acougue-512.png",
+   "bytes": 123793,
+   "sha256": "e8cdffcb29f13c6d61dd78f92414f054f0a0abc3d117d885a9dc28cb51d259a2"
+  },
+  {
+   "nome": "acougue-maskable-512.png",
+   "bytes": 91584,
+   "sha256": "e1d748e35589ff5c9106fa770bac28e70f1fd75bed7346a9003a86df48fb7bf2"
+  },
+  {
+   "nome": "apple-touch-icon.png",
+   "bytes": 20347,
+   "sha256": "af98b8ebc294b4687e0610b0968c9f63c7f57da745acc5498b470c44ac4e3b7d"
+  },
+  {
+   "nome": "barbearia",
+   "bytes": 1297907,
+   "sha256": "a3ac6d3470baeadbe0dad48f2633678552b90dca563e892f9f4fab8de52aea07"
+  },
+  {
+   "nome": "barbearia-180.png",
+   "bytes": 11800,
+   "sha256": "7aef578f11d5a6a658aa570b550b7932b1b8ae547ca403459b9ec39a408285c5"
+  },
+  {
+   "nome": "barbearia-192.png",
+   "bytes": 8381,
+   "sha256": "d5849bd29d0b4511ae40fd98367af151427961365a7a93eebcaa771f0b00e020"
+  },
+  {
+   "nome": "barbearia-512.png",
+   "bytes": 5521,
+   "sha256": "896f6d1b6f7deeec84172ef99753bf1e9cc0a4985ac11f7b0d988a09cf3e9ccc"
+  },
+  {
+   "nome": "cardapio",
+   "bytes": 135333,
+   "sha256": "a9bc2fc8453ffbe0eade6baa8bfeca5f2c9e20008b633593778fecd8d94639f1"
+  },
+  {
+   "nome": "cardapio-casasaravalli",
+   "bytes": 135856,
+   "sha256": "ba9a2229797fd828ce1ff5d6024072c8c4b4a4423aaf6e26f87062840dcae2a7"
+  },
+  {
+   "nome": "favicon-gr-48.png",
+   "bytes": 4527,
+   "sha256": "fd495785f353c32f9939bf56318e17a46c5de608e5f7ae9e9e20d2cb5f9ff8f6"
+  },
+  {
+   "nome": "favicon-gr.png",
+   "bytes": 38171,
+   "sha256": "279f55a48a7180e0e96373c6251636a1f499ce196df057d6d8865cbc43e9e5f7"
+  },
+  {
+   "nome": "garcom",
+   "bytes": 1297950,
+   "sha256": "d08b4164b1dfe83bb1972eeab4536c0b2dd98fe432d974fbfb0a2b9f4de15154"
+  },
+  {
+   "nome": "icon-192.png",
+   "bytes": 27950,
+   "sha256": "1da5598f23c6d40b07fb77e0e911635da746f5dfb1f66635cf818faa5fcc06d0"
+  },
+  {
+   "nome": "icon-512.png",
+   "bytes": 123867,
+   "sha256": "f0d26f913ffc6cdd4aff57731e0f14cfc6133f3e9727ccba70902a2ec872ca67"
+  },
+  {
+   "nome": "icon-maskable-512.png",
+   "bytes": 91619,
+   "sha256": "032cc355ab9cf89a5abedaa89a47dab27209e01e6d2ca28bdcf9d56defe92b9f"
+  },
+  {
+   "nome": "icone-gr-192.png",
+   "bytes": 37181,
+   "sha256": "f5a8f531fecd36bdd5e0d41c6810281f22363e02c0eb213c38d0ecb002e77c4f"
+  },
+  {
+   "nome": "icone-gr-512.png",
+   "bytes": 166511,
+   "sha256": "bf28b26de80151b057bd14d6ac75ff92d0e6b2ce9b7567f35afa475c6848da60"
+  },
+  {
+   "nome": "icone-gr-maskable-512.png",
+   "bytes": 89864,
+   "sha256": "511435073bb0c63a4f4c203432889c8b02b7755f8c05a799b5be3969abc0597a"
+  },
+  {
+   "nome": "index.html",
+   "bytes": 1297950,
+   "sha256": "d08b4164b1dfe83bb1972eeab4536c0b2dd98fe432d974fbfb0a2b9f4de15154"
+  },
+  {
+   "nome": "manifest-acougue.json",
+   "bytes": 697,
+   "sha256": "c1a0996db638d3470e99532858045470e3c362477274084ee3f94bf6684b4a05"
+  },
+  {
+   "nome": "manifest-barbearia.json",
+   "bytes": 598,
+   "sha256": "397a1d2509b15e556b237395abc06d5db808accd9965de770ca4fc8f8f760b39"
+  },
+  {
+   "nome": "manifest-garcom.json",
+   "bytes": 599,
+   "sha256": "09812cc39be19811b894ad243cdc4ab73537becfc83d3d7cf7cdfc4b8b122806"
+  },
+  {
+   "nome": "manifest-sistema.json",
+   "bytes": 587,
+   "sha256": "fe246f29ad6706fd66cbb504943da7066922d33254d3f943c6a447f50a2dcb8b"
+  },
+  {
+   "nome": "manifest.json",
+   "bytes": 580,
+   "sha256": "9f3e8f2805b50ac2315425b5e23e163b64440424bc878b5ec4eb9b18b0ccac3f"
+  },
+  {
+   "nome": "novo",
+   "bytes": 1297950,
+   "sha256": "d08b4164b1dfe83bb1972eeab4536c0b2dd98fe432d974fbfb0a2b9f4de15154"
+  },
+  {
+   "nome": "reserva",
+   "bytes": 11630,
+   "sha256": "69de3afc9653b7c8ee438cdbb949850a76b6afa87c4b5ed239a4c0ae01e71f44"
+  },
+  {
+   "nome": "sw.js",
+   "bytes": 526,
+   "sha256": "fa89d84ed10907ff52a3dd00c5b7385e395e332ca2798b4b63c4463edd52e464"
+  }
+ ],
+ "copias_iguais_ao_index": true,
+ "sw_cache": "lg-v171",
+ "dependencias": [
+  {
+   "url": "https://grsoftware.com.br/_gr/gr-entrar.js",
+   "arquivo": "assets/gr/gr-entrar.js",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/gr-inter-400.woff",
+   "arquivo": "assets/gr/gr-inter-400.woff",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/gr-inter-500.woff",
+   "arquivo": "assets/gr/gr-inter-500.woff",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/gr-inter-600.woff",
+   "arquivo": "assets/gr/gr-inter-600.woff",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/gr-inter-700.woff",
+   "arquivo": "assets/gr/gr-inter-700.woff",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/gr-emblema-p.webp",
+   "arquivo": "assets/gr/gr-emblema-p.webp",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/prod-acougue.webp",
+   "arquivo": "assets/gr/prod-acougue.webp",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/prod-central.webp",
+   "arquivo": "assets/gr/prod-central.webp",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/prod-email.webp",
+   "arquivo": "assets/gr/prod-email.webp",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/prod-gr.webp",
+   "arquivo": "assets/gr/prod-gr.webp",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/prod-legislagov.webp",
+   "arquivo": "assets/gr/prod-legislagov.webp",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/prod-mercado.webp",
+   "arquivo": "assets/gr/prod-mercado.webp",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/prod-restaurante.webp",
+   "arquivo": "assets/gr/prod-restaurante.webp",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/prod-rural.webp",
+   "arquivo": "assets/gr/prod-rural.webp",
+   "existe": true
+  },
+  {
+   "url": "https://grsoftware.com.br/_gr/prod-saude.svg",
+   "arquivo": "assets/gr/prod-saude.svg",
+   "existe": true
+  }
+ ],
+ "cors_no_servidor": true,
+ "faltando": []
+}
