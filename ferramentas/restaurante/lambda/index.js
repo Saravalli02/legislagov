@@ -90,7 +90,7 @@ const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Dat
     mp:!!(await mpCred(st)),
     tipos:((t,md)=>md==='retirada'?{...t,entrega:false}:md==='entrega'?{...t,retirada:false,local:false,entrega:true}:t)(cd.tipos||{retirada:true,local:true,entrega:false},ajModo((await cliAtivo(st.cli)||{}).aj)),taxa:+cd.taxa||0,pagamentos:cd.pagamentos||['Pix','Crédito','Débito','Dinheiro'],aviso:cd.aviso||(noHor===false?'Estamos fechados agora. Horário de atendimento: '+atendTxt(ag)+'.':''),horario:cd.horario||atendTxt(ag),foraHorario:noHor===false,fecha:cd.fecha||'',min:+cd.min||0,visual:{cor:(cd.visual&&cd.visual.cor)||'vermelho',tema:(cd.visual&&cd.visual.tema)||'auto'},
     regioes:(Array.isArray(cd.regioes)?cd.regioes:[]).filter(r=>r&&r.nome).slice(0,60).map(r=>({nome:String(r.nome).slice(0,60),taxa:Math.max(0,+r.taxa||0),gratis:Math.max(0,+r.gratis||0)})),
-    produtos:ps.filter(p=>!(p.plano&&p.cesta&&p.cesta.ativo===false)).map(p=>({id:p.id,nome:p.nome,unidade:p.unidade||'',cat:p.cat||'Outros',preco:+p.preco||0,custo:+p.custo||0,desc:p.desc||'',img:p.img||'',
+    produtos:ps.filter(p=>!(p.plano&&p.cesta&&p.cesta.ativo===false)).map(p=>({id:p.id,nome:p.nome,unidade:p.unidade||'',cat:p.cat||'Outros',preco:+p.preco||0,custo:+p.custo||0,desc:p.desc||'',img:p.img||'',...(p.imgIlu?{imgIlu:true}:{}),
       esgotado:!(p.estoque===''||p.estoque==null)&&+p.estoque<=0,ad:adPub(c,p),...(p.plano?{plano:true,cesta:cestaPub(p,ps)}:{}),...(+p.prAss>0&&+p.prAss<+p.preco?{prAss:+p.prAss}:{})}))};
   if(pubM.size>200)pubM.clear();pubM.set(st.cli,{t:Date.now(),v});return v};
 const pedido=async(st,e,b)=>{
