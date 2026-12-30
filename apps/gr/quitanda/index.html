@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Quitanda da Roça — Sua feira na porta de casa</title>
-<meta name="description" content="Cestas de frutas, legumes e verduras, ovos caipira, queijo fresco e leite da roça por assinatura, com entrega na sua casa.">
+<title>Quitanda da Vó Nena — Sua feira na porta de casa</title>
+<meta name="description" content="Frutas, verduras, legumes e hortaliças. Cestas por assinatura com ovos caipira, queijo fresco e leite da roça por assinatura, com entrega na sua casa.">
 <meta name="theme-color" content="#14532d">
-<meta property="og:title" content="Quitanda da Roça — Sua feira na porta de casa">
+<meta property="og:title" content="Quitanda da Vó Nena — Sua feira na porta de casa">
 <meta property="og:description" content="Assine sua cesta da roça e receba em casa duas vezes por mês.">
-<meta property="og:image" content="https://cdn.creativeclaw.co/u/73c2a5e0/images/0b5da0f3-a3e0-4cfa-80dd-7d781cead3d5.jpg">
+<meta property="og:image" content="og.jpg">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <style>
-/* Site da Quitanda da Roça (29/12/2026) — feito pela GR Software. Planos e produtos vêm ao vivo da loja (mesmo cadastro do painel do Juan). */
-:root{--verde:#14532d;--verde2:#1f7a43;--folha:#3f9b4f;--creme:#fbf6ea;--papel:#fffdf7;--txt:#1d2a1f;--sub:#5b6b5d;--lin:#e7dfc9;--laranja:#e8891c;--sol:#f4b41a;--w:1160px;--r:22px}
+/* Site da Quitanda da Vó Nena (29/12/2026) — feito pela GR Software. Planos e produtos vêm ao vivo da loja (mesmo cadastro do painel do Juan). */
+:root{--verde:#2f4f22;--verde2:#3d6a2c;--folha:#4d8a3a;--creme:#fbf6ea;--papel:#fffdf7;--txt:#2a1d16;--sub:#6b5e52;--lin:#eadfc8;--laranja:#9b1c2c;--sol:#f4b41a;--w:1160px;--r:22px}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{background:var(--creme);color:var(--txt);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.5}
@@ -25,7 +25,7 @@ h1,h2,h3{letter-spacing:-.02em;line-height:1.1}
 .nav.solido{background:#fbf6eae6;backdrop-filter:saturate(1.3) blur(14px);-webkit-backdrop-filter:saturate(1.3) blur(14px);box-shadow:0 1px 0 var(--lin)}
 .nav .in{display:flex;align-items:center;gap:14px}
 .marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--verde);white-space:nowrap}
-.marca img{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #14532d22}
+.marca img{width:66px;height:45px;object-fit:cover;border-radius:10px;background:#fff;box-shadow:0 2px 10px #2f4f2222}
 .menu{display:flex;gap:2px;margin-left:auto;padding:5px;border-radius:999px;background:#ffffffb3;border:1px solid var(--lin);box-shadow:0 6px 24px #14532d12}
 .menu a{font-size:14.5px;font-weight:600;color:#3b4a3d;padding:9px 14px;border-radius:999px;transition:background .15s,color .15s}
 .menu a:hover{background:#14532d0f;color:var(--verde)}
@@ -116,7 +116,7 @@ h1,h2,h3{letter-spacing:-.02em;line-height:1.1}
 @media(max-width:820px){.final{grid-template-columns:1fr}}
 footer{padding:40px 0 calc(40px + env(safe-area-inset-bottom));color:var(--sub);font-size:14px}
 footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
-footer .marca{font-size:16px}footer .marca img{width:36px;height:36px}
+footer .marca{font-size:16px}footer .marca img{width:56px;height:38px}
 /* barra fixa no celular */
 .barra{display:none}
 @media(max-width:700px){.barra{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;gap:8px;background:#fff;border:1px solid var(--lin);border-radius:999px;padding:6px;box-shadow:0 14px 40px #14532d33}.barra .bt{flex:1;min-height:46px}footer{padding-bottom:110px}}
@@ -127,7 +127,7 @@ footer .marca{font-size:16px}footer .marca img{width:36px;height:36px}
 </head>
 <body>
 <header class="nav" id="nav"><div class="in">
-  <a class="marca" href="#topo" aria-label="Quitanda da Roça, início"><img src="logo.png" alt=""><span>Quitanda da Roça</span></a>
+  <a class="marca" href="#topo" aria-label="Quitanda da Vó Nena, início"><img src="placa.png" alt=""><span>Quitanda da Vó Nena</span></a>
   <nav class="menu" id="menu" aria-label="Menu">
     <a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#produtos">Produtos</a><a href="#sobre">Quem somos</a><a href="#duvidas">Dúvidas</a>
   </nav>
@@ -145,7 +145,7 @@ footer .marca{font-size:16px}footer .marca img{width:36px;height:36px}
     <div class="fatos"><span>🗓️ Entregas no <b id="fDias">dia 5 e dia 20</b></span><span>💳 Cobrança no cartão</span><span>🚚 Assinante não paga entrega</span></div>
   </div>
   <div class="foto">
-    <div class="ft" id="fotoTopo" role="img" aria-label="Cesta com frutas, verduras, ovos, queijo e leite"></div>
+    <div class="ft" id="fotoTopo" role="img" aria-label="Placa da Quitanda da Vó Nena com cestas de frutas, verduras e legumes"></div>
     <div class="cartao c2"><span class="ic">🥚</span><span>Ovos caipira<small>de galinha solta</small></span></div>
     <div class="cartao c1"><span class="ic">🧺</span><span>Cesta montada<small>com o que tem de melhor na época</small></span></div>
   </div>
@@ -176,7 +176,7 @@ footer .marca{font-size:16px}footer .marca img{width:36px;height:36px}
 
 <section class="sec" id="sobre"><div class="in sobre">
   <div class="ft rev" id="fotoSobre" role="img" aria-label="Produtos da roça"></div>
-  <div class="rev"><div class="tag">Quem somos</div><h2>Da roça, com carinho</h2><p id="tSobre">Somos a Quitanda da Roça: frutas, legumes e verduras fresquinhos, ovos caipira, queijo fresco, couve caipira e leite da roça, entregues na porta da sua casa.</p>
+  <div class="rev"><div class="tag">Quem somos</div><h2>Feito com carinho de vó</h2><p id="tSobre">Somos a Quitanda da Vó Nena: frutas, legumes e verduras fresquinhos, ovos caipira, queijo fresco, couve caipira e leite da roça, entregues na porta da sua casa.</p>
     <div class="vals"><div><b>Fresquinho</b><small>colhido para a sua cesta</small></div><div><b>Da roça</b><small>ovos, queijo e leite</small></div><div><b>Em casa</b><small>duas vezes por mês</small></div></div></div>
 </div></section>
 
@@ -196,13 +196,13 @@ footer .marca{font-size:16px}footer .marca img{width:36px;height:36px}
 </div></section>
 </main>
 
-<footer><div class="in"><a class="marca" href="#topo"><img src="logo.png" alt=""><span>Quitanda da Roça</span></a>
+<footer><div class="in"><a class="marca" href="#topo"><img src="placa.png" alt=""><span>Quitanda da Vó Nena</span></a>
   <span>Site e app feitos pela <a href="https://grsoftware.com.br/" style="font-weight:700;color:var(--verde)">GR Software</a></span></div></footer>
 <div class="barra" aria-label="Atalhos"><a class="bt cla" data-app="entrar" href="#">Entrar</a><a class="bt pri" href="#planos">Assinar</a></div>
 
 <script>
 const LOJA='quitanda-da-roca',APP='https://restaurante.grsoftware.com.br/cardapio?c='+LOJA;
-const CAPA='https://cdn.creativeclaw.co/u/73c2a5e0/images/0b5da0f3-a3e0-4cfa-80dd-7d781cead3d5.jpg';
+const CAPA='capa.jpg';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}).replace(',00','');
 function links(){document.querySelectorAll('[data-app]').forEach(a=>{const k=a.dataset.app;a.href=APP+(k==='entrar'?'&entrar=1':'')})}
@@ -211,7 +211,7 @@ function desenhar(D){const A=D.assin||{},ps=D.produtos||[],pl=ps.filter(p=>p.pla
   const dt=dias.length?dias.map(n=>'dia '+n).join(' e '):'';if(dt){$('#fDias').textContent=dt;$('#pEnt').textContent='Entregas no '+dt.replace(' e ',' e no ')+'.';$('#qEnt').textContent=`As entregas são no ${dt.replace(' e ',' e no ')} de cada mês, no endereço que você cadastrou.`}
   if(A.pagaAte){$('#pPaga').textContent='Todo mês, até o dia '+A.pagaAte+(A.pagaAte===1?'º':'')+'.'}
   if(A.sobre)$('#tSobre').textContent=A.sobre;
-  const L=D.loja||{};fotos(L.capa||CAPA,(ps.find(p=>p.img&&!p.plano)||{}).img);
+  fotos(CAPA,(ps.find(p=>p.img&&!p.plano)||{}).img);
   $('#planosL').innerHTML=pl.map((p,i)=>`<article class="plano rev vis${i===meio?' dest':''}">${i===meio?'<span class="flag">Mais escolhido</span>':''}<h3>${esc(p.nome)}</h3>
     <div class="pr"><b>${brl(p.preco)}</b><small>/mês</small></div><ul>${String(p.desc||'').split(/\s*[;\n•]\s*/).filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
     <a class="bt ${i===meio?'':'pri'}" href="${APP}&plano=${encodeURIComponent(p.id)}">Assinar o ${esc(p.nome.replace(/^plano\s+/i,''))}</a></article>`).join('')||'<p class="nota">Os planos aparecem aqui em breve.</p>';

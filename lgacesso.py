@@ -100,6 +100,9 @@ def _db():
                 lgassin.renovar(c, "quitanda-da-roca", "cortesia")
             except Exception:
                 pass
+        if not c.execute("SELECT 1 FROM ct_migr WHERE id='quitanda-vo-nena'").fetchone():   # 29/12/2026: a Quitanda da Roça passou a se chamar Quitanda da Vó Nena
+            c.execute("UPDATE ct_clientes SET nome='Quitanda da Vó Nena' WHERE sistema='restaurante' AND id='quitanda-da-roca'")
+            c.execute("INSERT INTO ct_migr VALUES('quitanda-vo-nena', ?)", (time.time(),))
         if not c.execute("SELECT 1 FROM ct_migr WHERE id='esquinao-whatsapp'").fetchone():   # 26/12/2026: o dono conecta o WhatsApp dele (Facebook) pelo Ajustes
             r = c.execute("SELECT ajustes FROM ct_clientes WHERE sistema='restaurante' AND id='esquinao-pizzaria'").fetchone()
             if r:

@@ -1203,6 +1203,14 @@ class Handler(SimpleHTTPRequestHandler):
             return
         # Apps (LegislaGov Rural, Painel de e-mails): endereço próprio (modo rural/email) ou /rural/, /email/ no endereço de testes
         camara_r, modo_r = camara_do_host(self.headers.get("Host"))
+        # site próprio de um cliente do GR Comércio (29/12/2026): dominios.txt "<domínio>  <pasta>  lojasite" abre apps/gr/<pasta>/
+        if modo_r == "lojasite":
+            if ".." in caminho or not re.fullmatch(r"[a-z0-9-]{2,40}", camara_r or ""):
+                self.send_error(404)
+                return
+            self.directory = os.path.join(PASTA, "apps", "gr", camara_r)
+            super().do_GET()
+            return
         partes_r = [p for p in caminho.split("/") if p]
         if modo_r in ("rural", "email", "central", "gr", "clinica") or (camara_r == "teste" and partes_r and partes_r[0] in ("rural", "email", "central", "gr", "clinica")):
             if ".." in caminho:
