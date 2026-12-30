@@ -27,6 +27,6 @@ email.grsoftware.com.br        email               email
 clinica.grsoftware.com.br      clinica             clinica
 painel.legislagov.com.br       *                   entrada
 painel.grsoftware.com.br       *                   entrada
-# site da Quitanda da Vó Nena (cliente do GR Comércio, 29/12/2026): pasta apps/gr/quitanda/. Entra no HTTPS sozinho quando o DNS apontar para 54.20.142.200
+# site da Quitanda Vó Nena (cliente do GR Comércio, 29/12/2026): pasta apps/gr/quitanda/. Entra no HTTPS sozinho quando o DNS apontar para 54.20.142.200
 quitandavonena.com.br          quitanda            lojasite
 www.quitandavonena.com.br      quitanda            lojasite

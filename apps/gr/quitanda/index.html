@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Quitanda da Vó Nena — Sua feira na porta de casa</title>
+<title>Quitanda Vó Nena — Sua feira na porta de casa</title>
 <meta name="description" content="Frutas, verduras, legumes, ovos caipira, queijo fresco e leite da roça. Assine uma cesta ou compre avulso, com entrega na sua casa.">
 <meta name="theme-color" content="#2E4D2D">
-<meta property="og:title" content="Quitanda da Vó Nena — Sua feira na porta de casa">
+<meta property="og:title" content="Quitanda Vó Nena — Sua feira na porta de casa">
 <meta property="og:description" content="Assine sua cesta da roça ou compre avulso, com entrega em casa.">
 <meta property="og:image" content="og.jpg">
-<link rel="icon" href="icone-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png"><link rel="icon" type="image/png" sizes="48x48" href="icone-48.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/banner.webp" media="(min-width:760px)"><link rel="preload" as="image" href="img/banner-cel.webp" media="(max-width:759px)">
 <style>
-/* Site da Quitanda da Vó Nena — refinamento de UI/UX (30/12/2026), feito pela GR Software.
+/* Site da Quitanda Vó Nena — refinamento de UI/UX (30/12/2026), feito pela GR Software.
    Mesmo sistema visual do app: verdes #2E4D2D/#527A43, vermelho #982B35, creme #F8F5EC, bordas #E2E5D9.
    Planos e produtos vêm ao vivo da loja (mesmo cadastro do painel). */
 :root{--v:#2E4D2D;--v2:#527A43;--vr:#982B35;--cr:#F8F5EC;--card:#fff;--bd:#E2E5D9;--tx:#1F2A1E;--mu:#5E6B5A;--sv:#e3ecdb;
@@ -38,7 +38,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .nav.solido{border-bottom-color:var(--bd)}
 .nav .in{display:flex;align-items:center;gap:16px;height:72px}
 .marca{display:flex;align-items:center;gap:10px;font:800 17px/1.1 "Plus Jakarta Sans",sans-serif;color:var(--v);white-space:nowrap}
-.marca img{height:48px;width:auto;border-radius:10px;background:#fff;border:1px solid var(--bd);padding:2px}
+.marca img{height:48px;width:auto;border-radius:8px}
 .menu{display:flex;gap:2px;margin-left:auto}
 .menu a{font-size:15px;font-weight:600;color:#3a4637;padding:10px 12px;border-radius:9px}
 .menu a:hover{background:var(--sv);color:var(--v)}
@@ -158,7 +158,7 @@ footer{border-top:1px solid var(--bd);margin-top:clamp(48px,6vw,80px);padding:40
  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></symbol>
 </svg>
 <header class="nav" id="nav"><div class="in">
-  <a class="marca" href="#topo" aria-label="Quitanda da Vó Nena, início"><img src="placa.png" alt="" width="70" height="48"><span>Quitanda da Vó Nena</span></a>
+  <a class="marca" href="#topo" aria-label="Quitanda Vó Nena, início"><img src="logo-placa.png" alt="" width="71" height="48"><span>Quitanda Vó Nena</span></a>
   <nav class="menu" id="menu" aria-label="Menu">
     <a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#produtos">Produtos</a><a href="#sobre">Quem somos</a><a href="#duvidas">Dúvidas</a>
   </nav>
@@ -204,7 +204,7 @@ footer{border-top:1px solid var(--bd);margin-top:clamp(48px,6vw,80px);padding:40
 <section class="sec" id="sobre" style="padding-top:0"><div class="in sobre">
   <div class="ft"><img src="img/cesta-grande.webp" alt="Caixote com frutas, verduras, ovos e queijo (imagem ilustrativa)" width="800" height="600" loading="lazy" decoding="async"><span class="ilu">Imagem ilustrativa</span></div>
   <div><div class="tag">Quem somos</div><h2 style="font-size:clamp(26px,3vw,32px);margin-bottom:14px">Feito com carinho de vó</h2>
-    <p class="t" id="tSobre">Somos a Quitanda da Vó Nena: frutas, legumes e verduras fresquinhos, ovos caipira, queijo fresco, couve caipira e leite da roça, entregues na porta da sua casa.</p>
+    <p class="t" id="tSobre">Somos a Quitanda Vó Nena: frutas, legumes e verduras fresquinhos, ovos caipira, queijo fresco, couve caipira e leite da roça, entregues na porta da sua casa.</p>
     <div class="vals"><div class="cartao"><svg class="i"><use href="#i-folha"/></svg><b>Fresquinho</b><small>separado para a sua cesta</small></div><div class="cartao"><svg class="i"><use href="#i-cesta"/></svg><b>Da roça</b><small>ovos, queijo e leite</small></div><div class="cartao"><svg class="i"><use href="#i-casa"/></svg><b>Em casa</b><small id="vEnt">nas datas de entrega</small></div></div></div>
 </div></section>
 
@@ -227,11 +227,11 @@ footer{border-top:1px solid var(--bd);margin-top:clamp(48px,6vw,80px);padding:40
 
 <footer><div class="in">
   <div class="rod">
-    <div><a class="marca" href="#topo"><img src="placa.png" alt="" width="70" height="48"><span>Quitanda da Vó Nena</span></a><p>Frutas, verduras, legumes, ovos, queijo e leite da roça, entregues em casa.</p></div>
+    <div><a class="marca" href="#topo"><img src="logo-placa.png" alt="" width="71" height="48"><span>Quitanda Vó Nena</span></a><p>Frutas, verduras, legumes, ovos, queijo e leite da roça, entregues em casa.</p></div>
     <div><h4>Navegação</h4><nav aria-label="Rodapé"><a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#produtos">Produtos</a><a href="#sobre">Quem somos</a><a href="#duvidas">Dúvidas</a></nav></div>
     <div><h4>App da Quitanda</h4><nav aria-label="App"><a data-app="entrar" href="#">Entrar na minha conta</a><a data-app="loja" href="#">Comprar avulso</a><a href="#planos">Assinar uma cesta</a><a id="fZap" href="#" hidden target="_blank" rel="noopener">Falar no WhatsApp</a></nav></div>
   </div>
-  <div class="cred"><span>© <span id="ano">2026</span> Quitanda da Vó Nena</span><span>Site e app feitos pela <a href="https://grsoftware.com.br/" target="_blank" rel="noopener">GR Software</a></span></div>
+  <div class="cred"><span>© <span id="ano">2026</span> Quitanda Vó Nena</span><span>Site e app feitos pela <a href="https://grsoftware.com.br/" target="_blank" rel="noopener">GR Software</a></span></div>
 </div></footer>
 <div class="barra" aria-label="Atalhos"><a class="bt cl" data-app="loja" href="#">Comprar avulso</a><a class="bt pri" href="#planos">Assinar</a></div>
 

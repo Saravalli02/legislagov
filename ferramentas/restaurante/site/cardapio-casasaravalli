@@ -353,8 +353,8 @@ html.qv .ap-tit h2{font-size:clamp(24px,3vw,30px);font-weight:800}html.qv .ctit 
 /* topo da loja: foto de produtos, sem desfoque nem zoom; marca inteira no cartão */
 html.qv header.loja .capa{height:clamp(150px,24vw,280px);filter:none!important;transform:none!important;background-position:right center;background-color:#efe9da}
 @media(max-width:699px){html.qv header.loja .capa{height:170px;background-image:var(--capa-cel)!important;background-position:center}}
-html.qv header.loja .lg{width:96px;height:66px;border-radius:14px;background:#fff;border:1px solid var(--qv-bd);box-shadow:0 8px 22px #2e4d2d1f;padding:6px;overflow:hidden}
-html.qv header.loja .lg img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+html.qv header.loja .lg{width:118px;height:80px;border-radius:12px;background:none!important;border:0!important;box-shadow:0 8px 22px #2e4d2d33;padding:0;overflow:hidden}
+html.qv header.loja .lg img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:none}
 html.qv header.loja h1{font-size:clamp(22px,3vw,28px);font-weight:800}
 html.qv .pill{border-radius:8px}
 /* cartões, botões e campos com a mesma régua de raios */
@@ -405,7 +405,7 @@ html.qv .pill{font-size:12.5px}@media(min-width:500px){html.qv .pill{white-space
 /* computador: menu da loja em cima, com a marca */
 @media(min-width:900px){html.qv .apnav{top:0;bottom:auto;display:flex;align-items:center;justify-content:flex-end;gap:4px;height:64px;padding:0 max(20px,calc((100vw - 1120px)/2));border-top:0;border-bottom:1px solid var(--qv-bd);box-shadow:0 2px 10px #1f2a1e0d}
   html.qv .apnav .apbr{display:flex;flex-direction:row;align-items:center;gap:10px;margin-right:auto;font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;color:var(--qv-v);font-size:17px;background:none;border:0;cursor:pointer}
-  html.qv .apnav .apbr img{height:42px;width:auto;border-radius:8px}
+  html.qv .apnav .apbr img{height:44px;width:auto;border-radius:7px;background:none}
   html.qv .apnav button:not(.apbr){flex-direction:row;font-size:14.5px;padding:8px 14px;border-radius:10px;gap:8px}
   html.qv .apnav button:not(.apbr) svg{width:20px;height:20px;padding:0;background:none!important}
   html.qv .apnav button.act:not(.apbr){background:#e3ecdb}
@@ -414,7 +414,7 @@ html.qv .pill{font-size:12.5px}@media(min-width:500px){html.qv .pill{white-space
 html.qv .lj .lj-ban{height:auto;background:none!important;margin-bottom:6px;text-align:center}
 html.qv .lj .lj-ban::after{display:none}
 html.qv .lj .lj-ban span{position:static;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--qv-tx)}
-html.qv .lj .lj-ban img{width:120px;height:auto;max-height:82px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--qv-bd);padding:4px}
+html.qv .lj .lj-ban img{width:150px;height:auto;max-height:100px;border-radius:10px;object-fit:contain;background:none;border:0;padding:0}
 html.qv .lj .lj-ban b{font-family:"Plus Jakarta Sans",sans-serif;color:var(--qv-v)}html.qv .lj .lj-ban small{color:var(--qv-mu)}
 .lj-sh{position:relative}.lj-sh .campo{padding-right:48px}
 .lj-olho{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;color:#5e6b5a;cursor:pointer;display:grid;place-items:center;border-radius:8px}
