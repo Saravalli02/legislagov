@@ -607,13 +607,13 @@ function apProdutos(){const cats=(window.CATS_||[]).filter(c=>D.produtos.some(p=
 async function apPedCarregar(forca){if(!LJ.tok||APP.carregando)return;if(!forca&&APP.l&&Date.now()-APP.t<20000)return;APP.carregando=true;APP.erro='';
   try{const{s,d}=await ljApi('pedidos');if(s===401){LJ={};ljSalvar();APP.l=null}else if(d.ok){APP.l=d.pedidos||[];APP.t=Date.now()}else APP.erro=d.erro||'Não foi possível carregar.'}catch(x){APP.erro='Sem internet. Tente de novo.'}
   APP.carregando=false;if(AP==='pedidos'&&!folha)tela()}
-const APST={novo:['Recebido','esp','A loja já recebeu e vai confirmar.'],separando:['Separando','esp','Estamos montando o seu pedido.'],saiu:['Saiu para entrega','vai','Está a caminho!'],entregue:['Entregue','ok',''],cancelado:['Cancelado','off','Fale com a loja se tiver dúvida.']};
+const APST={novo:['Recebido','esp','A loja já recebeu e vai confirmar.'],separando:['Separando','esp','Estamos montando o seu pedido.'],embalado:['Embalado','esp','Seu pedido está pronto e vai sair para entrega.'],saiu:['Saiu para entrega','vai','Está a caminho!'],entregue:['Entregue','ok',''],cancelado:['Cancelado','off','Fale com a loja se tiver dúvida.']};
 function apPedidos(){if(!LJ.tok)return `<div class="ap-tit"><h2>Meus pedidos</h2></div><div class="vazio">Entre na sua conta para ver os seus pedidos.<br><button class="enviar" style="margin-top:12px" onclick="ljAbrir('entrar')">Entrar ou criar conta</button></div>`;
   const l=APP.l;
   return `<div class="ap-tit"><h2>Meus pedidos</h2><button class="vt" onclick="apPedCarregar(true)">${APP.carregando?'Atualizando…':'Atualizar'}</button></div>
    ${APP.erro?`<p class="erro">${esc(APP.erro)}</p>`:''}
    ${!l?'<div class="vazio">Carregando…</div>':!l.length?`<div class="vazio">Você ainda não fez nenhum pedido.<br><button class="enviar" style="margin-top:12px" onclick="apIr('produtos')">Ver produtos</button></div>`
-   :l.map(o=>{const s=APST[o.sit]||APST.novo,etapas=['novo','separando','saiu','entregue'],k=etapas.indexOf(o.sit);
+   :l.map(o=>{const s=APST[o.sit]||APST.novo,etapas=['novo','separando','saiu','entregue'],k=o.sit==='embalado'?1:etapas.indexOf(o.sit);
      return `<article class="ap-ped"><div class="t"><b>Nº ${esc(String(o.num))}${o.assin?' · Assinatura':''}</b><span class="lj-sit ${s[1]}">${s[0]}</span></div>
       <small>${new Date(o.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${esc(o.pag||'')}</small>
       ${o.sit!=='cancelado'?`<ol class="ap-et" aria-label="Andamento">${['Recebido','Separando','Saiu','Entregue'].map((n,i)=>`<li class="${i<=k?'on':''}">${n}</li>`).join('')}</ol>`:''}

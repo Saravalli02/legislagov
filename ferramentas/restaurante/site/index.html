@@ -697,6 +697,21 @@ body.tela-fixa{overflow:hidden!important;padding-bottom:0!important}.pdv-tab th{
 .ass-sit{font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:99px}.ass-sit.ok{background:#dcfce7;color:#166534}.ass-sit.esp{background:#fef3c7;color:#92400e}.ass-sit.off{background:#fee2e2;color:#991b1b}.ass-sit.cz{background:#e2e8f0;color:#334155}
 html.quit #atalhos{display:none!important}
 html.quit a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.qgrp{display:flex;flex-direction:column;gap:4px;background:color-mix(in srgb,var(--card,#fff) 60%,transparent);border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:4px;margin:2px 0 6px}
+.qgrp .qgh{box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;padding:6px 8px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut,#64748b);cursor:pointer;border-radius:8px}
+.qgrp .qgh:focus-visible{outline:2px solid #2563eb}.qgrp .qgh i{font-style:normal;transition:transform .15s}.qgrp.fech .qgh i{transform:rotate(-90deg)}.qgrp.fech>button[data-v]{display:none!important}
+#nav button .qbdg{font-style:normal;margin-left:auto;color:#fff;font-size:.72rem;font-weight:800;border-radius:99px;padding:1px 7px;min-width:20px;text-align:center}
+.qs-sub{color:var(--mut,#64748b);font-size:.9rem;margin:0 0 10px}
+.qs-tab{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:14px;overflow:hidden}
+.qs-r{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.9fr);gap:10px;padding:11px 14px;border-top:1px solid var(--line,#eef2f7);align-items:center}
+.qs-r.qs-hd{border-top:0;background:var(--bg2,#f8fafc);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut,#64748b)}
+.qs-r.ok{background:#f0fdf4}.qs-q{font-weight:800;font-size:1.05rem}.qs-p{color:var(--mut,#64748b);font-size:.88rem}.qs-ok{font-weight:700;color:#15803d}
+@media(max-width:640px){.qs-r{grid-template-columns:1fr auto}.qs-r.qs-hd{display:none}.qs-p,.qs-ok{grid-column:1/-1;font-size:.85rem}}
+.qs-bar{height:8px;border-radius:99px;background:var(--bg2,#eef2f7);overflow:hidden}.qs-bar i{display:block;height:100%;background:#16a34a}
+.qs-its{list-style:none;margin:0;padding:0;display:grid;gap:4px}.qs-its li{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:6px 8px}
+.qs-its li.ok{background:#f0fdf4;border-color:#bbf7d0}.qs-its li.ok span{text-decoration:line-through;color:#15803d}.qs-its li.falta{background:#fef2f2;border-color:#fecaca}
+.qs-its label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;min-height:36px}.qs-its input{width:22px;height:22px;accent-color:#16a34a}
+.qs-falta{font:inherit;font-size:.8rem;font-weight:700;border:1px solid var(--line,#e5e7eb);background:#fff;border-radius:99px;padding:5px 10px;cursor:pointer;color:#b91c1c}.qs-falta.on{background:#dc2626;color:#fff;border-color:#dc2626}
 .qp-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
 .qp-abas{display:flex;flex-wrap:wrap;gap:6px}.qp-abas button,.qp-fil button{font:inherit;font-weight:700;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:999px;padding:9px 14px;cursor:pointer;min-height:42px}
 .qp-abas button.act{background:#14532d;border-color:#14532d;color:#fff}.qp-abas em{font-style:normal;background:var(--c);color:#fff;border-radius:99px;padding:1px 8px;margin-left:4px;font-size:.82rem}
@@ -1899,6 +1914,7 @@ html.l2 .l2home{gap:clamp(12px,1.2vw,20px);min-height:0}
 </header>
 <nav id="nav">
   <button data-v="qped" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.5a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M9.5 13.5l1.8 1.8 3.4-3.6"/></svg></i>Pedidos<small class="wa-bdg" id="qpBdg"></small></button>
+  <button data-v="qsep" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4z"/><path d="M4 7l2-3h12l2 3"/><path d="M9 12l2 2 4-4"/></svg></i>Separação</button>
   <button data-v="mesas"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></i>Caixa<small>F2</small></button>
   <button data-v="whats" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M8.5 9.5c.3 2.6 3.2 5.5 5.8 5.8l1.2-1.3-1.8-1-1 .8a5 5 0 0 1-2.2-2.2l.8-1-1-1.8z"/></svg></i>WhatsApp<small class="wa-bdg" id="waBdg"></small></button>
   <button data-v="assinantes" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1.5 10.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5z"/><path d="M8 9l4-5 4 5"/></svg></i>Assinantes</button>
@@ -2441,7 +2457,7 @@ function render(force){try{marcaTopo()}catch(e){}try{menusAplicar()}catch(e){}do
   {const fin=['relatorios','movimento','historico','clientes'].includes(view);['#view','#modal'].forEach(q=>{const e=$(q);if(e)e.toggleAttribute('data-ocultavel',fin)})}
   syncPags();if(view==='clientes'&&!usaCli())view=ACG?'pdv':'mesas';
   if(QUIT()&&(view==='mesas'||view==='pdv'))view='qped';
-  const V={qped:vQped,assinantes:vAssinantes,whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,agenda:vAgenda,cozinha:()=>vCozinha(false),inicio:()=>L2?l2Inicio():vMesas()}[view];
+  const V={qped:vQped,qsep:vQsep,assinantes:vAssinantes,whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,agenda:vAgenda,cozinha:()=>vCozinha(false),inicio:()=>L2?l2Inicio():vMesas()}[view];
   $('#view').innerHTML=V();lgEnfeitar($('#view'));if(L2&&typeof l2Depois==='function')l2Depois();if(view==='whats'){WA.redesenhar=0;waDepois()}
   if(emPdv()&&$('#modalBg').classList.contains('hidden')){const q=$('#pdq');if(q)q.focus()}
   if(view==='mesa'||view==='produtos'||view==='historico'){const f=$('#view [data-focus]');if(f&&f._restore)f.focus()}
@@ -2631,7 +2647,7 @@ function setStatus(id,stt){mutate('mesas',id,m=>m?{...m,status:stt}:ABORT)}
 /* ===== Quitanda / loja de assinatura (30/12/2026): painel próprio — sem caixa, mesas e garçom; no lugar, a tela Pedidos
    (novo → separando → saiu para entrega → entregue). Liga sozinho quando a loja de assinatura está ligada (Cardápio › Site da loja). ===== */
 const QUIT=()=>assOn()&&!GARCOM;
-const QST={novo:['Novo','#e11d48'],separando:['Separando','#d97706'],saiu:['Saiu para entrega','#2563eb'],entregue:['Entregue','#16a34a']};
+const QST={novo:['Novo','#e11d48'],separando:['Separando','#d97706'],embalado:['Embalado','#7c3aed'],saiu:['Saiu para entrega','#2563eb'],entregue:['Entregue','#16a34a']};
 const qSt=p=>p.qst&&QST[p.qst]?p.qst:'novo';
 const qPeds=()=>pedidosAbertos().map(p=>({...p,qst:qSt(p)}));
 const qAss=p=>!!(p.assinatura&&p.assinatura.planos&&p.assinatura.planos.length);
@@ -2644,7 +2660,7 @@ const qMsg={separando:p=>`Olá${qNome(p)?', '+qNome(p):''}! Recebemos o seu pedi
 function qConcluidos(){return Object.entries(S.vendas||{}).filter(([k,v])=>v&&String(k).startsWith('q-')&&!v.devolucao).map(([k,v])=>({...v,id:k})).sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,60)}
 function vQped(){const ab=st.qpAba||'novo',fl=st.qpFil||'todos',ps=qPeds(),cnt=k=>ps.filter(p=>p.qst===k).length;
   const filtro=l=>l.filter(p=>fl==='todos'||(fl==='assin'?qAss(p):!qAss(p)));
-  const abas=[['novo','Novos'],['separando','Separando'],['saiu','Saiu para entrega'],['feitos','Entregues']];
+  const abas=[['novo','Novos'],['separando','Separando'],['embalado','Embalados'],['saiu','Saiu para entrega'],['feitos','Entregues']];
   let corpo;
   if(ab==='feitos'){const l=qConcluidos().filter(v=>fl==='todos'||(fl==='assin'?!!(v.itens||[]).some(i=>/assinatura|plano/i.test(i.nome)):true));
     corpo=l.length?`<div class="qp-l">${l.map(v=>`<article class="qp qp-ok"><div class="qp-h"><b>${esc(v.rotulo||'Pedido')}</b><span class="qp-st" style="--c:#16a34a">Entregue</span></div>
@@ -2653,13 +2669,13 @@ function vQped(){const ab=st.qpAba||'novo',fl=st.qpFil||'todos',ps=qPeds(),cnt=k
       <div class="qp-f"><span>${dt(v.data)} · ${esc(v.pagamento||'')}</span><b>${brl(v.total)}</b></div></article>`).join('')}</div>`
       :'<div class="qp-vz">Nenhum pedido entregue ainda.</div>'}
   else{const l=filtro(ps.filter(p=>p.qst===ab));
-    corpo=l.length?`<div class="qp-l">${l.map(qCard).join('')}</div>`:`<div class="qp-vz">${ab==='novo'?'Nenhum pedido novo agora. Quando um cliente comprar pelo app, ele aparece aqui na hora (com aviso sonoro).':ab==='separando'?'Nenhum pedido sendo separado.':'Nenhum pedido na rua agora.'}</div>`}
+    corpo=l.length?`<div class="qp-l">${l.map(qCard).join('')}</div>`:`<div class="qp-vz">${ab==='novo'?'Nenhum pedido novo agora. Quando um cliente comprar pelo app, ele aparece aqui na hora (com aviso sonoro).':ab==='separando'?'Nenhum pedido sendo separado.':ab==='embalado'?'Nenhuma cesta embalada esperando sair.':'Nenhum pedido na rua agora.'}</div>`}
   return `<div class="qp-top"><div class="qp-abas" role="tablist">${abas.map(([k,n])=>`<button role="tab" aria-selected="${ab===k}" class="${ab===k?'act':''}" onclick="st.qpAba='${k}';render(true)">${n}${k!=='feitos'&&cnt(k)?` <em style="--c:${QST[k][1]}">${cnt(k)}</em>`:''}</button>`).join('')}</div>
     <div class="qp-fil" role="group" aria-label="Filtrar">${[['todos','Todos'],['avulso','Avulsos'],['assin','Assinaturas']].map(([k,n])=>`<button class="${fl===k?'act':''}" onclick="st.qpFil='${k}';render(true)">${n}</button>`).join('')}
     <button class="qp-ent" onclick="go('assinantes')">🧺 Entregas dos assinantes</button></div></div>${corpo}`}
 function qCard(p){const s=p.qst,c=QST[s],ab=p.criado||p.aberta,its=(p.itens||[]).filter(i=>i.pid!=='taxa-entrega'),tx=(p.itens||[]).find(i=>i.pid==='taxa-entrega'),
     min=ab?(Date.now()-new Date(ab).getTime())/6e4:0,novo=delNovos().some(x=>x.id===p.id),w=qWa(p);
-  const prox={novo:['Aceitar e separar','separando'],separando:['Saiu para entrega','saiu'],saiu:['Entregue','entregue']}[s];
+  const prox={novo:['Aceitar e separar','separando'],separando:['Cesta embalada','embalado'],embalado:['Saiu para entrega','saiu'],saiu:['Entregue','entregue']}[s];
   return `<article class="qp${novo?' qp-novo':''}${s==='novo'&&min>=30?' qp-at':''}">
     <div class="qp-h"><b>Nº ${esc(String(p.num||''))}</b>${novo?'<em class="qp-nv">NOVO</em>':''}<span class="qp-tp ${qAss(p)?'as':''}">${qAss(p)?'Assinatura':'Avulso'}</span><span class="qp-st" style="--c:${c[1]}">${c[0]}</span></div>
     <div class="qp-tm">Pedido às ${hr(ab)} · <b>há ${l2Tempo(ab)}</b>${p.saiuEm?` · saiu às ${hr(p.saiuEm)}`:''}</div>
@@ -2675,8 +2691,48 @@ function qCard(p){const s=p.qst,c=QST[s],ab=p.criado||p.aberta,its=(p.itens||[])
       <button class="btn" onclick="imprimir(resumoHtml('${p.id}','PEDIDO'),'pedido-${esc(String(p.num||''))}')">Imprimir</button>
       ${s!=='novo'?`<button class="btn" onclick="qVoltar('${p.id}')">Voltar etapa</button>`:''}
       <button class="btn bad" onclick="cancelarMesa('${p.id}')">Cancelar</button></div></article>`}
+/* ===== Separação e montagem das cestas (30/12/2026): conferência geral por produto e conferência por pedido, com marcação item a item ===== */
+const qSepAbertos=()=>qPeds().filter(p=>['novo','separando','embalado'].includes(p.qst)&&(st.qsFil==='assin'?qAss(p):st.qsFil==='avulso'?!qAss(p):true));
+const qItsSep=p=>(p.itens||[]).map((i,k)=>({...i,k})).filter(i=>i.pid!=='taxa-entrega');
+function qConsolidado(l){const m=new Map();l.forEach(p=>qItsSep(p).forEach(i=>{const un=i.un==='kg'?'kg':'un',k=(i.pid||i.nome)+'|'+un,o=m.get(k)||{nome:i.nome,un,q:0,peds:new Set(),ok:0};o.q+=+i.qtd||0;o.peds.add(p.num);if((p.sep||{})[i.k]==='ok')o.ok+=+i.qtd||0;m.set(k,o)}));
+  return [...m.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'))}
+const qQtd=(q,un)=>un==='kg'?(+q).toLocaleString('pt-BR',{maximumFractionDigits:3})+' kg':(+q)+(+q===1?' unidade':' unidades');
+function vQsep(){const ab=st.qsAba||'produto',l=qSepAbertos(),fl=st.qsFil||'todos';
+  const top=`<div class="qp-top"><div class="qp-abas" role="tablist">${[['produto','Conferência por produto'],['pedido','Conferência por pedido']].map(([k,n])=>`<button role="tab" aria-selected="${ab===k}" class="${ab===k?'act':''}" onclick="st.qsAba='${k}';render(true)">${n}</button>`).join('')}</div>
+   <div class="qp-fil">${[['todos','Todos'],['avulso','Avulsos'],['assin','Assinaturas']].map(([k,n])=>`<button class="${fl===k?'act':''}" onclick="st.qsFil='${k}';render(true)">${n}</button>`).join('')}
+   <button onclick="${ab==='produto'?'qImpLista()':'qImpEtiquetas()'}">${ab==='produto'?'Imprimir lista':'Imprimir etiquetas'}</button></div></div>
+   <p class="qs-sub">${l.length} ${l.length===1?'pedido':'pedidos'} para separar (novos, separando e embalados).</p>`;
+  if(!l.length)return top+'<div class="qp-vz">Nada para separar agora.</div>';
+  if(ab==='produto'){const c=qConsolidado(l);return top+`<div class="qs-tab" role="table" aria-label="Total por produto"><div class="qs-r qs-hd" role="row"><span>Produto</span><span>Quantidade total</span><span>Pedidos</span><span>Separado</span></div>
+    ${c.map(o=>`<div class="qs-r${o.ok>=o.q?' ok':''}" role="row"><b>${esc(o.nome)}</b><span class="qs-q">${qQtd(o.q,o.un)}</span><span class="qs-p">nº ${[...o.peds].sort((a,b)=>a-b).join(', ')}</span><span class="qs-ok">${o.ok>=o.q?'✓ tudo':o.ok?qQtd(o.ok,o.un):'—'}</span></div>`).join('')}</div>`}
+  return top+`<div class="qp-l">${l.map(p=>{const its=qItsSep(p),sp=p.sep||{},feitos=its.filter(i=>sp[i.k]).length,tudo=feitos===its.length;
+    return `<article class="qp"><div class="qp-h"><b>Nº ${esc(String(p.num))}</b><span class="qp-tp ${qAss(p)?'as':''}">${qAss(p)?'Assinatura':'Avulso'}</span><span class="qp-st" style="--c:${QST[p.qst][1]}">${QST[p.qst][0]}</span></div>
+      <div class="qp-cli"><b>${esc(p.cliente||'Cliente')}</b>${p.endereco?`<span>📍 ${esc(p.endereco)}</span>`:''}</div>
+      <div class="qs-bar" aria-label="${feitos} de ${its.length} separados"><i style="width:${its.length?Math.round(feitos/its.length*100):0}%"></i></div><small class="qs-sub">${feitos} de ${its.length} itens conferidos</small>
+      <ul class="qs-its">${its.map(i=>{const v=sp[i.k];return `<li class="${v||''}"><label><input type="checkbox" ${v==='ok'?'checked':''} onchange="qSepMarca('${p.id}',${i.k},this.checked?'ok':'')"><span><b>${fq(i)}</b> ${esc(i.nome)}</span></label>
+        <button type="button" class="qs-falta${v==='falta'?' on':''}" onclick="qSepMarca('${p.id}',${i.k},'${v==='falta'?'':'falta'}')" aria-pressed="${v==='falta'}">${v==='falta'?'Faltou':'Faltou?'}</button></li>`}).join('')}</ul>
+      ${its.some(i=>sp[i.k]==='falta')?'<p class="qp-obs">⚠️ Tem item em falta: avise o cliente antes de trocar ou tirar do pedido.</p>':''}
+      <div class="qp-ac">${p.qst==='embalado'?`<button class="btn ok" onclick="qAvancar('${p.id}','saiu')">Saiu para entrega</button>`:`<button class="btn ok" ${tudo?'':'disabled'} onclick="qAvancar('${p.id}','embalado')">${tudo?'Cesta embalada':'Confira todos os itens'}</button>`}
+        <button class="btn" onclick="qImpEtiquetas('${p.id}')">Etiqueta</button>${qWa(p)?`<a class="btn" href="${qWa(p)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div></article>`}).join('')}</div>`}
+function qSepMarca(id,k,v){mutate('mesas',id,m=>{if(!m)return ABORT;const sp={...(m.sep||{})};if(v)sp[k]=v;else delete sp[k];const s=qSt(m);return {...m,sep:sp,...(s==='novo'?{qst:'separando',aceitoEm:m.aceitoEm||new Date().toISOString()}:{})}});delVisto(id)}
+function qImpLista(){const c=qConsolidado(qSepAbertos());imprimir(`<div class="cupom">${cupomCab()}<hr><div class="c tk-n">LISTA DE SEPARAÇÃO</div><div class="c">${new Date().toLocaleString('pt-BR')}</div><hr>${c.map(o=>`<div class="l"><span>[ ] ${esc(o.nome)}</span><b>${qQtd(o.q,o.un)}</b></div>`).join('')}<hr><div class="c">${qSepAbertos().length} pedido(s)</div></div>`,'lista-separacao')}
+function qImpEtiquetas(id){const l=id?qSepAbertos().filter(p=>p.id===id):qSepAbertos();if(!l.length)return toast('Nenhum pedido para etiquetar.');
+  imprimir(l.map(p=>`<div class="cupom" style="page-break-after:always"><div class="c tk-n">Nº ${esc(String(p.num))}</div><div class="c"><b>${esc(p.cliente||'')}</b></div>${p.endereco?`<div class="c">${esc(p.endereco)}</div>`:''}${p.fone?`<div class="c">${esc(fmtFone(p.fone))}</div>`:''}<hr>
+    ${qItsSep(p).map(i=>`<div class="l"><span>${fq(i)} ${esc(i.nome)}</span></div>`).join('')}<hr><div class="c">${qAss(p)?'ASSINATURA':'AVULSO'} · ${esc(p.pagamento||'')} · ${p.pago?'PAGO':'A CONFIRMAR'}</div><div class="c">${esc(qLoja())}</div></div>`).join(''),'etiquetas')}
+/* menu em grupos (Operação, Assinaturas, Produtos, Gestão), que abrem e fecham */
+const QGRP=[['Operação',['inicio','qped','qsep']],['Assinaturas',['assinantes']],['Produtos',['produtos','estoque']],['Gestão',['whats','clientes','historico','relatorios','movimento','cardapio','config']]];
+function qMenuGrupos(on){const nav=$('#nav');if(!nav)return;const tem=nav.querySelector('.qgrp');
+  if(!on){if(tem){nav.querySelectorAll('.qgrp button[data-v]').forEach(b=>nav.appendChild(b));nav.querySelectorAll('.qgrp').forEach(g=>g.remove())}return}
+  if(tem)return;let fech={};try{fech=JSON.parse(lsGet('lg-qgrp','{}'))||{}}catch(e){}
+  QGRP.forEach(([nm,vs])=>{const g=document.createElement('div');g.className='qgrp'+(fech[nm]?' fech':'');g.innerHTML=`<div class="qgh" role="button" tabindex="0" aria-expanded="${!fech[nm]}" onclick="qGrpTroca(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();qGrpTroca(this)}"><span>${nm}</span><i aria-hidden="true">▾</i></div>`;
+    vs.forEach(v=>{const b=nav.querySelector(':scope > button[data-v="'+v+'"]');if(b)g.appendChild(b)});if(g.querySelector('button[data-v]'))nav.appendChild(g)});
+  nav.querySelectorAll(':scope > button[data-v]').forEach(b=>{const u=nav.querySelector('.qgrp:last-child');if(u)u.appendChild(b)})}
+function qGrpTroca(h){const g=h.parentNode,nm=h.querySelector('span').textContent;g.classList.toggle('fech');h.setAttribute('aria-expanded',!g.classList.contains('fech'));let f={};try{f=JSON.parse(lsGet('lg-qgrp','{}'))||{}}catch(e){}f[nm]=g.classList.contains('fech');lsSet('lg-qgrp',JSON.stringify(f))}
+function qBadges(){const ps=qPeds(),set=(v,n,c)=>{const b=document.querySelector('#nav button[data-v="'+v+'"]');if(!b)return;let e=b.querySelector('.qbdg');if(!e){e=document.createElement('em');e.className='qbdg';b.appendChild(e)}e.textContent=n||'';e.style.background=c||'#e11d48';e.hidden=!n};
+  set('qped',ps.filter(p=>p.qst==='novo').length);set('qsep',ps.filter(p=>p.qst==='separando').length,'#d97706');
+  if(ASSN.lista)set('assinantes',ASSN.lista.filter(x=>x.sit==='aguardando pagamento').length,'#7c3aed')}
 function qPago(id){mutate('mesas',id,m=>m?{...m,pago:!m.pago}:ABORT)}
-function qVoltar(id){mutate('mesas',id,m=>{if(!m)return ABORT;const s=qSt(m),a={separando:'novo',saiu:'separando'}[s]||'novo';return {...m,qst:a,status:a==='saiu'?'saiu':'preparo'}})}
+function qVoltar(id){mutate('mesas',id,m=>{if(!m)return ABORT;const s=qSt(m),a={separando:'novo',embalado:'separando',saiu:'embalado'}[s]||'novo';return {...m,qst:a,status:a==='saiu'?'saiu':'preparo'}})}
 /* o Movimento continua existindo (relatórios por dia), mas abre sozinho, sem o caixa */
 function qMovGarantir(){{const m=movAtual();if(m&&!m.fechamento&&movVelho(m)){mutate('movimentos',m.id,x=>x?{...x,fechamento:new Date().toISOString()}:ABORT);mutate('estado','atual',e=>({...(e||{}),movId:''}))}}if(movAberto())return;const m={id:uid(),abertura:new Date().toISOString(),fechamento:null,auto:true};put('movimentos',m.id,m);mutate('estado','atual',e=>({...(e||{}),movId:m.id}))}
 async function qAvancar(id,prx){const p=S.mesas[id];if(!p)return;delVisto(id);
@@ -2686,6 +2742,7 @@ async function qAvancar(id,prx){const p=S.mesas[id];if(!p)return;delVisto(id);
     abrirModal(`<div style="text-align:center"><div style="font-size:3rem">✅</div><h2>Pedido nº ${esc(String(p.num))} entregue</h2><p>Lançado nas vendas: <b>${brl(v.total)}</b> · ${esc(pag)}</p></div>
       <div class="row" style="margin-top:12px">${w?`<a class="btn" style="flex:1" href="${w}" target="_blank" rel="noopener" onclick="fecharModal()">Agradecer no WhatsApp</a>`:''}<button class="btn pri" style="flex:1" onclick="fecharModal()">OK</button></div>`);render(true);return}
   await mutate('mesas',id,m=>m?{...m,qst:prx,status:prx==='saiu'?'saiu':'preparo',...(prx==='saiu'?{saiuEm:new Date().toISOString()}:{aceitoEm:new Date().toISOString()})}:ABORT);
+  if(prx==='embalado'){toast('📦 Pedido nº '+p.num+' embalado');return}
   const w=qWa(p,qMsg[prx](p));
   if(w)abrirModal(`<h2>${prx==='saiu'?'🚚 Saiu para entrega':'🧺 Separando o pedido'}</h2><p>Quer avisar ${esc(p.cliente||'o cliente')} pelo WhatsApp?</p><p class="qp-msg">${esc(qMsg[prx](p))}</p>
     <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Agora não</button><a class="btn ok" style="flex:1.4" href="${w}" target="_blank" rel="noopener" onclick="fecharModal()">Avisar no WhatsApp</a></div>`);
@@ -5988,8 +6045,8 @@ function cartaoSorteioCfg(){const on=sorteioOn();
   ${on?`<button class="btn pri" style="margin-top:10px" onclick="go('sorteio')">🎁 Abrir o sorteio</button>`:''}</div>`}
 function ligarSorteio(on){mutate('config','geral',c=>({...(c||{}),sorteio:{...((c||{}).sorteio||{}),on}}));toast(on?'🎁 Sorteio ligado — veja a aba Sorteio no menu':'Sorteio desligado');render(true)}
 function navSorteio(){{const q=QUIT(),sh=(v,on)=>{const e=document.querySelector('nav [data-v="'+v+'"]');if(e){if(on)e.style.removeProperty('display');else e.style.setProperty('display','none','important')}};
-  document.documentElement.classList.toggle('quit',q);sh('qped',q);if(q){sh('mesas',false);const cd=document.querySelector('nav [data-v="cardapio"]');if(cd&&!cd.dataset.qn){cd.dataset.qn=1;cd.childNodes.forEach(n=>{if(n.nodeType===3&&/Cardápio/.test(n.textContent))n.textContent='Loja online'})}
-    const bd=$('#qpBdg');if(bd){const n=qPeds().filter(p=>p.qst==='novo').length;bd.textContent=n||''}}else sh('mesas',true)}{const bs=document.querySelector('nav [data-v="assinantes"]');if(bs){if(assOn()&&!GARCOM)bs.style.removeProperty('display');else bs.style.setProperty('display','none','important')}}{const ba=document.querySelector('nav [data-v="agenda"]');if(ba){if(agendaOn()&&!GARCOM)ba.style.removeProperty('display');else ba.style.setProperty('display','none','important')}}{const bw=document.querySelector('nav [data-v="whats"]');if(bw){if(waOn())bw.style.removeProperty('display');else bw.style.setProperty('display','none','important')}}const bl=document.querySelector('nav [data-v="listas"]');if(bl){if(PAP()&&!GARCOM)bl.style.removeProperty('display');else bl.style.setProperty('display','none','important')}const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
+  document.documentElement.classList.toggle('quit',q);sh('qped',q);sh('qsep',q);qMenuGrupos(q);if(q){qBadges();if(!ASSN.lista&&!ASSN.carregando&&!ASSN.erro&&mode==='api')setTimeout(assCarregar,30);sh('mesas',false);const cd=document.querySelector('nav [data-v="cardapio"]');if(cd&&!cd.dataset.qn){cd.dataset.qn=1;cd.childNodes.forEach(n=>{if(n.nodeType===3&&/Cardápio/.test(n.textContent))n.textContent='Loja online'})}
+    }else sh('mesas',true)}{const bs=document.querySelector('nav [data-v="assinantes"]');if(bs){if(assOn()&&!GARCOM)bs.style.removeProperty('display');else bs.style.setProperty('display','none','important')}}{const ba=document.querySelector('nav [data-v="agenda"]');if(ba){if(agendaOn()&&!GARCOM)ba.style.removeProperty('display');else ba.style.setProperty('display','none','important')}}{const bw=document.querySelector('nav [data-v="whats"]');if(bw){if(waOn())bw.style.removeProperty('display');else bw.style.setProperty('display','none','important')}}const bl=document.querySelector('nav [data-v="listas"]');if(bl){if(PAP()&&!GARCOM)bl.style.removeProperty('display');else bl.style.setProperty('display','none','important')}const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
   const b=document.querySelector('nav [data-v="sorteio"]');if(!b)return;const on=sorteioOn()||fidOn();
   if(on)b.style.removeProperty('display');else b.style.setProperty('display','none','important');
   const s=sorteioOn()?sAtual():null,fim=s&&sEst(s)==='encerrado';b.classList.toggle('sor-fim',!!fim);
@@ -6511,12 +6568,12 @@ const L2I={
   xls:L2SV('<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="m8 8 8 8M16 8l-8 8"/>'),
   prem:L2SV('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')
 };
-const L2TIT={qped:['Pedidos','Pedidos da loja online: separar, entregar e avisar o cliente'],inicio:['Início','Escolha por onde começar'],mesas:['Caixa','Venda no balcão, mesas e delivery'],mesa:['Mesa','Pedido da mesa'],pdv:['Caixa','Venda rápida no balcão'],
+const L2TIT={qped:['Pedidos','Pedidos da loja online: separar, entregar e avisar o cliente'],qsep:['Separação','Conferência por produto e por pedido, etiquetas das cestas'],inicio:['Início','Escolha por onde começar'],mesas:['Caixa','Venda no balcão, mesas e delivery'],mesa:['Mesa','Pedido da mesa'],pdv:['Caixa','Venda rápida no balcão'],
   whats:['WhatsApp','Pedidos e atendimento com o cliente'],assinantes:['Assinantes','Planos, pagamentos e entregas da loja'],agenda:['Agenda','Horários marcados'],produtos:['Produtos','Cadastro e gestão de produtos'],estoque:['Estoque','Controle de entradas, saídas e saldo'],
   historico:['Histórico','Consultas de vendas e operações'],relatorios:['Relatórios','Análise de vendas, faturamento e desempenho'],movimento:['Movimento','Abertura, fechamento e conferência do caixa'],
   cardapio:['Cardápio','Categorias, produtos e o cardápio digital'],config:['Ajustes','Configurações do sistema e preferências'],clientes:['Clientes','Cadastro e conta dos clientes'],
   pedidos:['Pedidos','Pedidos feitos pelo link'],listas:['Listas escolares','Pedidos por lista de material'],sorteio:['Sorteio','Promoções, sorteios e fidelidade'],cozinha:['Cozinha','Pedidos para preparar']};
-const L2DESC={qped:'Pedidos do app: separar e entregar',mesas:'Vendas, mesas e delivery',pdv:'Venda rápida no balcão',whats:'Pedidos e atendimento com o cliente',agenda:'Horários e clientes do dia',produtos:'Cadastro e gestão de produtos',
+const L2DESC={qped:'Pedidos do app: separar e entregar',qsep:'Montar e conferir as cestas',mesas:'Vendas, mesas e delivery',pdv:'Venda rápida no balcão',whats:'Pedidos e atendimento com o cliente',agenda:'Horários e clientes do dia',produtos:'Cadastro e gestão de produtos',
   estoque:'Controle de entradas, saídas e saldo',historico:'Consultas de vendas e operações',relatorios:'Resultados, vendas e desempenho',movimento:'Lançamentos e controle do caixa',
   cardapio:'Gestão do cardápio e preços',config:'Configurações do sistema e preferências',clientes:'Cadastro e conta dos clientes',pedidos:'Pedidos feitos pelo link',
   listas:'Listas de material escolar',sorteio:'Sorteios e fidelidade',cozinha:'Pedidos para preparar'};
@@ -6581,7 +6638,12 @@ function ihDados(){const mov=movAberto(),k=[],at=[],hoje=dKey(new Date());
       ap=ps.filter(p=>!p.pago).length;
     K(n('novo'),'Pedidos novos',at30?at30+' esperando há mais de 30 min':'para aceitar',"st.qpAba='novo';go('qped')",n('novo')?(at30?'bad':'warn'):'');
     K(n('separando'),'Separando','montar e embalar',"st.qpAba='separando';go('qped')",n('separando')?'pri':'');
+    K(n('embalado'),'Cestas embaladas','prontas para sair',"st.qpAba='embalado';go('qped')",n('embalado')?'pri':'');
     K(n('saiu'),'Na rua','saiu para entrega',"st.qpAba='saiu';go('qped')",n('saiu')?'pri':'');
+    {const atr=ps.filter(p=>(Date.now()-new Date(p.criado||p.aberta||Date.now()).getTime())/36e5>=24).length;if(atr)K(atr,'Entregas atrasadas','pedidos com mais de 24 h',"st.qpAba='novo';go('qped')",'bad')}
+    if(ASSN.lista){const L=ASSN.lista,d30=Date.now()-30*864e5;K(L.filter(x=>x.sit==='ativa').length,'Assinaturas ativas','clientes com plano pago',"ASSN.f='ativa';go('assinantes')",'pri');
+      const ag=L.filter(x=>x.sit==='aguardando pagamento').length;if(ag)K(ag,'Assinaturas a pagar','aguardando pagamento',"ASSN.f='aguardando pagamento';go('assinantes')",'vio');
+      K(L.filter(x=>x.cr&&new Date(x.cr).getTime()>=d30).length,'Clientes novos','cadastros nos últimos 30 dias',"ASSN.f='todos';go('assinantes')",'')}
     if(ap)K(ap,'Pagamento a confirmar','pedidos abertos',"st.qpAba='novo';go('qped')",'vio');
     ps.filter(p=>p.qst==='novo').slice(0,4).forEach(p=>at.push({t:`Nº ${p.num} · ${p.cliente||'Cliente'}`,s:`há ${l2Tempo(p.criado||p.aberta)} · ${qAss(p)?'assinatura':'avulso'}`,go:"st.qpAba='novo';go('qped')",tom:'warn'}))}
   else if(!ACG){let oc=0,cp=0,lt=0,an=0;const al=mesaAlerta();for(let i=1;i<=NM();i++){const m=mesa(i);if(totMesa(i)>0){oc++;if(m.conta)cp++;else if(al.on){const min=(Date.now()-new Date(m.aberta||Date.now()).getTime())/6e4;if(min>=al.v)lt++;else if(min>=al.a)an++}}}
