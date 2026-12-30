@@ -117,8 +117,8 @@ const pedido=async(st,e,b)=>{
   {const cheio=pls.find(i=>{const q=mp.get(i.pid);return q&&q.cesta&&q.cesta.vagas===0&&!(lc&&lc.assin&&lc.assin.pid===i.pid)});if(cheio)return J(409,{erro:'As vagas do '+cheio.nome+' estão esgotadas no momento.'})}
   if(v.assin&&!lc)return J(401,{erro:pls.length?'Para assinar, entre na sua conta ou crie uma.':'Para fazer o pedido, entre na sua conta ou crie uma.',conta:true});
   /* 30/12/2026: entrega por bairro/região (taxa própria e grátis acima de um valor) e "mandar junto com a próxima cesta" (assinante, sem taxa) */
-  let reg=null;if(tipo==='entrega'&&v.regioes.length){reg=v.regioes.find(r=>r.nome===String(b.regiao||''));if(!reg)return J(400,{erro:'Escolha o bairro ou região da entrega.'})}
   const junto=lAt&&/^\d{4}-\d{2}-\d{2}$/.test(String(b.junto||''))?String(b.junto):'';
+  let reg=null;if(tipo==='entrega'&&v.regioes.length){reg=v.regioes.find(r=>r.nome===String(b.regiao||''))||null;if(!reg&&!junto)return J(400,{erro:'Escolha o bairro ou região da entrega.'})}
   {const sub=its.reduce((a,i)=>a+(+i.preco||0)*(+i.qtd||0),0),tx=reg?(reg.gratis>0&&sub>=reg.gratis?0:reg.taxa):v.taxa;
    if(tipo==='entrega'&&tx>0&&!pls.length&&!lAt&&!junto)its.push({pid:'taxa-entrega',nome:'Taxa de entrega'+(reg?' ('+reg.nome+')':''),preco:tx,custo:0,qtd:1})}
   let num=0,movId='';
@@ -441,10 +441,10 @@ const lIpM=new Map();
 const lLimite=(e,k,n)=>{const ip=((e.requestContext||{}).http||{}).sourceIp||'?',key=k+'|'+ip,t=Date.now(),l=(lIpM.get(key)||[]).filter(x=>t-x<3600000);if(l.length>=n)return true;l.push(t);if(lIpM.size>2000)lIpM.clear();lIpM.set(key,l);return false};
 /* composição pública da cesta do plano (nomes dos produtos, sem custo) */
 const cestaPub=(p,ps)=>{const c=p.cesta||{},nm=new Map(ps.map(q=>[q.id,q.nome+(q.unidade?' '+q.unidade:'')]));return{tipo:['fixa','sazonal','personalizada'].includes(c.tipo)?c.tipo:'fixa',entrega:c.entrega||'dias',dias:Array.isArray(c.dias)?c.dias.slice(0,8):[],semana:c.semana!=null?+c.semana:null,cobranca:c.cobranca||'mensal',porCiclo:+c.porCiclo||0,qtd:+c.qtd||0,
-  itens:(Array.isArray(c.itens)?c.itens:[]).slice(0,40).map(i=>({n:nm.get(i.pid)||i.n||'',q:+i.q||1,un:i.un||'',opc:!!i.opc})).filter(i=>i.n),vagas:c.limite>0?Math.max(0,c.limite-(+c.ocupadas||0)):null}};
-const lPub=x=>({id:x.id,nome:x.nome,email:x.email,cpf:x.cpf,fone:x.fone,endereco:x.endereco,ref:x.ref||'',confirmado:!!x.confirmado,assin:x.assin||null,sol:x.sol||null});
+  itens:(Array.isArray(c.itens)?c.itens:[]).slice(0,40).map(i=>({pid:String(i.pid||''),n:nm.get(i.pid)||i.n||'',q:+i.q||1,un:i.un||'',opc:!!i.opc})).filter(i=>i.n),vagas:c.limite>0?Math.max(0,c.limite-(+c.ocupadas||0)):null}};
+const lPub=x=>({id:x.id,nome:x.nome,email:x.email,cpf:x.cpf,fone:x.fone,endereco:x.endereco,ref:x.ref||'',confirmado:!!x.confirmado,assin:x.assin||null,sol:x.sol||null,pref:Array.isArray(x.pref)?x.pref:[]});
 const lAssinAtiva=a=>!!(a&&a.situacao==='ativa'&&(!a.pagoAte||a.pagoAte>=new Date().toISOString().slice(0,10)));
-const lIdx=async(st,x)=>{for(let k=0;k<4;k++){const ix=(await st.privGet('contas|idx'))||{};ix[x.id]={n:x.nome,e:x.email,f:x.fone,end:x.endereco,ref:x.ref||'',ok:!!x.confirmado,pl:(x.assin||{}).plano||'',sit:(x.assin||{}).situacao||'',pg:(x.assin||{}).pagoAte||'',cr:x.criado,pid:(x.assin||{}).pid||'',desde:(x.assin||{}).desde||'',sol:x.sol&&x.sol.aberta?x.sol:null};await st.privPut('contas|idx',ix);return}};
+const lIdx=async(st,x)=>{for(let k=0;k<4;k++){const ix=(await st.privGet('contas|idx'))||{};ix[x.id]={n:x.nome,e:x.email,f:x.fone,end:x.endereco,ref:x.ref||'',ok:!!x.confirmado,pl:(x.assin||{}).plano||'',sit:(x.assin||{}).situacao||'',pg:(x.assin||{}).pagoAte||'',cr:x.criado,pref:Array.isArray(x.pref)?x.pref.slice(0,40):[],pid:(x.assin||{}).pid||'',desde:(x.assin||{}).desde||'',sol:x.sol&&x.sol.aberta?x.sol:null};await st.privPut('contas|idx',ix);return}};
 const lEmail=async(para,assunto,texto)=>{try{const S=require('@aws-sdk/client-sesv2'),ses=new S.SESv2Client({region:'sa-east-1'});
   await ses.send(new S.SendEmailCommand({FromEmailAddress:'GR Software <nao-responda@grsoftware.com.br>',Destination:{ToAddresses:[para]},Content:{Simple:{Subject:{Data:assunto,Charset:'UTF-8'},Body:{Text:{Data:texto,Charset:'UTF-8'}}}}}));return true}catch(x){console.log('loja email',String(x).slice(0,200));return false}};
 const lOrigem=e=>{const h=String(((e.headers||{}).host)||'');return /(^|\.)(grsoftware\.com\.br|legislagov\.com\.br)$/.test(h)?'https://'+h:'https://restaurante.grsoftware.com.br'};
@@ -482,6 +482,9 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
   /* 30/12/2026: o cliente pede pausa, troca de plano ou cancelamento — a loja confirma no painel (Assinantes) */
   if(p==='/loja/solicitar'&&m==='POST'){const t=['pausa','troca','cancelar','voltar'].includes(b.tipo)?b.tipo:'';if(!t)return J(400,{erro:'Escolha o que deseja.'});if(!x.assin||!x.assin.plano)return J(400,{erro:'Você ainda não tem assinatura.'});
     x.sol={tipo:t,obs:String(b.obs||'').trim().slice(0,300),plano:String(b.plano||'').slice(0,60),em:new Date().toISOString(),aberta:true};await grava(x);return J(200,{ok:1,sol:x.sol})}
+  /* cesta personalizada: o cliente escolhe os itens (até o limite do plano) */
+  if(p==='/loja/preferencias'&&m==='POST'){const pl=v.produtos.find(q=>q.plano&&x.assin&&(q.id===x.assin.pid||q.nome===x.assin.plano)),c=pl&&pl.cesta;if(!c||c.tipo!=='personalizada')return J(400,{erro:'Seu plano não tem escolha de itens.'});
+    const ok=new Set(c.itens.map(i=>i.pid)),l=[...new Set((Array.isArray(b.itens)?b.itens:[]).map(String))].filter(k=>ok.has(k)).slice(0,Math.max(1,c.qtd||40));x.pref=l;await grava(x);return J(200,{ok:1,pref:l})}
   /* 30/12/2026: Meus pedidos — situação de cada pedido: ainda aberto no painel (novo, separando, saiu), entregue (virou venda q-<id>) ou cancelado */
   if(p==='/loja/pedidos'&&m==='GET'){const l=(x.peds||[]).slice(0,20);const r=await Promise.all(l.map(async o=>{const md=await st.get('mesas',o.id);
       if(md&&!md.del&&md.data)return{...o,sit:md.data.qst||'novo',saiuEm:md.data.saiuEm||'',pago:!!md.data.pago};

@@ -71,7 +71,12 @@ body:has(.apnav) .wrap{padding-bottom:150px}.barra.ap{bottom:calc(62px + env(saf
 .ap-ped .t{display:flex;justify-content:space-between;align-items:center;gap:8px}.ap-ped small{color:var(--mut,#64748b)}.ap-its{margin:2px 0;font-size:.92rem}
 .ap-et{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 2px;padding:0}.ap-et li{font-size:.72rem;font-weight:700;text-align:center;color:var(--mut,#94a3b8);border-top:4px solid var(--line,#e5e7eb);padding-top:4px}.ap-et li.on{color:#15803d;border-color:#16a34a}
 .lj-sit.vai{background:#dbeafe;color:#1e40af}
-body:has(.apnav) .fixo .carro,body:has(.apnav) .fixo .mped,body:has(.apnav) .lconta{display:none}
+body:has(.apnav) .fixo .mped,body:has(.apnav) .lconta{display:none}
+.ap-pa{display:block;font-size:.72rem;font-weight:700;color:#15803d}.ap-ci{list-style:none;padding:0;margin:6px 0;display:grid;gap:3px;font-size:.9rem;text-align:left}
+.ap-comp{text-align:left;margin:6px 0;font-size:.9rem}.ap-comp summary{cursor:pointer;font-weight:700;color:var(--pri,#14532d)}.ap-comp ul{margin:6px 0 0;padding-left:18px}
+.ap-sol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ap-op{display:flex;justify-content:space-between;width:100%;font:inherit;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);border-radius:12px;padding:12px 14px;margin:0 0 8px;cursor:pointer;text-align:left}
+.ap-esc{display:grid;gap:6px}.ap-esc label{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;cursor:pointer}.ap-esc label.on{border-color:#16a34a;background:#f0fdf4}.ap-esc input{width:20px;height:20px;accent-color:#16a34a}
+.ap-junto{display:flex;gap:10px;align-items:flex-start;border:1px dashed #16a34a;background:#f0fdf4;border-radius:12px;padding:10px 12px;margin:10px 0;cursor:pointer}.ap-junto input{width:20px;height:20px;accent-color:#16a34a;flex:none;margin-top:2px}
 .barra{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:10}
 .barra button{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:728px;margin:0 auto;height:56px;border-radius:16px;background:var(--acc);color:#fff;padding:0 18px;font-weight:700;font-size:1.02rem;box-shadow:0 10px 26px #c6282840}
 .barra .n{background:#ffffff33;border-radius:8px;padding:3px 9px;margin-right:10px}
@@ -397,7 +402,7 @@ const prod=id=>D.produtos.find(p=>p.id===id);
 const kp=k=>String(k).split('~')[0],temAdC=p=>!!(p&&p.ad&&p.ad.length);
 let carad={};try{carad=JSON.parse(localStorage.getItem('lg-cdp-carad')||'{}')||{}}catch(e){}
 const salvarAd=()=>{try{localStorage.setItem('lg-cdp-carad',JSON.stringify(carad))}catch(e){}};
-const unK=(k,p)=>Math.round((p.preco+((carad[k]||{}).ex||0))*100)/100;
+const unK=(k,p)=>Math.round((((D&&D.assin&&p.prAss&&typeof ljAtivo==='function'&&ljAtivo())?p.prAss:p.preco)+((carad[k]||{}).ex||0))*100)/100;
 const itens=()=>Object.entries(carro).map(([k,q])=>({k,p:prod(kp(k)),q,a:carad[k]})).filter(x=>x.p&&x.q>0&&(!temAdC(x.p)||(x.a&&String(x.k).includes('~'))));
 const subtotal=()=>itens().reduce((s,x)=>s+unK(x.k,x.p)*x.q,0);
 function mudar(id,d){{const q=prod(kp(id));if(q&&q.plano&&d>0&&(carro[id]||0)>=1)return alerta('A assinatura vai uma por pedido.')}if(d>0&&!String(id).includes('~')&&temAdC(prod(id)))return escolherAd(id);
@@ -423,7 +428,7 @@ function fAd(){const c=adCalcC(),p=c.p,un=Math.round((p.preco+c.ex)*100)/100;
   <button class="enviar adenv" ${c.falta.length?'disabled':''} onclick="adOk()">${c.falta.length?'Escolha: '+esc(c.falta.join(', ')):'Adicionar · '+brl(un*AD.q)}</button></div></div></div>`}
 function cartaoProd(p){const q=temAdC(p)?Object.entries(carro).filter(([k])=>kp(k)===p.id&&String(k).includes('~')).reduce((s,[,v])=>s+v,0):(carro[p.id]||0);
   return `<div class="prod ${p.esgotado?'esg':''} ${q?'tem':''}"><div class="ft">${foto(p)?`<img src="${foto(p)}" alt="" loading="lazy">${p.img?'':'<span class="ilu">Ilustração</span>'}`:'🍽️'}</div><div class="tx"><b>${esc(p.nome)}</b>${p.desc?`<small>${esc(bonito(p.desc))}</small>`:''}${p.unidade?`<span class="un">${esc(p.unidade)}</span>`:''}
-  <div class="pr"><span>${brl(p.preco)}</span>${p.esgotado?'<em style="color:var(--mut);font-size:.85rem">Esgotado</em>':!D.aberto?'':temAdC(p)?`<button class="add" onclick="escolherAd('${p.id}')">${q?'Mais um ('+q+')':'Escolher'}</button>`:q?`<div class="qt"><button aria-label="Tirar um" onclick="mudar('${p.id}',-1)">−</button><span>${q}</span><button aria-label="Pôr mais um" onclick="mudar('${p.id}',1)">+</button></div>`:`<button class="add" onclick="mudar('${p.id}',1)">Adicionar</button>`}</div></div></div>`}
+  <div class="pr"><span>${D.assin&&p.prAss?(ljAtivo()?`${brl(p.prAss)} <small class="ap-pa">preço de assinante</small>`:`${brl(p.preco)} <small class="ap-pa">${brl(p.prAss)} para assinante</small>`):brl(p.preco)}</span>${p.esgotado?'<em style="color:var(--mut);font-size:.85rem">Esgotado</em>':!D.aberto?'':temAdC(p)?`<button class="add" onclick="escolherAd('${p.id}')">${q?'Mais um ('+q+')':'Escolher'}</button>`:q?`<div class="qt"><button aria-label="Tirar um" onclick="mudar('${p.id}',-1)">−</button><span>${q}</span><button aria-label="Pôr mais um" onclick="mudar('${p.id}',1)">+</button></div>`:`<button class="add" onclick="mudar('${p.id}',1)">Adicionar</button>`}</div></div></div>`}
 /* ===== Pedido guiado, passo a passo (26/12/2026). Liga em Ajustes › Cardápio digital › “Pedido guiado”.
    Pizza: tipo → tamanho → 1 ou 2 sabores → quantas → monta cada pizza (desenho, metade por metade). Depois sobremesa e bebida.
    Cada pizza vira uma linha do carrinho com o grupo de sabores do produto (o servidor confere e cobra o sabor mais caro). */
@@ -545,7 +550,7 @@ function fConta(){const L=D.loja,c=LJ.conta,a=c&&c.assin;
   const sit=a?a.situacao:'',cor=sit==='ativa'?'ok':sit==='cancelada'?'off':'esp',pe=ljProxEntregas();
   return `<div class="folha" onclick="if(event.target===this)fechar()"><div class="in lj" role="dialog" aria-modal="true" aria-label="Minha conta">${topo}
    <p class="lj-ola">Olá, <b>${esc(c.nome.split(' ')[0])}</b>!</p>
-   <div class="bloco lj-ass"><h4>Minha assinatura</h4>${a&&a.plano?`<div class="lj-pl"><b>${esc(a.plano)}</b><span class="lj-sit ${cor}">${sit==='ativa'?'Ativa':sit==='atrasada'?'Pagamento atrasado':sit==='cancelada'?'Cancelada':'Aguardando pagamento'}</span></div>
+   ${a&&a.plano?apMinhaAssin():''}<div class="bloco lj-ass"${a&&a.plano?' hidden':''}><h4>Minha assinatura</h4>${a&&a.plano?`<div class="lj-pl"><b>${esc(a.plano)}</b><span class="lj-sit ${cor}">${sit==='ativa'?'Ativa':sit==='atrasada'?'Pagamento atrasado':sit==='cancelada'?'Cancelada':'Aguardando pagamento'}</span></div>
      ${a.pagoAte&&sit==='ativa'?`<p class="as-nota">Paga até ${a.pagoAte.split('-').reverse().join('/')}.</p>`:''}${sit!=='ativa'&&sit!=='cancelada'?`<p class="as-nota">Assim que o pagamento for confirmado, suas entregas são liberadas.</p>`:''}
      ${pe.length?`<p class="as-nota">Próximas entregas: <b>${pe.join('</b> e <b>')}</b>.</p>`:''}<button class="lj-l" onclick="fechar();irMenus()">Trocar de plano</button>`
      :`<p class="as-nota" style="margin-top:0">Você ainda não tem um plano.</p><button class="enviar" onclick="fechar();irMenus();setTimeout(()=>{const x=document.querySelector('.as-planos');if(x)x.scrollIntoView({behavior:'smooth'})},80)">Ver os planos</button>`}
@@ -587,8 +592,9 @@ function apNav(){const n=itens().reduce((s,x)=>s+x.q,0),I=(d)=>`<svg viewBox="0 
   const emLoja=!folha||folha!==fConta;
   return `<nav class="apnav" aria-label="Menu do app">
    ${b('inicio','Início',I('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>'),emLoja&&AP==='inicio'&&!cat&&!busca&&folha!==fFolha,"apIr('inicio')")}
-   ${b('produtos','Produtos',I('<path d="M5 8h14l-1.2 11.5a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),emLoja&&(AP==='produtos'||!!cat||!!busca)&&folha!==fFolha,"apIr('produtos')")}
-   <button class="${folha===fFolha?'act':''}" onclick="abrir()">${I('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2l1.6-7.3H6.2"/>')}<span>Carrinho</span>${n?`<em>${n}</em>`:''}</button>
+   ${planos().length?b('assinar','Assinar',I('<path d="M3 10h18l-2 10H5z"/><path d="M7 10 10 4M17 10l-3-6"/>'),emLoja&&AP==='assinar'&&!cat&&!busca&&folha!==fFolha,"apIr('assinar')"):''}
+   ${b('produtos','Loja',I('<path d="M5 8h14l-1.2 11.5a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),emLoja&&(AP==='produtos'||!!cat||!!busca)&&folha!==fFolha,"apIr('produtos')")}
+   ${planos().length?'':`<button class="${folha===fFolha?'act':''}" onclick="abrir()">${I('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2l1.6-7.3H6.2"/>')}<span>Carrinho</span>${n?`<em>${n}</em>`:''}</button>`}
    ${b('pedidos','Pedidos',I('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),emLoja&&AP==='pedidos'&&!cat&&folha!==fFolha,"apIr('pedidos')")}
    ${b('conta',LJ.conta?esc(LJ.conta.nome.split(' ')[0]):'Conta',I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),folha===fConta,"ljAbrir()")}</nav>`}
 function apProdutos(){const cats=(window.CATS_||[]).filter(c=>D.produtos.some(p=>p.cat===c&&!p.plano));
@@ -616,6 +622,50 @@ function apPedidos(){if(!LJ.tok)return `<div class="ap-tit"><h2>Meus pedidos</h2
       ${D.aberto&&!o.assin?`<button class="lj-l" onclick="apRepetir('${esc(o.id)}')">Pedir de novo</button>`:''}</article>`}).join('')}`}
 function apRepetir(id){const o=(APP.l||[]).find(x=>x.id===id);if(!o)return;let f=0;for(const i of o.itens||[]){const p=D.produtos.find(x=>x.nome===i.n||(x.nome+(x.unidade?' '+x.unidade:''))===i.n);if(p&&!p.esgotado&&!p.plano&&!temAdC(p))carro[p.id]=Math.min(50,(carro[p.id]||0)+i.q);else if(i.n!=='Taxa de entrega')f++}salvar();abrir();if(f)alerta(f+' item(ns) não estão disponíveis hoje.')}
 setInterval(()=>{if(D&&D.assin&&AP==='pedidos'&&!folha&&LJ.tok)apPedCarregar(true)},30000);
+/* ===== FASE 5 (30/12/2026): Assinar com a cesta detalhada, minha assinatura (pausa, troca, cancelamento, escolha da cesta), região e “junto com a próxima cesta” ===== */
+const apSem=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],apYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const apMeuPlano=()=>{const a=LJ.conta&&LJ.conta.assin;if(!a)return null;return D.produtos.find(p=>p.plano&&(p.id===a.pid||p.nome===a.plano))||null};
+function apDatas(pl,desde,n){const c=(pl&&pl.cesta)||{},A=D.assin||{},dias=(c.dias&&c.dias.length?c.dias:(A.entregas||[])).map(Number),r=[],h=new Date();h.setHours(12,0,0,0);
+  for(let k=0;k<120&&r.length<(n||3);k++){const d=new Date(h);d.setDate(h.getDate()+k);const dm=d.getDate(),dw=d.getDay();
+    if((c.entrega||'dias')==='dias'){if(dias.includes(dm))r.push(apYmd(d))}else if(c.entrega==='mensal'){if(dm===(dias[0]||5))r.push(apYmd(d))}
+    else if(dw===+c.semana){if(c.entrega==='semanal'){if(!(c.cinco==='quatro'&&Math.ceil(dm/7)===5))r.push(apYmd(d))}else{const a=new Date((desde||apYmd(h))+'T12:00:00'),s=Math.floor((d-a)/(7*864e5));if(s>=0&&s%2===0)r.push(apYmd(d))}}}
+  return r}
+const apBr=s=>new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});
+function apEntTxt(pl){const c=(pl&&pl.cesta)||{},A=D.assin||{};return (c.entrega||'dias')==='dias'?'Entregas no dia '+((c.dias&&c.dias.length?c.dias:A.entregas)||[]).join(' e ')+' de cada mês':c.entrega==='mensal'?'1 entrega por mês':c.entrega==='quinzenal'?'A cada 15 dias, '+apSem[c.semana]:'Toda '+apSem[c.semana]}
+function apCobTxt(pl){return {semanal:'por semana',quinzenal:'por quinzena',mensal:'por mês'}[((pl&&pl.cesta)||{}).cobranca||'mensal']}
+function apAssinar(){const ps=planos(),meio=ps.length>=3?1:-1,meu=apMeuPlano();
+  return `<div class="ap-tit"><h2>Assinar uma cesta</h2><p>Escolha o tamanho. Você recebe em casa, sem pagar entrega, e pode pausar quando precisar.</p></div>
+   ${ps.length?`<div class="as-planos ap-pl">${ps.map((p,i)=>{const c=p.cesta||{},its=(c.itens||[]).filter(x=>!x.opc);return `<article class="as-pl${i===meio?' dest':''}">${i===meio?'<span class="as-selo">Mais escolhido</span>':''}
+     ${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:''}<h3>${esc(p.nome)}</h3><p class="as-pr"><b>${brl(p.preco)}</b><small>${apCobTxt(p)}</small></p>
+     <ul class="ap-ci"><li>🚚 ${esc(apEntTxt(p))}</li>${c.tipo==='personalizada'?`<li>✋ Você escolhe ${c.qtd||''} itens</li>`:c.tipo==='sazonal'?'<li>🌱 Muda conforme a safra</li>':''}${c.vagas!=null?`<li>${c.vagas?'👥 '+c.vagas+(c.vagas===1?' vaga':' vagas'):'⛔ Vagas esgotadas'}</li>`:''}</ul>
+     ${its.length?`<details class="ap-comp"><summary>${c.tipo==='personalizada'?'Itens que você pode escolher':'O que vem na cesta'} (${its.length})</summary><ul>${its.map(x=>`<li>${x.un==='kg'?(+x.q).toLocaleString('pt-BR')+' kg':x.q+'x'} ${esc(x.n)}</li>`).join('')}</ul></details>`:p.desc?`<p class="as-nota">${esc(p.desc)}</p>`:''}
+     <button class="enviar" ${!D.aberto||p.esgotado||c.vagas===0?'disabled':''} onclick="assinar('${p.id}')">${meu&&meu.id===p.id?'✓ É o seu plano':c.vagas===0?'Vagas esgotadas':(carro[p.id]?'✓ Escolhido · ver carrinho':'Assinar')}</button></article>`}).join('')}</div>`:'<div class="vazio">Os planos ainda estão sendo montados.</div>'}
+   <p class="as-nota">✓ Assinante não paga a entrega dos avulsos e pode mandar produtos junto com a próxima cesta.</p>`}
+function apMinhaAssin(){const c=LJ.conta,a=c&&c.assin;if(!a||!a.plano)return '';const pl=apMeuPlano(),sit=a.situacao,pe=sit==='ativa'&&pl?apDatas(pl,a.desde,3):[],sol=c.sol&&c.sol.aberta?c.sol:null,cs=(pl&&pl.cesta)||{};
+  const pg=(a.hist||[]).filter(h=>h.sit==='ativa'&&h.pg).slice(-4).reverse();
+  return `<div class="bloco lj-ass"><h4>Minha assinatura</h4><div class="lj-pl"><b>${esc(a.plano)}</b><span class="lj-sit ${sit==='ativa'?'ok':sit==='cancelada'||sit==='encerrada'?'off':'esp'}">${{ativa:'Ativa',atrasada:'Pagamento atrasado',pausada:'Pausada',cancelada:'Cancelada',encerrada:'Encerrada'}[sit]||'Aguardando pagamento'}</span></div>
+   ${a.pagoAte&&sit==='ativa'?`<p class="as-nota">Paga até ${a.pagoAte.split('-').reverse().join('/')}.</p>`:''}${sit==='aguardando pagamento'||sit==='atrasada'?'<p class="as-nota">Assim que o pagamento for confirmado, suas entregas são liberadas.</p>':''}
+   ${pe.length?`<p class="as-nota">Próximas entregas: <b>${pe.map(apBr).join('</b>, <b>')}</b>.</p>`:''}
+   ${cs.tipo==='personalizada'&&sit==='ativa'?`<button class="lj-l" onclick="apEscolher()">✋ Escolher os itens da minha cesta${(c.pref||[]).length?' ('+c.pref.length+' escolhidos)':''}</button>`:''}
+   ${pg.length?`<p class="as-nota" style="margin-top:6px"><b>Pagamentos confirmados</b><br>${pg.map(h=>new Date(h.em).toLocaleDateString('pt-BR')+' · até '+h.pg.split('-').reverse().join('/')).join('<br>')}</p>`:''}
+   ${sol?`<p class="lj-msg">Você pediu: <b>${{pausa:'pausar',troca:'trocar para '+esc(sol.plano||''),cancelar:'cancelar',voltar:'voltar a receber'}[sol.tipo]}</b>. A loja vai confirmar.</p>`
+    :`<div class="ap-sol">${sit==='ativa'?`<button class="lj-l" onclick="apSolicitar('pausa')">Pausar</button>`:''}${sit==='pausada'?`<button class="lj-l" onclick="apSolicitar('voltar')">Voltar a receber</button>`:''}${planos().length>1&&sit!=='cancelada'?`<button class="lj-l" onclick="apTroca()">Trocar de plano</button>`:''}${sit!=='cancelada'&&sit!=='encerrada'?`<button class="lj-l sair" onclick="apSolicitar('cancelar')">Cancelar assinatura</button>`:''}</div>`}
+   ${ljAtivo()?'<p class="as-nota">✓ Como assinante, você não paga a entrega dos avulsos.</p>':''}</div>`}
+async function apSolicitar(tipo,plano){const t={pausa:'Pedir para pausar a assinatura?',voltar:'Pedir para voltar a receber as cestas?',cancelar:'Pedir o cancelamento da assinatura? As entregas já pagas continuam até o fim do período.',troca:'Pedir a troca para o '+(plano||'')+'?'}[tipo];
+  if(!confirm(t))return;const obs=tipo==='cancelar'||tipo==='pausa'?(prompt('Quer contar o motivo? (opcional)')||''):'';
+  try{const{d}=await ljApi('solicitar',{tipo,plano:plano||'',obs});if(d.ok){LJ.conta.sol=d.sol;ljSalvar();alerta('Pedido enviado. A loja vai confirmar.');tela()}else alerta(d.erro||'Não foi possível enviar.')}catch(x){alerta('Sem internet.')}}
+function apTroca(){const meu=apMeuPlano(),l=planos().filter(p=>!meu||p.id!==meu.id);folha=()=>`<div class="folha" onclick="if(event.target===this)fechar()"><div class="in" role="dialog" aria-modal="true" aria-label="Trocar de plano"><div class="topo"><h3>Trocar de plano</h3><button class="x" onclick="ljAbrir('conta')" aria-label="Voltar">×</button></div>
+  ${l.map(p=>`<button class="ap-op" onclick="apSolicitar('troca','${esc(p.nome).replace(/'/g,"\\'")}')"><b>${esc(p.nome)}</b><span>${brl(p.preco)} ${apCobTxt(p)}</span></button>`).join('')}<p class="as-nota">A troca vale a partir da próxima cobrança.</p></div></div>`;tela()}
+let APE=null;
+function apEscolher(){const pl=apMeuPlano();if(!pl)return;APE=new Set(LJ.conta.pref||[]);folha=apEscolherF;tela()}
+function apEscolherF(){const pl=apMeuPlano(),c=pl.cesta||{},max=+c.qtd||0,its=c.itens||[];
+  return `<div class="folha" onclick="if(event.target===this)fechar()"><div class="in" role="dialog" aria-modal="true" aria-label="Escolher os itens"><div class="topo"><h3>Minha cesta</h3><button class="x" onclick="ljAbrir('conta')" aria-label="Voltar">×</button></div>
+   <p class="as-nota" style="margin-top:0">Escolha ${max} itens. Se algum faltar na semana, a loja só troca com a sua autorização.</p>
+   <div class="ap-esc">${its.map(x=>{const on=APE.has(x.pid||x.n);return `<label class="${on?'on':''}"><input type="checkbox" ${on?'checked':''} ${!on&&APE.size>=max?'disabled':''} onchange="const k='${esc(x.pid||x.n)}';this.checked?APE.add(k):APE.delete(k);tela()"><span>${x.un==='kg'?(+x.q).toLocaleString('pt-BR')+' kg':x.q+'x'} ${esc(x.n)}</span></label>`}).join('')}</div>
+   <p class="as-nota">${APE.size} de ${max} escolhidos</p><button class="enviar" ${APE.size?'':'disabled'} onclick="apPrefSalvar()">Salvar minha escolha</button></div></div>`}
+async function apPrefSalvar(){try{const{d}=await ljApi('preferencias',{itens:[...APE]});if(d.ok){LJ.conta.pref=d.pref;ljSalvar();alerta('Escolha salva para as próximas cestas.');ljAbrir('conta')}else alerta(d.erro||'Não foi possível salvar.')}catch(x){alerta('Sem internet.')}}
+const apReg=()=>(D.regioes||[]).find(r=>r.nome===PED.regiao)||null;
+function apTaxa(){if(PED.tipo!=='entrega'||temPlanoCarro()||(D.assin&&ljAtivo())||PED.junto)return 0;const r=apReg();if(D.regioes&&D.regioes.length){if(!r)return 0;return r.gratis>0&&subtotal()>=r.gratis?0:r.taxa}return D.taxa}
 function aTela(){const A=D.assin,ps=planos(),meio=ps.length>=3?1:-1,ent=A.entregas.length?A.entregas.map(n=>'dia '+n).join(' e '):'';
   const cats=(window.CATS_||[]).filter(c=>D.produtos.some(p=>p.cat===c&&!p.plano));
   return `<div class="as">
@@ -645,6 +695,7 @@ function tela(){if(!D)return;const L=D.loja,cats=[...new Set(D.produtos.map(p=>p
   if(!D.produtos.length)corpo='<div class="vazio">O cardápio ainda está sendo montado.</div>';
   else if(b)corpo=`<div class="ctit"><h2>Busca</h2><button class="vt" onclick="busca='';tela()">Limpar</button></div>${ps.length?ps.map(cartaoProd).join(''):'<div class="vazio">Nada encontrado.</div>'}`;
   else if(!emCat&&D.assin&&AP==='produtos')corpo=apProdutos();
+  else if(!emCat&&D.assin&&AP==='assinar')corpo=apAssinar();
   else if(!emCat&&D.assin&&AP==='pedidos')corpo=apPedidos();
   else if(!emCat&&aLigado())corpo=aTela();
   else if(!emCat&&wLigado()){wr=wTela();corpo=wr.h}
@@ -684,7 +735,7 @@ async function compartilhar(){const u=location.href.split('#')[0],t=(D.loja.nome
 function alerta(m){let d=$('#toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:99;font-weight:600';document.body.appendChild(d)}d.textContent=m;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',2200)}
 function fechar(){folha=null;tela()}
 function fFolha(){if(fim)return fSucesso();const its=itens(),tps=Object.keys(TIPOS).filter(k=>D.tipos[k]);if(!PED.tipo&&tps.length===1)PED.tipo=tps[0];
-  const taxa=PED.tipo==='entrega'&&!temPlanoCarro()&&!(D.assin&&ljAtivo())?D.taxa:0,pl=temPlanoCarro()||!!(D.assin&&ljAtivo());
+  const taxa=D.assin?apTaxa():PED.tipo==='entrega'&&!temPlanoCarro()?D.taxa:0,pl=temPlanoCarro()||!!(D.assin&&ljAtivo());const pj=D.assin&&ljAtivo()&&!temPlanoCarro()?(apDatas(apMeuPlano(),(LJ.conta.assin||{}).desde,3).find(d=>d>apYmd(new Date()))||''):'';
   return `<div class="folha" onclick="if(event.target===this)fechar()"><div class="in" role="dialog" aria-modal="true" aria-label="Seu pedido">
   <div class="topo"><h3>Seu carrinho</h3><button class="x" onclick="fechar()" aria-label="Fechar">×</button></div>
   <button class="voltar" onclick="fechar()">← Continuar escolhendo</button>
@@ -692,6 +743,8 @@ function fFolha(){if(fim)return fSucesso();const its=itens(),tps=Object.keys(TIP
   ${its.length&&D.aberto?`<div class="bloco"><h4>Como você quer?</h4><div class="opc">${tps.map(k=>`<button class="${PED.tipo===k?'act':''}" onclick="PED.tipo='${k}';tela()">${TIPOS[k][0]}<small>${k==='entrega'&&D.taxa?(pl?'Grátis para assinante':'Taxa '+brl(D.taxa)):TIPOS[k][1]}</small></button>`).join('')}</div></div>
   <div class="bloco"><h4>Seus dados</h4><label for="fn">Nome</label><input id="fn" class="campo" autocomplete="name" value="${esc(PED.nome)}" oninput="PED.nome=this.value">
   <label for="ff">WhatsApp</label><input id="ff" class="campo" inputmode="tel" autocomplete="tel" placeholder="(17) 99999-9999" value="${esc(PED.fone)}" oninput="PED.fone=this.value">
+  ${PED.tipo==='entrega'&&D.regioes&&D.regioes.length&&!PED.junto?`<label for="freg">Bairro ou região</label><select id="freg" class="campo" onchange="PED.regiao=this.value;tela()"><option value="">Escolha…</option>${D.regioes.map(r=>`<option ${PED.regiao===r.nome?'selected':''}>${esc(r.nome)}</option>`).join('')}</select>${apReg()&&!pl?`<p class="as-nota" style="margin:4px 0 0">Entrega ${apReg().taxa?brl(apReg().taxa):'grátis'}${apReg().gratis?' · grátis acima de '+brl(apReg().gratis):''}</p>`:''}`:''}
+  ${pj?`<label class="ap-junto"><input type="checkbox" ${PED.junto?'checked':''} onchange="PED.junto=this.checked?'${pj}':'';tela()"><span>Mandar junto com a minha próxima cesta (${apBr(pj)})</span></label>`:''}
   ${PED.tipo==='entrega'?`<label for="fe">Endereço de entrega</label><input id="fe" class="campo" autocomplete="street-address" placeholder="Rua, número, bairro" value="${esc(PED.endereco)}" oninput="PED.endereco=this.value">`:''}</div>
   <div class="bloco"><h4>Forma de pagamento</h4><div class="opc">${D.pagamentos.map(x=>`<button class="${PED.pagamento===x?'act':''}" onclick="PED.pagamento='${esc(x)}';tela()">${esc(x)}<small>${pl&&/cr[eé]dito|cart/i.test(x)?'Cobrança todo mês no cartão':x==='Pix'?(pl?'Mandamos a chave pelo WhatsApp':'Na entrega ou no balcão'):x==='Dinheiro'?'Informe o troco':'Na maquininha'}</small></button>`).join('')}</div>
   ${PED.pagamento==='Dinheiro'?`<label for="ft">Troco para quanto? (opcional)</label><input id="ft" class="campo" inputmode="decimal" placeholder="Ex.: 100" value="${esc(PED.troco)}" oninput="PED.troco=this.value">`:''}
@@ -704,6 +757,7 @@ async function enviar(){const e=$('#err'),bt=$('#env');e.textContent='';
   if(PED.nome.trim().length<2)return e.textContent='Escreva seu nome.';
   if(PED.fone.replace(/\D/g,'').length<10)return e.textContent='Escreva seu WhatsApp com DDD.';
   if(PED.tipo==='entrega'&&PED.endereco.trim().length<5)return e.textContent='Escreva o endereço de entrega.';
+  if(D.assin&&PED.tipo==='entrega'&&D.regioes&&D.regioes.length&&!apReg()&&!PED.junto)return e.textContent='Escolha o bairro ou região da entrega.';
   if(!PED.pagamento)return e.textContent='Escolha a forma de pagamento.';
   if(D.min>0&&subtotal()<D.min)return e.textContent='O pedido mínimo é de '+brl(D.min)+'.';
   bt.disabled=true;bt.textContent='Enviando…';salvar();

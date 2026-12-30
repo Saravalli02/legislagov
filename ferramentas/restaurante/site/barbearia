@@ -2793,7 +2793,8 @@ async function qGerar(auto){if(qGerando||!ASSN.lista)return 0;qGerando=true;let 
   try{for(const a of ASSN.lista){if(a.sit!=='ativa')continue;const pl=qPlanoDe(a);if(!pl)continue;const c=qCesta(pl),ant=Math.max(0,+c.antec||+C.antec||3);
     for(const dt of qDatasPlano(pl,a.desde,h,qAddDias(h,ant))){if(a.pg&&dt>a.pg)continue;const id='d-as-'+a.id+'-'+dt.replace(/-/g,'');
       if(S.mesas[id]||(S.vendas||{})['q-'+id]||(S.reservas||{})['ger-'+id])continue;
-      const its=c.itens.filter(i=>!i.opc&&S.produtos[i.pid]).map(i=>{const q=S.produtos[i.pid];return {pid:i.pid,nome:q.nome+(q.unidade?' '+q.unidade:''),preco:0,custo:+q.custo||0,qtd:+i.q||1,...(q.porKg||i.un==='kg'?{un:'kg'}:{})}});
+      const esc0=c.tipo==='personalizada'?(Array.isArray(a.pref)&&a.pref.length?c.itens.filter(i=>a.pref.includes(i.pid)):c.itens.filter(i=>!i.opc).slice(0,+c.qtd||99)):c.itens.filter(i=>!i.opc);
+      const its=esc0.filter(i=>S.produtos[i.pid]).map(i=>{const q=S.produtos[i.pid];return {pid:i.pid,nome:q.nome+(q.unidade?' '+q.unidade:''),preco:0,custo:+q.custo||0,qtd:+i.q||1,...(q.porKg||i.un==='kg'?{un:'kg'}:{})}});
       if(!its.length)its.push({pid:pl.id,nome:'Cesta '+pl.nome,preco:0,custo:0,qtd:1});
       await mutate('estado','atual',e=>({...(e||{}),seq:((e&&e.seq)||0)+1}));
       await put('mesas',id,{tipo:'entrega',cliente:a.n||'Assinante',fone:a.f||'',endereco:(a.end||'')+(a.ref?' — '+a.ref:''),num:S.estado.seq,status:'preparo',qst:'novo',origem:'assinatura',recorrente:true,agendado:dt,conta:a.id,plano:pl.nome,pago:true,pagamento:'Assinatura',assinante:true,itens:its,criado:new Date().toISOString(),movId:S.estado.movId||''});
