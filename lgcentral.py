@@ -54,8 +54,8 @@ SISTEMAS = [
      "acessos": [{"nome": "legislagov.com.br", "tipo": "site", "url": "https://legislagov.com.br/", "dica": "Agora abre o site da GR"}], "demo": False},
     {"id": "restaurante", "grupo": "comercio", "nome": "GR Restaurante", "icone": "em-restaurante.png", "cor": "#d32f2f",
      "desc": "Caixa, mesas, delivery, estoque, relatórios e app do garçom.",
-     "abrir": ["Abrir o caixa do restaurante", "https://restaurante.grsoftware.com.br/"],
-     "acessos": [{"nome": "App do garçom", "tipo": "celular", "url": "https://restaurante.grsoftware.com.br/garcom", "qr": True},
+     "abrir": ["Abrir o caixa do restaurante", "https://casasaravalli.grsoftware.com.br/sistema"],
+     "acessos": [{"nome": "App do garçom", "tipo": "celular", "url": "https://casasaravalli.grsoftware.com.br/garcom", "qr": True},
                  {"nome": "Cardápio digital", "tipo": "cardapio", "url": "https://casasaravalli.grsoftware.com.br/", "qr": True}],
      "acoes": ["clientes-comercio", "aulas"], "demo": False},
     {"id": "acougue", "grupo": "comercio", "nome": "GR Açougue", "icone": "em-acougue.png", "cor": "#e0a21b",
@@ -76,7 +76,7 @@ SISTEMAS = [
     {"id": "barbearia-pedro", "grupo": "personalizados", "nome": "GR Barbearia", "icone": "em-barbearia.svg", "cor": "#8b5e34",
      "desc": "Cliente: Pedro Negueba. Personalizado (base GR Comércio), feito para o celular: serviços e produtos, lançamento rápido do atendimento, clientes e quantas vezes vêm, relatório do dia e do mês. Entra com PIN.",
      "abrir": ["Abrir o sistema da barbearia", "https://barbearia.grsoftware.com.br/?c=barbearia-pedro"],
-     "acessos": [{"nome": "Instalar no celular do Pedro (entra com PIN)", "tipo": "celular", "url": "https://barbearia.grsoftware.com.br/?c=barbearia-pedro", "qr": True}],
+     "acessos": [{"nome": "Instalar no celular do Pedro (entra com PIN)", "tipo": "celular", "url": "https://pedrobarbearia.grsoftware.com.br/", "qr": True}],
      "acoes": ["clientes-barbearia"], "demo": False},
     {"id": "rural", "grupo": "personalizados", "nome": "GR Rural", "icone": "em-rural.png", "cor": "#3fae4f",
      "desc": "Rotas, vendedores, troco, trocas, fiado, despesas e rastreio da horta.",
@@ -958,6 +958,8 @@ def rota(h, metodo):
                 if acao == "admin/chaves/revogar" and metodo == "POST":
                     return _resp(h, *lgassin.revogar_chave(ac, corpo.get("final")))
                 if acao == "admin/rest/abrir" and metodo == "POST":
+                    CASA_DE = {"restaurante-1": "https://casasaravalli.grsoftware.com.br/sistema", "quitanda-da-roca": "https://quitandavonena.grsoftware.com.br/painel",
+                               "esfiharia-carol": "https://esfihariadacarol.grsoftware.com.br/painel", "barbearia-pedro": "https://pedrobarbearia.grsoftware.com.br/"}
                     cli = str(corpo.get("cliente") or "")
                     k = ac.execute("SELECT nome, tipo FROM ct_clientes WHERE sistema='restaurante' AND id=?", (cli,)).fetchone()
                     if not k:
@@ -969,6 +971,8 @@ def rota(h, metodo):
                     base = ("https://papelaria.grsoftware.com.br/" if "papelaria" in nm else "https://barbearia.grsoftware.com.br/" if "barbearia" in nm else "https://acougue.grsoftware.com.br/") if (k["tipo"] or "") == "acougue" else "https://restaurante.grsoftware.com.br/"
                     if "layout novo" in nm:   # cópia da Casa para o layout novo (07/12/2026)
                         base = "https://restaurante.grsoftware.com.br/novo"
+                    if cli in CASA_DE:   # 30/12/2026: empresa com endereço próprio abre no endereço dela
+                        base = CASA_DE[cli]
                     return _resp(h, 200, {"ok": True, "url": base + "?entrar=" + cod, "nome": k["nome"]})
                 if acao == "admin/rest/teste" and metodo == "POST":
                     pap = corpo.get("tipo") == "papelaria"   # papelaria = comércio aberto no endereço papelaria.

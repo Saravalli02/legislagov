@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v173">
+<meta name="lg-versao" content="lg-v174">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-gr.png"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-gr-48.png">
@@ -2156,7 +2156,16 @@ function dbWrite(path,data){
 const ABORT='__ABORT__';
 const B={},V={},PQ={},running={};
 const kk=(col,id)=>col+'/'+(SINGLE[col]||id);
-const HOST_CLI={'quitandavonena.grsoftware.com.br':'quitanda-da-roca','esfihariadacarol.grsoftware.com.br':'esfiharia-carol','pedrobarbearia.grsoftware.com.br':'barbearia-pedro'};   /* endereço próprio de cada empresa */
+/* 30/12/2026: cada empresa no seu endereço (pedido do Ricardo). Depois de entrar pelo endereço comum,
+   o sistema leva a sessão para o endereço da empresa (uma vez, logo após o login; nunca com vendas pendentes no meio). */
+const CASA_DE={'restaurante-1':['casasaravalli.grsoftware.com.br','/sistema'],'quitanda-da-roca':['quitandavonena.grsoftware.com.br','/painel'],'esfiharia-carol':['esfihariadacarol.grsoftware.com.br','/painel'],'barbearia-pedro':['pedrobarbearia.grsoftware.com.br','/']};
+(()=>{try{const h=location.hash||'';if(!h.startsWith('#lgm='))return;const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(5))))));
+  if(o&&typeof o==='object')Object.keys(o).forEach(k=>{if(/^lg-[a-z0-9-]{1,30}$/.test(k)&&typeof o[k]==='string')localStorage.setItem(k,o[k])});history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
+function lgCasaPropria(){const c=localStorage.getItem('lg-cli')||'',d=CASA_DE[c];if(!d||!apiKey||location.hostname===d[0]||!/\.grsoftware\.com\.br$/.test(location.hostname))return false;
+  const garc=(localStorage.getItem('lg-perfil')||'')==='garcom'&&typeof GARCOM!=='undefined'&&GARCOM;if(garc&&c==='barbearia-pedro')return false;
+  const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^lg-[a-z0-9-]{1,30}$/.test(k))o[k]=localStorage.getItem(k)}
+  location.replace('https://'+d[0]+(garc?'/garcom':d[1])+'#lgm='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o))))));return true}
+const HOST_CLI={'casasaravalli.grsoftware.com.br':'restaurante-1','quitandavonena.grsoftware.com.br':'quitanda-da-roca','esfihariadacarol.grsoftware.com.br':'esfiharia-carol','pedrobarbearia.grsoftware.com.br':'barbearia-pedro'};   /* endereço próprio de cada empresa */
 let apiKey=lsGet('lg-tok','');
 /* 30/12/2026: link de outra empresa não abre a empresa que já está conectada neste aparelho.
    Se o endereço traz ?c=<empresa> e a sessão guardada é de outra, pergunta antes (nunca troca sozinho). */
@@ -2232,7 +2241,7 @@ function gEntDesenha(){const d=$('#lgLogin');if(!d)return;const l=gEnt.lista||[]
 async function gEntPin(k){if(k==='←'){gEnt.id=null;gEnt.pin='';gEnt.erro='';return gEntDesenha()}if(k==='⌫'){gEnt.pin=gEnt.pin.slice(0,-1);return gEntDesenha()}
   if(gEnt.pin.length>=4)return;gEnt.pin+=k;gEnt.erro='';gEntDesenha();if(gEnt.pin.length<4)return;
   try{const r=await fetch('/api/entrar-garcom',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({c:gCli(),id:gEnt.id,pin:gEnt.pin})}),d=await r.json().catch(()=>({}));
-    if(r.ok&&d.token){apiKey=d.token;lsSet('lg-tok',apiKey);lsSet('lg-nome',d.nome||'');lsSet('lg-perfil','garcom');lsSet('lg-garcom',d.id);if(d.cliente)lsSet('lg-cli',d.cliente);
+    if(r.ok&&d.token){apiKey=d.token;lsSet('lg-tok',apiKey);try{sessionStorage.setItem('lg-nl','1')}catch(e){}lsSet('lg-nome',d.nome||'');lsSet('lg-perfil','garcom');lsSet('lg-garcom',d.id);if(d.cliente)lsSet('lg-cli',d.cliente);
       const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);if(t!==TIPO){location.reload();return}
       $('#lgLogin').remove();toast('Olá, '+d.nome+'! 👋');apiSync();return}
     gEnt.erro=d.erro||'Não foi possível entrar.'}catch(e){gEnt.erro='Sem internet. Tente de novo.'}
@@ -2267,13 +2276,13 @@ async function entrarRest(){const b=$('#lgb'),u=$('#lgu').value.trim(),sn=$('#lg
   /* nome + PIN de 4 números do garçom (cadastrado no caixa) entra em qualquer tela de login: vai para o app do garçom */
   if(/^\d{4}$/.test(sn.trim())){try{const q=gCli()?'?c='+encodeURIComponent(gCli()):'',l=((await (await fetch('/api/garcons'+q)).json()).garcons||[]),nrm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),x=l.find(y=>nrm(y.nome)===nrm(u));
     if(x){const r=await fetch('/api/entrar-garcom',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({c:gCli(),id:x.id,pin:sn.trim()})}),d=await r.json().catch(()=>({}));
-      if(r.ok&&d.token){apiKey=d.token;lsSet('lg-tok',apiKey);lsSet('lg-nome',d.nome||'');lsSet('lg-perfil','garcom');lsSet('lg-garcom',d.id);if(d.cliente)lsSet('lg-cli',d.cliente);lsSet('lg-tipo',d.tipo==='acougue'?'acougue':'restaurante');lsSet('lg-gusr','');
+      if(r.ok&&d.token){apiKey=d.token;lsSet('lg-tok',apiKey);try{sessionStorage.setItem('lg-nl','1')}catch(e){}lsSet('lg-nome',d.nome||'');lsSet('lg-perfil','garcom');lsSet('lg-garcom',d.id);if(d.cliente)lsSet('lg-cli',d.cliente);lsSet('lg-tipo',d.tipo==='acougue'?'acougue':'restaurante');lsSet('lg-gusr','');
         if(!GARCOM){location.replace('/garcom'+(d.cliente&&d.cliente!=='restaurante-1'?'?c='+encodeURIComponent(d.cliente):''));return}
         location.reload();return}
       $('#lge').textContent=d.erro||'PIN errado.';$('#lgs').value='';$('#lgs').focus();b.disabled=false;return}}catch(e){}}
   try{const r=await fetch('/api/entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usuario:u,senha:sn,tipo:TIPO,dev:lgDev(),ua:navigator.userAgent,codigo:($('#lgcod')||{value:''}).value,...(window.LGSEG?LGSEG.extra:{})})});
     const d=await r.json().catch(()=>({}));
-    if(r.ok&&d.token){if(window.LGSEG)LGSEG.limpar();apiKey=d.token;lsSet('lg-tok',apiKey);lsSet('lg-nome',d.nome||'');lsSet('lg-perfil',d.perfil||'');lsSet('lg-menus',Array.isArray(d.menus)&&d.menus.length?JSON.stringify(d.menus):'');if(d.perfil==='garcom'&&!GARCOM){location.replace('/garcom');return}const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);
+    if(r.ok&&d.token){if(window.LGSEG)LGSEG.limpar();apiKey=d.token;lsSet('lg-tok',apiKey);try{sessionStorage.setItem('lg-nl','1')}catch(e){}lsSet('lg-nome',d.nome||'');lsSet('lg-perfil',d.perfil||'');lsSet('lg-menus',Array.isArray(d.menus)&&d.menus.length?JSON.stringify(d.menus):'');if(d.perfil==='garcom'&&!GARCOM){location.replace('/garcom');return}const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);
       if(t!==TIPO){location.reload();return}$('#lgLogin').remove();apiSync();return}
     if(d.precisaCodigo){$('#lgcodw').hidden=false;$('#lge').textContent=d.erro||'Digite o código que chegou no e-mail.';$('#lge').classList.toggle('lgl-erro',/errado|vencido|conseguimos/i.test(d.erro||''));$('#lgcod').value='';$('#lgcod').focus();b.textContent='Confirmar e entrar';b.disabled=false;return}
     if(window.LGSEG&&(d.precisaTermos||d.precisaCaptcha)){b.disabled=false;if(await LGSEG.trata(d))return entrarRest();
@@ -2305,7 +2314,7 @@ const del=(col,id)=>put(col,id,null);
 async function entrarPonte(){/* veio da Central (GR suporte): entra direto no comércio escolhido */
   const q=new URLSearchParams(location.search),c=q.get('entrar');if(!c)return;history.replaceState(null,'',location.pathname);
   try{const r=await fetch('/api/entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ponte:c,tipo:TIPO})}),d=await r.json().catch(()=>({}));
-    if(r.ok&&d.token){apiKey=d.token;lsSet('lg-tok',apiKey);lsSet('lg-nome',d.nome||'');lsSet('lg-perfil','adm');lsSet('lg-menus','');lsSet('lg-cli',d.cliente||'');lsSet('lg-unidade',d.unidade||'');const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);
+    if(r.ok&&d.token){apiKey=d.token;lsSet('lg-tok',apiKey);try{sessionStorage.setItem('lg-nl','1')}catch(e){}lsSet('lg-nome',d.nome||'');lsSet('lg-perfil','adm');lsSet('lg-menus','');lsSet('lg-cli',d.cliente||'');lsSet('lg-unidade',d.unidade||'');const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);
       ['lg-cache','lg-estado'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});window.__ponte=d.unidade||'';if(t!==TIPO){location.replace((t==='acougue'?'/acougue':RAIZ_SIS));return 'x'}}
     else alert(d.erro||'Não foi possível entrar por este link. Abra de novo pela Central.')}catch(e){alert('Sem internet para entrar pelo link da Central.')}}
 /* ===== PIN do aparelho: a senha é pedida uma vez; depois o app abre com 4 números (pedido de 03/12/2026, barbearia) ===== */
@@ -2328,7 +2337,7 @@ function pinDots(sel,n,er){const o=document.querySelector(sel);if(!o||!o.querySe
 async function entrarPinApp(){PL.ocup=1;plDesenha();
   try{const r=await fetch('/api/entrar',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usuario:'pin:'+PL.c,senha:PL.p,tipo:TIPO,dev:lgDev(),ua:navigator.userAgent,...(window.LGSEG?LGSEG.extra:{})})});
     const d=await r.json().catch(()=>({}));
-    if(r.ok&&d.token){if(window.LGSEG)LGSEG.limpar();apiKey=d.token;lsSet('lg-tok',apiKey);lsSet('lg-nome',d.nome||'');lsSet('lg-perfil',d.perfil||'');lsSet('lg-menus',Array.isArray(d.menus)&&d.menus.length?JSON.stringify(d.menus):'');if(d.cliente)lsSet('lg-cli',d.cliente);lsSet('lg-apppin','1');lsSet('lg-pinperg','1');
+    if(r.ok&&d.token){if(window.LGSEG)LGSEG.limpar();apiKey=d.token;lsSet('lg-tok',apiKey);try{sessionStorage.setItem('lg-nl','1')}catch(e){}lsSet('lg-nome',d.nome||'');lsSet('lg-perfil',d.perfil||'');lsSet('lg-menus',Array.isArray(d.menus)&&d.menus.length?JSON.stringify(d.menus):'');if(d.cliente)lsSet('lg-cli',d.cliente);lsSet('lg-apppin','1');lsSet('lg-pinperg','1');
       lsSet(PINK,await pinHash(PL.p));lsSet('lg-pinf','0');sessionStorage.setItem('lg-pinok','1');const t=d.tipo==='acougue'?'acougue':'restaurante';lsSet('lg-tipo',t);
       if(t!==TIPO){location.reload();return}const x=$('#lgLogin');if(x)x.remove();apiSync();setTimeout(ofertaAparelho,900);return}
     if(window.LGSEG&&(d.precisaTermos||d.precisaCaptcha)){PL.ocup=0;if(await LGSEG.trata(d))return entrarPinApp();PL.erro=d.precisaTermos?'Para usar o app é preciso aceitar os Termos de uso.':'Confirme que você não é um robô.';PL.p='';return plDesenha()}
@@ -2526,7 +2535,7 @@ function marcaTopo(){if(ACG&&(S.config||{}).segmento&&lsGet('lg-seg','')!==segK(
   const e=document.querySelector('#l2side .l2emp');if(e){const nm=c.razao||lsGet('lg-unidade','')||'';e.hidden=!nm;e.querySelector('.l2emp-tx b').textContent=nm;const lg=e.querySelector('.l2emp-lg'),u=c.logo||'';if(lg.dataset.u!==u+'|'+nm){lg.dataset.u=u+'|'+nm;lg.innerHTML=u?`<img src="${String(u).replace(/"/g,'&quot;')}" alt="">`:(nm?esc(nm.trim()[0]||''):'')}}}
 /* ícone da aba: logo do cliente quando tem; senão o GR sem fundo (30/12/2026) */
 function favLoja(){const u=(S&&S.config&&(S.config.logo||(S.config.cardapio||{}).logo))||'';const k=u||'gr';if(favLoja.k===k)return;favLoja.k=k;document.querySelectorAll('link[rel=icon]').forEach((l,i)=>{if(u){l.href=u;l.removeAttribute('type');l.removeAttribute('sizes')}else l.href=i?'/favicon-gr-48.png':'/favicon-gr.png'})}
-function render(force){try{marcaTopo()}catch(e){}try{favLoja()}catch(e){}try{menusAplicar()}catch(e){}document.body.classList.toggle('v-mesas',view==='mesas');document.body.classList.toggle('logado',!!apiKey);aplicarBobina();atualizarCats();
+function render(force){try{if(sessionStorage.getItem('lg-nl')){sessionStorage.removeItem('lg-nl');if(lgCasaPropria())return}}catch(e){}try{marcaTopo()}catch(e){}try{favLoja()}catch(e){}try{menusAplicar()}catch(e){}document.body.classList.toggle('v-mesas',view==='mesas');document.body.classList.toggle('logado',!!apiKey);aplicarBobina();atualizarCats();
   if(!prontoFeito)return;
   if(GARCOM){if(!force&&digitando()){pendente=true;return}pendente=false;$('#view').innerHTML=gRender();return}
   cabecalho();try{navSorteio()}catch(e){}
