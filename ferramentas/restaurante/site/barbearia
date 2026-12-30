@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v171">
+<meta name="lg-versao" content="lg-v172">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -769,7 +769,7 @@ html.quit a.btn{text-decoration:none;display:inline-flex;align-items:center;just
 .vazio-ass{background:var(--card,#fff);border:1px dashed var(--line,#cbd5e1);border-radius:14px;padding:18px;text-align:center}
 </style>
 <script>/* LegislaGov Açougue: mesmo sistema, cores amarelas (troca os vermelhos do tema) */
-(function(){var ph=/^papelaria\./i.test(location.hostname)||/[#?&]papelaria\b/i.test(location.href),bb=/^barbearia\./i.test(location.hostname)||/[#?&]barbearia\b/i.test(location.href),a=ph||bb||/^\/acougue/i.test(location.pathname)||/^acougue\./i.test(location.hostname)||/[#?&]acougue\b/i.test(location.href),t=null,sg=null;
+(function(){var ph=/^papelaria\./i.test(location.hostname)||/[#?&]papelaria\b/i.test(location.href),bb=/^(pedro)?barbearia\./i.test(location.hostname)||/[#?&]barbearia\b/i.test(location.href),a=ph||bb||/^\/acougue/i.test(location.pathname)||/^acougue\./i.test(location.hostname)||/[#?&]acougue\b/i.test(location.href),t=null,sg=null;
 try{if(localStorage.getItem('lg-tok'))t=localStorage.getItem('lg-tipo');sg=localStorage.getItem('lg-seg')}catch(e){}
 var acg=t==='acougue'||t==='restaurante'?t==='acougue':a;window.LG_ACG=acg;if(!acg)return;document.documentElement.classList.add('acg');
 var pap=ph||bb?ph:sg==='papelaria',barb=ph||bb?bb:sg==='barbearia';/* o endereço (barbearia./papelaria.) manda; o tipo salvo só vale no endereço comum */window.LG_PAP=pap;window.LG_BARB=barb;window.LG_SEGN=pap?'Papelaria':barb?'Barbearia':'Açougue';
@@ -2033,7 +2033,7 @@ const SEGS={restaurante:{n:'Restaurante',e:'🍽️',f:'r',cats:['Pratos','Porç
   loja:{n:'Loja e variedades',e:'🛍️',f:'c',bal:0,cats:['Roupas','Calçados','Acessórios','Utilidades','Presentes','Outros']},
   petshop:{n:'Pet shop',e:'🐾',f:'c',bal:0,cats:['Rações','Petiscos','Higiene','Acessórios','Brinquedos','Outros']},
   barbearia:{n:'Barbearia',e:'💈',f:'c',bal:0,cats:['Serviços','Produtos']}};
-const LG_HOSTSEG=/^barbearia\./i.test(location.hostname)||/[#?&]barbearia\b/i.test(location.href)?'barbearia':/^papelaria\./i.test(location.hostname)||/[#?&]papelaria\b/i.test(location.href)?'papelaria':'';
+const LG_HOSTSEG=/^(pedro)?barbearia\./i.test(location.hostname)||/[#?&]barbearia\b/i.test(location.href)?'barbearia':/^papelaria\./i.test(location.hostname)||/[#?&]papelaria\b/i.test(location.href)?'papelaria':'';
 const segK=()=>{if(ACG&&LG_HOSTSEG)return LG_HOSTSEG;const k=(S.config||{}).segmento;return SEGS[k]&&(SEGS[k].f==='c')===ACG?k:(ACG?(window.LG_PAP?'papelaria':window.LG_BARB?'barbearia':'acougue'):'restaurante')};
 const BARB=()=>segK()==='barbearia';
 const SEG=()=>SEGS[segK()];
@@ -2156,10 +2156,11 @@ function dbWrite(path,data){
 const ABORT='__ABORT__';
 const B={},V={},PQ={},running={};
 const kk=(col,id)=>col+'/'+(SINGLE[col]||id);
+const HOST_CLI={'quitandavonena.grsoftware.com.br':'quitanda-da-roca','esfihariadacarol.grsoftware.com.br':'esfiharia-carol','pedrobarbearia.grsoftware.com.br':'barbearia-pedro'};   /* endereço próprio de cada empresa */
 let apiKey=lsGet('lg-tok','');
 /* 30/12/2026: link de outra empresa não abre a empresa que já está conectada neste aparelho.
    Se o endereço traz ?c=<empresa> e a sessão guardada é de outra, pergunta antes (nunca troca sozinho). */
-(()=>{try{const q=new URLSearchParams(location.search).get('c')||'',tem=lsGet('lg-cli','');
+(()=>{try{const q=HOST_CLI[location.hostname]||new URLSearchParams(location.search).get('c')||'',tem=lsGet('lg-cli','');
   if(!apiKey||!q||!/^[a-z0-9-]{1,60}$/.test(q)||!tem||q===tem)return;
   const mostrar=()=>{const d=document.createElement('div');d.id='lgOutraEmp';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
     d.style.cssText='position:fixed;inset:0;z-index:100000;background:#f4f6fa;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,system-ui,sans-serif';
@@ -2212,7 +2213,7 @@ async function apiSync(){if(syncing||!apiKey)return;syncing=true;
     if(!prontoFeito){pronto();setTimeout(perguntarSeg,1200)}else if(sujo){sujo=false;render()}}
   catch(e){setOnline(false)}finally{syncing=false}}
 /* app do garçom: entra com o NOME e o PIN cadastrados no caixa (Ajustes › Garçons) */
-const gCli=()=>{const c=new URLSearchParams(location.search).get('c')||lsGet('lg-cli','');return /^[a-z0-9-]{1,60}$/.test(c)?c:''};
+const gCli=()=>{const c=HOST_CLI[location.hostname]||new URLSearchParams(location.search).get('c')||lsGet('lg-cli','');return /^[a-z0-9-]{1,60}$/.test(c)?c:''};
 let gEnt={id:null,nome:'',pin:'',lista:null,erro:''};
 async function gEntrarTela(){if($('#lgLogin'))$('#lgLogin').remove();$('#loading').classList.add('hidden');fecharModal();
   const d=document.createElement('div');d.id='lgLogin';document.body.appendChild(d);
@@ -5221,7 +5222,8 @@ function moverParaGasto(id){const d=despesas().find(x=>x.id===id),data=$('#dmd')
 function apagarDespesa(id){mutate('config','geral',c=>({...(c||{}),despesas:(Array.isArray((c||{}).despesas)?c.despesas:[]).filter(y=>y.id!==id)}));fecharModal();toast('Despesa apagada')}
 
 /* ---------- AJUSTES ---------- */
-function linkGarcom(){const c=lsGet('lg-cli','');return mode==='api'?'https://'+(TIPO==='acougue'?'acougue':'restaurante')+'.grsoftware.com.br/garcom'+(c&&c!=='restaurante-1'?'?c='+encodeURIComponent(c):''):location.href.split('#')[0]+'#garcom'}
+const HOST_DE={'quitanda-da-roca':'quitandavonena.grsoftware.com.br','esfiharia-carol':'esfihariadacarol.grsoftware.com.br','barbearia-pedro':'pedrobarbearia.grsoftware.com.br'};
+function linkGarcom(){const c=lsGet('lg-cli','');if(mode==='api'&&HOST_DE[c])return 'https://'+HOST_DE[c]+'/garcom';return mode==='api'?'https://'+(TIPO==='acougue'?'acougue':'restaurante')+'.grsoftware.com.br/garcom'+(c&&c!=='restaurante-1'?'?c='+encodeURIComponent(c):''):location.href.split('#')[0]+'#garcom'}
 /* foto genérica (ilustração) para produto sem foto, escolhida pelo nome e pela categoria */
 /* ilustrações da barbearia para produtos sem foto (corte, barba, corte+barba, química, infantil, sobrancelha) */
 const BARB_D=(()=>{const SK='#c98d63',SKs='#b37850',HR='#2a1c14',HRf='#6b5547';
@@ -5274,7 +5276,7 @@ function fotoGenerica(nome,cat){const n=String(nome||'').toLowerCase().normalize
 
 const CDP_CORES={vermelho:'#d62828',laranja:'#ea6a12',verde:'#16794a',azul:'#1f6feb',roxo:'#7c3aed',vinho:'#8e1b3a',dourado:'#b8892b'};
 const cdp=()=>({ativo:true,genericas:true,tipos:{retirada:true,local:true,entrega:false},taxa:0,pagamentos:['Pix','Crédito','Débito','Dinheiro'],whatsapp:'',aviso:'',ids:[],...((S.config||{}).cardapio||{})});
-const APP_DOM={'quitanda-da-roca':'https://www.quitandavonena.com.br/app'};   /* cliente com domínio próprio: link do app no domínio dele */
+const APP_DOM={'quitanda-da-roca':'https://www.quitandavonena.com.br/app','esfiharia-carol':'https://esfihariadacarol.grsoftware.com.br/'};   /* cliente com domínio próprio: link do app no domínio dele */
 const linkCardapio=()=>{const c=lsGet('lg-cli','');if(APP_DOM[c])return APP_DOM[c];if(/grsoftware\.com\.br$/.test(location.hostname)&&(!c||c==='restaurante-1'))return 'https://casasaravalli.grsoftware.com.br/';
   return location.origin+'/cardapio'+(c&&c!=='restaurante-1'?'?c='+encodeURIComponent(c):'')};
 function salvarCdp(m){return mutate('config','geral',c=>({...(c||{}),cardapio:{...cdp(),...((c&&c.cardapio)||{}),...m}}))}

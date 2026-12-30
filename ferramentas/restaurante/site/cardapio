@@ -444,7 +444,9 @@ addEventListener('popstate',()=>{if(D&&wLigado()&&!cat&&W.h.length&&!(folha&&!fi
 /* foto do menu: a primeira foto de verdade de um produto do menu; se não tiver, a ilustração */
 const fotoMenu=c=>{const p=D.produtos.find(x=>x.cat===c&&x.img);return p?p.img:(D.genericas!==false?fotoGenerica('',c):'')};
 const TIPOS={retirada:['Retirar no local','Busco quando ficar pronto'],local:['Comer no local','Já deixa pronto pra mim'],entrega:['Entrega','Receber em casa']};
-const CLI_Q=(()=>{const c=new URLSearchParams(location.search).get('c')||window.LG_CLI;return c&&/^[a-z0-9-]{1,60}$/.test(c)?'?c='+c:''})();
+/* 30/12/2026: endereço próprio de cada empresa (o endereço manda na empresa) */
+const HOST_CLI={'quitandavonena.grsoftware.com.br':'quitanda-da-roca','esfihariadacarol.grsoftware.com.br':'esfiharia-carol','pedrobarbearia.grsoftware.com.br':'barbearia-pedro'};
+const CLI_Q=(()=>{const c=HOST_CLI[location.hostname]||new URLSearchParams(location.search).get('c')||window.LG_CLI;return c&&/^[a-z0-9-]{1,60}$/.test(c)?'?c='+c:''})();
 async function carregar(){try{const r=await fetch('/api/cardapio'+CLI_Q,{cache:'no-store'});D=await r.json();
   const ids=new Set(D.produtos.map(p=>p.id));for(const k in carro)if(!ids.has(k))delete carro[k];
   document.title=(D.loja.nome||'Cardápio')+(D.assin?'':' · Cardápio');aparencia();tela();if(D.assin){ljManifest();if(!window._ljIni){window._ljIni=1;ljConfirmarLink();apNovaLink();apVoltouPg();ljEu();const pq=new URLSearchParams(location.search),pl=pq.get('plano'),en=pq.get('entrar');if(pl&&prod(pl)&&prod(pl).plano)setTimeout(()=>assinar(pl),300);else if(en)setTimeout(()=>ljAbrir(en==='criar'?'criar':'entrar'),300)}}}

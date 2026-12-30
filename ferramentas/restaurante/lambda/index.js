@@ -189,7 +189,7 @@ const waEnviar=async(cfg,pid,msg)=>{try{const r=await fetch(`https://graph.faceb
   if(!r.ok){const tx=(await r.text()).slice(0,400);console.log('wa envio',r.status,tx);let cd=0;try{cd=+((JSON.parse(tx).error||{}).code)||0}catch(x){}if(cd)WAERR.push({pid,cd,to:msg.to});return false}
   const d=await r.json().catch(()=>({})),id=((d.messages||[])[0]||{}).id||'';if(!msg.status)WASENT.push({pid,to:msg.to,msg,id});return id||true}catch(x){console.log('wa erro',String(x).slice(0,200));return false}};
 /* clientes com domínio próprio (30/12/2026): os links do app saem no domínio deles, sem "restaurante" */
-const APP_DOM={'quitanda-da-roca':'https://www.quitandavonena.com.br/app'};
+const APP_DOM={'quitanda-da-roca':'https://www.quitandavonena.com.br/app','esfiharia-carol':'https://esfihariadacarol.grsoftware.com.br/'};
 const lApp=(e,cli)=>APP_DOM[cli]?APP_DOM[cli]+'?':lOrigem(e)+'/cardapio?c='+cli;
 const waLink=(cli,tipo)=>cli===LEGADO?'https://casasaravalli.grsoftware.com.br/':tipo==='acougue'?`https://acougue.grsoftware.com.br/reserva?c=${cli}`:(APP_DOM[cli]||`https://restaurante.grsoftware.com.br/cardapio?c=${cli}`);
 const waTexto=(cfg,pid,to,body)=>waEnviar(cfg,pid,{to,type:'text',text:{preview_url:true,body:String(body).slice(0,4000)}});
