@@ -52,7 +52,7 @@ const sessao=async(t,base)=>{if(!t)return{v:0};const c=SES.get(t),n=Date.now();i
     const a=await cliAtivo(o.cli);const s=!a?{v:3}:{v:a.ativo?1:2,cli:o.cli,tipo:a.tipo,nome:x.nome,garcom:true};
     if(SES.size>500)SES.clear();if(s.v!==3)SES.set(t,{t:n,s});return s}
   try{const r=await post('rest/sessao',{token:t});
-    const s=r.s!==200?(c?c.s:{v:3}):!r.b.ok?{v:0}:{v:r.b.ativo?1:2,cli:CLI_RE.test(r.b.cliente||'')?r.b.cliente:LEGADO,tipo:r.b.tipo==='acougue'?'acougue':'restaurante',nome:r.b.nome||'',gr:!!r.b.gr};
+    const s=r.s!==200?(c?c.s:{v:3}):!r.b.ok?{v:0}:{v:r.b.ativo?1:2,cli:CLI_RE.test(r.b.cliente||'')?r.b.cliente:LEGADO,tipo:r.b.tipo==='acougue'?'acougue':'restaurante',nome:r.b.nome||'',gr:!!r.b.gr,menus:Array.isArray(r.b.menus)&&r.b.menus.length?r.b.menus:null};
     if(SES.size>500)SES.clear();SES.set(t,{t:n,s});return s}
   catch(e){return c?c.s:{v:3}}};
 // ---- cardápio digital (público, sem login): lê só o que o restaurante marcou para o cardápio
@@ -87,6 +87,7 @@ const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Dat
   const e=await doc(st,'estado','atual'),ed=(e&&e.data)||{},mv=ed.movId?await doc(st,'movimentos',ed.movId):null;
   const ag=(await cliAtivo(st.cli)||{}).atend,noHor=atendAgora(ag),ativo=cd.ativo!==false,aberto=ativo&&noHor!==false&&(!!cd.semCaixa||!!(mv&&mv.data&&!mv.data.fechamento));   /* semCaixa: loja por encomenda/assinatura aceita pedido sem caixa aberto (29/12/2026) */
   const v={ordemCats:Array.isArray(c.ordemCats)?c.ordemCats.slice(0,80).map(String):[],loja:{nome:c.razao||'Restaurante',logo:c.logo||'',capa:/^https:\/\//.test(cd.capa||'')||(/^data:image\/(jpeg|png|webp);base64,/.test(cd.capa||'')&&String(cd.capa).length<400000)?cd.capa:'',fone:c.fone||'',endereco:c.endereco||'',whatsapp:cd.whatsapp||''},ativo,aberto,genericas:cd.genericas!==false,passos:!!cd.passos,assin:cd.assinatura&&cd.assinatura.on?{entregas:(Array.isArray(cd.assinatura.entregas)?cd.assinatura.entregas:[5,20]).map(Number).filter(n=>n>=1&&n<=28).slice(0,4),pagaAte:+cd.assinatura.pagaAte||1,pagaMax:+cd.assinatura.pagaMax||3,frase:String(cd.assinatura.frase||'').slice(0,120),sobre:String(cd.assinatura.sobre||'').slice(0,1200),regiao:String(cd.assinatura.regiao||'').slice(0,120)}:null,
+    mp:!!(await mpCred(st)),
     tipos:((t,md)=>md==='retirada'?{...t,entrega:false}:md==='entrega'?{...t,retirada:false,local:false,entrega:true}:t)(cd.tipos||{retirada:true,local:true,entrega:false},ajModo((await cliAtivo(st.cli)||{}).aj)),taxa:+cd.taxa||0,pagamentos:cd.pagamentos||['Pix','Crédito','Débito','Dinheiro'],aviso:cd.aviso||(noHor===false?'Estamos fechados agora. Horário de atendimento: '+atendTxt(ag)+'.':''),horario:cd.horario||atendTxt(ag),foraHorario:noHor===false,fecha:cd.fecha||'',min:+cd.min||0,visual:{cor:(cd.visual&&cd.visual.cor)||'vermelho',tema:(cd.visual&&cd.visual.tema)||'auto'},
     regioes:(Array.isArray(cd.regioes)?cd.regioes:[]).filter(r=>r&&r.nome).slice(0,60).map(r=>({nome:String(r.nome).slice(0,60),taxa:Math.max(0,+r.taxa||0),gratis:Math.max(0,+r.gratis||0)})),
     produtos:ps.filter(p=>!(p.plano&&p.cesta&&p.cesta.ativo===false)).map(p=>({id:p.id,nome:p.nome,unidade:p.unidade||'',cat:p.cat||'Outros',preco:+p.preco||0,custo:+p.custo||0,desc:p.desc||'',img:p.img||'',
@@ -137,7 +138,8 @@ const pedido=async(st,e,b)=>{
   /* 26/12/2026: posição na fila — pedidos de delivery/retirada deste movimento que ainda estão em preparo (este incluído) */
   let fila=0;try{let ts=Date.now()-14*3600e3,vis=new Map();for(let k=0;k<8;k++){const r=await st.since(ts,800);for(const x of r.items)if(x.col==='mesas'&&/^d-/.test(x.id))vis.set(x.id,x);if(!r.more||!r.items.length)break;ts=Math.max(...r.items.map(x=>x.ts))}
     fila=[...vis.values()].filter(x=>!x.del&&x.data&&(x.data.status||'preparo')==='preparo'&&(!movId||!x.data.movId||x.data.movId===movId)).length;if(!vis.has(id))fila++}catch(z){fila=0}
-  return J(200,{ok:1,num,total:its.reduce((s,i)=>s+i.preco*i.qtd,0),tipo,fila})};
+  let pagar='';if(v.assin&&v.mp&&['Pix','Crédito','Débito'].includes(pag)){const tot=its.reduce((s,i)=>s+i.preco*i.qtd,0),pr=await mpPreferencia(st,{titulo:'Pedido nº '+num+' · '+v.loja.nome,valor:tot,ref:'ped|'+id,volta:lOrigem(e)+'/cardapio?c='+st.cli+'&pago='+num,email:lc&&lc.email,nome:lc&&lc.nome});if(pr){pagar=pr.url;const x=await st.get('mesas',id);if(x&&x.data)await st.put({col:'mesas',id,ver:x.ver+1,ts:Date.now(),del:false,data:{...x.data,mpPref:pr.id}},x.ver)}}
+  return J(200,{ok:1,num,total:its.reduce((s,i)=>s+i.preco*i.qtd,0),tipo,fila,...(pagar?{pagar}:{})})};
 // ---- pedido digital do açougue (reserva sem pagamento: paga na retirada; produtos por peso sem preço)
 const reservaInfo=async st=>{
   const g=await doc(st,'config','geral'),c=(g&&g.data)||{},rv=c.reserva||{};
@@ -260,8 +262,9 @@ const waIA=async(cfg,st,c,w,loja,link,tipo,hist)=>{if(!cfg.iaChave&&WA_IAOFF>Dat
   const tz={timeZone:'America/Sao_Paulo'},agora=new Date(),dt=agora.toLocaleDateString('pt-BR',{...tz,weekday:'long',day:'2-digit',month:'2-digit'})+', '+agora.toLocaleTimeString('pt-BR',{...tz,hour:'2-digit',minute:'2-digit'});
   let menu='';for(const k of [...new Set(ps.map(p=>p.cat))]){const l=`\n[${k}]\n`+ps.filter(p=>p.cat===k).map(p=>`- ${p.nome}${p.unidade&&p.unidade!=='un'?' ('+p.unidade+')':''}: ${waBRL(p.preco)}${p.desc?' — '+String(p.desc).slice(0,90):''}`).join('\n');if(menu.length+l.length>9000){menu+='\n(…há mais itens no cardápio digital)';break}menu+=l}
   const hr=w.horario||v.horario||(c.cardapio||{}).horario||'';
-  const sys=`Você atende o WhatsApp do estabelecimento "${loja}"${tipo==='acougue'?' (açougue)':''}. Escreva como uma pessoa simpática da equipe conversando pelo celular, em português do Brasil natural e correto.
-COMO ESCREVER:
+  const sys=`Você atende o WhatsApp do estabelecimento "${loja}"${tipo==='acougue'?' (açougue)':v.assin?' (quitanda de hortifrúti com assinatura de cestas)':''}. Escreva como uma pessoa simpática da equipe conversando pelo celular, em português do Brasil natural e correto.
+${v.assin?`É UMA QUITANDA, NÃO UM RESTAURANTE: fale em loja, produtos, cestas e assinatura; nunca fale em cardápio, prato, mesa, garçom, cozinha ou "ficar pronto". A assinatura é feita pelo app/loja (link abaixo): o cliente cria a conta, escolhe o plano e recebe as cestas em casa${v.assin.entregas&&v.assin.entregas.length?' (entregas nos dias '+v.assin.entregas.join(' e ')+')':''}. Assinante não paga entrega dos avulsos. Pausa, troca ou cancelamento: o cliente pede em Minha conta, no app, ou a equipe resolve aqui. Não prometa produto que não está na lista de hoje (é tudo da safra).
+`:''}COMO ESCREVER:
 - Respostas curtas: 1 a 3 frases. Nada de títulos, negrito em excesso ou textos longos. Emoji só de vez em quando (no máximo 1).
 - Responda exatamente o que a pessoa perguntou. Não cumprimente de novo se já cumprimentou nesta conversa. Varie as palavras; não repita frases prontas.
 - Para listar opções, até 6 itens, um por linha, com "•" e o preço.
@@ -327,7 +330,7 @@ const waResponder=async(base,cfg,pid,cli,de,texto,botao,mid,tipoMsg)=>{
   if((texto||w.soSaud)&&!botao&&!(ct.humano&&ct.humano>n0)){const hs=iaOn&&!w.soSaud?await waHist(st,de):[{r:'u',t:texto}];let k=hs.length;while(k>0&&hs[k-1].r==='u')k--;const us=hs.slice(k).map(x=>String(x.t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim());
     if((w.soSaud||us.length&&us.every(x=>WA_OI.test(x)))&&!(ct.saud&&n0-ct.saud<6*3600e3)){const tipo=(a&&a.tipo)||'restaurante',loja=c.razao||(tipo==='acougue'?'nosso açougue':'nosso restaurante'),link=waLink(cli,tipo),v=await cardapio(st);
       const h=+new Intl.DateTimeFormat('en-US',{hour:'numeric',hourCycle:'h23',timeZone:'America/Sao_Paulo'}).format(new Date()),sd=h>=5&&h<12?'Bom dia':h>=12&&h<18?'Boa tarde':'Boa noite';
-      let r=w.boas?String(w.boas).replace(/\{link\}/g,link).replace(/\{loja\}/g,loja):waSorte([`${sd}! 😊 Que bom falar com você!\nNosso cardápio está aqui — dá pra pedir direto por ele:\n${link}\n\nSe preferir, pode fazer o pedido por aqui mesmo que a gente anota pra você.`,`${sd}! Tudo bem? 😊\nPra ver o cardápio e pedir é só acessar:\n${link}\n\nOu, se for mais fácil, manda o seu pedido aqui pelo WhatsApp que a gente lança.`,`${sd}! Seja bem-vindo(a) 😊\nO cardápio de hoje está aqui e dá pra pedir por ele:\n${link}\n\nTambém pode pedir por aqui mesmo, é só escrever o que deseja.`]);
+      let r=w.boas?String(w.boas).replace(/\{link\}/g,link).replace(/\{loja\}/g,loja):v.assin?waSorte([`${sd}! 😊 Aqui é da ${loja}.\nNossa loja e a assinatura de cestas estão aqui — dá pra assinar ou comprar avulso:\n${link}\n\nSe preferir, pode pedir por aqui mesmo que a gente anota pra você. 🧺`,`${sd}! Tudo bem? 😊\nPra ver as frutas, verduras e as cestas da semana é só acessar:\n${link}\n\nOu manda aqui o que você precisa que a gente separa.`]):waSorte([`${sd}! 😊 Que bom falar com você!\nNosso cardápio está aqui — dá pra pedir direto por ele:\n${link}\n\nSe preferir, pode fazer o pedido por aqui mesmo que a gente anota pra você.`,`${sd}! Tudo bem? 😊\nPra ver o cardápio e pedir é só acessar:\n${link}\n\nOu, se for mais fácil, manda o seu pedido aqui pelo WhatsApp que a gente lança.`,`${sd}! Seja bem-vindo(a) 😊\nO cardápio de hoje está aqui e dá pra pedir por ele:\n${link}\n\nTambém pode pedir por aqui mesmo, é só escrever o que deseja.`]);
       if(!w.boas&&!v.aberto)r+=`\n\n⚠️ No momento não estamos recebendo pedidos${v.horario?' — horário: '+v.horario:''}.`;
       if(!r.includes(link))r+='\n'+link;
       if(iaOn)await waHistAdd(st,de,[{r:'a',t:r,em:Date.now()}]);await marca({saud:Date.now(),menu:Date.now()},r);await waDormir(900);return waTexto(cfg,pid,de,r)}}
@@ -448,6 +451,33 @@ const lIdx=async(st,x)=>{for(let k=0;k<4;k++){const ix=(await st.privGet('contas
 const lEmail=async(para,assunto,texto)=>{try{const S=require('@aws-sdk/client-sesv2'),ses=new S.SESv2Client({region:'sa-east-1'});
   await ses.send(new S.SendEmailCommand({FromEmailAddress:'GR Software <nao-responda@grsoftware.com.br>',Destination:{ToAddresses:[para]},Content:{Simple:{Subject:{Data:assunto,Charset:'UTF-8'},Body:{Text:{Data:texto,Charset:'UTF-8'}}}}}));return true}catch(x){console.log('loja email',String(x).slice(0,200));return false}};
 const lOrigem=e=>{const h=String(((e.headers||{}).host)||'');return /(^|\.)(grsoftware\.com\.br|legislagov\.com\.br)$/.test(h)?'https://'+h:'https://restaurante.grsoftware.com.br'};
+
+/* ===== Mercado Pago (30/12/2026): Checkout Pro (Pix e cartão). As credenciais são do lojista, guardadas só no servidor (priv 'mp').
+   Um pagamento só conta como pago quando o próprio Mercado Pago confirma (o aviso é conferido buscando o pagamento na API). ===== */
+const MPAPI='https://api.mercadopago.com';
+const mpReq=async(tk,metodo,cam,corpo,idem)=>{const r=await fetch(MPAPI+cam,{method:metodo,headers:{authorization:'Bearer '+tk,'content-type':'application/json',...(idem?{'x-idempotency-key':idem}:{})},body:corpo?JSON.stringify(corpo):undefined});
+  let d={};try{d=await r.json()}catch(x){}return {s:r.status,d}};
+const mpCred=async st=>{const m=await st.privGet('mp');return m&&m.on&&m.token?m:null};
+const mpAviso=cli=>'https://restaurante.grsoftware.com.br/api/mp/aviso?c='+cli;
+async function mpPreferencia(st,{titulo,valor,ref,volta,email,nome}){const m=await mpCred(st);if(!m)return null;const v=Math.round(+valor*100)/100;if(!(v>0))return null;
+  const r=await mpReq(m.token,'POST','/checkout/preferences',{items:[{title:String(titulo).slice(0,120),quantity:1,unit_price:v,currency_id:'BRL'}],external_reference:ref,notification_url:mpAviso(st.cli),
+    back_urls:{success:volta,pending:volta,failure:volta},auto_return:'approved',...(email?{payer:{email,name:nome||''}}:{}),statement_descriptor:String(m.nome||'').replace(/[^A-Za-z0-9 ]/g,'').slice(0,22)||undefined},ref+'|'+v);
+  if(r.s>=300||!r.d.init_point){console.log('mp pref',r.s,JSON.stringify(r.d).slice(0,300));return null}return {url:r.d.init_point,id:r.d.id}}
+const mpFimCiclo=(cob)=>{const h=new Date();if(cob==='semanal'){h.setDate(h.getDate()+6);return h.toISOString().slice(0,10)}if(cob==='quinzenal'){h.setDate(h.getDate()+13);return h.toISOString().slice(0,10)}return new Date(Date.UTC(h.getFullYear(),h.getMonth()+1,0)).toISOString().slice(0,10)};
+async function mpAvisoRota(base,e,q){const cli=CLI_RE.test(q.c||'')?q.c:'';if(!cli)return J(200,{ok:1});const st=base(cli),b=corpo(e),pid=String((b.data&&b.data.id)||q['data.id']||(q.topic==='payment'?q.id:'')||'');
+  if(!/^\d{4,20}$/.test(pid))return J(200,{ok:1});const m=await mpCred(st);if(!m)return J(200,{ok:1});
+  const r=await mpReq(m.token,'GET','/v1/payments/'+pid);if(r.s!==200)return J(r.s>=500?502:200,{ok:0});const pg=r.d,ref=String(pg.external_reference||''),stt=String(pg.status||''),val=+pg.transaction_amount||0;
+  const reg={id:pid,status:stt,valor:val,meio:pg.payment_type_id||'',em:new Date().toISOString()};
+  const ja=await st.privGet('mppg|'+pid);if(ja&&ja.status===stt)return J(200,{ok:1});await st.privPut('mppg|'+pid,{...reg,ref});
+  const ok=stt==='approved',estorno=['refunded','charged_back','cancelled'].includes(stt);
+  if(ref.startsWith('ped|')){const id=ref.slice(4);for(let k=0;k<4;k++){const x=await st.get('mesas',id);if(!x||x.del||!x.data)break;const d=x.data,tot=(d.itens||[]).reduce((s,i)=>s+(+i.preco||0)*(+i.qtd||0),0);
+      if(ok&&val+0.01<tot){console.log('mp valor menor',cli,id,val,tot);break}const nd={...d,mpPg:reg,...(ok?{pago:true,pagoEm:reg.em}:estorno?{pago:false}:{})};
+      if(await st.put({col:'mesas',id,ver:x.ver+1,ts:Date.now(),del:false,data:nd},x.ver)){
+        if(ok&&d.conta&&d.assinatura&&d.assinatura.planos&&d.assinatura.planos.length){const c=await st.privGet('conta|'+d.conta);if(c&&c.assin){const v=await cardapio(st),pl=v.produtos.find(z=>z.plano&&z.nome===c.assin.plano);c.assin.situacao='ativa';c.assin.pagoAte=mpFimCiclo(pl&&pl.cesta&&pl.cesta.cobranca);c.assin.hist=[...(c.assin.hist||[]),{em:reg.em,sit:'ativa',pg:c.assin.pagoAte,mot:'pago no Mercado Pago'}].slice(-36);await st.privPut('conta|'+c.id,c);await lIdx(st,c)}}
+        break}}}
+  else if(ref.startsWith('assin|')&&ok){const [,cid,ate]=ref.split('|'),c=await st.privGet('conta|'+cid);if(c&&c.assin&&/^\d{4}-\d{2}-\d{2}$/.test(ate||'')){if(!c.assin.pagoAte||c.assin.pagoAte<ate){c.assin.situacao='ativa';c.assin.pagoAte=ate;c.assin.hist=[...(c.assin.hist||[]),{em:reg.em,sit:'ativa',pg:ate,mot:'pago no Mercado Pago'}].slice(-36);await st.privPut('conta|'+c.id,c);await lIdx(st,c)}
+      const vid='qa-'+cid+'-'+ate.slice(0,7);if(!await st.get('vendas',vid))await st.put({col:'vendas',id:vid,ver:1,ts:Date.now(),del:false,data:{id:vid,mesa:'',rotulo:'Assinatura — '+(c.nome||''),itens:[{pid:c.assin.pid||'',nome:c.assin.plano||'Assinatura',preco:val,custo:0,qtd:1}],total:val,custo:0,lucro:val,pagamento:'Mercado Pago',data:reg.em,movId:'',cpf:'',nota:null,garcom:'',fechadoPor:'Mercado Pago',conta:cid,cliente:{nome:c.nome,fone:c.fone,endereco:c.endereco,tipo:'entrega'}}},0)}}
+  return J(200,{ok:1})}
 const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.test(b.c||q.c||'')?(b.c||q.c):'';if(!cli)return J(400,{erro:'Loja não encontrada.'});
   const st=base(cli),v=await cardapio(st);if(!v.assin)return J(404,{erro:'Esta loja não tem cadastro de clientes.'});
   const ler=async id=>id?await st.privGet('conta|'+id):null,grava=async x=>{await st.privPut('conta|'+x.id,x);await lIdx(st,x)};
@@ -468,6 +498,14 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
     const ok=await mandarLink(x);return J(200,{ok:1,enviado:ok,email})}
   if(p==='/loja/reenviar'&&m==='POST'){if(lLimite(e,'reenv',6))return J(429,{erro:'Espere um pouco antes de pedir de novo.'});const r=await st.privGet('contaE|'+lMail(b.email)),x=r&&await ler(r.id);
     if(x&&!x.confirmado&&!(x.envio&&Date.now()-x.envio<120000))await mandarLink(x);return J(200,{ok:1})}
+  /* recuperar a senha (30/12/2026): link de 1 hora no e-mail; a resposta é sempre igual (não revela se a conta existe) */
+  if(p==='/loja/esqueci'&&m==='POST'){if(lLimite(e,'esq',5))return J(429,{erro:'Espere um pouco antes de pedir de novo.'});const u=String(b.usuario||'').trim(),dg=u.replace(/\D/g,''),r=/@/.test(u)?await st.privGet('contaE|'+lMail(u)):dg.length===11?await st.privGet('contaC|'+dg):null,x=r&&await ler(r.id);
+    if(x&&!(x.renvio&&Date.now()-x.renvio<120000)){x.rtok=CR.randomBytes(18).toString('base64url');x.rtokExp=Date.now()+3600000;x.renvio=Date.now();await grava(x);await st.privPut('contaR|'+x.rtok,{id:x.id});
+      const link=lOrigem(e)+'/cardapio?c='+cli+'&nova='+x.rtok;await lEmail(x.email,'Nova senha · '+v.loja.nome,`Olá, ${x.nome.split(' ')[0]}!\n\nRecebemos um pedido para trocar a senha da sua conta na ${v.loja.nome}. Para criar uma senha nova, abra o link abaixo (vale 1 hora):\n\n${link}\n\nSe não foi você, ignore este e-mail: sua senha continua a mesma.\n\n${v.loja.nome}`)}
+    return J(200,{ok:1})}
+  if(p==='/loja/nova-senha'&&m==='POST'){const tok=String(b.tok||''),senha=String(b.senha||'');if(tok.length<20)return J(400,{erro:'Link inválido.'});if(senha.length<6)return J(400,{erro:'A senha precisa ter pelo menos 6 letras ou números.'});
+    const rt=await st.privGet('contaR|'+tok),x=rt&&await ler(rt.id);if(!x||x.rtok!==tok)return J(404,{erro:'Link já usado ou inválido. Peça outro em “Esqueci a senha”.'});if(x.rtokExp<Date.now())return J(410,{erro:'Este link venceu. Peça outro em “Esqueci a senha”.'});
+    x.sal=CR.randomBytes(12).toString('base64url');x.hash=lHash(senha,x.sal);x.confirmado=true;delete x.rtok;delete x.rtokExp;await grava(x);return J(200,{ok:1,token:lTok(cli,x.id),conta:lPub(x)})}
   if(p==='/loja/confirmar'&&m==='POST'){const tok=String(b.tok||'');if(tok.length<20)return J(400,{erro:'Link inválido.'});
     const rt=await st.privGet('contaT|'+tok);{const id=rt&&rt.id,x=await ler(id);
       if(x&&x.tok===tok){if(x.tokExp<Date.now())return J(410,{erro:'Este link venceu. Entre com seu e-mail para receber outro.'});x.confirmado=true;delete x.tok;await grava(x);return J(200,{ok:1,token:lTok(cli,id),conta:lPub(x)})}}
@@ -482,6 +520,13 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
   /* 30/12/2026: o cliente pede pausa, troca de plano ou cancelamento — a loja confirma no painel (Assinantes) */
   if(p==='/loja/solicitar'&&m==='POST'){const t=['pausa','troca','cancelar','voltar'].includes(b.tipo)?b.tipo:'';if(!t)return J(400,{erro:'Escolha o que deseja.'});if(!x.assin||!x.assin.plano)return J(400,{erro:'Você ainda não tem assinatura.'});
     x.sol={tipo:t,obs:String(b.obs||'').trim().slice(0,300),plano:String(b.plano||'').slice(0,60),em:new Date().toISOString(),aberta:true};await grava(x);return J(200,{ok:1,sol:x.sol})}
+  /* pagar online: a assinatura (renovação do ciclo) ou um pedido aberto da conta */
+  if(p==='/loja/pagar'&&m==='POST'){if(!v.mp)return J(400,{erro:'O pagamento online ainda não está ligado nesta loja.'});const volta=lOrigem(e)+'/cardapio?c='+cli+'&pago=1';
+    if(b.pedido){const o=(x.peds||[]).find(z=>z.id===String(b.pedido)),md=o&&await st.get('mesas',o.id);if(!md||md.del||!md.data)return J(404,{erro:'Este pedido não está mais em aberto.'});if(md.data.pago)return J(400,{erro:'Este pedido já está pago.'});
+      const tot=(md.data.itens||[]).reduce((s,i)=>s+(+i.preco||0)*(+i.qtd||0),0),pr=await mpPreferencia(st,{titulo:'Pedido nº '+md.data.num+' · '+v.loja.nome,valor:tot,ref:'ped|'+o.id,volta,email:x.email,nome:x.nome});return pr?J(200,{ok:1,pagar:pr.url}):J(502,{erro:'Não foi possível abrir o pagamento. Tente de novo.'})}
+    const a=x.assin,pl=a&&v.produtos.find(z=>z.plano&&(z.id===a.pid||z.nome===a.plano));if(!a||!pl)return J(400,{erro:'Você ainda não tem assinatura.'});if(['cancelada','encerrada'].includes(a.situacao))return J(400,{erro:'Sua assinatura está cancelada.'});
+    const ate=mpFimCiclo(pl.cesta&&pl.cesta.cobranca);if(a.pagoAte&&a.pagoAte>=ate)return J(400,{erro:'O ciclo atual já está pago.'});const pr=await mpPreferencia(st,{titulo:pl.nome+' · '+v.loja.nome,valor:pl.preco,ref:'assin|'+x.id+'|'+ate,volta,email:x.email,nome:x.nome});
+    return pr?J(200,{ok:1,pagar:pr.url}):J(502,{erro:'Não foi possível abrir o pagamento. Tente de novo.'})}
   /* cesta personalizada: o cliente escolhe os itens (até o limite do plano) */
   if(p==='/loja/preferencias'&&m==='POST'){const pl=v.produtos.find(q=>q.plano&&x.assin&&(q.id===x.assin.pid||q.nome===x.assin.plano)),c=pl&&pl.cesta;if(!c||c.tipo!=='personalizada')return J(400,{erro:'Seu plano não tem escolha de itens.'});
     const ok=new Set(c.itens.map(i=>i.pid)),l=[...new Set((Array.isArray(b.itens)?b.itens:[]).map(String))].filter(k=>ok.has(k)).slice(0,Math.max(1,c.qtd||40));x.pref=l;await grava(x);return J(200,{ok:1,pref:l})}
@@ -497,6 +542,14 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
   return J(404,{erro:'rota'})};
 /* painel do comércio: assinantes */
 const lojaAdm=async(st,e,p,m)=>{if(p==='/loja-adm/contas'&&m==='GET'){const ix=(await st.privGet('contas|idx'))||{};return J(200,{ok:1,contas:Object.entries(ix).map(([id,o])=>({id,...o}))})}
+  if(p==='/loja-adm/mp'&&m==='GET'){const x=await st.privGet('mp');return J(200,{ok:1,on:!!(x&&x.on),conectado:!!(x&&x.token),nome:(x&&x.nome)||'',teste:!!(x&&x.teste)})}
+  if(p==='/loja-adm/mp'&&m==='POST'){const b=corpo(e),ant=(await st.privGet('mp'))||{},tk=String(b.token||'').trim();let nv={...ant,on:!!b.on};
+    if(tk){if(!/^(APP_USR|TEST)-[A-Za-z0-9-]{20,200}$/.test(tk))return J(400,{erro:'Isso não parece um Access Token do Mercado Pago (começa com APP_USR- ou TEST-).'});const r=await mpReq(tk,'GET','/users/me');if(r.s!==200)return J(400,{erro:'O Mercado Pago não aceitou este Access Token. Confira e cole de novo.'});
+      nv={...nv,token:tk,nome:String(r.d.nickname||r.d.first_name||'').slice(0,60),teste:tk.startsWith('TEST-'),em:new Date().toISOString()}}
+    if(b.desconectar)nv={on:false};if(nv.on&&!nv.token)return J(400,{erro:'Cole o Access Token antes de ligar.'});await st.privPut('mp',nv);pubM.delete(st.cli);return J(200,{ok:1,on:!!nv.on,conectado:!!nv.token,nome:nv.nome||'',teste:!!nv.teste})}
+  if(p==='/loja-adm/mp-link'&&m==='POST'){const b=corpo(e),x=await st.privGet('conta|'+String(b.id||''));if(!x||!x.assin)return J(404,{erro:'Assinante não encontrado.'});const v=await cardapio(st),pl=v.produtos.find(z=>z.plano&&(z.id===x.assin.pid||z.nome===x.assin.plano));if(!pl)return J(400,{erro:'Plano não encontrado.'});
+    const ate=mpFimCiclo(pl.cesta&&pl.cesta.cobranca),pr=await mpPreferencia(st,{titulo:pl.nome+' · '+v.loja.nome,valor:pl.preco,ref:'assin|'+x.id+'|'+ate,volta:'https://restaurante.grsoftware.com.br/cardapio?c='+st.cli+'&pago=1',email:x.email,nome:x.nome});
+    return pr?J(200,{ok:1,url:pr.url,ate,fone:x.fone,nome:x.nome,plano:pl.nome}):J(400,{erro:'Ligue o pagamento online (Mercado Pago) antes.'})}
   if(p==='/loja-adm/conta'&&m==='GET'){const x=await st.privGet('conta|'+String(((e.queryStringParameters||{}).id)||''));if(!x)return J(404,{erro:'Cliente não encontrado.'});return J(200,{ok:1,conta:{...lPub(x),peds:(x.peds||[]).slice(0,30),sol:x.sol||null,criado:x.criado}})}
   if(p==='/loja-adm/assin'&&m==='POST'){const b=corpo(e),x=await st.privGet('conta|'+String(b.id||''));if(!x)return J(404,{erro:'Cliente não encontrado.'});
     const a=x.assin||{};const sit=['ativa','aguardando pagamento','atrasada','pausada','cancelada','encerrada'].includes(b.situacao)?b.situacao:a.situacao;if(b.pid)a.pid=String(b.pid).slice(0,60);if(b.fecharSol&&x.sol)x.sol={...x.sol,aberta:false,resp:String(b.resp||'').slice(0,200),em2:new Date().toISOString()};
@@ -543,6 +596,7 @@ const mk=base=>async e=>{
   if(p==='/cardapio'&&m==='GET'){const v=await cardapio(pubSt()),r=J(200,{...v,produtos:v.produtos.map(({custo,...x})=>x)});if(v.assin)r.headers['access-control-allow-origin']='*';return r}   /* loja de assinatura: o site da loja (outro endereço) lê os planos */
   if(p==='/pedido'&&m==='POST')return pedido(pubSt(),e,corpo(e));
   if(p.startsWith('/loja/'))return lojaRota(base,e,p,m,q);
+  if(p==='/mp/aviso')return mpAvisoRota(base,e,q);
   if(p==='/reserva'&&m==='GET'){const v=await reservaInfo(pubSt());return J(200,v)}
   if(p==='/reserva'&&m==='POST')return reservar(pubSt(),e,corpo(e));
   if(p==='/qz-cert'&&m==='GET'){const x=await qzCert(base(LEGADO));return{statusCode:200,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'public, max-age=3600','content-disposition':q.baixar?'attachment; filename="gr-impressao.crt"':'inline'},body:x.cert}}
@@ -570,7 +624,10 @@ const mk=base=>async e=>{
   const ss=await sessao(t,base),v=ss.v;
   if(v===0)return J(401,{erro:'login'});if(v===2)return J(423,{erro:'suspenso'});if(v===3)return J(503,{erro:'central'});
   const st=base(ss.cli);
-  if(p.startsWith('/loja-adm/')){if(ss.garcom)return J(403,{erro:'garçom'});const r=await lojaAdm(st,e,p,m);if(r)return r}
+  /* permissões por tela (30/12/2026): usuário com menus limitados pela Central só mexe no que a tela dele usa */
+  const pode=(...ks)=>!ss.menus||ss.gr||ks.some(k=>ss.menus.includes(k));
+  if(p.startsWith('/loja-adm/')){if(ss.garcom)return J(403,{erro:'garçom'});if(!pode('assinantes','qped','qplan','qcal','qfin','qrel','config'))return J(403,{erro:'Seu usuário não tem acesso aos assinantes.'});
+    if(p==='/loja-adm/mp'&&!pode('config'))return J(403,{erro:'Só quem tem acesso aos Ajustes muda o pagamento online.'});const r=await lojaAdm(st,e,p,m);if(r)return r}
   if(p==='/pin'&&m==='POST'){const b=corpo(e);try{const r=await post('rest/pin',{token:t,atual:String(b.atual||'').slice(0,8),novo:String(b.novo||'').slice(0,8)});return J(r.s,r.b)}catch(x){return J(503,{erro:'Sem conexão com o servidor.'})}}
   if(p==='/qz-assinar'&&m==='POST'){const b=corpo(e),d=String(b.d||'');if(!d||d.length>20000)return J(400,{erro:'dados'});
     const x=await qzCert(base(LEGADO));return{statusCode:200,headers:{'content-type':'text/plain','cache-control':'no-store'},body:CR.sign('sha512',Buffer.from(d),x.chave).toString('base64')}}
@@ -735,6 +792,8 @@ const mk=base=>async e=>{
   if(r&&m==='PUT'&&ss.garcom&&!['mesas','fila','estado','cozinha'].includes(r[1]))return J(403,{erro:'O app do garçom não altera isso.'});
   if(r&&m==='PUT'&&COLS.has(r[1])){
     const col=r[1],id=decodeURIComponent(r[2]);
+    if(col==='config'&&!pode('config','cardapio','qplan','qcomp','whats','assinantes','pdv','mesas'))return J(403,{erro:'Seu usuário não pode mudar os ajustes.'});
+    if(col==='gastos'&&!pode('relatorios','qcomp','qfin','movimento','mesas','pdv'))return J(403,{erro:'Seu usuário não pode lançar gastos ou compras.'});
     const b=corpo(e);
     const ver=+b.ver||0,del=b.data==null;
     if(col==='config'&&id==='geral'&&!ss.gr){const a=(await cliAtivo(ss.cli))||{},bl=ajBloq(a.aj),x=await st.get('config','geral'),ant=(x&&!x.del&&x.data)||{},nov=b.data||{};

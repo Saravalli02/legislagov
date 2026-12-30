@@ -5,7 +5,12 @@ DB['config/geral']={col:'config',id:'geral',ver:1,ts:now,data:E.config};
 for(const[k,v]of Object.entries(E.produtos))DB['produtos/'+k]={col:'produtos',id:k,ver:1,ts:now,data:v};
 DB['estado/atual']={col:'estado',id:'atual',ver:1,ts:now,data:{seq:0}};
 global.fetch=async()=>{const r={ok:true,ativo:true,tipo:'restaurante',ajustes:{bloq:[],delModo:'entrega'}};return{status:200,ok:true,json:async()=>r,text:async()=>JSON.stringify(r),headers:{get:()=>'application/json'}}};
-const H=L.mk(base),ev=(m,p,b,tok)=>({version:'2.0',rawPath:'/api'+p,headers:{host:'restaurante.grsoftware.com.br',...(tok?{authorization:'Bearer '+tok}:{})},queryStringParameters:{c:'quitanda-da-roca'},body:b?JSON.stringify({c:'quitanda-da-roca',...b}):undefined,requestContext:{http:{method:m,sourceIp:'8.8.8.8'}}});
+global.MPPAG={};global.MENUS=null;const f0=global.fetch;global.fetch=async(u,o)=>{u=String(u);const R=(st,d)=>({status:st,ok:st<300,json:async()=>d,text:async()=>JSON.stringify(d),headers:{get:()=>'application/json'}});
+  if(u.includes('mercadopago.com/users/me'))return R(o.headers.authorization.includes('BOM')?200:401,{nickname:'QUITANDAJUAN'});
+  if(u.includes('/checkout/preferences')){const bd=JSON.parse(o.body);global.ULTPREF=bd;return R(201,{id:'pref-'+bd.external_reference,init_point:'https://mp.test/checkout?r='+encodeURIComponent(bd.external_reference)})}
+  if(u.includes('/v1/payments/'))return R(MPPAG[u.split('/').pop()]?200:404,MPPAG[u.split('/').pop()]||{});
+  const r=await f0(u,o);if(u.includes('rest/sessao')){const b=await r.json();b.cliente='quitanda-da-roca';if(global.MENUS)b.menus=global.MENUS;return R(200,b)}return r};
+const H=L.mk(base),evP=(m,p,b,t)=>{const x=ev(m,p,b);x.headers['x-lg-token']=t;return x},ev=(m,p,b,tok)=>({version:'2.0',rawPath:'/api'+p,headers:{host:'restaurante.grsoftware.com.br',...(tok?{authorization:'Bearer '+tok}:{})},queryStringParameters:{c:'quitanda-da-roca'},body:b?JSON.stringify({c:'quitanda-da-roca',...b}):undefined,requestContext:{http:{method:m,sourceIp:'8.8.8.8'}}});
 const sh=(t,r)=>console.log(t,r.statusCode,String(r.body).slice(0,220));
 (async()=>{
  sh('cad cpf ruim',await H(ev('POST','/loja/cadastro',{nome:'Ana Souza',cpf:'11111111111',email:'ana@x.com',fone:'17991112222',endereco:'Rua A, 10, Centro',senha:'123456'})));
@@ -41,5 +46,29 @@ const sh=(t,r)=>console.log(t,r.statusCode,String(r.body).slice(0,220));
  sh('sem regiao',await H(ev('POST','/pedido',{nome:'Ana',fone:'17991112222',tipo:'entrega',endereco:'Rua A, 10',pagamento:'Pix',itens:[{id:'qr-ovos-caipira',qtd:1}]},T2)));
  sh('junto (assinante)',await H(ev('POST','/pedido',{nome:'Ana',fone:'17991112222',tipo:'entrega',endereco:'Rua A, 10',regiao:'Zona Norte',junto:'2027-01-05',pagamento:'Pix',itens:[{id:'qr-ovos-caipira',qtd:2}]},T2)));
  sh('solicitar pausa',await H(ev('POST','/loja/solicitar',{tipo:'pausa',obs:'viagem em janeiro'},T2)));
+ // ---- recuperar a senha
+ sh('esqueci',await H(ev('POST','/loja/esqueci',{usuario:'ana@x.com'})));const rk=Object.keys(PV).find(k=>k.includes('contaR|')).split('contaR|')[1];
+ sh('nova senha curta',await H(ev('POST','/loja/nova-senha',{tok:rk,senha:'12'})));sh('nova senha',await H(ev('POST','/loja/nova-senha',{tok:rk,senha:'nova1234'})));
+ sh('link usado',await H(ev('POST','/loja/nova-senha',{tok:rk,senha:'outra123'})));sh('entrar nova',await H(ev('POST','/loja/entrar',{usuario:'ana@x.com',senha:'nova1234'})));
+ sh('esqueci inexistente',await H(ev('POST','/loja/esqueci',{usuario:'ninguem@x.com'})));
+ // ---- permissões por tela (sessão do painel com menus limitados)
+ global.MENUS=['qent'];sh('entregador → assinantes',await H(evP('GET','/loja-adm/contas',null,'tok-painel-1')));
+ sh('entregador → config',await H(evP('PUT','/doc/config/geral',{ver:1,data:{}},'tok-painel-1')));
+ global.MENUS=['assinantes'];sh('atendimento → assinantes',await H(evP('GET','/loja-adm/contas',null,'tok-painel-2')));sh('atendimento → mp',await H(evP('POST','/loja-adm/mp',{on:true},'tok-painel-2')));
+ global.MENUS=null;
+ // ---- Mercado Pago
+ sh('mp token ruim',await H(evP('POST','/loja-adm/mp',{token:'APP_USR-RUIM-000000000000000000000000',on:true},'tok-painel-3')));
+ sh('mp ligar',await H(evP('POST','/loja-adm/mp',{token:'TEST-BOM-0000000000000000000000000000',on:true},'tok-painel-3')));
+ console.log('token não sai no GET',JSON.stringify(JSON.parse((await H(evP('GET','/loja-adm/mp',null,'tok-painel-3'))).body)));
+ const T3=JSON.parse((await H(ev('POST','/loja/entrar',{usuario:'ana@x.com',senha:'nova1234'}))).body).token;
+ const pp=await H(ev('POST','/pedido',{nome:'Ana',fone:'17991112222',tipo:'entrega',endereco:'Rua A, 10',regiao:'Centro',pagamento:'Pix',itens:[{id:'qr-ovos-caipira',qtd:1}]},T3));sh('pedido com mp',pp);
+ const mid=Object.keys(DB).filter(k=>k.startsWith('mesas/')&&DB[k].data&&DB[k].data.mpPref).pop().slice(6);
+ MPPAG['111111']={status:'approved',external_reference:'ped|'+mid,transaction_amount:1,payment_type_id:'pix'};sh('aviso valor menor',await H(ev('POST','/mp/aviso',{type:'payment',data:{id:'111111'}})));console.log('pago?',!!DB['mesas/'+mid].data.pago);
+ MPPAG['222222']={status:'approved',external_reference:'ped|'+mid,transaction_amount:999,payment_type_id:'pix'};await H(ev('POST','/mp/aviso',{type:'payment',data:{id:'222222'}}));console.log('pago depois do aviso certo?',!!DB['mesas/'+mid].data.pago);
+ MPPAG['333333']={status:'pending',external_reference:'ped|xx',transaction_amount:5};sh('aviso pendente',await H(ev('POST','/mp/aviso',{type:'payment',data:{id:'333333'}})));sh('aviso falso',await H(ev('POST','/mp/aviso',{type:'payment',data:{id:'999999'}})));
+ {const kk=Object.keys(PV).find(k=>k.startsWith('quitanda-da-roca|conta|u')),xx=JSON.parse(PV[kk]);xx.assin.pagoAte='2026-11-30';xx.assin.situacao='atrasada';PV[kk]=JSON.stringify(xx)}
+ const ap=await H(ev('POST','/loja/pagar',{},T3));sh('pagar assinatura',ap);const ref=decodeURIComponent(JSON.parse(ap.body).pagar||'').split('r=')[1]||'';
+ if(ref){MPPAG['444444']={status:'approved',external_reference:ref,transaction_amount:199,payment_type_id:'credit_card'};await H(ev('POST','/mp/aviso',{type:'payment',data:{id:'444444'}}));
+   console.log('conta depois',JSON.stringify(JSON.parse(PV[Object.keys(PV).find(k=>k.startsWith('quitanda-da-roca|conta|u'))]).assin).slice(0,140));console.log('venda da assinatura',Object.keys(DB).filter(k=>k.startsWith('vendas/qa-')).join(','));await H(ev('POST','/mp/aviso',{type:'payment',data:{id:'444444'}}));console.log('repetido não duplica',Object.keys(DB).filter(k=>k.startsWith('vendas/qa-')).length)}
  console.log('idx sol',JSON.stringify(Object.values(JSON.parse(PV['quitanda-da-roca|contas|idx']))[0].sol));
 })();

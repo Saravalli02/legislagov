@@ -77,6 +77,7 @@ body:has(.apnav) .fixo .mped,body:has(.apnav) .lconta{display:none}
 .ap-sol{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ap-op{display:flex;justify-content:space-between;width:100%;font:inherit;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);border-radius:12px;padding:12px 14px;margin:0 0 8px;cursor:pointer;text-align:left}
 .ap-esc{display:grid;gap:6px}.ap-esc label{display:flex;gap:10px;align-items:center;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;cursor:pointer}.ap-esc label.on{border-color:#16a34a;background:#f0fdf4}.ap-esc input{width:20px;height:20px;accent-color:#16a34a}
 .ap-junto{display:flex;gap:10px;align-items:flex-start;border:1px dashed #16a34a;background:#f0fdf4;border-radius:12px;padding:10px 12px;margin:10px 0;cursor:pointer}.ap-junto input{width:20px;height:20px;accent-color:#16a34a;flex:none;margin-top:2px}
+.ap-pagar{display:block;text-align:center;text-decoration:none;background:#009ee3!important;margin:8px 0}
 .barra{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:10}
 .barra button{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:728px;margin:0 auto;height:56px;border-radius:16px;background:var(--acc);color:#fff;padding:0 18px;font-weight:700;font-size:1.02rem;box-shadow:0 10px 26px #c6282840}
 .barra .n{background:#ffffff33;border-radius:8px;padding:3px 9px;margin-right:10px}
@@ -363,7 +364,7 @@ const TIPOS={retirada:['Retirar no local','Busco quando ficar pronto'],local:['C
 const CLI_Q=(()=>{const c=new URLSearchParams(location.search).get('c');return c&&/^[a-z0-9-]{1,60}$/.test(c)?'?c='+c:''})();
 async function carregar(){try{const r=await fetch('/api/cardapio'+CLI_Q,{cache:'no-store'});D=await r.json();
   const ids=new Set(D.produtos.map(p=>p.id));for(const k in carro)if(!ids.has(k))delete carro[k];
-  document.title=(D.loja.nome||'Cardápio')+(D.assin?'':' · Cardápio');aparencia();tela();if(D.assin){ljManifest();if(!window._ljIni){window._ljIni=1;ljConfirmarLink();ljEu();const pq=new URLSearchParams(location.search),pl=pq.get('plano'),en=pq.get('entrar');if(pl&&prod(pl)&&prod(pl).plano)setTimeout(()=>assinar(pl),300);else if(en)setTimeout(()=>ljAbrir(en==='criar'?'criar':'entrar'),300)}}}
+  document.title=(D.loja.nome||'Cardápio')+(D.assin?'':' · Cardápio');aparencia();tela();if(D.assin){ljManifest();if(!window._ljIni){window._ljIni=1;ljConfirmarLink();apNovaLink();apVoltouPg();ljEu();const pq=new URLSearchParams(location.search),pl=pq.get('plano'),en=pq.get('entrar');if(pl&&prod(pl)&&prod(pl).plano)setTimeout(()=>assinar(pl),300);else if(en)setTimeout(()=>ljAbrir(en==='criar'?'criar':'entrar'),300)}}}
   catch(e){$('#app').innerHTML='<div class="vazio" style="padding-top:80px">Não deu para abrir o cardápio. Confira a internet e recarregue a página.</div>'}}
 /* foto genérica (ilustração) para produto sem foto, escolhida pelo nome e pela categoria */
 function fotoGenerica(nome,cat){const n=String(nome||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),c=String(cat||'');
@@ -535,6 +536,10 @@ function fConta(){const L=D.loja,c=LJ.conta,a=c&&c.assin;
     <div class="ok"><div class="ic">✉️</div><h2>Confira seu e-mail</h2><p>Mandamos um link para <b>${esc(LJV.enviado)}</b>. Abra o link para ativar sua conta. Ele vale 48 horas.</p>
     <p class="as-nota">Não chegou? Olhe a caixa de spam ou <button class="mi" onclick="ljReenviar()">mande de novo</button>.</p>
     <button class="enviar" onclick="LJV.enviado='';LJV.aba='entrar';tela()">Já confirmei · entrar</button></div><p class="erro" role="alert">${esc(LJV.erro)}</p></div></div>`;
+  if(!c&&(LJV.aba==='esqueci'||LJV.aba==='nova'))return `<div class="folha" onclick="if(event.target===this)fechar()"><div class="in lj" role="dialog" aria-modal="true" aria-label="${LJV.aba==='nova'?'Criar senha nova':'Esqueci a senha'}">${topo}
+    <div class="bloco">${LJV.aba==='nova'?`<h4>Criar senha nova</h4>${ljCampo('senha','Senha nova','password','Pelo menos 6 letras ou números','new-password')}${ljCampo('senha2','Repita a senha nova','password','','new-password')}<button class="enviar" id="lj-bt" onclick="apNovaSalvar()">Salvar a senha nova</button>`
+     :`<h4>Esqueci a senha</h4><p class="as-nota">Escreva o e-mail ou o CPF da sua conta. Mandamos um link para você criar uma senha nova.</p>${ljCampo('usuario','E-mail ou CPF','text','','username')}<button class="enviar" id="lj-bt" onclick="apEsqueci()">Mandar o link</button>`}
+    <button class="mi" style="margin-top:10px" onclick="LJV.aba='entrar';LJV.erro='';tela()">Voltar para entrar</button><p class="erro" role="alert">${esc(LJV.erro)}</p></div></div></div>`;
   if(!c){const cad=LJV.aba==='criar';
     return `<div class="folha" onclick="if(event.target===this)fechar()"><div class="in lj" role="dialog" aria-modal="true" aria-label="Entrar ou criar conta">${topo}
     <div class="lj-ban"${L.capa?` style="background-image:url('${esc(L.capa)}')"`:''}><span>${L.logo?`<img src="${L.logo}" alt="">`:''}<b>${esc(L.nome)}</b><small>${esc((D.assin&&D.assin.frase)||'')}</small></span></div>
@@ -545,7 +550,7 @@ function fConta(){const L=D.loja,c=LJ.conta,a=c&&c.assin;
       ${ljCampo('endereco','Endereço de entrega','text','Rua, número, bairro, cidade','street-address')}${ljCampo('ref','Condomínio, bloco ou ponto de referência (opcional)','text','','off')}
       ${ljCampo('senha','Crie uma senha','password','Pelo menos 6 letras ou números','new-password')}
       <button class="enviar" id="lj-bt" onclick="ljCriar()">Criar minha conta</button><p class="as-nota">Vamos mandar um link para confirmar seu e-mail.</p>`
-     :`${ljCampo('usuario','E-mail ou CPF','text','','username')}${ljCampo('senha','Senha','password','','current-password')}<button class="enviar" id="lj-bt" onclick="ljEntrar()">Entrar</button>`}
+     :`${ljCampo('usuario','E-mail ou CPF','text','','username')}${ljCampo('senha','Senha','password','','current-password')}<button class="enviar" id="lj-bt" onclick="ljEntrar()">Entrar</button><button class="mi" style="margin-top:10px" onclick="LJV.aba='esqueci';LJV.erro='';LJV.msg='';tela()">Esqueci a senha</button>`}
     <p class="erro" role="alert">${esc(LJV.erro)}</p></div></div></div>`}
   const sit=a?a.situacao:'',cor=sit==='ativa'?'ok':sit==='cancelada'?'off':'esp',pe=ljProxEntregas();
   return `<div class="folha" onclick="if(event.target===this)fechar()"><div class="in lj" role="dialog" aria-modal="true" aria-label="Minha conta">${topo}
@@ -619,7 +624,7 @@ function apPedidos(){if(!LJ.tok)return `<div class="ap-tit"><h2>Meus pedidos</h2
       ${s[2]?`<p class="as-nota" style="margin:4px 0">${s[2]}</p>`:''}
       <p class="ap-its">${esc((o.itens||[]).filter(i=>i.n!=='Taxa de entrega').map(i=>i.q+'x '+i.n).join(', '))}</p>
       <div class="t"><span>Total</span><b>${brl(o.total)}</b></div>
-      ${D.aberto&&!o.assin?`<button class="lj-l" onclick="apRepetir('${esc(o.id)}')">Pedir de novo</button>`:''}</article>`}).join('')}`}
+      ${D.mp&&!o.pago&&['novo','separando','embalado','saiu'].includes(o.sit)?`<button class="enviar ap-pagar" onclick="apPagar('${esc(o.id)}')">💳 Pagar · Pix ou cartão</button>`:o.pago&&o.sit!=='cancelado'?'<p class="as-nota">✓ Pago</p>':''}${D.aberto&&!o.assin?`<button class="lj-l" onclick="apRepetir('${esc(o.id)}')">Pedir de novo</button>`:''}</article>`}).join('')}`}
 function apRepetir(id){const o=(APP.l||[]).find(x=>x.id===id);if(!o)return;let f=0;for(const i of o.itens||[]){const p=D.produtos.find(x=>x.nome===i.n||(x.nome+(x.unidade?' '+x.unidade:''))===i.n);if(p&&!p.esgotado&&!p.plano&&!temAdC(p))carro[p.id]=Math.min(50,(carro[p.id]||0)+i.q);else if(i.n!=='Taxa de entrega')f++}salvar();abrir();if(f)alerta(f+' item(ns) não estão disponíveis hoje.')}
 setInterval(()=>{if(D&&D.assin&&AP==='pedidos'&&!folha&&LJ.tok)apPedCarregar(true)},30000);
 /* ===== FASE 5 (30/12/2026): Assinar com a cesta detalhada, minha assinatura (pausa, troca, cancelamento, escolha da cesta), região e “junto com a próxima cesta” ===== */
@@ -645,6 +650,7 @@ function apMinhaAssin(){const c=LJ.conta,a=c&&c.assin;if(!a||!a.plano)return '';
   const pg=(a.hist||[]).filter(h=>h.sit==='ativa'&&h.pg).slice(-4).reverse();
   return `<div class="bloco lj-ass"><h4>Minha assinatura</h4><div class="lj-pl"><b>${esc(a.plano)}</b><span class="lj-sit ${sit==='ativa'?'ok':sit==='cancelada'||sit==='encerrada'?'off':'esp'}">${{ativa:'Ativa',atrasada:'Pagamento atrasado',pausada:'Pausada',cancelada:'Cancelada',encerrada:'Encerrada'}[sit]||'Aguardando pagamento'}</span></div>
    ${a.pagoAte&&sit==='ativa'?`<p class="as-nota">Paga até ${a.pagoAte.split('-').reverse().join('/')}.</p>`:''}${sit==='aguardando pagamento'||sit==='atrasada'?'<p class="as-nota">Assim que o pagamento for confirmado, suas entregas são liberadas.</p>':''}
+   ${D.mp&&(sit==='aguardando pagamento'||sit==='atrasada'||(sit==='ativa'&&a.pagoAte&&a.pagoAte<=apYmd(new Date(Date.now()+3*864e5))))?`<button class="enviar ap-pagar" onclick="apPagar()">💳 Pagar minha assinatura · Pix ou cartão</button>`:''}
    ${pe.length?`<p class="as-nota">Próximas entregas: <b>${pe.map(apBr).join('</b>, <b>')}</b>.</p>`:''}
    ${cs.tipo==='personalizada'&&sit==='ativa'?`<button class="lj-l" onclick="apEscolher()">✋ Escolher os itens da minha cesta${(c.pref||[]).length?' ('+c.pref.length+' escolhidos)':''}</button>`:''}
    ${pg.length?`<p class="as-nota" style="margin-top:6px"><b>Pagamentos confirmados</b><br>${pg.map(h=>new Date(h.em).toLocaleDateString('pt-BR')+' · até '+h.pg.split('-').reverse().join('/')).join('<br>')}</p>`:''}
@@ -666,6 +672,15 @@ function apEscolherF(){const pl=apMeuPlano(),c=pl.cesta||{},max=+c.qtd||0,its=c.
 async function apPrefSalvar(){try{const{d}=await ljApi('preferencias',{itens:[...APE]});if(d.ok){LJ.conta.pref=d.pref;ljSalvar();alerta('Escolha salva para as próximas cestas.');ljAbrir('conta')}else alerta(d.erro||'Não foi possível salvar.')}catch(x){alerta('Sem internet.')}}
 const apReg=()=>(D.regioes||[]).find(r=>r.nome===PED.regiao)||null;
 function apTaxa(){if(PED.tipo!=='entrega'||temPlanoCarro()||(D.assin&&ljAtivo())||PED.junto)return 0;const r=apReg();if(D.regioes&&D.regioes.length){if(!r)return 0;return r.gratis>0&&subtotal()>=r.gratis?0:r.taxa}return D.taxa}
+/* ===== 30/12/2026: esqueci a senha, nova senha pelo link e pagamento online (Mercado Pago) ===== */
+async function apEsqueci(){const u=(LJV.f.usuario||'').trim(),bt=$('#lj-bt');LJV.erro='';if(u.length<5){LJV.erro='Escreva o e-mail ou o CPF da conta.';return tela()}bt.disabled=true;
+  try{const{d}=await ljApi('esqueci',{usuario:u});if(d.ok){LJV.aba='entrar';LJV.msg='Se existir uma conta com esse e-mail ou CPF, mandamos um link para criar a senha nova. Confira o e-mail (e o spam).';LJV.erro=''}else LJV.erro=d.erro||'Tente de novo.'}catch(x){LJV.erro='Sem internet. Tente de novo.'}tela()}
+function apNovaLink(){const u=new URL(location.href),tok=u.searchParams.get('nova');if(!tok)return;u.searchParams.delete('nova');try{history.replaceState(null,'',u.pathname+u.search)}catch(x){}window._apNova=tok;LJV={...LJV,aba:'nova',erro:'',msg:'',f:{}};folha=fConta;tela()}
+async function apNovaSalvar(){const f=LJV.f,bt=$('#lj-bt');LJV.erro='';if((f.senha||'').length<6){LJV.erro='A senha precisa ter pelo menos 6 letras ou números.';return tela()}if(f.senha!==f.senha2){LJV.erro='As duas senhas estão diferentes.';return tela()}bt.disabled=true;
+  try{const{d}=await ljApi('nova-senha',{tok:window._apNova,senha:f.senha});if(d.ok){LJ={tok:d.token,conta:d.conta};ljSalvar();LJV={aba:'conta',f:{},erro:'',msg:''};await ljEu();tela();alerta('Senha nova salva. Você já entrou na sua conta.');return}LJV.erro=d.erro||'Não foi possível salvar.'}catch(x){LJV.erro='Sem internet. Tente de novo.'}tela()}
+async function apPagar(pedido){try{const{d}=await ljApi('pagar',pedido?{pedido}:{});if(d.ok&&d.pagar){location.href=d.pagar;return}alerta(d.erro||'Não foi possível abrir o pagamento.')}catch(x){alerta('Sem internet. Tente de novo.')}}
+function apVoltouPg(){const u=new URL(location.href),pg=u.searchParams.get('pago');if(!pg)return;['pago','collection_id','collection_status','payment_id','status','external_reference','payment_type','merchant_order_id','preference_id','site_id','processing_mode','merchant_account_id'].forEach(k=>u.searchParams.delete(k));try{history.replaceState(null,'',u.pathname+u.search)}catch(x){}
+  setTimeout(()=>{apIr('pedidos');alerta('Recebemos o seu retorno do Mercado Pago. Assim que ele confirmar o pagamento, aparece aqui.')},300)}
 function aTela(){const A=D.assin,ps=planos(),meio=ps.length>=3?1:-1,ent=A.entregas.length?A.entregas.map(n=>'dia '+n).join(' e '):'';
   const cats=(window.CATS_||[]).filter(c=>D.produtos.some(p=>p.cat===c&&!p.plano));
   return `<div class="as">
@@ -771,7 +786,7 @@ function fSucesso(){const L=D.loja,w=(L.whatsapp||'').replace(/\D/g,''),wn=w?(w.
   const txt=`Olá! Fiz o pedido nº ${fim.num} pelo cardápio digital.\n${fim.itens.join('\n')}\nTotal: ${brl(fim.total)}\n${TIPOS[fim.tipo][0]} · ${fim.pagamento}\nNome: ${PED.nome}`;
   return `<div class="folha"><div class="in" role="dialog" aria-modal="true" aria-label="Pedido realizado"><div class="ok"><div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
   <h2>Pedido realizado com sucesso!</h2><div class="num">Nº ${fim.num}</div><p><b>${esc(L.nome)}</b> já recebeu seu pedido.</p>
-  ${D.assin?`<p>Acompanhe o andamento em <b>Meus pedidos</b>. Avisamos no seu WhatsApp quando sair para entrega.</p><button class="enviar" onclick="fim=null;folha=null;apIr('pedidos')">Acompanhar meu pedido</button>`:`${fim.fila>0?`<p class="fila">Seu pedido é o <b>${fim.fila}º da fila</b> e já foi enviado para a cozinha.</p>`:`<p>Seu pedido já foi enviado para a cozinha.</p>`}
+  ${fim.pagar?`<a class="enviar ap-pagar" href="${esc(fim.pagar)}">💳 Pagar agora · Pix ou cartão</a><p class="as-nota">O pagamento é feito no Mercado Pago, com segurança.</p>`:''}${D.assin?`<p>Acompanhe o andamento em <b>Meus pedidos</b>. Avisamos no seu WhatsApp quando sair para entrega.</p><button class="enviar" onclick="fim=null;folha=null;apIr('pedidos')">Acompanhar meu pedido</button>`:`${fim.fila>0?`<p class="fila">Seu pedido é o <b>${fim.fila}º da fila</b> e já foi enviado para a cozinha.</p>`:`<p>Seu pedido já foi enviado para a cozinha.</p>`}
   <p>${fim.tipo==='entrega'?'Assim que sair para a entrega, avisamos você.':fim.tipo==='local'?'Vamos deixar pronto para quando você chegar.':'Enviaremos uma mensagem no seu WhatsApp assim que estiver pronto para retirar.'}</p>`}<p>Total: <b>${brl(fim.total)}</b> · ${esc(fim.pagamento)}</p>
   ${wn?`<a class="wa" href="https://wa.me/${wn}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar comprovante no WhatsApp</a>`:''}
   <button class="sec" onclick="fim=null;folha=null;carregar()">Fazer outro pedido</button></div></div></div>`}
