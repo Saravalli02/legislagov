@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v176">
+<meta name="lg-versao" content="lg-v177">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
-<script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
+<script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/(novo|painel)(\/|$)/.test(location.pathname)||/^(casasaravalli|quitandavonena|esfihariadacarol)\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-gr.png"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-gr-48.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>GR Software · Sistemas personalizados</title>
@@ -1614,6 +1614,10 @@ html.l2 #l2side .l2sair{border-radius:var(--sb-r)!important;min-height:var(--sb-
   border:1px solid color-mix(in srgb,#ef4444 35%,var(--sb-item-b))!important;background:color-mix(in srgb,#ef4444 9%,var(--sb-item))!important;color:color-mix(in srgb,#ef4444 70%,var(--sb-txt))!important}
 html.l2 #l2side .l2sair i{width:var(--sb-ic);height:var(--sb-ic);border-radius:var(--sb-ic-r);display:grid;place-items:center;background:color-mix(in srgb,#ef4444 16%,transparent);border:1px solid color-mix(in srgb,#ef4444 30%,transparent);color:#ef4444;flex:none}
 html.l2 #l2side .l2sair i svg.duo{width:18px;height:18px}
+/* 30/12/2026: topo do celular sem espremer o título (ícone da tela e situação viram só a bolinha) */
+@media(max-width:480px){html.l2 .l2tit .l2ic{display:none}html.l2 .l2tit h1{font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.l2 .l2tit small{display:none}
+  html.l2 #status.pill{width:36px;height:36px;min-width:0;padding:0 14px 0 9px;letter-spacing:6px;overflow:hidden;white-space:nowrap;font-size:15px;color:transparent;justify-content:flex-start;flex:none}html.l2 #status.pill *{color:transparent}
+  html.l2 #olhoBt{display:none}}
 /* 30/12/2026: Baixar o app dentro do sistema */
 html.l2 #l2side .l2sair.l2baixar{border-color:color-mix(in srgb,#2563eb 35%,var(--sb-item-b))!important;background:color-mix(in srgb,#2563eb 8%,var(--sb-item))!important;color:color-mix(in srgb,#2563eb 75%,var(--sb-txt))!important;margin-bottom:0!important}
 html.l2 #l2side .l2sair.l2baixar i{background:color-mix(in srgb,#2563eb 14%,transparent);border-color:color-mix(in srgb,#2563eb 30%,transparent);color:#2563eb}
@@ -2455,7 +2459,7 @@ async function iniciar(){
 function modoLocal(){if(mode!=='loading')return;mode='local';lsLoad();pronto()}
 let carregados=new Set(),prontoFeito=false;
 /* 16/12/2026: a Casa Saravalli usa só o layout novo (o antigo fica guardado; Ajustes › Mesas › "Deixar voltar" reativa) */
-function soNovo(){const g=((S.config||{}).geral)||{};return g.layout?g.layout==='novo':['restaurante-1','esfiharia-carol'].includes(lsGet('lg-cli',''))}
+function soNovo(){const g=((S.config||{}).geral)||{};return g.layout?g.layout==='novo':['restaurante-1','esfiharia-carol','quitanda-da-roca'].includes(lsGet('lg-cli',''))}
 function forcarNovo(){if(GARCOM||!apiKey||!soNovo())return false;const b=$('#l2Bt');if(window.L2){if(b)b.hidden=true;return false}
   let ja='';try{ja=sessionStorage.getItem('lg-forca-l2')||''}catch(e){}if(ja)return false;
   try{sessionStorage.setItem('lg-forca-l2','1');localStorage.setItem('lg-l2','1')}catch(e){return false}location.reload();return true}
