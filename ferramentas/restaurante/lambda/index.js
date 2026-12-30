@@ -82,12 +82,15 @@ const cardapio=async st=>{const pub=pubM.get(st.cli)||{t:0,v:null};if(pub.v&&Dat
   const g=await doc(st,'config','geral'),c=(g&&g.data)||{},cd=c.cardapio||{};
   const ids=(cd.ids||[]).slice(0,300);
   const ps=(await Promise.all(ids.map(id=>doc(st,'produtos',id)))).filter(x=>x&&x.data).map(x=>({...x.data,id:x.id}));
+  /* limite de assinantes por plano (30/12/2026): conta quem está ativo ou aguardando pagamento */
+  if(ps.some(p=>p.plano&&p.cesta&&+p.cesta.limite>0)){const ix=(await st.privGet('contas|idx'))||{},oc={};Object.values(ix).forEach(o=>{if(o.pid&&['ativa','aguardando pagamento','atrasada','pausada'].includes(o.sit))oc[o.pid]=(oc[o.pid]||0)+1});ps.forEach(p=>{if(p.plano&&p.cesta)p.cesta={...p.cesta,ocupadas:oc[p.id]||0}})}
   const e=await doc(st,'estado','atual'),ed=(e&&e.data)||{},mv=ed.movId?await doc(st,'movimentos',ed.movId):null;
   const ag=(await cliAtivo(st.cli)||{}).atend,noHor=atendAgora(ag),ativo=cd.ativo!==false,aberto=ativo&&noHor!==false&&(!!cd.semCaixa||!!(mv&&mv.data&&!mv.data.fechamento));   /* semCaixa: loja por encomenda/assinatura aceita pedido sem caixa aberto (29/12/2026) */
   const v={ordemCats:Array.isArray(c.ordemCats)?c.ordemCats.slice(0,80).map(String):[],loja:{nome:c.razao||'Restaurante',logo:c.logo||'',capa:/^https:\/\//.test(cd.capa||'')||(/^data:image\/(jpeg|png|webp);base64,/.test(cd.capa||'')&&String(cd.capa).length<400000)?cd.capa:'',fone:c.fone||'',endereco:c.endereco||'',whatsapp:cd.whatsapp||''},ativo,aberto,genericas:cd.genericas!==false,passos:!!cd.passos,assin:cd.assinatura&&cd.assinatura.on?{entregas:(Array.isArray(cd.assinatura.entregas)?cd.assinatura.entregas:[5,20]).map(Number).filter(n=>n>=1&&n<=28).slice(0,4),pagaAte:+cd.assinatura.pagaAte||1,pagaMax:+cd.assinatura.pagaMax||3,frase:String(cd.assinatura.frase||'').slice(0,120),sobre:String(cd.assinatura.sobre||'').slice(0,1200),regiao:String(cd.assinatura.regiao||'').slice(0,120)}:null,
     tipos:((t,md)=>md==='retirada'?{...t,entrega:false}:md==='entrega'?{...t,retirada:false,local:false,entrega:true}:t)(cd.tipos||{retirada:true,local:true,entrega:false},ajModo((await cliAtivo(st.cli)||{}).aj)),taxa:+cd.taxa||0,pagamentos:cd.pagamentos||['Pix','Crédito','Débito','Dinheiro'],aviso:cd.aviso||(noHor===false?'Estamos fechados agora. Horário de atendimento: '+atendTxt(ag)+'.':''),horario:cd.horario||atendTxt(ag),foraHorario:noHor===false,fecha:cd.fecha||'',min:+cd.min||0,visual:{cor:(cd.visual&&cd.visual.cor)||'vermelho',tema:(cd.visual&&cd.visual.tema)||'auto'},
-    produtos:ps.map(p=>({id:p.id,nome:p.nome,unidade:p.unidade||'',cat:p.cat||'Outros',preco:+p.preco||0,custo:+p.custo||0,desc:p.desc||'',img:p.img||'',
-      esgotado:!(p.estoque===''||p.estoque==null)&&+p.estoque<=0,ad:adPub(c,p),...(p.plano?{plano:true}:{})}))};
+    regioes:(Array.isArray(cd.regioes)?cd.regioes:[]).filter(r=>r&&r.nome).slice(0,60).map(r=>({nome:String(r.nome).slice(0,60),taxa:Math.max(0,+r.taxa||0),gratis:Math.max(0,+r.gratis||0)})),
+    produtos:ps.filter(p=>!(p.plano&&p.cesta&&p.cesta.ativo===false)).map(p=>({id:p.id,nome:p.nome,unidade:p.unidade||'',cat:p.cat||'Outros',preco:+p.preco||0,custo:+p.custo||0,desc:p.desc||'',img:p.img||'',
+      esgotado:!(p.estoque===''||p.estoque==null)&&+p.estoque<=0,ad:adPub(c,p),...(p.plano?{plano:true,cesta:cestaPub(p,ps)}:{}),...(+p.prAss>0&&+p.prAss<+p.preco?{prAss:+p.prAss}:{})}))};
   if(pubM.size>200)pubM.clear();pubM.set(st.cli,{t:Date.now(),v});return v};
 const pedido=async(st,e,b)=>{
   const ip=(e.requestContext.http&&e.requestContext.http.sourceIp)||'?',now=Date.now(),l=(ipM.get(ip)||[]).filter(t=>now-t<600000);
@@ -102,24 +105,29 @@ const pedido=async(st,e,b)=>{
   if(tipo==='entrega'&&end.length<5)return J(400,{erro:'Escreva o endereço de entrega.'});
   const pag=v.pagamentos.includes(b.pagamento)?b.pagamento:'';if(!pag)return J(400,{erro:'Escolha a forma de pagamento.'});
   const mp=new Map(v.produtos.map(p=>[p.id,p])),its=[];
+  const lt=v.assin?lTokLer(String((e.headers||{}).authorization||'').replace(/^Bearer\s+/i,'')):null,lc=lt&&lt.c===st.cli?await st.privGet('conta|'+lt.i):null,lAt=!!(lc&&lAssinAtiva(lc.assin));
   for(const x of (Array.isArray(b.itens)?b.itens:[]).slice(0,40)){const p=mp.get(String(x.id)),q=Math.floor(+x.qtd);
     if(!p||p.esgotado||!(q>=1&&q<=50))return J(400,{erro:'Algum item acabou de sair do cardápio. Atualize a página e tente de novo.'});
-    const a=adValida(p,x.ad);if(a.erro)return J(400,{erro:a.erro});const pr=adR2(p.preco+a.adx);
+    const a=adValida(p,x.ad);if(a.erro)return J(400,{erro:a.erro});const pr=adR2((lAt&&p.prAss?p.prAss:p.preco)+a.adx);
     const it=its.find(i=>i.pid===p.id&&(i.obs||'')===a.obs&&i.preco===pr);if(it)it.qtd+=q;else its.push({pid:p.id,nome:p.nome+(p.unidade?' '+p.unidade:''),preco:pr,custo:p.custo,qtd:q,...(a.ad.length?{obs:a.obs,ad:a.ad,adx:a.adx,pb:p.preco}:{})})}
   if(!its.length)return J(400,{erro:'Escolha pelo menos um item.'});
   {const sub=its.reduce((a,i)=>a+(+i.preco||0)*(+i.qtd||0),0);if(v.min>0&&sub+1e-9<v.min)return J(400,{erro:'O pedido mínimo é de R$ '+v.min.toFixed(2).replace('.',',')+'.'})}
   /* assinatura (29/12/2026): plano vai 1 por pedido e quem assina não paga a taxa de entrega */
   const pls=its.filter(i=>(mp.get(i.pid)||{}).plano);pls.forEach(i=>{i.qtd=1});
-  const lt=v.assin?lTokLer(String((e.headers||{}).authorization||'').replace(/^Bearer\s+/i,'')):null,lc=lt&&lt.c===st.cli?await st.privGet('conta|'+lt.i):null,lAt=!!(lc&&lAssinAtiva(lc.assin));
+  {const cheio=pls.find(i=>{const q=mp.get(i.pid);return q&&q.cesta&&q.cesta.vagas===0&&!(lc&&lc.assin&&lc.assin.pid===i.pid)});if(cheio)return J(409,{erro:'As vagas do '+cheio.nome+' estão esgotadas no momento.'})}
   if(v.assin&&!lc)return J(401,{erro:pls.length?'Para assinar, entre na sua conta ou crie uma.':'Para fazer o pedido, entre na sua conta ou crie uma.',conta:true});
-  if(tipo==='entrega'&&v.taxa>0&&!pls.length&&!lAt)its.push({pid:'taxa-entrega',nome:'Taxa de entrega',preco:v.taxa,custo:0,qtd:1});
+  /* 30/12/2026: entrega por bairro/região (taxa própria e grátis acima de um valor) e "mandar junto com a próxima cesta" (assinante, sem taxa) */
+  let reg=null;if(tipo==='entrega'&&v.regioes.length){reg=v.regioes.find(r=>r.nome===String(b.regiao||''));if(!reg)return J(400,{erro:'Escolha o bairro ou região da entrega.'})}
+  const junto=lAt&&/^\d{4}-\d{2}-\d{2}$/.test(String(b.junto||''))?String(b.junto):'';
+  {const sub=its.reduce((a,i)=>a+(+i.preco||0)*(+i.qtd||0),0),tx=reg?(reg.gratis>0&&sub>=reg.gratis?0:reg.taxa):v.taxa;
+   if(tipo==='entrega'&&tx>0&&!pls.length&&!lAt&&!junto)its.push({pid:'taxa-entrega',nome:'Taxa de entrega'+(reg?' ('+reg.nome+')':''),preco:tx,custo:0,qtd:1})}
   let num=0,movId='';
   for(let k=0;k<6&&!num;k++){const x=await st.get('estado','atual'),ed=(x&&!x.del&&x.data)||{},nd={...ed,seq:(+ed.seq||0)+1};
     if(await st.put({col:'estado',id:'atual',ver:(x?x.ver:0)+1,ts:Date.now(),del:false,data:nd},x?x.ver:0)){num=nd.seq;movId=ed.movId||''}}
   if(!num)return J(503,{erro:'Não deu para registrar agora. Tente de novo.'});
   const id='d-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),agora=new Date().toISOString();
   const ped={tipo,cliente:nome,fone,endereco:tipo==='entrega'?end:'',obs:String(b.obs||'').trim().slice(0,200),num,status:'preparo',itens:its,criado:agora,aberta:agora,
-    movId,origem:'cardapio',pagamento:pag,...(v.assin?{qst:'novo'}:{}),troco:pag==='Dinheiro'?String(b.troco||'').slice(0,20):'',...(pls.length?{assinatura:{planos:pls.map(i=>i.nome),situacao:'aguardando pagamento'}}:{}),...(lc?{conta:lc.id,cpf:lc.cpf,email:lc.email,assinante:lAt}:{})};
+    movId,origem:'cardapio',pagamento:pag,...(v.assin?{qst:'novo'}:{}),...(reg?{regiao:reg.nome}:{}),...(junto?{junto}:{}),troco:pag==='Dinheiro'?String(b.troco||'').slice(0,20):'',...(pls.length?{assinatura:{planos:pls.map(i=>i.nome),situacao:'aguardando pagamento'}}:{}),...(lc?{conta:lc.id,cpf:lc.cpf,email:lc.email,assinante:lAt}:{})};
   if(lc&&pls.length){lc.assin={...(lc.assin||{}),plano:pls[0].nome,pid:pls[0].pid,situacao:lAssinAtiva(lc.assin)?'ativa':'aguardando pagamento',desde:(lc.assin&&lc.assin.desde)||agora.slice(0,10),pedido:num};await st.privPut('conta|'+lc.id,lc);await lIdx(st,lc)}
   await st.put({col:'mesas',id,ver:1,ts:Date.now(),del:false,data:ped},0);
   /* 30/12/2026: loja de assinatura — o pedido fica na conta do cliente para ele acompanhar em Meus pedidos */
@@ -431,9 +439,12 @@ const lTok=(cli,id)=>{const p=Buffer.from(JSON.stringify({c:cli,i:id,e:Date.now(
 const lTokLer=t=>{const[p,s]=String(t||'').split('.');if(!p||!s||hm('loja|'+p)!==s)return null;try{const o=JSON.parse(Buffer.from(p,'base64url').toString());return o.e>Date.now()?o:null}catch(x){return null}};
 const lIpM=new Map();
 const lLimite=(e,k,n)=>{const ip=((e.requestContext||{}).http||{}).sourceIp||'?',key=k+'|'+ip,t=Date.now(),l=(lIpM.get(key)||[]).filter(x=>t-x<3600000);if(l.length>=n)return true;l.push(t);if(lIpM.size>2000)lIpM.clear();lIpM.set(key,l);return false};
-const lPub=x=>({id:x.id,nome:x.nome,email:x.email,cpf:x.cpf,fone:x.fone,endereco:x.endereco,ref:x.ref||'',confirmado:!!x.confirmado,assin:x.assin||null});
+/* composição pública da cesta do plano (nomes dos produtos, sem custo) */
+const cestaPub=(p,ps)=>{const c=p.cesta||{},nm=new Map(ps.map(q=>[q.id,q.nome+(q.unidade?' '+q.unidade:'')]));return{tipo:['fixa','sazonal','personalizada'].includes(c.tipo)?c.tipo:'fixa',entrega:c.entrega||'dias',dias:Array.isArray(c.dias)?c.dias.slice(0,8):[],semana:c.semana!=null?+c.semana:null,cobranca:c.cobranca||'mensal',porCiclo:+c.porCiclo||0,qtd:+c.qtd||0,
+  itens:(Array.isArray(c.itens)?c.itens:[]).slice(0,40).map(i=>({n:nm.get(i.pid)||i.n||'',q:+i.q||1,un:i.un||'',opc:!!i.opc})).filter(i=>i.n),vagas:c.limite>0?Math.max(0,c.limite-(+c.ocupadas||0)):null}};
+const lPub=x=>({id:x.id,nome:x.nome,email:x.email,cpf:x.cpf,fone:x.fone,endereco:x.endereco,ref:x.ref||'',confirmado:!!x.confirmado,assin:x.assin||null,sol:x.sol||null});
 const lAssinAtiva=a=>!!(a&&a.situacao==='ativa'&&(!a.pagoAte||a.pagoAte>=new Date().toISOString().slice(0,10)));
-const lIdx=async(st,x)=>{for(let k=0;k<4;k++){const ix=(await st.privGet('contas|idx'))||{};ix[x.id]={n:x.nome,e:x.email,f:x.fone,end:x.endereco,ref:x.ref||'',ok:!!x.confirmado,pl:(x.assin||{}).plano||'',sit:(x.assin||{}).situacao||'',pg:(x.assin||{}).pagoAte||'',cr:x.criado};await st.privPut('contas|idx',ix);return}};
+const lIdx=async(st,x)=>{for(let k=0;k<4;k++){const ix=(await st.privGet('contas|idx'))||{};ix[x.id]={n:x.nome,e:x.email,f:x.fone,end:x.endereco,ref:x.ref||'',ok:!!x.confirmado,pl:(x.assin||{}).plano||'',sit:(x.assin||{}).situacao||'',pg:(x.assin||{}).pagoAte||'',cr:x.criado,pid:(x.assin||{}).pid||'',desde:(x.assin||{}).desde||'',sol:x.sol&&x.sol.aberta?x.sol:null};await st.privPut('contas|idx',ix);return}};
 const lEmail=async(para,assunto,texto)=>{try{const S=require('@aws-sdk/client-sesv2'),ses=new S.SESv2Client({region:'sa-east-1'});
   await ses.send(new S.SendEmailCommand({FromEmailAddress:'GR Software <nao-responda@grsoftware.com.br>',Destination:{ToAddresses:[para]},Content:{Simple:{Subject:{Data:assunto,Charset:'UTF-8'},Body:{Text:{Data:texto,Charset:'UTF-8'}}}}}));return true}catch(x){console.log('loja email',String(x).slice(0,200));return false}};
 const lOrigem=e=>{const h=String(((e.headers||{}).host)||'');return /(^|\.)(grsoftware\.com\.br|legislagov\.com\.br)$/.test(h)?'https://'+h:'https://restaurante.grsoftware.com.br'};
@@ -468,6 +479,9 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
     return J(200,{ok:1,token:lTok(cli,x.id),conta:lPub(x)})}
   if(!tk||tk.c!==cli)return J(401,{erro:'Entre na sua conta.'});const x=await ler(tk.i);if(!x)return J(401,{erro:'Entre na sua conta.'});
   if(p==='/loja/eu'&&m==='GET'){const ps=[];return J(200,{ok:1,conta:lPub(x),ativa:lAssinAtiva(x.assin)})}
+  /* 30/12/2026: o cliente pede pausa, troca de plano ou cancelamento — a loja confirma no painel (Assinantes) */
+  if(p==='/loja/solicitar'&&m==='POST'){const t=['pausa','troca','cancelar','voltar'].includes(b.tipo)?b.tipo:'';if(!t)return J(400,{erro:'Escolha o que deseja.'});if(!x.assin||!x.assin.plano)return J(400,{erro:'Você ainda não tem assinatura.'});
+    x.sol={tipo:t,obs:String(b.obs||'').trim().slice(0,300),plano:String(b.plano||'').slice(0,60),em:new Date().toISOString(),aberta:true};await grava(x);return J(200,{ok:1,sol:x.sol})}
   /* 30/12/2026: Meus pedidos — situação de cada pedido: ainda aberto no painel (novo, separando, saiu), entregue (virou venda q-<id>) ou cancelado */
   if(p==='/loja/pedidos'&&m==='GET'){const l=(x.peds||[]).slice(0,20);const r=await Promise.all(l.map(async o=>{const md=await st.get('mesas',o.id);
       if(md&&!md.del&&md.data)return{...o,sit:md.data.qst||'novo',saiuEm:md.data.saiuEm||'',pago:!!md.data.pago};
@@ -480,10 +494,11 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
   return J(404,{erro:'rota'})};
 /* painel do comércio: assinantes */
 const lojaAdm=async(st,e,p,m)=>{if(p==='/loja-adm/contas'&&m==='GET'){const ix=(await st.privGet('contas|idx'))||{};return J(200,{ok:1,contas:Object.entries(ix).map(([id,o])=>({id,...o}))})}
+  if(p==='/loja-adm/conta'&&m==='GET'){const x=await st.privGet('conta|'+String(((e.queryStringParameters||{}).id)||''));if(!x)return J(404,{erro:'Cliente não encontrado.'});return J(200,{ok:1,conta:{...lPub(x),peds:(x.peds||[]).slice(0,30),sol:x.sol||null,criado:x.criado}})}
   if(p==='/loja-adm/assin'&&m==='POST'){const b=corpo(e),x=await st.privGet('conta|'+String(b.id||''));if(!x)return J(404,{erro:'Cliente não encontrado.'});
-    const a=x.assin||{};const sit=['ativa','aguardando pagamento','atrasada','cancelada'].includes(b.situacao)?b.situacao:a.situacao;
+    const a=x.assin||{};const sit=['ativa','aguardando pagamento','atrasada','pausada','cancelada','encerrada'].includes(b.situacao)?b.situacao:a.situacao;if(b.pid)a.pid=String(b.pid).slice(0,60);if(b.fecharSol&&x.sol)x.sol={...x.sol,aberta:false,resp:String(b.resp||'').slice(0,200),em2:new Date().toISOString()};
     if(b.plano)a.plano=String(b.plano).slice(0,60);a.situacao=sit;if(b.pagoAte!=null)a.pagoAte=/^\d{4}-\d{2}-\d{2}$/.test(b.pagoAte)?b.pagoAte:'';
-    a.hist=[...(a.hist||[]),{em:new Date().toISOString(),sit,pg:a.pagoAte||''}].slice(-24);x.assin=a;await st.privPut('conta|'+x.id,x);await lIdx(st,x);return J(200,{ok:1,assin:a})}
+    a.hist=[...(a.hist||[]),{em:new Date().toISOString(),sit,pg:a.pagoAte||'',...(b.motivo?{mot:String(b.motivo).slice(0,120)}:{})}].slice(-36);x.assin=a;await st.privPut('conta|'+x.id,x);await lIdx(st,x);return J(200,{ok:1,assin:a})}
   return null};
 const corpo=e=>{let b=e.body||'{}';if(e.isBase64Encoded)b=Buffer.from(b,'base64').toString();try{return JSON.parse(b)}catch(x){return{}}};
 /* 25/12/2026: a Central (GR) cadastra os garçons do app (nome + PIN) direto na lista do comércio, a mesma do Ajustes › Garçons.

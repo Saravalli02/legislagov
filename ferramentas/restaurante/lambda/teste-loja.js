@@ -31,4 +31,15 @@ const sh=(t,r)=>console.log(t,r.statusCode,String(r.body).slice(0,220));
  DB['vendas/q-'+ms[0].slice(6)]={col:'vendas',id:'q-'+ms[0].slice(6),data:{data:new Date().toISOString()}};delete DB[ms[0]];DB[ms[1]].data.qst='separando';DB[ms[2]]={...DB[ms[2]],del:true,data:null};
  const pr=await H(ev('GET','/loja/pedidos',null,T));const P=JSON.parse(pr.body).pedidos;console.log('pedidos',pr.statusCode,P.map(o=>o.num+':'+o.sit).join(' '));
  sh('pedidos sem login',await H(ev('GET','/loja/pedidos')));
+ // região, preço de assinante, junto com a próxima cesta, pedido de pausa, limite de vagas
+ const cfg=DB['config/geral'].data;cfg.cardapio.regioes=[{nome:'Centro',taxa:6,gratis:100},{nome:'Zona Norte',taxa:12}];
+ const pov=DB['produtos/qr-ovos-caipira'].data;pov.prAss=15;
+ const pl=DB['produtos/qr-plano-premium'].data;pl.cesta={tipo:'fixa',entrega:'semanal',semana:4,cobranca:'mensal',limite:1,itens:[{pid:'qr-ovos-caipira',q:1}]};
+ L._limpa&&L._limpa();
+ const cx=await H(ev('GET','/cardapio'));const CD=JSON.parse(cx.body);console.log('regioes',CD.regioes.length,'prAss',CD.produtos.find(p=>p.id==='qr-ovos-caipira').prAss,'cesta',JSON.stringify(CD.produtos.find(p=>p.id==='qr-plano-premium').cesta));
+ const T2=JSON.parse((await H(ev('POST','/loja/entrar',{usuario:'ana@x.com',senha:'123456'}))).body).token;
+ sh('sem regiao',await H(ev('POST','/pedido',{nome:'Ana',fone:'17991112222',tipo:'entrega',endereco:'Rua A, 10',pagamento:'Pix',itens:[{id:'qr-ovos-caipira',qtd:1}]},T2)));
+ sh('junto (assinante)',await H(ev('POST','/pedido',{nome:'Ana',fone:'17991112222',tipo:'entrega',endereco:'Rua A, 10',regiao:'Zona Norte',junto:'2027-01-05',pagamento:'Pix',itens:[{id:'qr-ovos-caipira',qtd:2}]},T2)));
+ sh('solicitar pausa',await H(ev('POST','/loja/solicitar',{tipo:'pausa',obs:'viagem em janeiro'},T2)));
+ console.log('idx sol',JSON.stringify(Object.values(JSON.parse(PV['quitanda-da-roca|contas|idx']))[0].sol));
 })();

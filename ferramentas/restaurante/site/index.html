@@ -712,6 +712,17 @@ html.quit a.btn{text-decoration:none;display:inline-flex;align-items:center;just
 .qs-its li.ok{background:#f0fdf4;border-color:#bbf7d0}.qs-its li.ok span{text-decoration:line-through;color:#15803d}.qs-its li.falta{background:#fef2f2;border-color:#fecaca}
 .qs-its label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;min-height:36px}.qs-its input{width:22px;height:22px;accent-color:#16a34a}
 .qs-falta{font:inherit;font-size:.8rem;font-weight:700;border:1px solid var(--line,#e5e7eb);background:#fff;border-radius:99px;padding:5px 10px;cursor:pointer;color:#b91c1c}.qs-falta.on{background:#dc2626;color:#fff;border-color:#dc2626}
+.qp-off{opacity:.7}.qpl-h{display:flex;gap:10px;align-items:center}.qpl-h img,.qpl-ph{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#f0fdf4;display:grid;place-items:center;font-size:1.6rem;flex:none}.qpl-h div{display:flex;flex-direction:column}.qpl-h div b{font-size:1.08rem}.qpl-h div span{color:var(--mut,#64748b);font-size:.9rem}
+.qpl-dd{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:.92rem}
+.qpf{display:flex;flex-direction:column;gap:6px}.qpf fieldset{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;margin:6px 0 0}.qpf legend{font-weight:800;padding:0 6px}.qpf legend small{font-weight:500;color:var(--mut,#64748b)}
+.qpf2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.qprs{display:flex;flex-wrap:wrap;gap:6px}.qpr{display:flex;align-items:flex-start;gap:6px;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:8px 10px;cursor:pointer;flex:1 1 140px}.qpr.on{border-color:#16a34a;background:#f0fdf4}.qpr input{accent-color:#16a34a;margin:3px 0 0;width:18px!important;height:18px;flex:none;padding:0}.qpr span{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-weight:700;flex:1;min-width:0}.qpr,.qsw,.qpo{margin:0;text-transform:none;letter-spacing:0}.qpr small{font-weight:500;color:var(--mut,#64748b)}
+.qpc{display:grid;gap:6px;margin:0 0 8px}.qpci{display:flex;align-items:center;gap:8px;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:6px 8px;flex-wrap:wrap}.qpci>b{flex:1 1 140px}.qpo{display:flex;gap:4px;align-items:center;font-size:.85rem}.qpx{font:inherit;font-size:1.2rem;border:0;background:none;cursor:pointer;color:#b91c1c;width:36px;height:36px}
+.qpq{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0}.qpq small{color:var(--mut,#64748b)}
+.qpdias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.qpdias button{font:inherit;font-weight:700;border:1px solid var(--line,#e5e7eb);background:#fff;border-radius:8px;min-height:36px;cursor:pointer}.qpdias button.on{background:#16a34a;color:#fff;border-color:#16a34a}
+.qpx-f{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;margin:10px 0}.qpx-f legend{font-weight:800;padding:0 6px}.qsws{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.qsw{display:flex;gap:6px;align-items:center;border:1px solid var(--line,#e5e7eb);border-radius:99px;padding:6px 12px;cursor:pointer}.qsw input{accent-color:#16a34a;width:18px!important;height:18px;flex:none;margin:0;padding:0}.qpo input{width:18px!important;height:18px;margin:0;flex:none}
+.qsol{background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:10px 12px;margin:10px 0}.qsol h3{margin:0 0 6px;font-size:1rem}.qsol-i{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border-radius:10px;padding:8px 10px;margin-top:6px}.qsol-i small{display:block;color:var(--mut,#64748b)}.qsol-t{color:#1d4ed8;font-weight:700}
+.qh-dd{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 10px}.qh-dd span{color:var(--mut,#64748b)}.qh-l{margin:0 0 10px;padding-left:18px;display:grid;gap:3px;font-size:.93rem}
 .qp-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
 .qp-abas{display:flex;flex-wrap:wrap;gap:6px}.qp-abas button,.qp-fil button{font:inherit;font-weight:700;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:999px;padding:9px 14px;cursor:pointer;min-height:42px}
 .qp-abas button.act{background:#14532d;border-color:#14532d;color:#fff}.qp-abas em{font-style:normal;background:var(--c);color:#fff;border-radius:99px;padding:1px 8px;margin-left:4px;font-size:.82rem}
@@ -1914,6 +1925,7 @@ html.l2 .l2home{gap:clamp(12px,1.2vw,20px);min-height:0}
 </header>
 <nav id="nav">
   <button data-v="qped" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.5a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M9.5 13.5l1.8 1.8 3.4-3.6"/></svg></i>Pedidos<small class="wa-bdg" id="qpBdg"></small></button>
+  <button data-v="qplan" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18l-2 10H5z"/><path d="M7 10 10 4M17 10l-3-6"/><path d="M9 14v3M15 14v3"/></svg></i>Planos e cestas</button>
   <button data-v="qsep" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v13H4z"/><path d="M4 7l2-3h12l2 3"/><path d="M9 12l2 2 4-4"/></svg></i>Separação</button>
   <button data-v="mesas"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></i>Caixa<small>F2</small></button>
   <button data-v="whats" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M8.5 9.5c.3 2.6 3.2 5.5 5.8 5.8l1.2-1.3-1.8-1-1 .8a5 5 0 0 1-2.2-2.2l.8-1-1-1.8z"/></svg></i>WhatsApp<small class="wa-bdg" id="waBdg"></small></button>
@@ -2457,7 +2469,7 @@ function render(force){try{marcaTopo()}catch(e){}try{menusAplicar()}catch(e){}do
   {const fin=['relatorios','movimento','historico','clientes'].includes(view);['#view','#modal'].forEach(q=>{const e=$(q);if(e)e.toggleAttribute('data-ocultavel',fin)})}
   syncPags();if(view==='clientes'&&!usaCli())view=ACG?'pdv':'mesas';
   if(QUIT()&&(view==='mesas'||view==='pdv'))view='qped';
-  const V={qped:vQped,qsep:vQsep,assinantes:vAssinantes,whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,agenda:vAgenda,cozinha:()=>vCozinha(false),inicio:()=>L2?l2Inicio():vMesas()}[view];
+  const V={qped:vQped,qsep:vQsep,qplan:vQplan,assinantes:vAssinantes,whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,agenda:vAgenda,cozinha:()=>vCozinha(false),inicio:()=>L2?l2Inicio():vMesas()}[view];
   $('#view').innerHTML=V();lgEnfeitar($('#view'));if(L2&&typeof l2Depois==='function')l2Depois();if(view==='whats'){WA.redesenhar=0;waDepois()}
   if(emPdv()&&$('#modalBg').classList.contains('hidden')){const q=$('#pdq');if(q)q.focus()}
   if(view==='mesa'||view==='produtos'||view==='historico'){const f=$('#view [data-focus]');if(f&&f._restore)f.focus()}
@@ -2651,6 +2663,7 @@ const QST={novo:['Novo','#e11d48'],separando:['Separando','#d97706'],embalado:['
 const qSt=p=>p.qst&&QST[p.qst]?p.qst:'novo';
 const qPeds=()=>pedidosAbertos().map(p=>({...p,qst:qSt(p)}));
 const qAss=p=>!!(p.assinatura&&p.assinatura.planos&&p.assinatura.planos.length);
+const qNovaAssin=p=>qAss(p)&&!!p.conta&&!p.recorrente;
 const qWa=(p,txt)=>{let f=soDig(p.fone||'');if(!f)return '';if(f.length<=11)f='55'+f;return 'https://wa.me/'+f+(txt?'?text='+encodeURIComponent(txt):'')};
 const qLoja=()=>(S.config||{}).razao||'nossa loja';
 const qNome=p=>(p.cliente||'').split(' ')[0];
@@ -2677,22 +2690,22 @@ function qCard(p){const s=p.qst,c=QST[s],ab=p.criado||p.aberta,its=(p.itens||[])
     min=ab?(Date.now()-new Date(ab).getTime())/6e4:0,novo=delNovos().some(x=>x.id===p.id),w=qWa(p);
   const prox={novo:['Aceitar e separar','separando'],separando:['Cesta embalada','embalado'],embalado:['Saiu para entrega','saiu'],saiu:['Entregue','entregue']}[s];
   return `<article class="qp${novo?' qp-novo':''}${s==='novo'&&min>=30?' qp-at':''}">
-    <div class="qp-h"><b>Nº ${esc(String(p.num||''))}</b>${novo?'<em class="qp-nv">NOVO</em>':''}<span class="qp-tp ${qAss(p)?'as':''}">${qAss(p)?'Assinatura':'Avulso'}</span><span class="qp-st" style="--c:${c[1]}">${c[0]}</span></div>
-    <div class="qp-tm">Pedido às ${hr(ab)} · <b>há ${l2Tempo(ab)}</b>${p.saiuEm?` · saiu às ${hr(p.saiuEm)}`:''}</div>
+    <div class="qp-h"><b>Nº ${esc(String(p.num||''))}</b>${novo?'<em class="qp-nv">NOVO</em>':''}<span class="qp-tp ${qAss(p)||p.recorrente?'as':''}">${qNovaAssin(p)?'Assinatura nova':p.recorrente?'Cesta '+esc(p.plano||''):p.junto?'Junto com a cesta':qAss(p)?'Assinatura':'Avulso'}</span><span class="qp-st" style="--c:${c[1]}">${c[0]}</span></div>
+    <div class="qp-tm">${p.agendado?`Entrega <b>${qBr(p.agendado)}</b> · `:p.junto?`Vai com a cesta de <b>${qBr(p.junto)}</b> · `:''}${p.regiao?esc(p.regiao)+' · ':''}Pedido às ${hr(ab)} · <b>há ${l2Tempo(ab)}</b>${p.saiuEm?` · saiu às ${hr(p.saiuEm)}`:''}</div>
     <div class="qp-cli"><b>${esc(p.cliente||'Cliente')}</b>${p.assinante?'<span class="qp-as">assinante</span>':''}
       ${p.endereco?`<a class="qp-end" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.endereco)}" target="_blank" rel="noopener">📍 ${esc(p.endereco)}</a>`:p.tipo==='retirada'?'<span>🏪 Vai retirar</span>':''}
       ${p.fone?`<span>📞 ${esc(fmtFone(p.fone))}</span>`:''}</div>
     <ul class="qp-its">${its.slice(0,8).map(i=>`<li><b>${fq(i)}</b> ${esc(i.nome)}</li>`).join('')}${its.length>8?`<li>+ ${its.length-8} itens</li>`:''}</ul>
     ${p.obs?`<p class="qp-obs">📝 ${esc(p.obs)}</p>`:''}
     <div class="qp-f"><span class="qp-pg">${esc(p.pagamento||'')} <em class="${p.pago?'ok':''}">${p.pago?'Pago':'A confirmar'}</em>${tx?` · entrega ${brl(tx.preco)}`:''}</span><b>${brl(totItens(p.itens))}</b></div>
-    <div class="qp-ac"><button class="btn ok" onclick="qAvancar('${p.id}','${prox[1]}')">${prox[0]}</button>
+    <div class="qp-ac">${qNovaAssin(p)?`<button class="btn ok" onclick="qAtivar('${p.id}')">Confirmar pagamento e ativar</button>`:`<button class="btn ok" onclick="qAvancar('${p.id}','${prox[1]}')">${prox[0]}</button>`}
       ${w?`<a class="btn" href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:''}
       <button class="btn" onclick="qPago('${p.id}')">${p.pago?'Desmarcar pago':'Marcar pago'}</button>
       <button class="btn" onclick="imprimir(resumoHtml('${p.id}','PEDIDO'),'pedido-${esc(String(p.num||''))}')">Imprimir</button>
       ${s!=='novo'?`<button class="btn" onclick="qVoltar('${p.id}')">Voltar etapa</button>`:''}
       <button class="btn bad" onclick="cancelarMesa('${p.id}')">Cancelar</button></div></article>`}
 /* ===== Separação e montagem das cestas (30/12/2026): conferência geral por produto e conferência por pedido, com marcação item a item ===== */
-const qSepAbertos=()=>qPeds().filter(p=>['novo','separando','embalado'].includes(p.qst)&&(st.qsFil==='assin'?qAss(p):st.qsFil==='avulso'?!qAss(p):true));
+const qSepAbertos=()=>qPeds().filter(p=>['novo','separando','embalado'].includes(p.qst)&&!qNovaAssin(p)&&(!p.agendado||p.agendado<=qAddDias(qYmd(new Date()),1))&&(st.qsFil==='assin'?qAss(p):st.qsFil==='avulso'?!qAss(p):true));
 const qItsSep=p=>(p.itens||[]).map((i,k)=>({...i,k})).filter(i=>i.pid!=='taxa-entrega');
 function qConsolidado(l){const m=new Map();l.forEach(p=>qItsSep(p).forEach(i=>{const un=i.un==='kg'?'kg':'un',k=(i.pid||i.nome)+'|'+un,o=m.get(k)||{nome:i.nome,un,q:0,peds:new Set(),ok:0};o.q+=+i.qtd||0;o.peds.add(p.num);if((p.sep||{})[i.k]==='ok')o.ok+=+i.qtd||0;m.set(k,o)}));
   return [...m.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'))}
@@ -2720,7 +2733,7 @@ function qImpEtiquetas(id){const l=id?qSepAbertos().filter(p=>p.id===id):qSepAbe
   imprimir(l.map(p=>`<div class="cupom" style="page-break-after:always"><div class="c tk-n">Nº ${esc(String(p.num))}</div><div class="c"><b>${esc(p.cliente||'')}</b></div>${p.endereco?`<div class="c">${esc(p.endereco)}</div>`:''}${p.fone?`<div class="c">${esc(fmtFone(p.fone))}</div>`:''}<hr>
     ${qItsSep(p).map(i=>`<div class="l"><span>${fq(i)} ${esc(i.nome)}</span></div>`).join('')}<hr><div class="c">${qAss(p)?'ASSINATURA':'AVULSO'} · ${esc(p.pagamento||'')} · ${p.pago?'PAGO':'A CONFIRMAR'}</div><div class="c">${esc(qLoja())}</div></div>`).join(''),'etiquetas')}
 /* menu em grupos (Operação, Assinaturas, Produtos, Gestão), que abrem e fecham */
-const QGRP=[['Operação',['inicio','qped','qsep']],['Assinaturas',['assinantes']],['Produtos',['produtos','estoque']],['Gestão',['whats','clientes','historico','relatorios','movimento','cardapio','config']]];
+const QGRP=[['Operação',['inicio','qped','qsep']],['Assinaturas',['qplan','assinantes']],['Produtos',['produtos','estoque']],['Gestão',['whats','clientes','historico','relatorios','movimento','cardapio','config']]];
 function qMenuGrupos(on){const nav=$('#nav');if(!nav)return;const tem=nav.querySelector('.qgrp');
   if(!on){if(tem){nav.querySelectorAll('.qgrp button[data-v]').forEach(b=>nav.appendChild(b));nav.querySelectorAll('.qgrp').forEach(g=>g.remove())}return}
   if(tem)return;let fech={};try{fech=JSON.parse(lsGet('lg-qgrp','{}'))||{}}catch(e){}
@@ -2731,12 +2744,145 @@ function qGrpTroca(h){const g=h.parentNode,nm=h.querySelector('span').textConten
 function qBadges(){const ps=qPeds(),set=(v,n,c)=>{const b=document.querySelector('#nav button[data-v="'+v+'"]');if(!b)return;let e=b.querySelector('.qbdg');if(!e){e=document.createElement('em');e.className='qbdg';b.appendChild(e)}e.textContent=n||'';e.style.background=c||'#e11d48';e.hidden=!n};
   set('qped',ps.filter(p=>p.qst==='novo').length);set('qsep',ps.filter(p=>p.qst==='separando').length,'#d97706');
   if(ASSN.lista)set('assinantes',ASSN.lista.filter(x=>x.sit==='aguardando pagamento').length,'#7c3aed')}
+/* ===== FASE 3 (30/12/2026): Planos e cestas, pedidos de cada entrega gerados pela assinatura, ativação do assinante ===== */
+const QSEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const qPlanos=()=>prodList().filter(p=>p&&p.plano);
+const qCesta=p=>({tipo:'fixa',itens:[],cobranca:'mensal',entrega:'dias',dias:[],semana:4,cinco:'todas',limite:0,qtd:0,ativo:true,antec:3,...((p&&p.cesta)||{})});
+const qCfg=()=>({antec:3,autoGerar:true,entregadores:[],fornecedores:[],...((S.config||{}).quitanda||{})});
+function qSalvarCfg(m){return mutate('config','geral',c=>({...(c||{}),quitanda:{...qCfg(),...((c&&c.quitanda)||{}),...m}}))}
+const qYmd=d=>ymd(d),qDia=s=>new Date(s+'T12:00:00'),qBr=s=>s?s.split('-').reverse().join('/'):'';
+const qAddDias=(s,n)=>{const d=qDia(s);d.setDate(d.getDate()+n);return qYmd(d)};
+/* datas de entrega de um plano entre de e ate (inclusive). Regra dos meses com 5 semanas: c.cinco = 'todas' (entrega todas) ou 'quatro' (pula a 5ª) */
+function qDatasPlano(pl,desde,de,ate){const c=qCesta(pl),A=(((S.config||{}).cardapio||{}).assinatura)||{},r=[];
+  const dias=(c.dias&&c.dias.length?c.dias:(A.entregas||[5,20])).map(Number);
+  for(let d=qDia(de);qYmd(d)<=ate;d.setDate(d.getDate()+1)){const s=qYmd(d),dm=d.getDate(),dw=d.getDay();
+    if(c.entrega==='dias'){if(dias.includes(dm))r.push(s)}
+    else if(c.entrega==='mensal'){if(dm===(dias[0]||5))r.push(s)}
+    else if(dw===+c.semana){const nth=Math.ceil(dm/7);if(c.entrega==='semanal'){if(!(c.cinco==='quatro'&&nth===5))r.push(s)}
+      else if(c.entrega==='quinzenal'){const a=qDia(desde||de),sem=Math.floor((d-a)/(7*864e5));if(sem>=0&&sem%2===0)r.push(s)}}}
+  return r}
+function qPorCiclo(pl){const c=qCesta(pl);if(c.entrega==='dias')return {mensal:(c.dias&&c.dias.length||2),quinzenal:1,semanal:1}[c.cobranca]||2;
+  if(c.entrega==='mensal')return 1;if(c.entrega==='quinzenal')return {mensal:2,quinzenal:1,semanal:1}[c.cobranca]||2;return {mensal:c.cinco==='quatro'?4:'4 ou 5',quinzenal:2,semanal:1}[c.cobranca]||4}
+function qFimCiclo(pl,de){const c=qCesta(pl);if(c.cobranca==='semanal')return qAddDias(de||qYmd(new Date()),6);if(c.cobranca==='quinzenal')return qAddDias(de||qYmd(new Date()),13);return assFimMes()}
+const qPlanoDe=a=>qPlanos().find(p=>p.id===a.pid)||qPlanos().find(p=>p.nome===a.pl);
+function qProxEntrega(a){const pl=qPlanoDe(a);if(!pl)return '';const h=qYmd(new Date()),l=qDatasPlano(pl,a.desde,h,qAddDias(h,62));return l[0]||''}
+/* gera os pedidos das próximas entregas: um por assinante e data (id fixo d-as-<conta>-<data> — nunca duplica) */
+let qGerando=false;
+async function qGerar(auto){if(qGerando||!ASSN.lista)return 0;qGerando=true;let n=0;const h=qYmd(new Date()),C=qCfg();
+  try{for(const a of ASSN.lista){if(a.sit!=='ativa')continue;const pl=qPlanoDe(a);if(!pl)continue;const c=qCesta(pl),ant=Math.max(0,+c.antec||+C.antec||3);
+    for(const dt of qDatasPlano(pl,a.desde,h,qAddDias(h,ant))){if(a.pg&&dt>a.pg)continue;const id='d-as-'+a.id+'-'+dt.replace(/-/g,'');
+      if(S.mesas[id]||(S.vendas||{})['q-'+id]||(S.reservas||{})['ger-'+id])continue;
+      const its=c.itens.filter(i=>!i.opc&&S.produtos[i.pid]).map(i=>{const q=S.produtos[i.pid];return {pid:i.pid,nome:q.nome+(q.unidade?' '+q.unidade:''),preco:0,custo:+q.custo||0,qtd:+i.q||1,...(q.porKg||i.un==='kg'?{un:'kg'}:{})}});
+      if(!its.length)its.push({pid:pl.id,nome:'Cesta '+pl.nome,preco:0,custo:0,qtd:1});
+      await mutate('estado','atual',e=>({...(e||{}),seq:((e&&e.seq)||0)+1}));
+      await put('mesas',id,{tipo:'entrega',cliente:a.n||'Assinante',fone:a.f||'',endereco:(a.end||'')+(a.ref?' — '+a.ref:''),num:S.estado.seq,status:'preparo',qst:'novo',origem:'assinatura',recorrente:true,agendado:dt,conta:a.id,plano:pl.nome,pago:true,pagamento:'Assinatura',assinante:true,itens:its,criado:new Date().toISOString(),movId:S.estado.movId||''});
+      await put('reservas','ger-'+id,{id:'ger-'+id,em:new Date().toISOString(),conta:a.id,data:dt});n++}}}
+  finally{qGerando=false}
+  if(n)toast(`🧺 ${n} ${n===1?'cesta programada virou pedido':'cestas programadas viraram pedidos'}`);else if(!auto)toast('Nenhuma entrega nova para gerar agora.');render(true);return n}
+let qGerDia='';function qGerarAuto(){const h=qYmd(new Date());if(qGerDia===h||!ASSN.lista||qCfg().autoGerar===false||GARCOM)return;qGerDia=h;setTimeout(()=>qGerar(true),400)}
+/* assinatura nova (pedido do plano): confirmar o pagamento ativa o assinante e lança a receita do ciclo (id qa-<conta>-<ciclo>: não lança duas vezes) */
+async function qAtivar(id){const p=S.mesas[id];if(!p||!p.conta)return;const pl=qPlanos().find(x=>(p.itens||[]).some(i=>i.pid===x.id));
+  confirmar(`Confirmar que <b>${esc(p.cliente||'o cliente')}</b> pagou o <b>${esc(pl?pl.nome:'plano')}</b>? A assinatura fica ativa e as entregas começam.`,async()=>{
+    const pgAte=qFimCiclo(pl);const r=await apiFetch('/loja-adm/assin',{method:'POST',body:JSON.stringify({id:p.conta,situacao:'ativa',pagoAte:pgAte,...(pl?{pid:pl.id,plano:pl.nome}:{})})});
+    if(r.status!==200)return toast((r.body&&r.body.erro)||'Não foi possível ativar.');
+    const av=(p.itens||[]).filter(i=>!qPlanos().some(x=>x.id===i.pid)&&i.pid!=='taxa-entrega');
+    if(av.length){await mutate('estado','atual',e=>({...(e||{}),seq:((e&&e.seq)||0)+1}));const nid='d-'+uid();await put('mesas',nid,{...p,num:S.estado.seq,itens:av,assinatura:null,qst:'novo',criado:new Date().toISOString()});
+      await mutate('mesas',id,m=>m?{...m,itens:(m.itens||[]).filter(i=>!av.includes(i)&&!av.some(x=>x.pid===i.pid&&x.qtd===i.qtd))}:ABORT)}
+    qMovGarantir();const ym=qYmd(new Date()).slice(0,7),v=await fecharComanda(id,{pag:PAGS.some(([x])=>x===p.pagamento)?p.pagamento:'Crédito',por:'Assinatura',vid:'qa-'+p.conta+'-'+(pl&&qCesta(pl).cobranca!=='mensal'?qYmd(new Date()):ym)});
+    const a=(ASSN.lista||[]).find(x=>x.id===p.conta);if(a){a.sit='ativa';a.pg=pgAte;if(pl){a.pid=pl.id;a.pl=pl.nome}if(!a.desde)a.desde=qYmd(new Date())}
+    toast('✅ Assinatura ativa'+(av.length?' · os avulsos viraram um pedido separado':''));if(v)qGerar(true);render(true)})}
+/* confirmar o pagamento do ciclo no menu Assinantes também lança a receita da assinatura (uma vez por ciclo) */
+function qReceitaCiclo(a){const pl=qPlanoDe(a);if(!pl)return;const c=qCesta(pl),ref=c.cobranca==='mensal'?qYmd(new Date()).slice(0,7):qYmd(new Date()),id='qa-'+a.id+'-'+ref;if((S.vendas||{})[id])return;
+  qMovGarantir();const it={pid:pl.id,nome:pl.nome,preco:+pl.preco||0,custo:0,qtd:1};
+  put('vendas',id,{id,mesa:'',rotulo:'Assinatura — '+(a.n||''),itens:[it],total:+pl.preco||0,custo:0,lucro:+pl.preco||0,pagamento:'Crédito',data:new Date().toISOString(),movId:S.estado.movId,cpf:'',nota:null,garcom:'',fechadoPor:'Assinantes',conta:a.id,cliente:{nome:a.n,fone:a.f,endereco:a.end,tipo:'entrega'}})}
+/* ---------- tela Planos e cestas ---------- */
+function vQplan(){const ps=qPlanos(),L=ASSN.lista||[];
+  const tipoN={fixa:'Cesta fixa',sazonal:'Cesta sazonal',personalizada:'Cliente escolhe'},cobN={semanal:'por semana',quinzenal:'por quinzena',mensal:'por mês'};
+  const entTxt=pl=>{const c=qCesta(pl),A=(((S.config||{}).cardapio||{}).assinatura)||{};return c.entrega==='dias'?'Dias '+((c.dias&&c.dias.length?c.dias:(A.entregas||[5,20])).join(' e '))+' de cada mês':c.entrega==='mensal'?'Uma vez por mês, dia '+((c.dias||[])[0]||5):c.entrega==='quinzenal'?'A cada 15 dias, '+QSEM[c.semana]:'Toda '+QSEM[c.semana]+(c.cinco==='quatro'?' (4 por mês)':'')};
+  return `<div class="qp-top"><div><p class="qs-sub" style="margin:0">Cada plano é a assinatura que o cliente contrata. A cesta é o que vai em cada entrega. Mudar a cesta vale para as próximas entregas; o que já foi entregue não muda.</p></div>
+   <div class="qp-fil"><button class="btn ok" onclick="qPlanoForm()">+ Novo plano</button></div></div>
+   ${ps.length?`<div class="qp-l">${ps.map(pl=>{const c=qCesta(pl),n=L.filter(a=>(a.pid===pl.id||a.pl===pl.nome)&&['ativa','aguardando pagamento','atrasada','pausada'].includes(a.sit)).length,na=L.filter(a=>(a.pid===pl.id||a.pl===pl.nome)&&a.sit==='ativa').length;
+     return `<article class="qp${c.ativo?'':' qp-off'}"><div class="qpl-h">${pl.img?`<img src="${esc(pl.img)}" alt="">`:'<span class="qpl-ph">🧺</span>'}<div><b>${esc(pl.nome)}</b><span>${brl(+pl.preco||0)} ${cobN[c.cobranca]}</span></div><span class="qp-st" style="--c:${c.ativo?'#16a34a':'#64748b'}">${c.ativo?'À venda':'Pausado'}</span></div>
+      <ul class="qpl-dd"><li><b>${tipoN[c.tipo]}</b>${c.tipo==='personalizada'&&c.qtd?' · '+c.qtd+' itens à escolha':''}</li><li>🚚 ${esc(entTxt(pl))}</li><li>🔁 ${qPorCiclo(pl)} ${qPorCiclo(pl)===1?'entrega':'entregas'} por pagamento</li>
+       <li>👥 ${na} ${na===1?'assinante ativo':'assinantes ativos'}${n>na?' · '+(n-na)+' em outra situação':''}${c.limite?' · limite '+c.limite:''}</li></ul>
+      <div class="qp-its" style="list-style:none">${c.itens.length?c.itens.map(i=>{const q=S.produtos[i.pid];return `<div>${i.opc?'<i>opcional</i> ':''}<b>${i.un==='kg'?(+i.q).toLocaleString('pt-BR')+' kg':(+i.q)+'x'}</b> ${esc(q?q.nome:'(produto apagado)')}</div>`}).join(''):'<div class="mut">Sem composição ainda: toque em Editar para montar a cesta.</div>'}</div>
+      <div class="qp-ac"><button class="btn ok" onclick="qPlanoForm('${pl.id}')">Editar plano e cesta</button><button class="btn" onclick="qPlanoAtivo('${pl.id}',${!c.ativo})">${c.ativo?'Pausar vendas':'Voltar a vender'}</button></div></article>`}).join('')}</div>`
+   :'<div class="qp-vz">Nenhum plano ainda. Toque em <b>+ Novo plano</b>.</div>'}`}
+function qPlanoAtivo(id,on){mutate('produtos',id,p=>p?{...p,cesta:{...qCesta(p),ativo:on}}:ABORT);toast(on?'Plano à venda de novo':'Plano pausado: some da loja, quem já assina continua')}
+let QPF=null;
+function qPlanoForm(id){const p=id?S.produtos[id]:null;QPF={id:id||'',nome:p?p.nome:'',preco:p?String(p.preco||'').replace('.',','):'',desc:p?(p.desc||''):'',img:p?(p.img||''):'',cesta:JSON.parse(JSON.stringify(qCesta(p)))};qPlanoTela()}
+function qPlanoTela(){const F=QPF,c=F.cesta,A=(((S.config||{}).cardapio||{}).assinatura)||{},prods=prodList().filter(p=>!p.plano&&p.naCesta!==false),r=(nm,k,v,t)=>`<label class="qpr${c[k]===v?' on':''}"><input type="radio" name="${k}" ${c[k]===v?'checked':''} onchange="QPF.cesta.${k}='${v}';qPlanoTela()"><span>${t}</span></label>`;
+  const dias=c.dias&&c.dias.length?c.dias:(A.entregas||[5,20]);
+  abrirModal(`<h2>🧺 ${F.id?'Editar plano':'Novo plano'}</h2>
+   <div class="qpf">
+   <label for="qpn"><b>Nome do plano</b></label><input id="qpn" maxlength="60" value="${esc(F.nome)}" placeholder="Ex.: Cesta Família" oninput="QPF.nome=this.value">
+   <div class="qpf2"><div><label for="qpp"><b>Preço</b> (cada cobrança)</label><input id="qpp" inputmode="decimal" value="${esc(F.preco)}" placeholder="0,00" oninput="QPF.preco=this.value"></div>
+    <div><label><b>Foto</b></label><div class="row" style="gap:8px;align-items:center">${F.img?`<img src="${esc(F.img)}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:10px">`:''}<label class="btn" style="cursor:pointer">📷 ${F.img?'Trocar':'Pôr foto'}<input type="file" accept="image/*" style="display:none" onchange="lerImg(this.files[0],900,u=>{QPF.img=u;qPlanoTela()})"></label></div></div></div>
+   <label for="qpd"><b>Descrição</b> (aparece na loja)</label><textarea id="qpd" rows="2" maxlength="400" placeholder="Ex.: Para 3 a 4 pessoas; frutas, verduras e legumes da época" oninput="QPF.desc=this.value">${esc(F.desc)}</textarea>
+   <fieldset><legend>Tipo de cesta</legend><div class="qprs">${r('','tipo','fixa','Fixa<small>você define o que vai</small>')}${r('','tipo','sazonal','Sazonal<small>muda conforme a safra</small>')}${r('','tipo','personalizada','Cliente escolhe<small>dentro das regras</small>')}</div>
+    ${c.tipo==='personalizada'?`<div class="qpq"><span>Quantos itens o cliente escolhe</span><div class="qty"><button type="button" onclick="QPF.cesta.qtd=Math.max(1,(+QPF.cesta.qtd||0)-1);qPlanoTela()">−</button><span>${+c.qtd||0}</span><button type="button" onclick="QPF.cesta.qtd=(+QPF.cesta.qtd||0)+1;qPlanoTela()">+</button></div></div>`:''}</fieldset>
+   <fieldset><legend>${c.tipo==='personalizada'?'Produtos que o cliente pode escolher':'O que vai na cesta'} <small>(próximas entregas)</small></legend>
+    <div class="qpc">${c.itens.map((i,k)=>{const q=S.produtos[i.pid];return `<div class="qpci"><b>${esc(q?q.nome:'(apagado)')}</b>
+      <div class="qty"><button type="button" aria-label="Menos" onclick="qPlItem(${k},-1)">−</button><span>${i.un==='kg'?(+i.q).toLocaleString('pt-BR')+' kg':+i.q}</span><button type="button" aria-label="Mais" onclick="qPlItem(${k},1)">+</button></div>
+      <label class="qpo"><input type="checkbox" ${i.opc?'checked':''} onchange="QPF.cesta.itens[${k}].opc=this.checked">opcional</label><button type="button" class="qpx" aria-label="Tirar ${esc(q?q.nome:'')}" onclick="QPF.cesta.itens.splice(${k},1);qPlanoTela()">×</button></div>`}).join('')||'<p class="mut" style="margin:0">Nenhum produto ainda.</p>'}</div>
+    <input list="qpdl" id="qpadd" placeholder="Buscar produto para pôr na cesta…" aria-label="Buscar produto para pôr na cesta" onchange="qPlAdd(this.value)"><datalist id="qpdl">${prods.map(p=>`<option value="${esc(p.nome)}">`).join('')}</datalist></fieldset>
+   <fieldset><legend>Cobrança</legend><div class="qprs">${r('','cobranca','semanal','Semanal')}${r('','cobranca','quinzenal','Quinzenal')}${r('','cobranca','mensal','Mensal')}</div></fieldset>
+   <fieldset><legend>Entregas</legend><div class="qprs">${r('','entrega','dias','Dias do mês')}${r('','entrega','semanal','Toda semana')}${r('','entrega','quinzenal','A cada 15 dias')}${r('','entrega','mensal','1 por mês')}</div>
+    ${c.entrega==='dias'||c.entrega==='mensal'?`<div class="qpdias" role="group" aria-label="Dias do mês">${Array.from({length:28},(_,k)=>k+1).map(d=>`<button type="button" class="${dias.includes(d)?'on':''}" aria-pressed="${dias.includes(d)}" onclick="qPlDia(${d})">${d}</button>`).join('')}</div>`
+     :`<label for="qpsem">Dia da semana</label><select id="qpsem" onchange="QPF.cesta.semana=+this.value">${QSEM.map((n,k)=>`<option value="${k}" ${+c.semana===k?'selected':''}>${n}</option>`).join('')}</select>
+      ${c.entrega==='semanal'&&c.cobranca==='mensal'?`<div class="qprs" style="margin-top:8px">${r('','cinco','todas','Mês com 5 semanas: entrega 5 vezes')}${r('','cinco','quatro','Sempre 4 entregas no mês')}</div>`:''}`}
+    <p class="qs-sub" style="margin:8px 0 0">Cada pagamento cobre <b>${qPorCiclo({cesta:c})}</b> ${qPorCiclo({cesta:c})===1?'entrega':'entregas'}. Entrega já paga nunca é cobrada de novo.</p></fieldset>
+   <fieldset><legend>Regras</legend>
+    <div class="qpq"><span>Limite de assinantes <small>(0 = sem limite)</small></span><div class="qty"><button type="button" onclick="QPF.cesta.limite=Math.max(0,(+QPF.cesta.limite||0)-1);qPlanoTela()">−</button><span>${+c.limite||0}</span><button type="button" onclick="QPF.cesta.limite=(+QPF.cesta.limite||0)+1;qPlanoTela()">+</button></div></div>
+    <div class="qpq"><span>Gerar o pedido da entrega com quantos dias de antecedência</span><div class="qty"><button type="button" onclick="QPF.cesta.antec=Math.max(0,(+QPF.cesta.antec||0)-1);qPlanoTela()">−</button><span>${+c.antec||0}</span><button type="button" onclick="QPF.cesta.antec=Math.min(14,(+QPF.cesta.antec||0)+1);qPlanoTela()">+</button></div></div>
+    <label class="chk"><input type="checkbox" ${c.ativo?'checked':''} onchange="QPF.cesta.ativo=this.checked"><span>Plano à venda na loja</span></label></fieldset>
+   </div><p class="erro" id="qpErr" role="alert"></p>
+   <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" style="flex:2" onclick="qPlanoSalvar()">Salvar plano</button></div>`,'qplano')}
+function qPlItem(k,d){const i=QPF.cesta.itens[k];if(!i)return;const st2=i.un==='kg'?0.5:1;i.q=Math.max(st2,Math.round(((+i.q||0)+d*st2)*1000)/1000);qPlanoTela()}
+function qPlAdd(nm){const p=prodList().find(x=>!x.plano&&x.nome===nm);if(!p)return;if(QPF.cesta.itens.some(i=>i.pid===p.id))return toast('Esse produto já está na cesta.');QPF.cesta.itens.push({pid:p.id,q:p.porKg?1:1,...(p.porKg?{un:'kg'}:{})});qPlanoTela();setTimeout(()=>{const x=$('#qpadd');if(x)x.focus()},30)}
+function qPlDia(d){const A=(((S.config||{}).cardapio||{}).assinatura)||{},c=QPF.cesta;let l=(c.dias&&c.dias.length?c.dias:(A.entregas||[5,20])).slice();if(c.entrega==='mensal')l=[d];else l=l.includes(d)?l.filter(x=>x!==d):[...l,d].sort((a,b)=>a-b);if(!l.length)return toast('Deixe pelo menos um dia.');c.dias=l;qPlanoTela()}
+async function qPlanoSalvar(){const F=QPF,e=$('#qpErr'),nome=(F.nome||'').trim(),preco=Math.round(num(F.preco)*100)/100;
+  if(nome.length<3)return e.textContent='Escreva o nome do plano.';if(!(preco>0))return e.textContent='Escreva o preço do plano.';if(F.cesta.tipo==='personalizada'&&!(F.cesta.qtd>0))return e.textContent='Diga quantos itens o cliente escolhe.';
+  const id=F.id||'pl-'+uid(),cesta={...F.cesta,itens:F.cesta.itens.map(i=>({pid:i.pid,q:+i.q||1,...(i.un?{un:i.un}:{}),...(i.opc?{opc:true}:{})}))};
+  await mutate('produtos',id,p=>({...(p||{nome,cat:'Planos',estoque:'',custo:0,codigo:proxCodigo()}),id,nome,preco,desc:(F.desc||'').trim(),img:F.img||'',plano:true,cat:(p&&p.cat)||'Planos',cesta}));
+  if(!cdpTem(id))await salvarCdp({ids:[...cdp().ids,id]});fecharModal();toast('✅ Plano salvo. A loja mostra as mudanças em até 1 minuto.');render(true)}
+/* cadastro de produto da quitanda: unidade de venda, peso, preço para assinante, validade, lote, fornecedor, sazonal, vai na cesta */
+const QUNI=[['un','Unidade'],['kg','Quilo (kg)'],['g','Grama'],['maco','Maço'],['bandeja','Bandeja'],['caixa','Caixa'],['pacote','Pacote'],['litro','Litro'],['duzia','Dúzia']];
+function qProdExtra(p){const fs=qCfg().fornecedores||[],u=p.uv||(p.porKg?'kg':'un'),sw=(id,on,t)=>`<label class="qsw"><input type="checkbox" id="${id}" ${on?'checked':''}><span>${t}</span></label>`;
+  return `<fieldset class="qpx-f"><legend>Hortifrúti</legend>
+   <div class="qpf2"><div><label for="fquv">Vende por</label><select id="fquv">${QUNI.map(([k,n])=>`<option value="${k}" ${u===k?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div><label for="fqpeso">Peso aproximado (g)</label><input id="fqpeso" inputmode="numeric" value="${esc(p.peso||'')}" placeholder="Ex.: 500"></div></div>
+   <div class="qpf2"><div><label for="fqpa">Preço para assinante (opcional)</label><input id="fqpa" inputmode="decimal" value="${p.prAss?String(p.prAss).replace('.',','):''}" placeholder="Igual ao preço"></div>
+    <div><label for="fqfo">Fornecedor ou produtor</label><select id="fqfo"><option value="">—</option>${fs.map(f=>`<option value="${esc(f.id)}" ${p.fornId===f.id?'selected':''}>${esc(f.nome)}</option>`).join('')}</select></div></div>
+   <div class="qpf2"><div><label for="fqval">Validade (quando tiver)</label><input id="fqval" type="date" value="${esc(p.validade||'')}"></div><div><label for="fqlote">Lote (quando tiver)</label><input id="fqlote" maxlength="30" value="${esc(p.lote||'')}"></div></div>
+   <div class="qsws">${sw('fqsaz',p.sazonal,'Produto da safra (sazonal)')}${sw('fqces',p.naCesta!==false,'Pode ir nas cestas')}</div></fieldset>`}
+function qProdCampos(){const g=id=>$('#'+id),uv=(g('fquv')||{}).value||'un',pa=num((g('fqpa')||{value:''}).value);
+  return {uv,porKg:uv==='kg',peso:Math.max(0,Math.round(num((g('fqpeso')||{value:''}).value)))||'',prAss:pa>0?Math.round(pa*100)/100:0,fornId:(g('fqfo')||{}).value||'',validade:(g('fqval')||{}).value||'',lote:((g('fqlote')||{}).value||'').trim(),sazonal:!!(g('fqsaz')||{}).checked,naCesta:!!(g('fqces')||{checked:true}).checked}}
+/* Assinantes: pedidos do cliente (pausa, troca, cancelamento) e histórico de pagamentos e entregas */
+const QSOL={pausa:'Pausar a assinatura',troca:'Trocar de plano',cancelar:'Cancelar a assinatura',voltar:'Voltar a receber'};
+function qSolBloco(){const l=(ASSN.lista||[]).filter(a=>a.sol&&a.sol.aberta);if(!l.length)return '';
+  return `<section class="qsol" aria-label="Pedidos dos assinantes"><h3>📩 ${l.length===1?'1 pedido de assinante':l.length+' pedidos de assinantes'} para responder</h3>${l.map(a=>`<div class="qsol-i"><div><b>${esc(a.n)}</b> pediu: <b>${QSOL[a.sol.tipo]||a.sol.tipo}</b>${a.sol.plano?' → '+esc(a.sol.plano):''}<small>${qBr(String(a.sol.em).slice(0,10))}${a.sol.obs?' · “'+esc(a.sol.obs)+'”':''}</small></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ok" onclick="qSolOk('${a.id}')">Aprovar</button><button class="btn" onclick="qSolNao('${a.id}')">Recusar</button></div></div>`).join('')}</section>`}
+async function qAssPost(id,b,msg){const r=await apiFetch('/loja-adm/assin',{method:'POST',body:JSON.stringify({id,...b})});if(r.status!==200){toast((r.body&&r.body.erro)||'Não foi possível salvar.');return false}
+  const a=(ASSN.lista||[]).find(x=>x.id===id);if(a){if(b.situacao)a.sit=b.situacao;if(b.pagoAte!=null)a.pg=b.pagoAte;if(b.pid)a.pid=b.pid;if(b.plano)a.pl=b.plano;if(b.fecharSol)a.sol=null}if(msg)toast(msg);render(true);return true}
+function qSolOk(id){const a=(ASSN.lista||[]).find(x=>x.id===id);if(!a||!a.sol)return;const t=a.sol.tipo;
+  if(t==='troca'){const pl=qPlanos().find(p=>p.nome===a.sol.plano);return confirmar(`Trocar o plano de <b>${esc(a.n)}</b> para <b>${esc(a.sol.plano||'?')}</b>? Vale a partir da próxima cobrança.`,()=>qAssPost(id,{plano:a.sol.plano,...(pl?{pid:pl.id}:{}),fecharSol:1,resp:'Troca aprovada',motivo:'troca de plano a pedido do cliente'},'✅ Plano trocado'))}
+  const sit={pausa:'pausada',cancelar:'cancelada',voltar:'ativa'}[t];
+  confirmar(`${QSOL[t]} de <b>${esc(a.n)}</b>?${t==='cancelar'?' As entregas param.':t==='pausa'?' As entregas ficam paradas até ele pedir para voltar.':''}`,()=>qAssPost(id,{situacao:sit,fecharSol:1,resp:'Aprovado',motivo:QSOL[t]+' a pedido do cliente'},'✅ Feito'))}
+function qSolNao(id){confirmar('Recusar o pedido? Avise o cliente pelo WhatsApp explicando o motivo.',()=>qAssPost(id,{fecharSol:1,resp:'Recusado'},'Pedido recusado'))}
+async function qAssHist(id){const a=(ASSN.lista||[]).find(x=>x.id===id);abrirModal('<h2>Histórico</h2><p class="mut">Carregando…</p>');
+  const r=await apiFetch('/loja-adm/conta?id='+encodeURIComponent(id));if(r.status!==200)return abrirModal(`<h2>Histórico</h2><p>${esc((r.body&&r.body.erro)||'Não foi possível carregar.')}</p><button class="btn" onclick="fecharModal()">Fechar</button>`);
+  const c=r.body.conta,as=c.assin||{},h=(as.hist||[]).slice().reverse(),ps=c.peds||[],pe=qProxEntrega(a||{});
+  abrirModal(`<h2>${esc(c.nome)}</h2><div class="qh-dd"><span>Plano</span><b>${esc(as.plano||'—')}</b><span>Situação</span><b>${esc((assSitN[as.situacao]||[as.situacao||'—'])[0])}</b><span>Desde</span><b>${qBr(as.desde||'')||'—'}</b><span>Pago até</span><b>${qBr(as.pagoAte||'')||'—'}</b><span>Próxima entrega</span><b>${qBr(pe)||'—'}</b><span>Próxima cobrança</span><b>${as.pagoAte?qBr(qAddDias(as.pagoAte,1)):'—'}</b></div>
+   <h3>Pagamentos e mudanças</h3>${h.length?`<ul class="qh-l">${h.map(x=>`<li><b>${qBr(String(x.em).slice(0,10))}</b> · ${esc((assSitN[x.sit]||[x.sit])[0])}${x.pg?' · pago até '+qBr(x.pg):''}${x.mot?' · '+esc(x.mot):''}</li>`).join('')}</ul>`:'<p class="mut">Nada registrado ainda.</p>'}
+   <h3>Pedidos</h3>${ps.length?`<ul class="qh-l">${ps.map(o=>`<li><b>Nº ${esc(String(o.num))}</b> · ${qBr(String(o.criado).slice(0,10))} · ${brl(o.total)}${o.assin?' · assinatura':''}</li>`).join('')}</ul>`:'<p class="mut">Nenhum pedido pelo app.</p>'}
+   <p class="mut">As cestas de cada entrega aparecem em Pedidos e em Histórico de vendas.</p><button class="btn pri" style="width:100%" onclick="fecharModal()">Fechar</button>`)}
 function qPago(id){mutate('mesas',id,m=>m?{...m,pago:!m.pago}:ABORT)}
 function qVoltar(id){mutate('mesas',id,m=>{if(!m)return ABORT;const s=qSt(m),a={separando:'novo',embalado:'separando',saiu:'embalado'}[s]||'novo';return {...m,qst:a,status:a==='saiu'?'saiu':'preparo'}})}
 /* o Movimento continua existindo (relatórios por dia), mas abre sozinho, sem o caixa */
 function qMovGarantir(){{const m=movAtual();if(m&&!m.fechamento&&movVelho(m)){mutate('movimentos',m.id,x=>x?{...x,fechamento:new Date().toISOString()}:ABORT);mutate('estado','atual',e=>({...(e||{}),movId:''}))}}if(movAberto())return;const m={id:uid(),abertura:new Date().toISOString(),fechamento:null,auto:true};put('movimentos',m.id,m);mutate('estado','atual',e=>({...(e||{}),movId:m.id}))}
 async function qAvancar(id,prx){const p=S.mesas[id];if(!p)return;delVisto(id);
-  if(prx==='entregue'){qMovGarantir();const pag=(p.pagamento&&PAGS.some(([x])=>x===p.pagamento))?p.pagamento:'Pix';
+  if(prx==='entregue'){qMovGarantir();const pag=p.recorrente?'Assinatura':(p.pagamento&&PAGS.some(([x])=>x===p.pagamento))?p.pagamento:'Pix';
     const v=await fecharComanda(id,{pag,por:'Pedidos',vid:'q-'+id});if(!v)return;
     toast('✅ Pedido nº '+p.num+' entregue e lançado nas vendas');const w=qWa(p,qMsg.entregue(p));
     abrirModal(`<div style="text-align:center"><div style="font-size:3rem">✅</div><h2>Pedido nº ${esc(String(p.num))} entregue</h2><p>Lançado nas vendas: <b>${brl(v.total)}</b> · ${esc(pag)}</p></div>
@@ -3379,6 +3525,7 @@ function formProduto(id){
   <div><label>Quantidade em estoque${ACG&&SEG().bal!==0?' (kg ou un.)':''}</label><input id="fest" inputmode="${ACG?'decimal':'numeric'}" value="${p.estoque??''}" placeholder="Em branco = não controla"></div>
   <div><label>🔔 Avisar quando restar</label><input id="fmin" inputmode="numeric" value="${p.estoqueMin??3}" placeholder="3"></div></div>
   ${ACG&&!BARB()?`<label>Preço por quantidade <small style="color:var(--mut);font-weight:500">(opcional · ex.: 50=0,35; 100=0,25 → a partir de 50 un. sai R$ 0,35)</small></label><input id="ffx" value="${esc(faixasTxt(p))}" placeholder="Ex.: 50=0,35; 100=0,25">`:''}
+  ${QUIT()?qProdExtra(p):''}
   ${ACG?'':`<label for="fdesc">Descrição no cardápio digital <small id="fdescn" style="color:var(--mut);font-weight:500">${(p.desc||'').length}/400</small></label><textarea id="fdesc" maxlength="400" rows="4" style="width:100%;min-height:96px;resize:vertical;font:inherit;line-height:1.4" oninput="$('#fdescn').textContent=this.value.length+'/400'" placeholder="Ex.: 8 peças de salmão com cream cheese, cebolinha e molho tarê. Serve 2 pessoas.">${esc(p.desc||'')}</textarea>`}</div>
   <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" onclick="fecharModal()">Cancelar</button><button class="btn ok" style="flex:2" onclick="salvarProduto('${id||''}')">💾 Salvar</button></div>`);
   calcLucro();setTimeout(()=>{fichaRows();const n=$('#fnome');if(n&&!id)n.focus()},50);
@@ -3410,6 +3557,7 @@ function salvarProduto(id){
   const codigo=(old&&+old.codigo)||proxCodigo(),barras=soDig($('#fbar').value);
   const dupb=barras&&Object.values(S.produtos).find(x=>x.id!==id&&x.barras===barras);if(dupb)return toast(`Esse código de barras já é do produto ${dupb.nome}.`);
   const campos={...($('#fncm')?{ncm:soDig($('#fncm').value).slice(0,8)}:{}),codigo,barras,nome,unidade:padNome($('#fun').value),cat,custo:num($('#fcus').value),preco,estoqueMin:Math.max(0,Math.round(num($('#fmin').value))),img:fImg||'',imgCentro:fImg&&fImgC&&!String(fImg).startsWith('data:image/svg')?1:0,desc:($('#fdesc')||{value:''}).value.trim(),...(ACG?{}:{pedeObs:($('#fpobs')||{getAttribute:()=>''}).getAttribute('aria-checked')==='true',obsDica:($('#fobsd')||{value:''}).value.trim()}),margem:($('#fmg').value.trim()?r2(num($('#fmg').value)/(100+num($('#fmg').value))*100):null),lucroPct:($('#fmg').value.trim()?num($('#fmg').value):null),...(ACG?{porKg:kgp,plu,faixas:lerFaixas(($('#ffx')||{value:''}).value)}:{}),...($('#fadg')?{adGrupos:[...document.querySelectorAll('#fadg button.on')].map(b=>b.dataset.g)}:{}),...($('#fcom')?{comissao:r2(Math.max(0,num($('#fcom').value)||0))}:{}),...($('#fichaRows')?{ficha:fichaLer()}:{})};
+  if(QUIT())Object.assign(campos,qProdCampos());
   const pid=id||uid(),oldE=old?(controla(old)?+old.estoque:''):null,mudouEst=!old||String(oldE)!==String(est);
   mutate('produtos',pid,cur=>{const p={...(cur||{}),...campos,id:pid};if(cur&&+cur.codigo)p.codigo=+cur.codigo;
     if(!cur){p.estoque=est;if(est!=='')p.hist=histEst(p,'cadastro',est)}
@@ -3446,10 +3594,11 @@ let ASSN={lista:null,carregando:false,f:'todos',erro:''};
 const assOn=()=>!!((((S.config||{}).cardapio||{}).assinatura)||{}).on;
 async function assCarregar(){if(ASSN.carregando||mode!=='api'||!apiKey)return;ASSN.carregando=true;ASSN.erro='';try{const r=await apiFetch('/loja-adm/contas');if(r.status===200)ASSN.lista=r.body.contas||[];else ASSN.erro=r.body.erro||'Não foi possível carregar.'}catch(e){ASSN.erro='Sem conexão.'}ASSN.carregando=false;if(view==='assinantes')render(true)}
 const assFimMes=()=>{const h=new Date(),f=new Date(h.getFullYear(),h.getMonth()+1,0);return f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0')};
-const assSitN={ativa:['Ativa','ok'],'aguardando pagamento':['Aguardando pagamento','esp'],atrasada:['Atrasada','off'],cancelada:['Cancelada','cz']};
+const assSitN={ativa:['Ativa','ok'],'aguardando pagamento':['Aguardando pagamento','esp'],atrasada:['Inadimplente','off'],pausada:['Pausada','esp'],cancelada:['Cancelada','cz'],encerrada:['Encerrada','cz']};
 function assMarcar(id,sit){const x=(ASSN.lista||[]).find(c=>c.id===id);if(!x)return;
-  const ir=async()=>{const r=await apiFetch('/loja-adm/assin',{method:'POST',body:JSON.stringify({id,situacao:sit,...(sit==='ativa'?{pagoAte:assFimMes()}:{})})});
-    if(r.status===200){x.sit=sit;if(sit==='ativa')x.pg=assFimMes();toast(sit==='ativa'?'✅ Pagamento confirmado: entregas do mês liberadas':'Situação atualizada');render(true)}else toast(r.body.erro||'Não foi possível salvar.')};
+  const pgA=QUIT()&&qPlanoDe(x)?qFimCiclo(qPlanoDe(x)):assFimMes();
+  const ir=async()=>{const r=await apiFetch('/loja-adm/assin',{method:'POST',body:JSON.stringify({id,situacao:sit,...(sit==='ativa'?{pagoAte:pgA}:{})})});
+    if(r.status===200){x.sit=sit;if(sit==='ativa'){x.pg=pgA;if(QUIT()){qReceitaCiclo(x);setTimeout(()=>qGerar(true),300)}}toast(sit==='ativa'?'✅ Pagamento confirmado: entregas do mês liberadas':'Situação atualizada');render(true)}else toast(r.body.erro||'Não foi possível salvar.')};
   if(sit==='cancelada')confirmar(`Cancelar a assinatura de <b>${esc(x.n)}</b>? As entregas dele param.`,ir);else ir()}
 function assEntregas(){const A=(((S.config||{}).cardapio||{}).assinatura)||{},l=(ASSN.lista||[]).filter(c=>c.sit==='ativa'),dias=(A.entregas||[5,20]).join(' e ');
   const w=window.open('','_blank');if(!w)return toast('Libere as janelas do navegador para imprimir.');
@@ -3462,12 +3611,13 @@ function vAssinantes(){if(!ASSN.lista&&!ASSN.carregando&&!ASSN.erro)setTimeout(a
   const A=(((S.config||{}).cardapio||{}).assinatura)||{},lk=linkCardapio();
   return `<div class="ass-v"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center"><div><h2 style="margin:0">Assinantes</h2><div class="mut">Clientes com conta na loja, plano e pagamento. Entregas no dia ${esc((A.entregas||[5,20]).join(' e '))}.</div></div>
    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="ASSN.lista=null;assCarregar()">↻ Atualizar</button><button class="btn pri" onclick="assEntregas()">🖨️ Lista de entregas</button></div></div>
-   <div class="ass-cards">${[['ativa','Ativos','#16794a'],['aguardando pagamento','Aguardando pagamento','#b45309'],['atrasada','Atrasados','#b91c1c'],['sem','Sem plano','#475569']].map(([k,t,cor])=>`<button class="ass-card${ASSN.f===k?' act':''}" onclick="ASSN.f=ASSN.f==='${k}'?'todos':'${k}';render(true)" style="--c:${cor}"><b>${cnt(k)}</b><span>${t}</span></button>`).join('')}</div>
+   <div class="ass-cards">${[['ativa','Ativos','#16794a'],['aguardando pagamento','Aguardando pagamento','#b45309'],['atrasada','Inadimplentes','#b91c1c'],...(QUIT()?[['pausada','Pausados','#a16207'],['cancelada','Cancelados','#64748b']]:[]),['sem','Sem plano','#475569']].map(([k,t,cor])=>`<button class="ass-card${ASSN.f===k?' act':''}" onclick="ASSN.f=ASSN.f==='${k}'?'todos':'${k}';render(true)" style="--c:${cor}"><b>${cnt(k)}</b><span>${t}</span></button>`).join('')}</div>
+   ${QUIT()?qSolBloco()+`<div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 10px"><button class="btn ok" onclick="qGerar()">🧺 Gerar pedidos das próximas entregas</button><button class="btn" onclick="go('qplan')">Planos e cestas</button></div>`:''}
    ${ASSN.erro?`<p class="mut">${esc(ASSN.erro)}</p>`:ASSN.carregando&&!ASSN.lista?'<p class="mut">Carregando…</p>':''}
    ${ASSN.lista&&!fl.length?`<div class="vazio-ass"><b>${l.length?'Nenhum cliente neste filtro.':'Ainda não tem clientes com conta.'}</b>${l.length?'':`<div class="mut">Mande o link da loja para os clientes: <a href="${esc(lk)}" target="_blank" rel="noopener">${esc(lk)}</a></div>`}</div>`:''}
    <div class="ass-l">${fl.map(c=>{const s=assSitN[c.sit]||['Sem plano','cz'];return `<div class="ass-i"><div class="ass-h"><b>${esc(c.n)}</b><span class="ass-sit ${s[1]}">${c.pl?s[0]:'Sem plano'}</span></div>
-     <div class="ass-d">${c.pl?`<span>🧺 ${esc(c.pl)}${c.pg&&c.sit==='ativa'?' · pago até '+c.pg.split('-').reverse().join('/'):''}</span>`:''}<span>📍 ${esc(c.end||'')}${c.ref?' · '+esc(c.ref):''}</span><span>📱 ${esc(c.f||'')} · ✉️ ${esc(c.e||'')}${c.ok?'':' <i>(e-mail não confirmado)</i>'}</span></div>
-     ${c.pl?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${c.sit!=='ativa'?`<button class="btn ok" onclick="assMarcar('${c.id}','ativa')">✓ Confirmar pagamento do mês</button>`:''}${c.sit==='ativa'?`<button class="btn" onclick="assMarcar('${c.id}','atrasada')">Marcar atrasado</button>`:''}${c.sit!=='cancelada'?`<button class="btn" onclick="assMarcar('${c.id}','cancelada')">Cancelar</button>`:''}
+     <div class="ass-d">${c.pl?`<span>🧺 ${esc(c.pl)}${c.pg&&c.sit==='ativa'?' · pago até '+c.pg.split('-').reverse().join('/'):''}</span>`:''}${QUIT()&&c.pl&&c.sit==='ativa'?`<span>🚚 Próxima entrega: <b>${qBr(qProxEntrega(c))||'—'}</b>${c.desde?' · desde '+qBr(c.desde):''}</span>`:''}${c.sol&&c.sol.aberta?`<span class="qsol-t">📩 Pediu: ${QSOL[c.sol.tipo]||''}</span>`:''}<span>📍 ${esc(c.end||'')}${c.ref?' · '+esc(c.ref):''}</span><span>📱 ${esc(c.f||'')} · ✉️ ${esc(c.e||'')}${c.ok?'':' <i>(e-mail não confirmado)</i>'}</span></div>
+     ${c.pl?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${c.sit!=='ativa'&&c.sit!=='pausada'&&c.sit!=='cancelada'&&c.sit!=='encerrada'?`<button class="btn ok" onclick="assMarcar('${c.id}','ativa')">✓ Confirmar pagamento ${QUIT()?'do ciclo':'do mês'}</button>`:''}${c.sit==='ativa'?`<button class="btn" onclick="assMarcar('${c.id}','atrasada')">Marcar atrasado</button>`:''}${QUIT()&&c.sit==='ativa'?`<button class="btn" onclick="qAssPost('${c.id}',{situacao:'pausada',motivo:'pausada pela loja'},'Assinatura pausada')">Pausar</button>`:''}${QUIT()&&c.sit==='pausada'?`<button class="btn ok" onclick="qAssPost('${c.id}',{situacao:'ativa',motivo:'reativada pela loja'},'Assinatura reativada')">Reativar</button>`:''}${c.sit!=='cancelada'&&c.sit!=='encerrada'?`<button class="btn" onclick="assMarcar('${c.id}','cancelada')">Cancelar</button>`:''}${QUIT()?`<button class="btn" onclick="qAssHist('${c.id}')">Histórico</button>`:''}
        ${c.f?`<a class="btn" href="https://wa.me/${(String(c.f).replace(/\D/g,'').length<=11?'55':'')+String(c.f).replace(/\D/g,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`:''}</div>`}).join('')}</div></div>`}
 /* site da loja: capa, frase e quem somos (Ajustes › Cardápio digital) */
 function cartaoSiteLoja(){const c=cdp(),A=c.assinatura||{};if(!A.on)return '';
@@ -6045,7 +6195,7 @@ function cartaoSorteioCfg(){const on=sorteioOn();
   ${on?`<button class="btn pri" style="margin-top:10px" onclick="go('sorteio')">🎁 Abrir o sorteio</button>`:''}</div>`}
 function ligarSorteio(on){mutate('config','geral',c=>({...(c||{}),sorteio:{...((c||{}).sorteio||{}),on}}));toast(on?'🎁 Sorteio ligado — veja a aba Sorteio no menu':'Sorteio desligado');render(true)}
 function navSorteio(){{const q=QUIT(),sh=(v,on)=>{const e=document.querySelector('nav [data-v="'+v+'"]');if(e){if(on)e.style.removeProperty('display');else e.style.setProperty('display','none','important')}};
-  document.documentElement.classList.toggle('quit',q);sh('qped',q);sh('qsep',q);qMenuGrupos(q);if(q){qBadges();if(!ASSN.lista&&!ASSN.carregando&&!ASSN.erro&&mode==='api')setTimeout(assCarregar,30);sh('mesas',false);const cd=document.querySelector('nav [data-v="cardapio"]');if(cd&&!cd.dataset.qn){cd.dataset.qn=1;cd.childNodes.forEach(n=>{if(n.nodeType===3&&/Cardápio/.test(n.textContent))n.textContent='Loja online'})}
+  document.documentElement.classList.toggle('quit',q);sh('qped',q);sh('qsep',q);sh('qplan',q);qMenuGrupos(q);if(q){qBadges();qGerarAuto();if(!ASSN.lista&&!ASSN.carregando&&!ASSN.erro&&mode==='api')setTimeout(assCarregar,30);sh('mesas',false);const cd=document.querySelector('nav [data-v="cardapio"]');if(cd&&!cd.dataset.qn){cd.dataset.qn=1;cd.childNodes.forEach(n=>{if(n.nodeType===3&&/Cardápio/.test(n.textContent))n.textContent='Loja online'})}
     }else sh('mesas',true)}{const bs=document.querySelector('nav [data-v="assinantes"]');if(bs){if(assOn()&&!GARCOM)bs.style.removeProperty('display');else bs.style.setProperty('display','none','important')}}{const ba=document.querySelector('nav [data-v="agenda"]');if(ba){if(agendaOn()&&!GARCOM)ba.style.removeProperty('display');else ba.style.setProperty('display','none','important')}}{const bw=document.querySelector('nav [data-v="whats"]');if(bw){if(waOn())bw.style.removeProperty('display');else bw.style.setProperty('display','none','important')}}const bl=document.querySelector('nav [data-v="listas"]');if(bl){if(PAP()&&!GARCOM)bl.style.removeProperty('display');else bl.style.setProperty('display','none','important')}const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
   const b=document.querySelector('nav [data-v="sorteio"]');if(!b)return;const on=sorteioOn()||fidOn();
   if(on)b.style.removeProperty('display');else b.style.setProperty('display','none','important');
@@ -6568,12 +6718,12 @@ const L2I={
   xls:L2SV('<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="m8 8 8 8M16 8l-8 8"/>'),
   prem:L2SV('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')
 };
-const L2TIT={qped:['Pedidos','Pedidos da loja online: separar, entregar e avisar o cliente'],qsep:['Separação','Conferência por produto e por pedido, etiquetas das cestas'],inicio:['Início','Escolha por onde começar'],mesas:['Caixa','Venda no balcão, mesas e delivery'],mesa:['Mesa','Pedido da mesa'],pdv:['Caixa','Venda rápida no balcão'],
+const L2TIT={qplan:['Planos e cestas','Assinaturas, composição das cestas e frequência de entrega'],qped:['Pedidos','Pedidos da loja online: separar, entregar e avisar o cliente'],qsep:['Separação','Conferência por produto e por pedido, etiquetas das cestas'],inicio:['Início','Escolha por onde começar'],mesas:['Caixa','Venda no balcão, mesas e delivery'],mesa:['Mesa','Pedido da mesa'],pdv:['Caixa','Venda rápida no balcão'],
   whats:['WhatsApp','Pedidos e atendimento com o cliente'],assinantes:['Assinantes','Planos, pagamentos e entregas da loja'],agenda:['Agenda','Horários marcados'],produtos:['Produtos','Cadastro e gestão de produtos'],estoque:['Estoque','Controle de entradas, saídas e saldo'],
   historico:['Histórico','Consultas de vendas e operações'],relatorios:['Relatórios','Análise de vendas, faturamento e desempenho'],movimento:['Movimento','Abertura, fechamento e conferência do caixa'],
   cardapio:['Cardápio','Categorias, produtos e o cardápio digital'],config:['Ajustes','Configurações do sistema e preferências'],clientes:['Clientes','Cadastro e conta dos clientes'],
   pedidos:['Pedidos','Pedidos feitos pelo link'],listas:['Listas escolares','Pedidos por lista de material'],sorteio:['Sorteio','Promoções, sorteios e fidelidade'],cozinha:['Cozinha','Pedidos para preparar']};
-const L2DESC={qped:'Pedidos do app: separar e entregar',qsep:'Montar e conferir as cestas',mesas:'Vendas, mesas e delivery',pdv:'Venda rápida no balcão',whats:'Pedidos e atendimento com o cliente',agenda:'Horários e clientes do dia',produtos:'Cadastro e gestão de produtos',
+const L2DESC={qplan:'Planos, cestas e entregas',qped:'Pedidos do app: separar e entregar',qsep:'Montar e conferir as cestas',mesas:'Vendas, mesas e delivery',pdv:'Venda rápida no balcão',whats:'Pedidos e atendimento com o cliente',agenda:'Horários e clientes do dia',produtos:'Cadastro e gestão de produtos',
   estoque:'Controle de entradas, saídas e saldo',historico:'Consultas de vendas e operações',relatorios:'Resultados, vendas e desempenho',movimento:'Lançamentos e controle do caixa',
   cardapio:'Gestão do cardápio e preços',config:'Configurações do sistema e preferências',clientes:'Cadastro e conta dos clientes',pedidos:'Pedidos feitos pelo link',
   listas:'Listas de material escolar',sorteio:'Sorteios e fidelidade',cozinha:'Pedidos para preparar'};
