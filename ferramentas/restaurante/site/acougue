@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v175">
+<meta name="lg-versao" content="lg-v176">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-gr.png"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-gr-48.png">
@@ -1614,6 +1614,9 @@ html.l2 #l2side .l2sair{border-radius:var(--sb-r)!important;min-height:var(--sb-
   border:1px solid color-mix(in srgb,#ef4444 35%,var(--sb-item-b))!important;background:color-mix(in srgb,#ef4444 9%,var(--sb-item))!important;color:color-mix(in srgb,#ef4444 70%,var(--sb-txt))!important}
 html.l2 #l2side .l2sair i{width:var(--sb-ic);height:var(--sb-ic);border-radius:var(--sb-ic-r);display:grid;place-items:center;background:color-mix(in srgb,#ef4444 16%,transparent);border:1px solid color-mix(in srgb,#ef4444 30%,transparent);color:#ef4444;flex:none}
 html.l2 #l2side .l2sair i svg.duo{width:18px;height:18px}
+/* 30/12/2026: Baixar o app dentro do sistema */
+html.l2 #l2side .l2sair.l2baixar{border-color:color-mix(in srgb,#2563eb 35%,var(--sb-item-b))!important;background:color-mix(in srgb,#2563eb 8%,var(--sb-item))!important;color:color-mix(in srgb,#2563eb 75%,var(--sb-txt))!important;margin-bottom:0!important}
+html.l2 #l2side .l2sair.l2baixar i{background:color-mix(in srgb,#2563eb 14%,transparent);border-color:color-mix(in srgb,#2563eb 30%,transparent);color:#2563eb}
 html.l2 .l2tit .l2ic svg.duo{width:1.35rem;height:1.35rem}
 @media (max-height:760px){html.l2{--sb-h:42px;--sb-gap:5px;--sb-ic:30px}}
 @media (prefers-reduced-motion:reduce){html.l2 #l2side nav#nav button,html.l2 #l2side nav#nav button i{transition:none!important}}
@@ -7075,14 +7078,14 @@ Object.assign(DUOI,{
 /* troca os ícones do menu (uma vez por botão) e põe a cor de cada ferramenta */
 function l2Duo(){document.querySelectorAll('#l2side nav#nav button[data-v]').forEach(b=>{const v=b.dataset.v,ic=DUOI[v],i=b.querySelector('i');if(!ic||!i)return;
   if(b.dataset.duo!=='1'){i.innerHTML=ic;b.dataset.duo='1'}b.style.setProperty('--c',DUOC[v]||'#64748b')});
-  const s=document.querySelector('#l2side .l2sair');if(s&&s.dataset.duo!=='1'){const sv=s.querySelector('svg');if(sv)sv.outerHTML=`<i>${DUOI.sair}</i>`;s.dataset.duo='1'}}
+  const s=document.querySelector('#l2side .l2sair:not(.l2baixar)');{const bx=document.querySelector('#l2side .l2baixar');if(bx&&bx.dataset.duo!=='1'){const sv=bx.querySelector('svg');if(sv)sv.outerHTML=`<i>${sv.outerHTML}</i>`;bx.dataset.duo='1'}}if(s&&s.dataset.duo!=='1'){const sv=s.querySelector('svg');if(sv)sv.outerHTML=`<i>${DUOI.sair}</i>`;s.dataset.duo='1'}}
 
 Object.assign(L2COR,DUOC);
 let l2Ok=false;
 function l2NavIc(v){const b=document.querySelector(`#nav button[data-v="${v}"] i`);return b?b.innerHTML:L2I.inicio}
 function l2Montar(){if(!L2||l2Ok||GARCOM)return;const nav=$('#nav'),hd=document.querySelector('body>header');if(!nav||!hd)return;l2Ok=true;
   const side=document.createElement('aside');side.id='l2side';side.setAttribute('aria-label','Menu principal');
-  side.innerHTML=`<div class="l2brand" role="button" tabindex="0" onclick="go('inicio')" onkeydown="if(event.key==='Enter')go('inicio')"><img src="/favicon-gr.png" alt="GR Software"><div><b>GR Software</b><span>Sistemas personalizados</span></div></div><div class="l2emp" aria-label="Empresa ativa"><span class="l2emp-lg" aria-hidden="true"></span><span class="l2emp-tx"><small>Empresa</small><b></b></span></div><div class="l2navw"></div><button type="button" class="l2sair" onclick="pedirSair()">${L2I.sair}Sair do sistema</button>`;
+  side.innerHTML=`<div class="l2brand" role="button" tabindex="0" onclick="go('inicio')" onkeydown="if(event.key==='Enter')go('inicio')"><img src="/favicon-gr.png" alt="GR Software"><div><b>GR Software</b><span>Sistemas personalizados</span></div></div><div class="l2emp" aria-label="Empresa ativa"><span class="l2emp-lg" aria-hidden="true"></span><span class="l2emp-tx"><small>Empresa</small><b></b></span></div><div class="l2navw"></div>${(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})()?'':'<button type="button" class="l2sair l2baixar" onclick="baixarApp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></svg>Baixar o app</button>'}<button type="button" class="l2sair" onclick="pedirSair()">${L2I.sair}Sair do sistema</button>`;
   document.body.insertBefore(side,document.body.firstChild);side.querySelector('.l2navw').appendChild(nav);
   const bi=document.createElement('button');bi.dataset.v='inicio';bi.innerHTML=`<i>${L2I.inicio}</i>Início`;bi.onclick=()=>go('inicio');nav.insertBefore(bi,nav.firstChild);
   hd.insertAdjacentHTML('afterbegin',`<button type="button" class="l2menu" aria-label="Abrir o menu" onclick="document.documentElement.classList.toggle('l2aberto')">${L2I.menu}</button><div class="l2tit"><span class="l2ic"></span><div><h1></h1><small></small></div></div>`);

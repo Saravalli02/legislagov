@@ -48,6 +48,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
   .menu.aberto{display:flex;flex-direction:column;position:absolute;top:72px;left:0;right:0;padding:10px 20px 16px;background:var(--cr);border-bottom:1px solid var(--bd);box-shadow:0 12px 24px #1f2a1e14}
   .menu.aberto a{padding:14px 12px;font-size:17px}}
 @media(max-width:420px){.marca span{display:none}}
+@media(max-width:1180px){.acoes .baixa span{display:none}.acoes .baixa{padding:0 12px}}
 /* primeira dobra */
 .hero{position:relative;background:#efe9da url(img/banner.webp) right center/cover no-repeat}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f8f5ec 0%,#f8f5ecf0 34%,#f8f5ec00 62%)}
@@ -155,6 +156,7 @@ footer{border-top:1px solid var(--bd);margin-top:clamp(48px,6vw,80px);padding:40
  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-cel" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/></symbol>
  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></symbol>
 </svg>
 <header class="nav" id="nav"><div class="in">
@@ -162,7 +164,7 @@ footer{border-top:1px solid var(--bd);margin-top:clamp(48px,6vw,80px);padding:40
   <nav class="menu" id="menu" aria-label="Menu">
     <a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#produtos">Produtos</a><a href="#sobre">Quem somos</a><a href="#duvidas">Dúvidas</a>
   </nav>
-  <div class="acoes"><a class="bt cl" data-app="entrar" href="#"><svg class="i"><use href="#i-user"/></svg>Entrar</a><a class="bt pri" href="#planos">Assinar</a></div>
+  <div class="acoes"><a class="bt cl baixa" data-app="baixar" href="#" title="Baixar o app da Quitanda"><svg class="i"><use href="#i-cel"/></svg><span>Baixar o app</span></a><a class="bt cl" data-app="entrar" href="#"><svg class="i"><use href="#i-user"/></svg>Entrar</a><a class="bt pri" href="#planos">Assinar</a></div>
   <button class="hamb" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu" onclick="const m=document.getElementById('menu'),a=m.classList.toggle('aberto');this.setAttribute('aria-expanded',a)"><svg class="i"><use href="#i-menu"/></svg></button>
 </div></header>
 
@@ -174,6 +176,7 @@ footer{border-top:1px solid var(--bd);margin-top:clamp(48px,6vw,80px);padding:40
     <h1 id="hFrase">Sua feira na <em>porta de casa</em></h1>
     <p class="lead">Frutas, legumes e verduras fresquinhos, ovos caipira, queijo fresco e leite da roça. Assine uma cesta ou compre só o que precisar, e a gente entrega na sua casa.</p>
     <div class="cta"><a class="bt pri g" href="#planos"><svg class="i"><use href="#i-cesta"/></svg>Assinar uma cesta</a><a class="bt cl g" data-app="loja" href="#">Comprar avulso</a><a class="lk" data-app="entrar" href="#">Já sou cliente <svg class="i"><use href="#i-seta"/></svg></a></div>
+    <a class="lk" data-app="baixar" href="#" style="margin-top:14px"><svg class="i"><use href="#i-cel"/></svg>Baixe o app da Quitanda no celular</a>
     <div class="fatos"><span><svg class="i"><use href="#i-cal"/></svg><span>Entregas no <b id="fDias">dia 5 e dia 20</b></span></span><span><svg class="i"><use href="#i-cartao"/></svg>Pix ou cartão</span><span><svg class="i"><use href="#i-cam"/></svg>Assinante não paga entrega</span></div>
   </div></div>
 </section>
@@ -229,7 +232,7 @@ footer{border-top:1px solid var(--bd);margin-top:clamp(48px,6vw,80px);padding:40
   <div class="rod">
     <div><a class="marca" href="#topo"><img src="logo-nav.png" alt="" width="63" height="48"><span>Quitanda Vó Nena</span></a><p>Frutas, verduras, legumes, ovos, queijo e leite da roça, entregues em casa.</p></div>
     <div><h4>Navegação</h4><nav aria-label="Rodapé"><a href="#como">Como funciona</a><a href="#planos">Planos</a><a href="#produtos">Produtos</a><a href="#sobre">Quem somos</a><a href="#duvidas">Dúvidas</a></nav></div>
-    <div><h4>App da Quitanda</h4><nav aria-label="App"><a data-app="entrar" href="#">Entrar na minha conta</a><a data-app="loja" href="#">Comprar avulso</a><a href="#planos">Assinar uma cesta</a><a id="fZap" href="#" hidden target="_blank" rel="noopener">Falar no WhatsApp</a></nav></div>
+    <div><h4>App da Quitanda</h4><nav aria-label="App"><a data-app="baixar" href="#">📲 Baixar o app</a><a data-app="entrar" href="#">Entrar na minha conta</a><a data-app="loja" href="#">Comprar avulso</a><a href="#planos">Assinar uma cesta</a><a id="fZap" href="#" hidden target="_blank" rel="noopener">Falar no WhatsApp</a></nav></div>
   </div>
   <div class="cred"><span>© <span id="ano">2026</span> Quitanda Vó Nena</span><span>Site e app feitos pela <a href="https://grsoftware.com.br/" target="_blank" rel="noopener">GR Software</a></span></div>
 </div></footer>
@@ -244,7 +247,7 @@ const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const ic=k=>`<svg class="i"><use href="#i-${k}"/></svg>`;
 const foto=p=>IMG[p.id]?{u:'img/'+IMG[p.id]+'.webp',ilu:true}:p.img?{u:p.img,ilu:!!p.imgIlu}:null;
 const CI=[[/plano|assin/i,'#e6efe0','#2E4D2D','cesta'],[/cesta/i,'#f6eadb','#8a5a2b','cesta'],[/ovo|leite|queijo/i,'#fbf1d9','#9a6b12','folha'],[/fruta|legume|verdura/i,'#e3efdc','#3f6b33','folha'],[/ro[çc]a|lingui/i,'#f5e1e3','#982B35','casa']];
-function links(){document.querySelectorAll('[data-app]').forEach(a=>{const k=a.dataset.app;a.href=APP+(k==='entrar'?'&entrar=1':'')})}
+function links(){document.querySelectorAll('[data-app]').forEach(a=>{const k=a.dataset.app;a.href=APP+(k==='entrar'?'&entrar=1':k==='baixar'?'&instalar=1':'')})}
 function entTxt(p,A){const c=p.cesta||{};return (c.entrega||'dias')==='dias'?'Entregas no dia '+((c.dias&&c.dias.length?c.dias:A.entregas)||[]).join(' e ')+' de cada mês':c.entrega==='mensal'?'1 entrega por mês':c.entrega==='quinzenal'?'Entrega a cada 15 dias':'Entrega toda semana'}
 function desenhar(D){const A=D.assin||{},ps=D.produtos||[],pl=ps.filter(p=>p.plano),dias=(A.entregas||[5,20]);
   const dt=dias.length?dias.map(n=>'dia '+n).join(' e '):'';
