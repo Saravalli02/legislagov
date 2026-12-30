@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v177">
+<meta name="lg-versao" content="lg-v178">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
-<script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/(novo|painel)(\/|$)/.test(location.pathname)||/^(casasaravalli|quitandavonena|esfihariadacarol)\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
+<script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=localStorage.getItem("lg-l2antigo")!=="1"/* 30/12/2026: layout novo para todos (o antigo saiu) */}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
 <link rel="apple-touch-icon" href="https://central.legislagov.com.br/restaurante/barbearia-180.png">
 <title>GR Barbearia</title>
@@ -2459,7 +2459,7 @@ async function iniciar(){
 function modoLocal(){if(mode!=='loading')return;mode='local';lsLoad();pronto()}
 let carregados=new Set(),prontoFeito=false;
 /* 16/12/2026: a Casa Saravalli usa só o layout novo (o antigo fica guardado; Ajustes › Mesas › "Deixar voltar" reativa) */
-function soNovo(){const g=((S.config||{}).geral)||{};return g.layout?g.layout==='novo':['restaurante-1','esfiharia-carol','quitanda-da-roca'].includes(lsGet('lg-cli',''))}
+function soNovo(){const g=((S.config||{}).geral)||{};return g.layout!=='escolher'}   /* 30/12/2026: layout novo é o padrão; o antigo só se a empresa pedir 'escolher' */
 function forcarNovo(){if(GARCOM||!apiKey||!soNovo())return false;const b=$('#l2Bt');if(window.L2){if(b)b.hidden=true;return false}
   let ja='';try{ja=sessionStorage.getItem('lg-forca-l2')||''}catch(e){}if(ja)return false;
   try{sessionStorage.setItem('lg-forca-l2','1');localStorage.setItem('lg-l2','1')}catch(e){return false}location.reload();return true}
