@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v174">
+<meta name="lg-versao" content="lg-v175">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-gr.png"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-gr-48.png">
@@ -2161,6 +2161,28 @@ const kk=(col,id)=>col+'/'+(SINGLE[col]||id);
 const CASA_DE={'restaurante-1':['casasaravalli.grsoftware.com.br','/sistema'],'quitanda-da-roca':['quitandavonena.grsoftware.com.br','/painel'],'esfiharia-carol':['esfihariadacarol.grsoftware.com.br','/painel'],'barbearia-pedro':['pedrobarbearia.grsoftware.com.br','/']};
 (()=>{try{const h=location.hash||'';if(!h.startsWith('#lgm='))return;const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(5))))));
   if(o&&typeof o==='object')Object.keys(o).forEach(k=>{if(/^lg-[a-z0-9-]{1,30}$/.test(k)&&typeof o[k]==='string')localStorage.setItem(k,o[k])});history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
+/* 30/12/2026: aviso no endereço antigo — "o seu sistema tem endereço novo" (a pessoa clica, já entra conectada e instala o app novo) */
+function lgUrlNova(){const c=localStorage.getItem('lg-cli')||'',d=CASA_DE[c];if(!d||!apiKey||location.hostname===d[0]||!/\.grsoftware\.com\.br$/.test(location.hostname))return '';
+  const garc=(localStorage.getItem('lg-perfil')||'')==='garcom'&&typeof GARCOM!=='undefined'&&GARCOM;if(garc&&c==='barbearia-pedro')return '';
+  const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^lg-[a-z0-9-]{1,30}$/.test(k))o[k]=localStorage.getItem(k)}
+  return 'https://'+d[0]+(garc?'/garcom':d[1])+'?novo=1#lgm='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))}
+function lgIrNovo(){if(Object.values(PQ).some(q=>q&&q.length))return alert('Ainda tem informação sendo enviada. Espere alguns segundos (com internet) e toque de novo.');const u=lgUrlNova();if(u)location.href=u}
+function lgAvisoNovo(){const c=localStorage.getItem('lg-cli')||'',d=CASA_DE[c];let b=document.getElementById('lgNovoEnd');
+  if(!lgUrlNova()){if(b){b.remove();document.body.style.paddingTop=''}return}
+  if(b)return;b=document.createElement('div');b.id='lgNovoEnd';b.setAttribute('role','alert');
+  b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99990;background:#1d4ed8;color:#fff;font:600 14px/1.35 Inter,system-ui,sans-serif;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 4px 14px #0003';
+  b.innerHTML=`<span>📢 O seu sistema tem um <b>endereço novo</b>: ${d[0]}. Abra o endereço novo e instale o app de novo (o antigo vai parar de ser usado).</span><button type="button" style="border:0;border-radius:9px;background:#fff;color:#1d4ed8;font:700 14px Inter,system-ui,sans-serif;padding:9px 14px;cursor:pointer;min-height:40px">Abrir o endereço novo</button>`;
+  b.querySelector('button').onclick=lgIrNovo;document.body.appendChild(b);document.body.style.paddingTop=b.offsetHeight+'px'}
+/* no endereço novo, logo depois do aviso: convite para instalar o app deste endereço */
+function lgBoasVindasNovo(){try{const q=new URLSearchParams(location.search);if(q.get('novo')!=='1'||document.getElementById('lgNovoOk'))return;const u=new URL(location.href);u.searchParams.delete('novo');history.replaceState(null,'',u.pathname+u.search+u.hash);
+  const b=document.createElement('div');b.id='lgNovoOk';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');
+  b.style.cssText='position:fixed;inset:0;z-index:99995;background:#0f172a99;display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,sans-serif';
+  b.innerHTML=`<div style="background:#fff;color:#18283b;border-radius:14px;padding:22px;max-width:420px;width:100%;box-shadow:0 20px 50px #0004"><h2 style="margin:0 0 8px;font-size:20px">Pronto, este é o endereço novo</h2>
+   <p style="margin:0 0 14px;color:#475569;line-height:1.5">Você já está conectado. Agora instale o app deste endereço e depois apague o app antigo da tela do celular.</p>
+   <button id="lgNovoInst" style="width:100%;min-height:46px;border:0;border-radius:10px;background:#16834d;color:#fff;font-weight:700;font-size:15px;cursor:pointer">📲 Instalar o app novo</button>
+   <button id="lgNovoDep" style="width:100%;min-height:44px;margin-top:8px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#18283b;font-weight:600;font-size:15px;cursor:pointer">Agora não</button></div>`;
+  document.body.appendChild(b);b.querySelector('#lgNovoDep').onclick=()=>b.remove();b.querySelector('#lgNovoInst').onclick=()=>{b.remove();try{baixarApp()}catch(e){}}}catch(e){}}
+addEventListener('load',()=>{const f=()=>{try{lgAvisoNovo();lgBoasVindasNovo()}catch(e){}};setTimeout(f,1200);setInterval(f,30000)});
 function lgCasaPropria(){const c=localStorage.getItem('lg-cli')||'',d=CASA_DE[c];if(!d||!apiKey||location.hostname===d[0]||!/\.grsoftware\.com\.br$/.test(location.hostname))return false;
   const garc=(localStorage.getItem('lg-perfil')||'')==='garcom'&&typeof GARCOM!=='undefined'&&GARCOM;if(garc&&c==='barbearia-pedro')return false;
   const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^lg-[a-z0-9-]{1,30}$/.test(k))o[k]=localStorage.getItem(k)}
@@ -2535,7 +2557,7 @@ function marcaTopo(){if(ACG&&(S.config||{}).segmento&&lsGet('lg-seg','')!==segK(
   const e=document.querySelector('#l2side .l2emp');if(e){const nm=c.razao||lsGet('lg-unidade','')||'';e.hidden=!nm;e.querySelector('.l2emp-tx b').textContent=nm;const lg=e.querySelector('.l2emp-lg'),u=c.logo||'';if(lg.dataset.u!==u+'|'+nm){lg.dataset.u=u+'|'+nm;lg.innerHTML=u?`<img src="${String(u).replace(/"/g,'&quot;')}" alt="">`:(nm?esc(nm.trim()[0]||''):'')}}}
 /* ícone da aba: logo do cliente quando tem; senão o GR sem fundo (30/12/2026) */
 function favLoja(){const u=(S&&S.config&&(S.config.logo||(S.config.cardapio||{}).logo))||'';const k=u||'gr';if(favLoja.k===k)return;favLoja.k=k;document.querySelectorAll('link[rel=icon]').forEach((l,i)=>{if(u){l.href=u;l.removeAttribute('type');l.removeAttribute('sizes')}else l.href=i?'/favicon-gr-48.png':'/favicon-gr.png'})}
-function render(force){try{if(sessionStorage.getItem('lg-nl')){sessionStorage.removeItem('lg-nl');if(lgCasaPropria())return}}catch(e){}try{marcaTopo()}catch(e){}try{favLoja()}catch(e){}try{menusAplicar()}catch(e){}document.body.classList.toggle('v-mesas',view==='mesas');document.body.classList.toggle('logado',!!apiKey);aplicarBobina();atualizarCats();
+function render(force){try{if(sessionStorage.getItem('lg-nl')){sessionStorage.removeItem('lg-nl');if(lgCasaPropria())return}}catch(e){}try{lgAvisoNovo();lgBoasVindasNovo()}catch(e){}try{marcaTopo()}catch(e){}try{favLoja()}catch(e){}try{menusAplicar()}catch(e){}document.body.classList.toggle('v-mesas',view==='mesas');document.body.classList.toggle('logado',!!apiKey);aplicarBobina();atualizarCats();
   if(!prontoFeito)return;
   if(GARCOM){if(!force&&digitando()){pendente=true;return}pendente=false;$('#view').innerHTML=gRender();return}
   cabecalho();try{navSorteio()}catch(e){}
