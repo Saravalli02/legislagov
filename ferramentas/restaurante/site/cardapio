@@ -60,6 +60,18 @@ h2.cat{font-size:1.1rem;margin:22px 2px 10px;letter-spacing:-.01em}
 .qt button{width:32px;height:30px;border-radius:8px;font-size:1.2rem;font-weight:700;color:var(--acc)}
 .qt span{min-width:22px;text-align:center;font-weight:700}
 .vazio{text-align:center;color:var(--mut);padding:40px 10px}
+.apnav{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card,#fff);border-top:1px solid var(--line,#e5e7eb);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0000000f}
+.apnav button{position:relative;font:inherit;font-size:.72rem;font-weight:700;color:var(--mut,#64748b);background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;min-height:48px;cursor:pointer;border-radius:12px}
+.apnav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.apnav button.act{color:var(--pri,#14532d);background:color-mix(in srgb,var(--pri,#14532d) 9%,transparent)}
+.apnav button em{position:absolute;top:0;right:calc(50% - 22px);font-style:normal;background:#e11d48;color:#fff;font-size:.68rem;border-radius:99px;padding:1px 6px;min-width:18px}
+body:has(.apnav) .wrap{padding-bottom:150px}.barra.ap{bottom:calc(62px + env(safe-area-inset-bottom));background:none;padding-top:4px}
+.ap-tit{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 6px}.ap-tit h2{margin:0}.ap-tit p{margin:2px 0 0;color:var(--mut,#64748b);font-size:.9rem;flex-basis:100%}
+.ap-cats{position:sticky;top:0;z-index:5;background:var(--bg,#fff);padding:6px 0}.ap-sec{scroll-margin-top:60px}
+.ap-ped{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:12px 14px;margin:10px 0;display:flex;flex-direction:column;gap:4px}
+.ap-ped .t{display:flex;justify-content:space-between;align-items:center;gap:8px}.ap-ped small{color:var(--mut,#64748b)}.ap-its{margin:2px 0;font-size:.92rem}
+.ap-et{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 2px;padding:0}.ap-et li{font-size:.72rem;font-weight:700;text-align:center;color:var(--mut,#94a3b8);border-top:4px solid var(--line,#e5e7eb);padding-top:4px}.ap-et li.on{color:#15803d;border-color:#16a34a}
+.lj-sit.vai{background:#dbeafe;color:#1e40af}
+body:has(.apnav) .fixo .carro,body:has(.apnav) .fixo .mped,body:has(.apnav) .lconta{display:none}
 .barra{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:10}
 .barra button{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:728px;margin:0 auto;height:56px;border-radius:16px;background:var(--acc);color:#fff;padding:0 18px;font-weight:700;font-size:1.02rem;box-shadow:0 10px 26px #c6282840}
 .barra .n{background:#ffffff33;border-radius:8px;padding:3px 9px;margin-right:10px}
@@ -566,6 +578,44 @@ const planos=()=>D.produtos.filter(p=>p.plano);
 const temPlanoCarro=()=>itens().some(x=>x.p&&x.p.plano);
 const aLigado=()=>!!(D&&D.assin&&planos().length);
 function assinar(id){const p=prod(id);if(!p)return;if(!LJ.tok){window._ljPl=id;return ljAbrir('criar','Para assinar, crie sua conta (ou entre, se já tem).')}Object.keys(carro).forEach(k=>{const q=prod(kp(k));if(q&&q.plano&&q.id!==id)delete carro[k]});carro[id]=1;salvar();PED.tipo=D.tipos.entrega?'entrega':PED.tipo;abrir()}
+/* ===== App do cliente da loja de assinatura (30/12/2026): menu de baixo — Início, Produtos, Carrinho, Meus pedidos, Conta.
+   Para comprar precisa entrar na conta (usuário e senha); assinar é opcional. Meus pedidos mostra a situação que o painel do lojista marca. ===== */
+let AP='inicio',APP={l:null,carregando:false,erro:'',t:0};
+function apIr(v){AP=v;cat='';busca='';folha=null;if(v==='pedidos')apPedCarregar(true);tela();window.scrollTo(0,0)}
+function apNav(){const n=itens().reduce((s,x)=>s+x.q,0),I=(d)=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const b=(k,nm,ic,on,cl)=>`<button class="${on?'act':''}" ${on?'aria-current="page"':''} onclick="${cl}">${ic}<span>${nm}</span></button>`;
+  const emLoja=!folha||folha!==fConta;
+  return `<nav class="apnav" aria-label="Menu do app">
+   ${b('inicio','Início',I('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>'),emLoja&&AP==='inicio'&&!cat&&!busca&&folha!==fFolha,"apIr('inicio')")}
+   ${b('produtos','Produtos',I('<path d="M5 8h14l-1.2 11.5a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),emLoja&&(AP==='produtos'||!!cat||!!busca)&&folha!==fFolha,"apIr('produtos')")}
+   <button class="${folha===fFolha?'act':''}" onclick="abrir()">${I('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2l1.6-7.3H6.2"/>')}<span>Carrinho</span>${n?`<em>${n}</em>`:''}</button>
+   ${b('pedidos','Pedidos',I('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),emLoja&&AP==='pedidos'&&!cat&&folha!==fFolha,"apIr('pedidos')")}
+   ${b('conta',LJ.conta?esc(LJ.conta.nome.split(' ')[0]):'Conta',I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),folha===fConta,"ljAbrir()")}</nav>`}
+function apProdutos(){const cats=(window.CATS_||[]).filter(c=>D.produtos.some(p=>p.cat===c&&!p.plano));
+  if(!cats.length)return '<div class="vazio">Os produtos ainda estão sendo cadastrados.</div>';
+  return `<div class="ap-tit"><h2>Produtos</h2><p>Escolha a quantidade e coloque no carrinho${D.taxa&&!ljAtivo()?' · entrega '+brl(D.taxa)+' (grátis para assinante)':ljAtivo()?' · entrega grátis para você, assinante':''}.</p></div>
+   <nav class="cats ap-cats">${cats.map(c=>`<button onclick="document.getElementById('apc-${cats.indexOf(c)}').scrollIntoView({behavior:'smooth',block:'start'})">${ICONE[c]||''} ${esc(c)}</button>`).join('')}</nav>
+   ${cats.map((c,i)=>`<section id="apc-${i}" class="ap-sec" aria-label="${esc(c)}"><div class="ctit"><h2>${ICONE[c]||''} ${esc(c)}</h2></div>${D.produtos.filter(p=>p.cat===c&&!p.plano).map(cartaoProd).join('')}</section>`).join('')}
+   ${planos().length?`<button class="outros" onclick="apIr('inicio');setTimeout(()=>{const x=document.querySelector('.as-planos');if(x)x.scrollIntoView({behavior:'smooth'})},80)">Ver os planos de assinatura</button>`:''}`}
+async function apPedCarregar(forca){if(!LJ.tok||APP.carregando)return;if(!forca&&APP.l&&Date.now()-APP.t<20000)return;APP.carregando=true;APP.erro='';
+  try{const{s,d}=await ljApi('pedidos');if(s===401){LJ={};ljSalvar();APP.l=null}else if(d.ok){APP.l=d.pedidos||[];APP.t=Date.now()}else APP.erro=d.erro||'Não foi possível carregar.'}catch(x){APP.erro='Sem internet. Tente de novo.'}
+  APP.carregando=false;if(AP==='pedidos'&&!folha)tela()}
+const APST={novo:['Recebido','esp','A loja já recebeu e vai confirmar.'],separando:['Separando','esp','Estamos montando o seu pedido.'],saiu:['Saiu para entrega','vai','Está a caminho!'],entregue:['Entregue','ok',''],cancelado:['Cancelado','off','Fale com a loja se tiver dúvida.']};
+function apPedidos(){if(!LJ.tok)return `<div class="ap-tit"><h2>Meus pedidos</h2></div><div class="vazio">Entre na sua conta para ver os seus pedidos.<br><button class="enviar" style="margin-top:12px" onclick="ljAbrir('entrar')">Entrar ou criar conta</button></div>`;
+  const l=APP.l;
+  return `<div class="ap-tit"><h2>Meus pedidos</h2><button class="vt" onclick="apPedCarregar(true)">${APP.carregando?'Atualizando…':'Atualizar'}</button></div>
+   ${APP.erro?`<p class="erro">${esc(APP.erro)}</p>`:''}
+   ${!l?'<div class="vazio">Carregando…</div>':!l.length?`<div class="vazio">Você ainda não fez nenhum pedido.<br><button class="enviar" style="margin-top:12px" onclick="apIr('produtos')">Ver produtos</button></div>`
+   :l.map(o=>{const s=APST[o.sit]||APST.novo,etapas=['novo','separando','saiu','entregue'],k=etapas.indexOf(o.sit);
+     return `<article class="ap-ped"><div class="t"><b>Nº ${esc(String(o.num))}${o.assin?' · Assinatura':''}</b><span class="lj-sit ${s[1]}">${s[0]}</span></div>
+      <small>${new Date(o.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${esc(o.pag||'')}</small>
+      ${o.sit!=='cancelado'?`<ol class="ap-et" aria-label="Andamento">${['Recebido','Separando','Saiu','Entregue'].map((n,i)=>`<li class="${i<=k?'on':''}">${n}</li>`).join('')}</ol>`:''}
+      ${s[2]?`<p class="as-nota" style="margin:4px 0">${s[2]}</p>`:''}
+      <p class="ap-its">${esc((o.itens||[]).filter(i=>i.n!=='Taxa de entrega').map(i=>i.q+'x '+i.n).join(', '))}</p>
+      <div class="t"><span>Total</span><b>${brl(o.total)}</b></div>
+      ${D.aberto&&!o.assin?`<button class="lj-l" onclick="apRepetir('${esc(o.id)}')">Pedir de novo</button>`:''}</article>`}).join('')}`}
+function apRepetir(id){const o=(APP.l||[]).find(x=>x.id===id);if(!o)return;let f=0;for(const i of o.itens||[]){const p=D.produtos.find(x=>x.nome===i.n||(x.nome+(x.unidade?' '+x.unidade:''))===i.n);if(p&&!p.esgotado&&!p.plano&&!temAdC(p))carro[p.id]=Math.min(50,(carro[p.id]||0)+i.q);else if(i.n!=='Taxa de entrega')f++}salvar();abrir();if(f)alerta(f+' item(ns) não estão disponíveis hoje.')}
+setInterval(()=>{if(D&&D.assin&&AP==='pedidos'&&!folha&&LJ.tok)apPedCarregar(true)},30000);
 function aTela(){const A=D.assin,ps=planos(),meio=ps.length>=3?1:-1,ent=A.entregas.length?A.entregas.map(n=>'dia '+n).join(' e '):'';
   const cats=(window.CATS_||[]).filter(c=>D.produtos.some(p=>p.cat===c&&!p.plano));
   return `<div class="as">
@@ -594,6 +644,8 @@ function tela(){if(!D)return;const L=D.loja,cats=[...new Set(D.produtos.map(p=>p
   let corpo,wr=null;
   if(!D.produtos.length)corpo='<div class="vazio">O cardápio ainda está sendo montado.</div>';
   else if(b)corpo=`<div class="ctit"><h2>Busca</h2><button class="vt" onclick="busca='';tela()">Limpar</button></div>${ps.length?ps.map(cartaoProd).join(''):'<div class="vazio">Nada encontrado.</div>'}`;
+  else if(!emCat&&D.assin&&AP==='produtos')corpo=apProdutos();
+  else if(!emCat&&D.assin&&AP==='pedidos')corpo=apPedidos();
   else if(!emCat&&aLigado())corpo=aTela();
   else if(!emCat&&wLigado()){wr=wTela();corpo=wr.h}
   else if(!emCat)corpo=`${D.passos&&WOFF?'<button class="enviar wz-fin" style="margin-top:16px" onclick="wGuiado()">✨ Me ajude a montar o pedido</button>':''}${pecaNovo()}<div class="monte"><h2>Monte seu pedido</h2><p>Escolha um menu para ver os itens</p></div>
@@ -606,12 +658,12 @@ function tela(){if(!D)return;const L=D.loja,cats=[...new Set(D.produtos.map(p=>p
     <div class="inf">${[D.min>0?'Pedido mín. '+brl(D.min):'',D.tipos.entrega?(D.taxa?'Entrega '+brl(D.taxa):'Entrega grátis'):''].filter(Boolean).join(' · ')}${D.min>0||D.tipos.entrega?' · ':''}<button class="mi" onclick="folha=fInfo;tela()">Mais informações</button></div></div>
     ${D.assin?`<button class="lconta" onclick="ljAbrir()" aria-label="${LJ.conta?'Minha conta':'Entrar ou criar conta'}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>${LJ.conta?esc(LJ.conta.nome.split(' ')[0]):'Entrar'}</span></button>`:''}<button class="lshare" onclick="compartilhar()" aria-label="Compartilhar o cardápio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></header>
   <div class="wrap">${D.aviso&&!emCat?`<div class="aviso">${esc(D.aviso)}</div>`:''}
-  <div class="fixo"><div class="linha"><input class="busca" placeholder="Buscar no cardápio" value="${esc(busca)}" oninput="busca=this.value;tela();const i=$('.busca');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+  <div class="fixo"><div class="linha"><input class="busca" placeholder="${D.assin?'Buscar produtos':'Buscar no cardápio'}" value="${esc(busca)}" oninput="busca=this.value;tela();const i=$('.busca');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
   <button class="carro ${n?'cheio':''}" onclick="abrir()" aria-label="Abrir o carrinho, ${n} itens"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2l1.6-7.3H6.2"/></svg><span class="tx">Carrinho</span>${n?`<span class="ct">${n}</span>`:''}</button>${HIST.length?`<button class="mped" onclick="folha=fHist;tela()" aria-label="Meus pedidos">🧾<span class="tx"> Meus pedidos</span></button>`:''}</div>
   ${cat&&!umSo&&!b?`<nav class="cats"><button class="mn" onclick="irMenus()">☰ Menus</button>${cats.map((c,i)=>`<button class="${cat===c?'act':''}" onclick="irCat(CATS_[${i}])">${ICONE[c]||''} ${esc(c)}</button>`).join('')}</nav>`:''}</div>
   ${corpo}
   <p class="rod">${aLigado()?'Loja online':'Cardápio digital'} · GR Software</p></div>
-  ${wr&&wr.rod?wr.rod:''}${n&&D.aberto&&!(wr&&wr.rod)?`<div class="barra"><button onclick="abrir()"><span><span class="n">${n}</span>Ver carrinho</span><span>${brl(subtotal())}</span></button></div>`:''}${folha?folha():''}`}
+  ${D.assin?apNav():''}${wr&&wr.rod?wr.rod:''}${n&&D.aberto&&!(wr&&wr.rod)&&!(D.assin&&AP==='pedidos')?`<div class="barra${D.assin?' ap':''}"><button onclick="abrir()"><span><span class="n">${n}</span>Ver carrinho</span><span>${brl(subtotal())}</span></button></div>`:''}${folha?folha():''}`}
 function abrir(){fim=null;folha=fFolha;tela()}
 /* “Peça de novo”: itens dos últimos pedidos deste aparelho que ainda estão no cardápio */
 function pecaNovo(){const vis=new Set(),l=[];for(const h of HIST)for(const i of h.itens||[]){const p=prod(i.id);if(p&&!p.esgotado&&!vis.has(p.id)){vis.add(p.id);l.push(p)}}
@@ -647,6 +699,7 @@ function fFolha(){if(fim)return fSucesso();const its=itens(),tps=Object.keys(TIP
   <div class="bloco"><div class="tot"><span>Itens</span><span>${brl(subtotal())}</span></div>${taxa?`<div class="tot"><span>Taxa de entrega</span><span>${brl(taxa)}</span></div>`:''}${pl&&PED.tipo==='entrega'&&D.taxa?'<div class="tot"><span>Entrega</span><span>Grátis (assinante)</span></div>':''}<div class="tot g"><span>${pl?'Total do 1º mês':'Total'}</span><span>${brl(subtotal()+taxa)}</span></div>${pl&&D.assin&&D.assin.entregas.length?`<p class="as-nota" style="margin:8px 0 0">Entregas no dia ${D.assin.entregas.join(' e ')} de cada mês. Pagamento até o dia ${D.assin.pagaAte}.</p>`:''}${D.min>0&&subtotal()<D.min?`<div class="minw">O pedido mínimo é de <b>${brl(D.min)}</b>. Faltam ${brl(D.min-subtotal())}.</div>`:''}</div>
   <button class="enviar" id="env" onclick="enviar()">Fazer pedido</button><p class="erro" id="err" role="alert"></p>`:!D.aberto&&its.length?'<p class="vazio" style="padding:14px">O restaurante não está recebendo pedidos agora.</p>':''}</div></div>`}
 async function enviar(){const e=$('#err'),bt=$('#env');e.textContent='';
+  if(D.assin&&!LJ.tok)return ljAbrir('entrar','Para fazer o pedido, entre na sua conta ou crie uma. É rapidinho.');
   if(!PED.tipo)return e.textContent='Escolha se vai retirar, comer no local ou receber em casa.';
   if(PED.nome.trim().length<2)return e.textContent='Escreva seu nome.';
   if(PED.fone.replace(/\D/g,'').length<10)return e.textContent='Escreva seu WhatsApp com DDD.';
@@ -664,8 +717,8 @@ function fSucesso(){const L=D.loja,w=(L.whatsapp||'').replace(/\D/g,''),wn=w?(w.
   const txt=`Olá! Fiz o pedido nº ${fim.num} pelo cardápio digital.\n${fim.itens.join('\n')}\nTotal: ${brl(fim.total)}\n${TIPOS[fim.tipo][0]} · ${fim.pagamento}\nNome: ${PED.nome}`;
   return `<div class="folha"><div class="in" role="dialog" aria-modal="true" aria-label="Pedido realizado"><div class="ok"><div class="ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
   <h2>Pedido realizado com sucesso!</h2><div class="num">Nº ${fim.num}</div><p><b>${esc(L.nome)}</b> já recebeu seu pedido.</p>
-  ${fim.fila>0?`<p class="fila">Seu pedido é o <b>${fim.fila}º da fila</b> e já foi enviado para a cozinha.</p>`:`<p>Seu pedido já foi enviado para a cozinha.</p>`}
-  <p>${fim.tipo==='entrega'?'Assim que sair para a entrega, avisamos você.':fim.tipo==='local'?'Vamos deixar pronto para quando você chegar.':'Enviaremos uma mensagem no seu WhatsApp assim que estiver pronto para retirar.'}</p><p>Total: <b>${brl(fim.total)}</b> · ${esc(fim.pagamento)}</p>
+  ${D.assin?`<p>Acompanhe o andamento em <b>Meus pedidos</b>. Avisamos no seu WhatsApp quando sair para entrega.</p><button class="enviar" onclick="fim=null;folha=null;apIr('pedidos')">Acompanhar meu pedido</button>`:`${fim.fila>0?`<p class="fila">Seu pedido é o <b>${fim.fila}º da fila</b> e já foi enviado para a cozinha.</p>`:`<p>Seu pedido já foi enviado para a cozinha.</p>`}
+  <p>${fim.tipo==='entrega'?'Assim que sair para a entrega, avisamos você.':fim.tipo==='local'?'Vamos deixar pronto para quando você chegar.':'Enviaremos uma mensagem no seu WhatsApp assim que estiver pronto para retirar.'}</p>`}<p>Total: <b>${brl(fim.total)}</b> · ${esc(fim.pagamento)}</p>
   ${wn?`<a class="wa" href="https://wa.me/${wn}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar comprovante no WhatsApp</a>`:''}
   <button class="sec" onclick="fim=null;folha=null;carregar()">Fazer outro pedido</button></div></div></div>`}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&folha&&!fim)fechar()});

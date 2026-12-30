@@ -111,7 +111,7 @@ const pedido=async(st,e,b)=>{
   /* assinatura (29/12/2026): plano vai 1 por pedido e quem assina não paga a taxa de entrega */
   const pls=its.filter(i=>(mp.get(i.pid)||{}).plano);pls.forEach(i=>{i.qtd=1});
   const lt=v.assin?lTokLer(String((e.headers||{}).authorization||'').replace(/^Bearer\s+/i,'')):null,lc=lt&&lt.c===st.cli?await st.privGet('conta|'+lt.i):null,lAt=!!(lc&&lAssinAtiva(lc.assin));
-  if(v.assin&&pls.length&&!lc)return J(401,{erro:'Para assinar, entre na sua conta ou crie uma.',conta:true});
+  if(v.assin&&!lc)return J(401,{erro:pls.length?'Para assinar, entre na sua conta ou crie uma.':'Para fazer o pedido, entre na sua conta ou crie uma.',conta:true});
   if(tipo==='entrega'&&v.taxa>0&&!pls.length&&!lAt)its.push({pid:'taxa-entrega',nome:'Taxa de entrega',preco:v.taxa,custo:0,qtd:1});
   let num=0,movId='';
   for(let k=0;k<6&&!num;k++){const x=await st.get('estado','atual'),ed=(x&&!x.del&&x.data)||{},nd={...ed,seq:(+ed.seq||0)+1};
@@ -119,9 +119,11 @@ const pedido=async(st,e,b)=>{
   if(!num)return J(503,{erro:'Não deu para registrar agora. Tente de novo.'});
   const id='d-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),agora=new Date().toISOString();
   const ped={tipo,cliente:nome,fone,endereco:tipo==='entrega'?end:'',obs:String(b.obs||'').trim().slice(0,200),num,status:'preparo',itens:its,criado:agora,aberta:agora,
-    movId,origem:'cardapio',pagamento:pag,troco:pag==='Dinheiro'?String(b.troco||'').slice(0,20):'',...(pls.length?{assinatura:{planos:pls.map(i=>i.nome),situacao:'aguardando pagamento'}}:{}),...(lc?{conta:lc.id,cpf:lc.cpf,email:lc.email,assinante:lAt}:{})};
+    movId,origem:'cardapio',pagamento:pag,...(v.assin?{qst:'novo'}:{}),troco:pag==='Dinheiro'?String(b.troco||'').slice(0,20):'',...(pls.length?{assinatura:{planos:pls.map(i=>i.nome),situacao:'aguardando pagamento'}}:{}),...(lc?{conta:lc.id,cpf:lc.cpf,email:lc.email,assinante:lAt}:{})};
   if(lc&&pls.length){lc.assin={...(lc.assin||{}),plano:pls[0].nome,pid:pls[0].pid,situacao:lAssinAtiva(lc.assin)?'ativa':'aguardando pagamento',desde:(lc.assin&&lc.assin.desde)||agora.slice(0,10),pedido:num};await st.privPut('conta|'+lc.id,lc);await lIdx(st,lc)}
   await st.put({col:'mesas',id,ver:1,ts:Date.now(),del:false,data:ped},0);
+  /* 30/12/2026: loja de assinatura — o pedido fica na conta do cliente para ele acompanhar em Meus pedidos */
+  if(lc){const tot=its.reduce((s,i)=>s+i.preco*i.qtd,0);lc.peds=[{id,num,criado:agora,total:Math.round(tot*100)/100,pag,tipo,assin:!!pls.length,itens:its.map(i=>({n:i.nome,q:i.qtd,p:i.preco}))},...(lc.peds||[])].slice(0,30);await st.privPut('conta|'+lc.id,lc)}
   await st.put({col:'fila',id:'f'+id,ver:1,ts:Date.now()+1,del:false,data:{tipo:'pedido',rotulo:(pls.length?'Assinatura nº ':'Pedido nº ')+num+' (cardápio)',por:'Cardápio digital',ped:{...ped,id},ts:Date.now()}},0);
   l.push(now);ipM.set(ip,l);
   /* 26/12/2026: posição na fila — pedidos de delivery/retirada deste movimento que ainda estão em preparo (este incluído) */
@@ -466,6 +468,11 @@ const lojaRota=async(base,e,p,m,q)=>{const b=m==='POST'?corpo(e):{},cli=CLI_RE.t
     return J(200,{ok:1,token:lTok(cli,x.id),conta:lPub(x)})}
   if(!tk||tk.c!==cli)return J(401,{erro:'Entre na sua conta.'});const x=await ler(tk.i);if(!x)return J(401,{erro:'Entre na sua conta.'});
   if(p==='/loja/eu'&&m==='GET'){const ps=[];return J(200,{ok:1,conta:lPub(x),ativa:lAssinAtiva(x.assin)})}
+  /* 30/12/2026: Meus pedidos — situação de cada pedido: ainda aberto no painel (novo, separando, saiu), entregue (virou venda q-<id>) ou cancelado */
+  if(p==='/loja/pedidos'&&m==='GET'){const l=(x.peds||[]).slice(0,20);const r=await Promise.all(l.map(async o=>{const md=await st.get('mesas',o.id);
+      if(md&&!md.del&&md.data)return{...o,sit:md.data.qst||'novo',saiuEm:md.data.saiuEm||'',pago:!!md.data.pago};
+      const vd=await st.get('vendas','q-'+o.id);if(vd&&!vd.del&&vd.data)return{...o,sit:'entregue',em:vd.data.data||'',pago:true};return{...o,sit:'cancelado'}}));
+    return J(200,{ok:1,pedidos:r})}
   if(p==='/loja/conta'&&m==='POST'){const fone=String(b.fone||'').replace(/\D/g,'').slice(0,13),end=String(b.endereco||'').trim().slice(0,200);
     if(fone.length>=10)x.fone=fone;if(end.length>=8)x.endereco=end;if(b.ref!=null)x.ref=String(b.ref).trim().slice(0,120);
     if(b.senha){if(String(b.senha).length<6)return J(400,{erro:'A senha nova precisa ter pelo menos 6 letras ou números.'});if(lHash(String(b.atual||''),x.sal)!==x.hash)return J(401,{erro:'A senha atual não confere.'});x.hash=lHash(String(b.senha),x.sal)}

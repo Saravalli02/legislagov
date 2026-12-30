@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b2433">
-<meta name="lg-versao" content="lg-v161">
+<meta name="lg-versao" content="lg-v162">
 <script>/* 17/12/2026: tema escuro desligado por enquanto (pedido do Ricardo) — para religar, TEMA_ESCURO=true */window.TEMA_ESCURO=false;(function(){var t="";try{t=localStorage.getItem("lg-tema")||""}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro";if(!window.TEMA_ESCURO)t="claro";document.documentElement.dataset.tema=t;if(!window.TEMA_ESCURO)document.documentElement.classList.add("so-claro")})();</script>
 <script>/* layout novo (07/12/2026): só em /novo ou com lg-l2=1 */(function(){var l=false;try{l=/^\/novo(\/|$)/.test(location.pathname)||/^casasaravalli\./i.test(location.hostname)||localStorage.getItem("lg-l2")==="1"}catch(e){}window.L2=l;if(l){document.documentElement.classList.add("l2");try{if(window.TEMA_ESCURO&&!localStorage.getItem("lg-tema"))document.documentElement.dataset.tema="escuro"}catch(e){}}})();</script>
 <link rel="icon" href="https://central.legislagov.com.br/restaurante/barbearia-192.png">
@@ -695,6 +695,29 @@ body.tela-fixa{overflow:hidden!important;padding-bottom:0!important}.pdv-tab th{
 .ass-h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.ass-h b{font-size:1.05rem}
 .ass-d{display:grid;gap:3px;margin-top:6px;font-size:.92rem;color:var(--mut,#475569)}.ass-d span{overflow-wrap:anywhere}
 .ass-sit{font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:99px}.ass-sit.ok{background:#dcfce7;color:#166534}.ass-sit.esp{background:#fef3c7;color:#92400e}.ass-sit.off{background:#fee2e2;color:#991b1b}.ass-sit.cz{background:#e2e8f0;color:#334155}
+html.quit #atalhos{display:none!important}
+html.quit a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.qp-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.qp-abas{display:flex;flex-wrap:wrap;gap:6px}.qp-abas button,.qp-fil button{font:inherit;font-weight:700;border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:999px;padding:9px 14px;cursor:pointer;min-height:42px}
+.qp-abas button.act{background:#14532d;border-color:#14532d;color:#fff}.qp-abas em{font-style:normal;background:var(--c);color:#fff;border-radius:99px;padding:1px 8px;margin-left:4px;font-size:.82rem}
+.qp-fil{display:flex;flex-wrap:wrap;gap:6px}.qp-fil button{padding:7px 12px;min-height:38px;font-weight:600}.qp-fil button.act{background:#ecfdf5;border-color:#16a34a;color:#14532d}.qp-fil .qp-ent{border-style:dashed}
+.qp-l{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.qp{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px #0000000d}
+.qp.qp-novo{border-color:#e11d48;box-shadow:0 0 0 2px #e11d4826}.qp.qp-at{border-left:5px solid #e11d48}
+.qp-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.qp-h>b{font-size:1.15rem}
+.qp-nv{font-style:normal;background:#e11d48;color:#fff;font-size:.72rem;font-weight:800;border-radius:6px;padding:2px 6px}
+.qp-tp{font-size:.78rem;font-weight:700;border-radius:99px;padding:3px 9px;background:#f1f5f9;color:#334155}.qp-tp.as{background:#fef3c7;color:#92400e}
+.qp-st{margin-left:auto;font-size:.8rem;font-weight:800;border-radius:99px;padding:4px 10px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.qp-tm{font-size:.88rem;color:var(--mut,#64748b)}
+.qp-cli{display:flex;flex-direction:column;gap:3px;font-size:.94rem}.qp-cli>b{font-size:1.02rem}.qp-cli span,.qp-cli a{overflow-wrap:anywhere}.qp-end{color:inherit}
+.qp-as{align-self:flex-start;font-size:.75rem;font-weight:700;background:#dcfce7;color:#166534;border-radius:99px;padding:2px 8px}
+.qp-its{list-style:none;margin:0;padding:8px 10px;background:var(--bg2,#f8fafc);border-radius:10px;display:grid;gap:3px;font-size:.93rem}.qp-its b{display:inline-block;min-width:34px}
+.qp-obs{margin:0;font-size:.9rem;background:#fffbeb;border-radius:10px;padding:6px 10px}
+.qp-f{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.qp-f>b{font-size:1.15rem}
+.qp-pg em{font-style:normal;font-size:.78rem;font-weight:700;border-radius:99px;padding:2px 8px;background:#fef3c7;color:#92400e;margin-left:4px}.qp-pg em.ok{background:#dcfce7;color:#166534}
+.qp-ac{display:flex;flex-wrap:wrap;gap:6px}.qp-ac .btn{flex:1 1 auto;min-height:42px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.qp-ac .btn.ok{flex:1 1 100%}
+.qp-vz{background:var(--card,#fff);border:1px dashed var(--line,#cbd5e1);border-radius:14px;padding:22px;text-align:center;color:var(--mut,#64748b)}
+.qp-msg{background:#f0fdf4;border-radius:12px;padding:10px 12px;font-size:.95rem}
 .vazio-ass{background:var(--card,#fff);border:1px dashed var(--line,#cbd5e1);border-radius:14px;padding:18px;text-align:center}
 </style>
 <script>/* LegislaGov Açougue: mesmo sistema, cores amarelas (troca os vermelhos do tema) */
@@ -1875,6 +1898,7 @@ html.l2 .l2home{gap:clamp(12px,1.2vw,20px);min-height:0}
   </div>
 </header>
 <nav id="nav">
+  <button data-v="qped" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.5a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5z"/><path d="M9 8a3 3 0 0 1 6 0"/><path d="M9.5 13.5l1.8 1.8 3.4-3.6"/></svg></i>Pedidos<small class="wa-bdg" id="qpBdg"></small></button>
   <button data-v="mesas"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></i>Caixa<small>F2</small></button>
   <button data-v="whats" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M8.5 9.5c.3 2.6 3.2 5.5 5.8 5.8l1.2-1.3-1.8-1-1 .8a5 5 0 0 1-2.2-2.2l.8-1-1-1.8z"/></svg></i>WhatsApp<small class="wa-bdg" id="waBdg"></small></button>
   <button data-v="assinantes" style="display:none"><i><svg class="nico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16l-1.5 10.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5z"/><path d="M8 9l4-5 4 5"/></svg></i>Assinantes</button>
@@ -2379,7 +2403,7 @@ function menuOk(v){const a=menusUsu();return !a||a.includes(menuChave(v))}
 function menuPrimeiro(){const a=menusUsu();if(!a)return 'mesas';const k=a[0];return k==='mesas'&&ACG?'pdv':k}
 function menusAplicar(){const a=menusUsu();document.querySelectorAll('nav#nav button[data-v]').forEach(b=>b.classList.toggle('sem-acesso',!!a&&!menuOk(b.dataset.v)));
   document.documentElement.classList.toggle('menus-lim',!!a);if(a&&!menuOk(view)&&view!=='mesa'){view=menuPrimeiro()}}
-function go(v){if(!menuOk(v)){toast('🔒 Seu usuário não tem acesso a esta tela. Fale com o responsável.');return}if(st.npGavF&&v!=='mesa')npGaveta(null);if(ACG&&(v==='mesas'||v==='mesa'||v==='cardapio'))v='pdv';if(v==='whats'){WA.redesenhar=1;waPedirAviso()}view=v;numBuf='';if(v!=='mesa')curMesa=null;pendente=false;render(true);window.scrollTo(0,0)}
+function go(v){if(!menuOk(v)){toast('🔒 Seu usuário não tem acesso a esta tela. Fale com o responsável.');return}if(st.npGavF&&v!=='mesa')npGaveta(null);if(ACG&&(v==='mesas'||v==='mesa'||v==='cardapio'))v='pdv';if(QUIT()&&v==='mesas')v='qped';if(v==='whats'){WA.redesenhar=1;waPedirAviso()}view=v;numBuf='';if(v!=='mesa')curMesa=null;pendente=false;render(true);window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendente&&!digitando())render()},50));
 const digitando=()=>{const a=document.activeElement;return a&&$('#view').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)};
@@ -2404,7 +2428,7 @@ addEventListener('load',()=>{try{const t=+lsGet('lg-atualizado','0');if(t&&Date.
 function trocarLayout(){const novo=!window.L2;try{localStorage.setItem('lg-l2',novo?'1':'0')}catch(e){}
   if(!novo&&/^\/novo(\/|$)/.test(location.pathname)){location.href=RAIZ_SIS+location.search.replace(/[?&]entrar=[^&]*/,'').replace(/^&/,'?');return}location.reload()}
 function trocarTema(){if(!window.TEMA_ESCURO)return;const t=document.documentElement.dataset.tema==='escuro'?'claro':'escuro';document.documentElement.dataset.tema=t;try{localStorage.setItem('lg-tema',t)}catch(e){}}
-function marcaTopo(){if(ACG&&(S.config||{}).segmento&&lsGet('lg-seg','')!==segK()){lsSet('lg-seg',segK());if((segK()==='papelaria')!==!!window.LG_PAP||(segK()==='barbearia')!==!!window.LG_BARB)setTimeout(()=>location.reload(),300)}const c=S.config||{},b=document.querySelector('.brand b'),sp=document.querySelector('.brand span');if(!b||!sp)return;const tipo=SEG().n;
+function marcaTopo(){if(ACG&&(S.config||{}).segmento&&lsGet('lg-seg','')!==segK()){lsSet('lg-seg',segK());if((segK()==='papelaria')!==!!window.LG_PAP||(segK()==='barbearia')!==!!window.LG_BARB)setTimeout(()=>location.reload(),300)}const c=S.config||{},b=document.querySelector('.brand b'),sp=document.querySelector('.brand span');if(!b||!sp)return;const tipo=QUIT()?'Hortifrúti':SEG().n;
   if(c.razao){b.textContent=c.razao;sp.textContent='GR '+tipo;document.title=c.razao+' — GR '+tipo}else{b.textContent='GR Software';sp.textContent=tipo}}
 function render(force){try{marcaTopo()}catch(e){}try{menusAplicar()}catch(e){}document.body.classList.toggle('v-mesas',view==='mesas');document.body.classList.toggle('logado',!!apiKey);aplicarBobina();atualizarCats();
   if(!prontoFeito)return;
@@ -2416,7 +2440,8 @@ function render(force){try{marcaTopo()}catch(e){}try{menusAplicar()}catch(e){}do
   pendente=false;
   {const fin=['relatorios','movimento','historico','clientes'].includes(view);['#view','#modal'].forEach(q=>{const e=$(q);if(e)e.toggleAttribute('data-ocultavel',fin)})}
   syncPags();if(view==='clientes'&&!usaCli())view=ACG?'pdv':'mesas';
-  const V={assinantes:vAssinantes,whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,agenda:vAgenda,cozinha:()=>vCozinha(false),inicio:()=>L2?l2Inicio():vMesas()}[view];
+  if(QUIT()&&(view==='mesas'||view==='pdv'))view='qped';
+  const V={qped:vQped,assinantes:vAssinantes,whats:vWhats,listas:vListas,pdv:vPdv,clientes:vClientes,pedidos:vPedidos,mesas:vMesas,mesa:vMesa,produtos:vProdutos,estoque:vEstoque,historico:vHistorico,relatorios:vRelatorios,movimento:vMovimento,cardapio:vCardapio,config:vConfig,sorteio:vSorteio,agenda:vAgenda,cozinha:()=>vCozinha(false),inicio:()=>L2?l2Inicio():vMesas()}[view];
   $('#view').innerHTML=V();lgEnfeitar($('#view'));if(L2&&typeof l2Depois==='function')l2Depois();if(view==='whats'){WA.redesenhar=0;waDepois()}
   if(emPdv()&&$('#modalBg').classList.contains('hidden')){const q=$('#pdq');if(q)q.focus()}
   if(view==='mesa'||view==='produtos'||view==='historico'){const f=$('#view [data-focus]');if(f&&f._restore)f.focus()}
@@ -2467,7 +2492,8 @@ function periodoMov(m){if(m.per)return `${brD(m.per[0])} a ${brD(m.per[1])} · $
 function cabecalho(){
   const m=movAtual(),s=$('#status');
   const sv=mode==='api'?(online?'☁️ servidor online':'⚠️ SEM CONEXÃO'):mode==='db'?'☁️ salvo na nuvem':'💾 salvo neste aparelho';
-  if(movAberto()){const velho=movVelho(m);s.className='pill '+(velho?'off':'on');s.innerHTML=`${velho?'⚠️':'🟢'} ${window.L2?'<span class="st-l">Movimento aberto desde </span><span class="st-c">Aberto · </span>'+movCurto(m.abertura):'Movimento aberto desde '+dt(m.abertura)} <span class="save">· ${sv}</span>`;
+  if(QUIT()){s.className='pill on';s.innerHTML=`🟢 ${window.L2?'<span class="st-l">Loja online · </span>':'Loja online · '}recebendo pedidos <span class="save">· ${sv}</span>`}
+  else if(movAberto()){const velho=movVelho(m);s.className='pill '+(velho?'off':'on');s.innerHTML=`${velho?'⚠️':'🟢'} ${window.L2?'<span class="st-l">Movimento aberto desde </span><span class="st-c">Aberto · </span>'+movCurto(m.abertura):'Movimento aberto desde '+dt(m.abertura)} <span class="save">· ${sv}</span>`;
     if(velho&&!GARCOM&&!window.__avMov){window.__avMov=1;setTimeout(()=>{if(!$('#modalBg').classList.contains('hidden'))return;abrirModal(`<div style="text-align:center"><div style="font-size:3rem">⚠️</div><h2>O movimento aberto é do dia ${dt(m.abertura).slice(0,10)}</h2></div>
       <p>Parece que o movimento de um dia anterior ficou aberto. Se as vendas de hoje entrarem nele, o relatório sai com a data errada.</p><p style="color:var(--mut);font-size:.92rem">O certo é: <b>fechar este movimento</b> (sai o resumo daquele dia) e <b>abrir o de hoje</b> antes de vender.</p>
       <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Continuar assim</button><button class="btn pri" style="flex:1.3" onclick="fecharModal();go('movimento')">🔒 Ir para o Movimento</button></div>`)},1500)}}
@@ -2602,6 +2628,68 @@ async function criarPedido(){
   st.npCriando=0;abrirMesa(id);if(waF)npGaveta(waF);toast('Pedido nº '+S.estado.seq+' criado'+(rep.length?' com '+rep.length+' item(ns) — confira':' — lance os itens'));
 }
 function setStatus(id,stt){mutate('mesas',id,m=>m?{...m,status:stt}:ABORT)}
+/* ===== Quitanda / loja de assinatura (30/12/2026): painel próprio — sem caixa, mesas e garçom; no lugar, a tela Pedidos
+   (novo → separando → saiu para entrega → entregue). Liga sozinho quando a loja de assinatura está ligada (Cardápio › Site da loja). ===== */
+const QUIT=()=>assOn()&&!GARCOM;
+const QST={novo:['Novo','#e11d48'],separando:['Separando','#d97706'],saiu:['Saiu para entrega','#2563eb'],entregue:['Entregue','#16a34a']};
+const qSt=p=>p.qst&&QST[p.qst]?p.qst:'novo';
+const qPeds=()=>pedidosAbertos().map(p=>({...p,qst:qSt(p)}));
+const qAss=p=>!!(p.assinatura&&p.assinatura.planos&&p.assinatura.planos.length);
+const qWa=(p,txt)=>{let f=soDig(p.fone||'');if(!f)return '';if(f.length<=11)f='55'+f;return 'https://wa.me/'+f+(txt?'?text='+encodeURIComponent(txt):'')};
+const qLoja=()=>(S.config||{}).razao||'nossa loja';
+const qNome=p=>(p.cliente||'').split(' ')[0];
+const qMsg={separando:p=>`Olá${qNome(p)?', '+qNome(p):''}! Recebemos o seu pedido nº ${p.num} na ${qLoja()} e já estamos separando. 🧺`,
+  saiu:p=>`Olá${qNome(p)?', '+qNome(p):''}! Seu pedido nº ${p.num} da ${qLoja()} saiu para entrega. 🚚 Daqui a pouco chega aí.`,
+  entregue:p=>`Olá${qNome(p)?', '+qNome(p):''}! Seu pedido nº ${p.num} foi entregue. Obrigado por comprar na ${qLoja()}! 💚`};
+function qConcluidos(){return Object.entries(S.vendas||{}).filter(([k,v])=>v&&String(k).startsWith('q-')&&!v.devolucao).map(([k,v])=>({...v,id:k})).sort((a,b)=>String(b.data).localeCompare(String(a.data))).slice(0,60)}
+function vQped(){const ab=st.qpAba||'novo',fl=st.qpFil||'todos',ps=qPeds(),cnt=k=>ps.filter(p=>p.qst===k).length;
+  const filtro=l=>l.filter(p=>fl==='todos'||(fl==='assin'?qAss(p):!qAss(p)));
+  const abas=[['novo','Novos'],['separando','Separando'],['saiu','Saiu para entrega'],['feitos','Entregues']];
+  let corpo;
+  if(ab==='feitos'){const l=qConcluidos().filter(v=>fl==='todos'||(fl==='assin'?!!(v.itens||[]).some(i=>/assinatura|plano/i.test(i.nome)):true));
+    corpo=l.length?`<div class="qp-l">${l.map(v=>`<article class="qp qp-ok"><div class="qp-h"><b>${esc(v.rotulo||'Pedido')}</b><span class="qp-st" style="--c:#16a34a">Entregue</span></div>
+      <div class="qp-cli"><b>${esc((v.cliente&&v.cliente.nome)||'Cliente')}</b>${v.cliente&&v.cliente.endereco?`<span>📍 ${esc(v.cliente.endereco)}</span>`:''}</div>
+      <ul class="qp-its">${(v.itens||[]).filter(i=>i.pid!=='taxa-entrega').slice(0,8).map(i=>`<li><b>${fq(i)}</b> ${esc(i.nome)}</li>`).join('')}</ul>
+      <div class="qp-f"><span>${dt(v.data)} · ${esc(v.pagamento||'')}</span><b>${brl(v.total)}</b></div></article>`).join('')}</div>`
+      :'<div class="qp-vz">Nenhum pedido entregue ainda.</div>'}
+  else{const l=filtro(ps.filter(p=>p.qst===ab));
+    corpo=l.length?`<div class="qp-l">${l.map(qCard).join('')}</div>`:`<div class="qp-vz">${ab==='novo'?'Nenhum pedido novo agora. Quando um cliente comprar pelo app, ele aparece aqui na hora (com aviso sonoro).':ab==='separando'?'Nenhum pedido sendo separado.':'Nenhum pedido na rua agora.'}</div>`}
+  return `<div class="qp-top"><div class="qp-abas" role="tablist">${abas.map(([k,n])=>`<button role="tab" aria-selected="${ab===k}" class="${ab===k?'act':''}" onclick="st.qpAba='${k}';render(true)">${n}${k!=='feitos'&&cnt(k)?` <em style="--c:${QST[k][1]}">${cnt(k)}</em>`:''}</button>`).join('')}</div>
+    <div class="qp-fil" role="group" aria-label="Filtrar">${[['todos','Todos'],['avulso','Avulsos'],['assin','Assinaturas']].map(([k,n])=>`<button class="${fl===k?'act':''}" onclick="st.qpFil='${k}';render(true)">${n}</button>`).join('')}
+    <button class="qp-ent" onclick="go('assinantes')">🧺 Entregas dos assinantes</button></div></div>${corpo}`}
+function qCard(p){const s=p.qst,c=QST[s],ab=p.criado||p.aberta,its=(p.itens||[]).filter(i=>i.pid!=='taxa-entrega'),tx=(p.itens||[]).find(i=>i.pid==='taxa-entrega'),
+    min=ab?(Date.now()-new Date(ab).getTime())/6e4:0,novo=delNovos().some(x=>x.id===p.id),w=qWa(p);
+  const prox={novo:['Aceitar e separar','separando'],separando:['Saiu para entrega','saiu'],saiu:['Entregue','entregue']}[s];
+  return `<article class="qp${novo?' qp-novo':''}${s==='novo'&&min>=30?' qp-at':''}">
+    <div class="qp-h"><b>Nº ${esc(String(p.num||''))}</b>${novo?'<em class="qp-nv">NOVO</em>':''}<span class="qp-tp ${qAss(p)?'as':''}">${qAss(p)?'Assinatura':'Avulso'}</span><span class="qp-st" style="--c:${c[1]}">${c[0]}</span></div>
+    <div class="qp-tm">Pedido às ${hr(ab)} · <b>há ${l2Tempo(ab)}</b>${p.saiuEm?` · saiu às ${hr(p.saiuEm)}`:''}</div>
+    <div class="qp-cli"><b>${esc(p.cliente||'Cliente')}</b>${p.assinante?'<span class="qp-as">assinante</span>':''}
+      ${p.endereco?`<a class="qp-end" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.endereco)}" target="_blank" rel="noopener">📍 ${esc(p.endereco)}</a>`:p.tipo==='retirada'?'<span>🏪 Vai retirar</span>':''}
+      ${p.fone?`<span>📞 ${esc(fmtFone(p.fone))}</span>`:''}</div>
+    <ul class="qp-its">${its.slice(0,8).map(i=>`<li><b>${fq(i)}</b> ${esc(i.nome)}</li>`).join('')}${its.length>8?`<li>+ ${its.length-8} itens</li>`:''}</ul>
+    ${p.obs?`<p class="qp-obs">📝 ${esc(p.obs)}</p>`:''}
+    <div class="qp-f"><span class="qp-pg">${esc(p.pagamento||'')} <em class="${p.pago?'ok':''}">${p.pago?'Pago':'A confirmar'}</em>${tx?` · entrega ${brl(tx.preco)}`:''}</span><b>${brl(totItens(p.itens))}</b></div>
+    <div class="qp-ac"><button class="btn ok" onclick="qAvancar('${p.id}','${prox[1]}')">${prox[0]}</button>
+      ${w?`<a class="btn" href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:''}
+      <button class="btn" onclick="qPago('${p.id}')">${p.pago?'Desmarcar pago':'Marcar pago'}</button>
+      <button class="btn" onclick="imprimir(resumoHtml('${p.id}','PEDIDO'),'pedido-${esc(String(p.num||''))}')">Imprimir</button>
+      ${s!=='novo'?`<button class="btn" onclick="qVoltar('${p.id}')">Voltar etapa</button>`:''}
+      <button class="btn bad" onclick="cancelarMesa('${p.id}')">Cancelar</button></div></article>`}
+function qPago(id){mutate('mesas',id,m=>m?{...m,pago:!m.pago}:ABORT)}
+function qVoltar(id){mutate('mesas',id,m=>{if(!m)return ABORT;const s=qSt(m),a={separando:'novo',saiu:'separando'}[s]||'novo';return {...m,qst:a,status:a==='saiu'?'saiu':'preparo'}})}
+/* o Movimento continua existindo (relatórios por dia), mas abre sozinho, sem o caixa */
+function qMovGarantir(){{const m=movAtual();if(m&&!m.fechamento&&movVelho(m)){mutate('movimentos',m.id,x=>x?{...x,fechamento:new Date().toISOString()}:ABORT);mutate('estado','atual',e=>({...(e||{}),movId:''}))}}if(movAberto())return;const m={id:uid(),abertura:new Date().toISOString(),fechamento:null,auto:true};put('movimentos',m.id,m);mutate('estado','atual',e=>({...(e||{}),movId:m.id}))}
+async function qAvancar(id,prx){const p=S.mesas[id];if(!p)return;delVisto(id);
+  if(prx==='entregue'){qMovGarantir();const pag=(p.pagamento&&PAGS.some(([x])=>x===p.pagamento))?p.pagamento:'Pix';
+    const v=await fecharComanda(id,{pag,por:'Pedidos',vid:'q-'+id});if(!v)return;
+    toast('✅ Pedido nº '+p.num+' entregue e lançado nas vendas');const w=qWa(p,qMsg.entregue(p));
+    abrirModal(`<div style="text-align:center"><div style="font-size:3rem">✅</div><h2>Pedido nº ${esc(String(p.num))} entregue</h2><p>Lançado nas vendas: <b>${brl(v.total)}</b> · ${esc(pag)}</p></div>
+      <div class="row" style="margin-top:12px">${w?`<a class="btn" style="flex:1" href="${w}" target="_blank" rel="noopener" onclick="fecharModal()">Agradecer no WhatsApp</a>`:''}<button class="btn pri" style="flex:1" onclick="fecharModal()">OK</button></div>`);render(true);return}
+  await mutate('mesas',id,m=>m?{...m,qst:prx,status:prx==='saiu'?'saiu':'preparo',...(prx==='saiu'?{saiuEm:new Date().toISOString()}:{aceitoEm:new Date().toISOString()})}:ABORT);
+  const w=qWa(p,qMsg[prx](p));
+  if(w)abrirModal(`<h2>${prx==='saiu'?'🚚 Saiu para entrega':'🧺 Separando o pedido'}</h2><p>Quer avisar ${esc(p.cliente||'o cliente')} pelo WhatsApp?</p><p class="qp-msg">${esc(qMsg[prx](p))}</p>
+    <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" onclick="fecharModal()">Agora não</button><a class="btn ok" style="flex:1.4" href="${w}" target="_blank" rel="noopener" onclick="fecharModal()">Avisar no WhatsApp</a></div>`);
+  else toast(prx==='saiu'?'🚚 Pedido na rua':'🧺 Pedido aceito');}
 /* 26/12/2026: "Está pronto" — marca o pedido como pronto e o robô manda a mensagem no WhatsApp do cliente.
    O WhatsApp só deixa o robô escrever até 24 h depois da última mensagem do cliente; fora disso abre o WhatsApp do computador já com o texto. */
 function waNumPed(m){if(m.waF)return String(m.waF);let f=soDig(m.fone||'');if(!f)return '';if(f.length<=11)f='55'+f;return f}
@@ -2806,7 +2894,7 @@ async function receberParte(){const n=curMesa,pag=st.ppPag,sel=ppItens();if(!sel
   ${fim?'':`<button class="btn acc" style="flex:1" onclick="fecharModal();pagarParte()">✂️ Próxima pessoa</button>`}<button class="btn pri" style="flex:1" onclick="fecharModal()">OK</button></div>`);
   alertaEstoque(Object.keys(baixa),'Estoque baixo após a venda!')}
 /* fecha a comanda: usado pelo caixa e pelo app do garçom */
-async function fecharComanda(n,{pag,cpf,nota,por,div}){
+async function fecharComanda(n,{pag,cpf,nota,por,div,vid}){
   if(!movAberto()){toast('O movimento do dia está fechado no caixa.');return null}
   const m=clone(mesa(n)),its=m.itens||[];if(!its.length||!pag)return null;
   cpf=soDig(cpf);if(cpf.length&&!docValido(cpf)){toast('❌ CPF/CNPJ inválido. Corrija ou apague o campo.');return null}
@@ -2814,7 +2902,7 @@ async function fecharComanda(n,{pag,cpf,nota,por,div}){
   const ok=await mutate('mesas',n,cur=>cur&&JSON.stringify(cur.itens||[])===snap?null:ABORT);
   if(!ok){toast('⚠️ Esta comanda acabou de mudar (pedido novo). Confira e feche de novo.');render(true);return null}
   const sub=totItens(its),custo=custoItens(its),sv=!por&&n===curMesa?calcServ(n,sub):0,total=sub+sv;
-  const v={id:uid(),mesa:n,rotulo:rot,itens:its,total,custo,lucro:sub-custo,...(sv?{servico:sv,subtotal:sub}:{}),pagamento:pag,abertura:m.aberta||null,data:new Date().toISOString(),movId:S.estado.movId,
+  const v={id:vid||uid(),mesa:n,rotulo:rot,itens:its,total,custo,lucro:sub-custo,...(m.conta?{conta:m.conta}:{}),...(sv?{servico:sv,subtotal:sub}:{}),pagamento:pag,abertura:m.aberta||null,data:new Date().toISOString(),movId:S.estado.movId,
     cpf:cpf?fmtDoc(cpf):'',nota:nota?{status:'pendente'}:null,garcom:m.garcom||'',fechadoPor:por||'Caixa',
     cliente:isDel(n)?{nome:m.cliente,fone:m.fone,endereco:m.endereco,tipo:m.tipo}:null,
     ...(m.cliId&&S.clientes[m.cliId]?{cliId:m.cliId,cliNome:S.clientes[m.cliId].nome}:{}),
@@ -4983,7 +5071,7 @@ const CFG_ABAS0=[['loja','loja','Meu comércio','Logo, nome e dados do recibo','
  ['fidelidade','fidelidade','Cartão fidelidade','Regras e clientes','#c026d3'],['servico','servico','Taxa de serviço','Percentual e regras','#b45309'],['cozinha','cozinha','Cozinha','Tela e impressão da cozinha','#dc2626'],
  ['nfce','nfce','Nota fiscal','NFC-e','#4f46e5'],['clientes','clientes','Clientes e cobrança','Conta do cliente e Pix','#0284c7'],['licenca','licenca','Licença','Plano e vencimento','#ca8a04'],
  ['aulas','aulas','Videoaulas','Aprenda a usar','#9333ea'],['conta','conta','Minha conta','Usuário conectado e sair','#64748b']];
-const CFG_SEG={adicionais:()=>!!window.L2&&!ACG&&AD_SEG(),garcons:()=>!ACG,mesas:()=>!ACG,servico:()=>!ACG,cozinha:()=>!ACG,nfce:()=>typeof cartaoNfceCfg==='function'};
+const CFG_SEG={adicionais:()=>!!window.L2&&!ACG&&AD_SEG()&&!QUIT(),garcons:()=>!ACG&&!QUIT(),mesas:()=>!ACG&&!QUIT(),servico:()=>!ACG&&!QUIT(),cozinha:()=>!ACG&&!QUIT(),sorteio:()=>!QUIT(),fidelidade:()=>!QUIT(),nfce:()=>typeof cartaoNfceCfg==='function'};
 Object.defineProperty(window,'CFG_ABAS',{configurable:true,get:()=>CFG_ABAS0.filter(a=>(!CFG_SEG[a[0]]||CFG_SEG[a[0]]())&&ajOk(a[0]))});
 /* permissões vindas do servidor (GET /api/ajustes): até chegar, vale o padrão do servidor (tipo, WhatsApp técnico e licença com a GR) */
 const AJ_PAD_C=['tipo','waTec','licenca'];
@@ -5899,7 +5987,9 @@ function cartaoSorteioCfg(){const on=sorteioOn();
   <label class="chk"><input type="checkbox" ${on?'checked':''} onchange="ligarSorteio(this.checked)"><span><b>Usar sorteio neste comércio</b></span></label>
   ${on?`<button class="btn pri" style="margin-top:10px" onclick="go('sorteio')">🎁 Abrir o sorteio</button>`:''}</div>`}
 function ligarSorteio(on){mutate('config','geral',c=>({...(c||{}),sorteio:{...((c||{}).sorteio||{}),on}}));toast(on?'🎁 Sorteio ligado — veja a aba Sorteio no menu':'Sorteio desligado');render(true)}
-function navSorteio(){{const bs=document.querySelector('nav [data-v="assinantes"]');if(bs){if(assOn()&&!GARCOM)bs.style.removeProperty('display');else bs.style.setProperty('display','none','important')}}{const ba=document.querySelector('nav [data-v="agenda"]');if(ba){if(agendaOn()&&!GARCOM)ba.style.removeProperty('display');else ba.style.setProperty('display','none','important')}}{const bw=document.querySelector('nav [data-v="whats"]');if(bw){if(waOn())bw.style.removeProperty('display');else bw.style.setProperty('display','none','important')}}const bl=document.querySelector('nav [data-v="listas"]');if(bl){if(PAP()&&!GARCOM)bl.style.removeProperty('display');else bl.style.setProperty('display','none','important')}const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
+function navSorteio(){{const q=QUIT(),sh=(v,on)=>{const e=document.querySelector('nav [data-v="'+v+'"]');if(e){if(on)e.style.removeProperty('display');else e.style.setProperty('display','none','important')}};
+  document.documentElement.classList.toggle('quit',q);sh('qped',q);if(q){sh('mesas',false);const cd=document.querySelector('nav [data-v="cardapio"]');if(cd&&!cd.dataset.qn){cd.dataset.qn=1;cd.childNodes.forEach(n=>{if(n.nodeType===3&&/Cardápio/.test(n.textContent))n.textContent='Loja online'})}
+    const bd=$('#qpBdg');if(bd){const n=qPeds().filter(p=>p.qst==='novo').length;bd.textContent=n||''}}else sh('mesas',true)}{const bs=document.querySelector('nav [data-v="assinantes"]');if(bs){if(assOn()&&!GARCOM)bs.style.removeProperty('display');else bs.style.setProperty('display','none','important')}}{const ba=document.querySelector('nav [data-v="agenda"]');if(ba){if(agendaOn()&&!GARCOM)ba.style.removeProperty('display');else ba.style.setProperty('display','none','important')}}{const bw=document.querySelector('nav [data-v="whats"]');if(bw){if(waOn())bw.style.removeProperty('display');else bw.style.setProperty('display','none','important')}}const bl=document.querySelector('nav [data-v="listas"]');if(bl){if(PAP()&&!GARCOM)bl.style.removeProperty('display');else bl.style.setProperty('display','none','important')}const bc=document.querySelector('nav [data-v="cozinha"]');if(bc){if(cozinhaOn()&&!ACG)bc.style.removeProperty('display');else bc.style.setProperty('display','none','important')}
   const b=document.querySelector('nav [data-v="sorteio"]');if(!b)return;const on=sorteioOn()||fidOn();
   if(on)b.style.removeProperty('display');else b.style.setProperty('display','none','important');
   const s=sorteioOn()?sAtual():null,fim=s&&sEst(s)==='encerrado';b.classList.toggle('sor-fim',!!fim);
@@ -6421,12 +6511,12 @@ const L2I={
   xls:L2SV('<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="m8 8 8 8M16 8l-8 8"/>'),
   prem:L2SV('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')
 };
-const L2TIT={inicio:['Início','Escolha por onde começar'],mesas:['Caixa','Venda no balcão, mesas e delivery'],mesa:['Mesa','Pedido da mesa'],pdv:['Caixa','Venda rápida no balcão'],
+const L2TIT={qped:['Pedidos','Pedidos da loja online: separar, entregar e avisar o cliente'],inicio:['Início','Escolha por onde começar'],mesas:['Caixa','Venda no balcão, mesas e delivery'],mesa:['Mesa','Pedido da mesa'],pdv:['Caixa','Venda rápida no balcão'],
   whats:['WhatsApp','Pedidos e atendimento com o cliente'],assinantes:['Assinantes','Planos, pagamentos e entregas da loja'],agenda:['Agenda','Horários marcados'],produtos:['Produtos','Cadastro e gestão de produtos'],estoque:['Estoque','Controle de entradas, saídas e saldo'],
   historico:['Histórico','Consultas de vendas e operações'],relatorios:['Relatórios','Análise de vendas, faturamento e desempenho'],movimento:['Movimento','Abertura, fechamento e conferência do caixa'],
   cardapio:['Cardápio','Categorias, produtos e o cardápio digital'],config:['Ajustes','Configurações do sistema e preferências'],clientes:['Clientes','Cadastro e conta dos clientes'],
   pedidos:['Pedidos','Pedidos feitos pelo link'],listas:['Listas escolares','Pedidos por lista de material'],sorteio:['Sorteio','Promoções, sorteios e fidelidade'],cozinha:['Cozinha','Pedidos para preparar']};
-const L2DESC={mesas:'Vendas, mesas e delivery',pdv:'Venda rápida no balcão',whats:'Pedidos e atendimento com o cliente',agenda:'Horários e clientes do dia',produtos:'Cadastro e gestão de produtos',
+const L2DESC={qped:'Pedidos do app: separar e entregar',mesas:'Vendas, mesas e delivery',pdv:'Venda rápida no balcão',whats:'Pedidos e atendimento com o cliente',agenda:'Horários e clientes do dia',produtos:'Cadastro e gestão de produtos',
   estoque:'Controle de entradas, saídas e saldo',historico:'Consultas de vendas e operações',relatorios:'Resultados, vendas e desempenho',movimento:'Lançamentos e controle do caixa',
   cardapio:'Gestão do cardápio e preços',config:'Configurações do sistema e preferências',clientes:'Cadastro e conta dos clientes',pedidos:'Pedidos feitos pelo link',
   listas:'Listas de material escolar',sorteio:'Sorteios e fidelidade',cozinha:'Pedidos para preparar'};
@@ -6487,7 +6577,14 @@ function l2Titulo(){const v=view==='mesas'&&st.aba==='mesas'?'mesas':view,t=L2TI
 /* Início como central de trabalho (layout novo): o que precisa de atenção agora, por segmento. Sem valores em R$. */
 function ihDados(){const mov=movAberto(),k=[],at=[],hoje=dKey(new Date());
   const K=(n,t,sub,go,tom,ok)=>k.push({n,t,sub,go,tom:tom||'',ok});
-  if(!ACG){let oc=0,cp=0,lt=0,an=0;const al=mesaAlerta();for(let i=1;i<=NM();i++){const m=mesa(i);if(totMesa(i)>0){oc++;if(m.conta)cp++;else if(al.on){const min=(Date.now()-new Date(m.aberta||Date.now()).getTime())/6e4;if(min>=al.v)lt++;else if(min>=al.a)an++}}}
+  if(QUIT()){const ps=qPeds(),n=k=>ps.filter(p=>p.qst===k).length,at30=ps.filter(p=>p.qst==='novo'&&(Date.now()-new Date(p.criado||p.aberta||Date.now()).getTime())/6e4>=30).length,
+      ap=ps.filter(p=>!p.pago).length;
+    K(n('novo'),'Pedidos novos',at30?at30+' esperando há mais de 30 min':'para aceitar',"st.qpAba='novo';go('qped')",n('novo')?(at30?'bad':'warn'):'');
+    K(n('separando'),'Separando','montar e embalar',"st.qpAba='separando';go('qped')",n('separando')?'pri':'');
+    K(n('saiu'),'Na rua','saiu para entrega',"st.qpAba='saiu';go('qped')",n('saiu')?'pri':'');
+    if(ap)K(ap,'Pagamento a confirmar','pedidos abertos',"st.qpAba='novo';go('qped')",'vio');
+    ps.filter(p=>p.qst==='novo').slice(0,4).forEach(p=>at.push({t:`Nº ${p.num} · ${p.cliente||'Cliente'}`,s:`há ${l2Tempo(p.criado||p.aberta)} · ${qAss(p)?'assinatura':'avulso'}`,go:"st.qpAba='novo';go('qped')",tom:'warn'}))}
+  else if(!ACG){let oc=0,cp=0,lt=0,an=0;const al=mesaAlerta();for(let i=1;i<=NM();i++){const m=mesa(i);if(totMesa(i)>0){oc++;if(m.conta)cp++;else if(al.on){const min=(Date.now()-new Date(m.aberta||Date.now()).getTime())/6e4;if(min>=al.v)lt++;else if(min>=al.a)an++}}}
     K(oc,'Mesas ocupadas',`de ${NM()}`,"st.aba='mesas';go('mesas')",oc?'pri':'');
     if(cp)K(cp,'Pediram a conta','aguardando o caixa',"st.aba='mesas';go('mesas')",'vio');
     if(lt||an)K(lt+an,'Mesas com tempo alto',lt?`${lt} demorando`:`${an} em atenção`,"st.aba='mesas';go('mesas')",lt?'bad':'warn');
@@ -6501,7 +6598,7 @@ function ihDados(){const mov=movAberto(),k=[],at=[],hoje=dKey(new Date());
   const nb=prodList().filter(p=>nivel(p)==='baixo').length,ne=prodList().filter(p=>nivel(p)==='esg').length;
   K(nb,'Estoque acabando','abaixo do aviso',"st.ef='baixo';go('estoque')",nb?'warn':'');K(ne,'Esgotados','sem estoque',"st.ef='esg';go('estoque')",ne?'bad':'');
   const np=typeof notasPend==='function'?notasPend().length:0;if(np)K(np,'Notas a emitir','NFC-e pendentes',"abrirAvisos()",'warn');
-  if(!mov)at.unshift({t:'Movimento do dia fechado',s:'abra para começar a vender',go:'abrirMov();render(true)',tom:'warn'});
+  if(!mov&&!QUIT())at.unshift({t:'Movimento do dia fechado',s:'abra para começar a vender',go:'abrirMov();render(true)',tom:'warn'});
   else if(typeof movVelho==='function'&&movVelho(mov))at.unshift({t:'Movimento aberto desde outro dia',s:'confira e feche o caixa',go:"go('movimento')",tom:'warn'});
   prodList().filter(p=>nivel(p)==='esg').slice(0,3).forEach(p=>at.push({t:p.nome,s:'esgotado',go:`entrada('${p.id}')`,tom:'bad'}));
   return {k,at,mov}}
@@ -6520,7 +6617,7 @@ function l2Inicio(){const hoje=new Date(),mov=movAberto();
     if(x.v==='config'){its.push({v:'config',nm:'Impressora',ds:'Configurar e testar a impressora',go:"go('config');cfgAba('impressora')",c:'#64748b',ic:L2SV('<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>')});
       if(!ACG)its.push({v:'config',nm:'Garçons',ds:'Cadastro, PIN e app do garçom',go:"go('config');cfgAba('equipe')",c:'#0d9488',ic:L2SV('<circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')})}
     its.push({v:x.v,nm:x.nm,ds:L2DESC[x.v]||'',go:`go('${x.v}')`,c:L2COR[x.v]||'#3b82f6',ic:ic(x.v)})});
-  const movBt=`<span class="l2mov">${mov?`<span class="st">🟢 Aberto</span><span class="fe" role="button" tabindex="0" onclick="event.stopPropagation();fecharMov()">✕ Fechar</span>`:`<span class="ab" role="button" tabindex="0" onclick="event.stopPropagation();abrirMov();render(true)">▶ Abrir movimento</span>`}</span>`;
+  const movBt=QUIT()?'':`<span class="l2mov">${mov?`<span class="st">🟢 Aberto</span><span class="fe" role="button" tabindex="0" onclick="event.stopPropagation();fecharMov()">✕ Fechar</span>`:`<span class="ab" role="button" tabindex="0" onclick="event.stopPropagation();abrirMov();render(true)">▶ Abrir movimento</span>`}</span>`;
   return `<div class="l2home"><div class="l2bv"><div><h2>Bem-vindo ao <em>${esc(document.title||'GR Software')}</em></h2><p>${esc((S.config&&S.config.geral&&S.config.geral.razao)||'Sistema de gestão')} · escolha por onde começar.</p></div>
     <div class="l2data">${L2I.cal}<span>${hoje.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).replace(/\./g,'')}</span><span style="opacity:.4">|</span>${L2I.rel}<span id="l2hora">${hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span></div></div>
     ${(()=>{const d=ihDados();return `<div class="ih-g">
@@ -6528,8 +6625,9 @@ function l2Inicio(){const hoje=new Date(),mov=movAberto();
       <div class="ih-ks">${d.k.map(x=>`<button type="button" class="ih-k ${x.tom}" onclick="${x.go}"><b>${x.n}</b><span>${esc(x.t)}</span><small>${esc(x.sub)}</small></button>`).join('')}</div>
       ${d.at.length?`<h4>Precisa de atenção</h4><ul class="ih-at">${d.at.map(a=>`<li><button type="button" class="${a.tom}" onclick="${a.go}"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></button></li>`).join('')}</ul>`:'<p class="ih-ok">Tudo em dia por aqui.</p>'}</section>
     <section class="ih-ac" aria-labelledby="ihF"><h3 id="ihF">Ações frequentes</h3><div class="ih-acs">${(()=>{const h=dKey(new Date()),A=[];const f=(v,nm,ds,go)=>{const o=its.find(x=>x.v===v)||{};A.push({nm,ds,go,c:o.c||'#3b82f6',ic:o.ic||ic(v)})};
-      f('mesas','Vender no balcão','abre o caixa',ACG?"go('pdv')":"st.aba='caixa';go('mesas')");
-      if(!ACG){A.push({...(its.find(x=>x.nm==='Mesas')||{}),nm:'Mesas',ds:'abrir, lançar e fechar',go:"st.aba='mesas';go('mesas')"});A.push({...(its.find(x=>x.nm==='Delivery')||{}),nm:'Novo pedido',ds:'delivery ou retirada',go:"st.aba='delivery';go('mesas');setTimeout(novoPedido,60)"})}
+      if(QUIT()){f('qped','Pedidos novos','separar e entregar',"st.qpAba='novo';go('qped')");f('assinantes','Entregas dos assinantes','lista do dia 5 e 20',"go('assinantes')");f('cardapio','Editar a loja online','capa, fotos e textos',"go('cardapio')")}
+      else f('mesas','Vender no balcão','abre o caixa',ACG?"go('pdv')":"st.aba='caixa';go('mesas')");
+      if(!ACG&&!QUIT()){A.push({...(its.find(x=>x.nm==='Mesas')||{}),nm:'Mesas',ds:'abrir, lançar e fechar',go:"st.aba='mesas';go('mesas')"});A.push({...(its.find(x=>x.nm==='Delivery')||{}),nm:'Novo pedido',ds:'delivery ou retirada',go:"st.aba='delivery';go('mesas');setTimeout(novoPedido,60)"})}
       if(BARB()||agendaOn()){f('agenda','Agendar horário','marcar cliente',`agForm('','${h}')`);f('agenda','Encaixe agora','atender quem chegou','agEncaixe()')}
       if(PAP())f('listas','Listas escolares','montar e consultar',"go('listas')");
       f('produtos','Cadastrar produto','novo item no cardápio ou loja','formProduto()');

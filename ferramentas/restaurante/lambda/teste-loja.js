@@ -25,4 +25,10 @@ const sh=(t,r)=>console.log(t,r.statusCode,String(r.body).slice(0,220));
  const id=JSON.parse(r.body).conta.id,k='quitanda-da-roca|conta|'+id,x=JSON.parse(PV[k]);x.assin.situacao='ativa';x.assin.pagoAte='2099-01-31';PV[k]=JSON.stringify(x);
  sh('avulso assinante',await H(ev('POST','/pedido',{nome:'Ana',fone:'17991112222',tipo:'entrega',endereco:'Rua A, 10',pagamento:'Pix',itens:[{id:'qr-ovos-caipira',qtd:1}]},T)));
  console.log('idx',PV['quitanda-da-roca|contas|idx']);
+ sh('avulso sem login',await H(ev('POST','/pedido',{nome:'Ana',fone:'17991112222',tipo:'entrega',endereco:'Rua A, 10',pagamento:'Pix',itens:[{id:'qr-ovos-caipira',qtd:1}]})));
+ const ms=Object.keys(DB).filter(k=>k.startsWith('mesas/d-'));console.log('qst',ms.map(k=>DB[k].data.qst));
+ // painel: 1º entregue (vira venda q-), 2º separando, 3º cancelado (apagado)
+ DB['vendas/q-'+ms[0].slice(6)]={col:'vendas',id:'q-'+ms[0].slice(6),data:{data:new Date().toISOString()}};delete DB[ms[0]];DB[ms[1]].data.qst='separando';DB[ms[2]]={...DB[ms[2]],del:true,data:null};
+ const pr=await H(ev('GET','/loja/pedidos',null,T));const P=JSON.parse(pr.body).pedidos;console.log('pedidos',pr.statusCode,P.map(o=>o.num+':'+o.sit).join(' '));
+ sh('pedidos sem login',await H(ev('GET','/loja/pedidos')));
 })();
