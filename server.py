@@ -1200,6 +1200,8 @@ class Handler(SimpleHTTPRequestHandler):
                         ok, atual, versao = lgapi.gravar(camara, chave, valor, d.get("versao"), u["usuario"])
                     if not ok:
                         return self._json(409, {"ok": False, "valor": atual, "versao": versao})
+                    if chave == lgapi.SUPORTE:   # 31/12/2026: chamado novo ou mensagem nova avisa a GR por e-mail (se configurado)
+                        lgapi.suporte_avisar(camara, r0["valor"] if r0 else None, atual, u)
                     resp = {"ok": True, "versao": versao}
                     if atual != enviado:
                         resp["valor"] = atual   # arquivos embutidos viraram endereços

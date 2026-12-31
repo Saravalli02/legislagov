@@ -1801,6 +1801,167 @@ class Quem:
 
 
 HIST_CFG, HIST_RESP = "lgcfg_hist_v1", "lgresp_hist_v1"
+SUPORTE = "lgsup_v1"
+SUP_STATUS_CAMARA = ("aberto", "resolvido")
+
+
+def _sup_msg_ok(m, login, agora_):
+    """Mensagem nova escrita pela Câmara: leva o login de quem grava e a hora do servidor (até 10 min de diferença)."""
+    if not isinstance(m, dict) or m.get("de") != "camara" or str(m.get("login") or "").lower() != login:
+        return False
+    if not isinstance(m.get("texto"), str) or not m["texto"].strip() or len(m["texto"]) > 4000:
+        return False
+    try:
+        return abs(float(m.get("em") or 0) / 1000 - agora_) <= 600
+    except Exception:
+        return False
+
+
+def suporte_ok(antigo, novo, q):
+    """Chamados de suporte (31/12/2026). Quem está logado abre chamado e escreve mensagens em nome próprio.
+    O que já foi escrito não muda nem some; a resposta da GR (de="gr") só entra pela Central (suporte_responder).
+    A Câmara só marca "resolvido" ou reabre ("aberto"). Liga/desliga (cfg) só o gestor."""
+    a = antigo if isinstance(antigo, dict) else {}
+    if not isinstance(novo, dict):
+        return False, "valor inválido"
+    if set(novo) - {"cfg", "chamados"}:
+        return False, "valor inválido"
+    if novo.get("cfg") != a.get("cfg") and not (q.gestor or q.adm):
+        return False, "só o administrador liga ou desliga os chamados"
+    if novo.get("cfg") is not None and not isinstance(novo.get("cfg"), dict):
+        return False, "valor inválido"
+    ca = {x.get("id"): x for x in a.get("chamados") or [] if isinstance(x, dict)}
+    lista = novo.get("chamados") or []
+    if not isinstance(lista, list) or len(lista) > 2000:
+        return False, "valor inválido"
+    cb = {}
+    for x in lista:
+        if not isinstance(x, dict) or not isinstance(x.get("id"), str) or x["id"] in cb:
+            return False, "valor inválido"
+        cb[x["id"]] = x
+    if set(ca) - set(cb):
+        return False, "chamado não pode ser apagado"
+    agora_ = time.time()
+    fixos = ("assunto", "area", "urgencia", "texto", "por", "em", "camara")
+    for i, y in cb.items():
+        x = ca.get(i)
+        msgs = y.get("msgs") or []
+        if not isinstance(msgs, list) or len(msgs) > 300:
+            return False, "valor inválido"
+        if x is None:   # chamado novo
+            por = y.get("por") or {}
+            if not isinstance(por, dict) or str(por.get("login") or "").lower() != q.login:
+                return False, "o chamado leva o usuário que abriu"
+            if y.get("status") != "aberto" or not isinstance(y.get("assunto"), str) or not y["assunto"].strip() or len(y["assunto"]) > 140:
+                return False, "valor inválido"
+            if not isinstance(y.get("texto"), str) or not y["texto"].strip() or len(y["texto"]) > 4000:
+                return False, "valor inválido"
+            try:
+                if abs(float(y.get("em") or 0) / 1000 - agora_) > 600:
+                    return False, "hora do chamado fora do horário do servidor"
+            except Exception:
+                return False, "valor inválido"
+            if any(not _sup_msg_ok(m, q.login, agora_) for m in msgs):
+                return False, "mensagem inválida"
+            continue
+        if any(y.get(k) != x.get(k) for k in fixos):
+            return False, "o que foi escrito no chamado não muda"
+        velhas = x.get("msgs") or []
+        if msgs[:len(velhas)] != velhas:
+            return False, "as mensagens do chamado não mudam nem somem"
+        if any(not _sup_msg_ok(m, q.login, agora_) for m in msgs[len(velhas):]):
+            return False, "mensagem inválida"
+        if y.get("status") != x.get("status") and y.get("status") not in SUP_STATUS_CAMARA:
+            return False, "só a GR marca o chamado como respondido"
+        if set(y) - set(x) - {"resolvidoEm", "status", "msgs", "lidoCamara"} or (y.get("lidoGR") != x.get("lidoGR")):
+            return False, "valor inválido"
+    return True, ""
+
+
+def suporte_avisar(camara, antes_txt, depois_txt, u):
+    """Chamado novo ou mensagem nova da Câmara: e-mail para a GR (LG_FALE_EMAIL, o mesmo do Fale com o desenvolvedor).
+    Sem o endereço configurado, o chamado aparece só na Central › Chamados."""
+    para = os.environ.get("LG_FALE_EMAIL", "").strip()
+    if not para:
+        return
+    try:
+        a, b = json.loads(antes_txt or "{}") or {}, json.loads(depois_txt or "{}") or {}
+        velhos = {x.get("id"): len(x.get("msgs") or []) for x in a.get("chamados") or [] if isinstance(x, dict)}
+        novos = []
+        for x in b.get("chamados") or []:
+            if not isinstance(x, dict):
+                continue
+            if x.get("id") not in velhos:
+                novos.append(("Chamado novo", x, x.get("texto") or ""))
+            elif len(x.get("msgs") or []) > velhos[x.get("id")]:
+                novos.append(("Mensagem nova no chamado", x, (x["msgs"][-1] or {}).get("texto") or ""))
+        if not novos:
+            return
+        nome = (camara_info(camara) or {}).get("nome") or camara
+
+        def enviar():
+            try:
+                import lgenvio
+                for tipo, x, texto in novos[:5]:
+                    lgenvio.enviar(para, f"[Chamado] {tipo} — {nome}: {str(x.get('assunto') or '')[:80]}",
+                                   f"{nome} · {(x.get('por') or {}).get('nome') or u.get('usuario')}\nUrgência: {x.get('urgencia') or 'normal'}\n\n{texto[:3000]}\n\nResponda pela Central › Chamados.",
+                                   lgenvio.REMETENTE_GR)
+            except Exception as e:
+                print("suporte: aviso por e-mail falhou", repr(e), flush=True)
+        threading.Thread(target=enviar, daemon=True).start()
+    except Exception:
+        pass
+
+
+def suporte_lista():
+    """Central: chamados de todas as Câmaras (os mais novos primeiro)."""
+    out = []
+    for cam in camaras():
+        cid = cam.get("id")
+        try:
+            r = _cam(cid).execute("SELECT valor FROM dados WHERE camara=? AND chave=?", (cid, SUPORTE)).fetchone()
+            d = json.loads(r["valor"]) if r and r["valor"] else {}
+        except Exception:
+            continue
+        for x in (d.get("chamados") or []) if isinstance(d, dict) else []:
+            if isinstance(x, dict):
+                out.append(dict(x, camara=cid, camaraNome=cam.get("nome") or cid))
+    out.sort(key=lambda x: -max([float(x.get("em") or 0)] + [float(m.get("em") or 0) for m in x.get("msgs") or [] if isinstance(m, dict)]))
+    return out
+
+
+def suporte_responder(camara, cid, texto, status, por, nome):
+    """Central: a GR responde um chamado (de="gr") e/ou muda a situação. Devolve (erro, chamado)."""
+    if not eh_camara(camara):
+        return "Câmara não encontrada.", None
+    texto = str(texto or "").strip()
+    if len(texto) > 4000:
+        return "Resposta grande demais.", None
+    if status not in ("", "aberto", "respondido", "resolvido"):
+        return "Situação inválida.", None
+    c = _cam(camara)
+    with _trava:
+        r = c.execute("SELECT valor FROM dados WHERE camara=? AND chave=?", (camara, SUPORTE)).fetchone()
+        try:
+            d = json.loads(r["valor"]) if r and r["valor"] else {}
+        except Exception:
+            d = {}
+        ch = next((x for x in d.get("chamados") or [] if isinstance(x, dict) and x.get("id") == cid), None)
+        if not ch:
+            return "Chamado não encontrado.", None
+        if texto:
+            ch.setdefault("msgs", []).append({"de": "gr", "login": por, "nome": nome or "GR Software", "texto": texto, "em": int(time.time() * 1000)})
+            ch["status"] = status or "respondido"
+        elif status:
+            ch["status"] = status
+        else:
+            return "Escreva a resposta ou escolha a situação.", None
+        ch["lidoGR"] = int(time.time() * 1000)
+        txt = json.dumps(d, ensure_ascii=False)
+    gravar(camara, SUPORTE, txt, None, "gr:" + por)
+    registrar(camara, "gr:" + por, "Chamado de suporte respondido pela GR" if texto else "Situação do chamado mudada pela GR", f"{cid} · {ch.get('status')}", "")
+    return "", ch
+
 
 
 def historico_ok(antigo, novo, login):
@@ -1840,6 +2001,8 @@ def _regra(chave, q):
         return "auditoria" if q.login else False   # todos acrescentam pela tabela de auditoria; ninguém apaga nem muda
     if chave in (HIST_CFG, HIST_RESP):
         return "historico" if q.login else False   # 24/12/2026: histórico de configurações e de responsáveis, só acrescenta
+    if chave == SUPORTE:
+        return "suporte" if q.login else False   # 31/12/2026: chamados de suporte; a resposta da GR só pela Central
     if eh_chave_protocolo(chave):
         # protocolo travado: nem o administrador muda o que foi protocolado (só andamentos)
         return "protocolo" if (q.adm or q.edita_algo) else False
@@ -2057,6 +2220,8 @@ def pode_gravar_valor(camara, chave, u, valor_txt):
         return (_so_automaticos(antigo, novo), "só quem publica na Transparência altera os documentos")
     if r == "manuais":
         return (_manuais_ok(antigo, novo, q), "só o Presidente ou a Procuradoria autorizam assinaturas à mão")
+    if r == "suporte":
+        return suporte_ok(antigo, novo, q)
     if r == "protocolo":
         try:
             novo = json.loads(_norm_arquivos(valor_txt)) if valor_txt is not None else None

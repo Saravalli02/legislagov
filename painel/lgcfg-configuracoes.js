@@ -100,6 +100,19 @@
           { k: 'subtipos', tipo: 'checkbox', titulo: 'Tipos de matéria que podem ser vinculados', opcoes: lgeiCfgAPI.tiposMateria(), desc: 'Nenhum marcado: qualquer matéria.' }];
       }
     },
+    { id: 'plenario', secao: 'inst', nome: 'Sessão plenária', icone: 'votacao', desc: 'Cronômetro do orador no telão e tempo de cada fala (Regimento Interno).',
+      pode: () => window.lgplCfgAPI ? (lgplCfgAPI.pode() ? 'edicao' : 'consulta') : '',
+      ler: () => { const c = lgplCfgAPI.atual(); return { ligado: !!c.ligado, expediente: c.expediente, explicacoes: c.explicacoes, livre: c.livre, aparte: c.aparte, aviso: String(c.aviso) }; },
+      salvar: v => lgplCfgAPI.salvar({ ligado: !!v.ligado, expediente: +v.expediente, explicacoes: +v.explicacoes, livre: +v.livre, aparte: +v.aparte, aviso: +v.aviso }),
+      itens: () => [{ k: 'ligado', tipo: 'switch', titulo: 'Cronômetro do orador', desc: 'A Mesa dá a palavra pela tela da sessão; o nome, a foto e o tempo aparecem no telão. Cada fala entra na ata e nos capítulos do vídeo.' }]
+        .concat([['expediente', 'Oradores do Expediente'], ['explicacoes', 'Explicações Pessoais'], ['livre', 'Uso da palavra (discussão)'], ['aparte', 'Aparte']].map(([k, t]) => ({ k, tipo: 'numero', titulo: t, unidade: 'min', min: 1, max: 60, desc: `Sugerido: ${lgplCfgAPI.padrao[k]} min. Confira no Regimento Interno.`, mostrar: v => !!v.ligado, validar: x => (Number.isInteger(+x) && +x >= 1 && +x <= 60) ? '' : 'Informe de 1 a 60 minutos.' })))
+        .concat([{ k: 'aviso', tipo: 'radio', titulo: 'Avisar no fim do tempo', desc: 'O tempo fica amarelo no telão.', opcoes: [['1', 'No último minuto'], ['2', 'Nos 2 últimos minutos']], mostrar: v => !!v.ligado }])
+    },
+    { id: 'suporte', secao: 'inst', nome: 'Suporte da GR', icone: 'mensagens', desc: 'Chamados de suporte: os usuários pedem ajuda à GR Software e acompanham a resposta no sistema.',
+      pode: () => window.lgsupCfgAPI ? (lgsupCfgAPI.pode() ? 'edicao' : '') : '',
+      ler: () => ({ ligado: lgsupCfgAPI.atual().ligado }), salvar: v => lgsupCfgAPI.salvar({ ligado: !!v.ligado }),
+      itens: () => [{ k: 'ligado', tipo: 'switch', titulo: 'Chamados de suporte', desc: 'Mostra Ajuda › Suporte da GR para todos os usuários da Câmara. Desligado: continua o botão verde “Fale com o desenvolvedor”.' }]
+    },
     { id: 'site', secao: 'inst', nome: 'Endereços do site e do painel', icone: 'site', desc: 'Webmail da Câmara e canal do YouTube usados no site e no menu do painel.',
       pode: () => nivel('site') === 'edicao' ? 'edicao' : (nivel('site') === 'consulta' ? 'consulta' : ''),
       ler: () => { const c = ler('lgt_site_cfg_v1', {}) || {}; return { webmail: c.webmail || '', youtube: c.youtube || '' }; },

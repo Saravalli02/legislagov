@@ -478,7 +478,14 @@ def painel(c, s):
         adm = None
     return {"ok": True, "bloqueados": bloq, "sessao": {k: v for k, v in s.items() if not k.startswith("_")}, "sistemas": SISTEMAS,
             "prazos": [{"horas": h, "nome": n} for h, n in PRAZOS.items()], "demos": demos, "admin": adm,
-            "aparelhosPend": _ap_pend()}
+            "aparelhosPend": _ap_pend(), "chamadosAbertos": _chamados_abertos()}
+
+
+def _chamados_abertos():
+    try:
+        return sum(1 for x in lgapi.suporte_lista() if x.get("status") == "aberto")
+    except Exception:
+        return 0
 
 
 def _ap_pend():
@@ -777,6 +784,16 @@ def rota(h, metodo):
                     return _resp(h, 200, {"ok": True, "modelos": lgseg.salvar_modelos(corpo.get("modelos"))})
                 if acao == "admin/termos" and metodo == "GET":
                     return _resp(h, 200, {"ok": True, "versao": lgseg.TERMOS_VERSAO, "aceites": lgseg.termos_lista()})
+            # ---- chamados de suporte das Câmaras (31/12/2026): a Câmara abre pelo painel; a GR responde aqui
+            if acao == "chamados" and metodo == "GET":
+                return _resp(h, 200, {"ok": True, "itens": lgapi.suporte_lista()})
+            if acao == "chamados/responder" and metodo == "POST":
+                erro, ch = lgapi.suporte_responder(str(corpo.get("camara") or ""), str(corpo.get("id") or ""), corpo.get("texto"),
+                                                   str(corpo.get("status") or ""), s["usuario"], s.get("nome") or SOCIOS.get(s["usuario"], ""))
+                if erro:
+                    return _resp(h, 400, {"ok": False, "erro": erro})
+                _log(c, s["usuario"], "Chamado de suporte respondido" if str(corpo.get("texto") or "").strip() else "Situação do chamado mudada", f"{corpo.get('camara')} · {corpo.get('id')} · {ch.get('status')}", ip)
+                return _resp(h, 200, {"ok": True, "chamado": ch})
             if acao == "demos/encerrar" and metodo == "POST":
                 return _resp(h, *encerrar_demo(c, s, corpo.get("id"), ip))
             # ---- aparelhos autorizados por usuário (até 3) e registro de acessos com IP

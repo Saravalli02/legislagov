@@ -169,6 +169,7 @@
     // documento encaminhado com pedido de "marcar como recebido": aparece para quem vai receber até marcar
     try { if (window.lgprAguardandoRecebimento) lgprAguardandoRecebimento().forEach(r => { const rc = r.recebimento; add(rc.login ? ['u:' + rc.login] : ['setor:' + rc.setor], { chave: `rec:${r.id}:${rc.desde || ''}`, data: rc.desde, ...(window.lgprSemaforo && lgprSemaforo(r) ? { prazo: lgprSemaforo(r) } : {}), titulo: `Marcar como recebido: ${r.type} ${r.number}`, texto: `${r.subject} · enviado para ${rc.pessoa || rc.setor}`, acao: `lgprVer('${r.id}')`, area: '' }); }); } catch (e) { }
     try { if (window.lgsPendencias) lgsPendencias().forEach(x => add(x.dest, x)); } catch (e) { }
+    try { if (window.lgsupPendencias) lgsupPendencias().forEach(x => add(x.dest, x)); } catch (e) { }   // resposta da GR num chamado de suporte
     // segurança: muitas senhas erradas numa conta (o servidor manda ao administrador todas e a cada um só as suas)
     try {
       const me = eu(); const lista = ler('lg_alertas_seg_v1', []).filter(x => Date.now() - new Date(x.quando).getTime() < 48 * 36e5).slice(0, 10);

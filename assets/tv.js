@@ -53,6 +53,7 @@
     if (/^\d{1,2}:\d{2}$/.test(a.inicio || '')) { const [h, m] = a.inicio.split(':').map(Number); const d = new Date(s.abertura || s.quando); d.setHours(h, m, 0, 0); return d; } return base; }
   window.lgtvSegItem = function (v, s, i) { if (!v || !s || !i || !i.inicioVotacao) return null; const t = Math.round((new Date(i.inicioVotacao) - inicioDoVideo(v, s)) / 1000) - 90; return t >= 0 && t < 6 * 3600 ? t : t < 0 && t > -90 ? 0 : null; };
   window.lgtvFmtSeg = t => { const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  window.lgtvSessaoDoVideo = sessaoDoVideo;
   window.lgtvVideoDaSessao = function (s) { return videos().find(v => { const x = sessaoDoVideo(v); return x && x.id === s.id; }) || null; };
 
   /* ---------- resumo automático ---------- */

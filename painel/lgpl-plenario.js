@@ -156,7 +156,7 @@
     let centro = '';
     if (s.status === 'agendada' || abaPauta) centro = telaPauta(s, o);
     else if (s.status === 'encerrada') centro = telaAta(s, o) + listaItens(s, o);
-    else centro = itemAtual(s, o) + listaItens(s, o);
+    else centro = itemAtual(s, o) + (s.status === 'aberta' ? telaOrador(s, o) : '') + listaItens(s, o);
     if (['convocada', 'aberta'].includes(s.status)) centro += telaTribuna(s, o) + telaRoteiro(s, o);
     return cabS + `<div class="lgpl-grade"><div class="lgpl-centro">${centro}</div>${presenca}</div>`;
   }
@@ -367,7 +367,7 @@
     if (!exigeOperador()) return; const s = sessaoPorId(dados(), sid); const abertos = s.itens.filter(i => ['discussao', 'votacao'].includes(i.status)).length;
     if (abertos) return UI().aviso('Há um item em discussão ou votação. Proclame o resultado ou adie antes de encerrar.', 'erro');
     const pend = s.itens.filter(i => i.status === 'aguardando').length;
-    const go = () => { const d = dados(); const x = sessaoPorId(d, sid); x.itens.forEach(i => { if (i.status === 'aguardando') i.status = 'adiado'; }); x.status = 'encerrada'; x.encerramento = new Date().toISOString(); x.ata = { texto: gerarAta(x), status: 'rascunho' }; salvar(d); UI().aviso('Sessão encerrada. Confira a ata gerada.'); desenhar(); };
+    const go = () => { const d = dados(); const x = sessaoPorId(d, sid); x.itens.forEach(i => { if (i.status === 'aguardando') i.status = 'adiado'; }); if (x.orador) fecharFala(x); x.orador = null; x.status = 'encerrada'; x.encerramento = new Date().toISOString(); x.ata = { texto: gerarAta(x), status: 'rascunho' }; salvar(d); UI().aviso('Sessão encerrada. Confira a ata gerada.'); desenhar(); };
     UI().confirmar ? UI().confirmar(`Encerrar a ${s.titulo}?${pend ? ` ${pend} item(ns) não apreciado(s) ficam adiados e continuam na Ordem do Dia.` : ''}`, go) : go();
   };
 
@@ -406,6 +406,68 @@
     const ab = x.abre && Date.now() >= new Date(x.abre) && (!x.fecha || Date.now() < new Date(x.fecha)); if (!ab) return UI().aviso('As inscrições não estão abertas.', 'erro');
     s.tribuna[k].inscritos = s.tribuna[k].inscritos || {}; if (s.tribuna[k].inscritos[a.v.id]) delete s.tribuna[k].inscritos[a.v.id]; else s.tribuna[k].inscritos[a.v.id] = new Date().toISOString();
     salvar(d); UI().aviso(s.tribuna[k].inscritos[a.v.id] ? 'Inscrição feita.' : 'Inscrição cancelada.'); A().redesenhar(); desenhar();
+  };
+
+  /* ---- orador com a palavra e cronômetro (31/12/2026) ----
+     Pesquisa de concorrentes aprovada pelo Ricardo: o TR da Câmara de Jaguaré/ES 2026 (item 4.8.2 e) pede
+     "inscrição para uso da palavra, identificação do orador e cronômetro". As inscrições e o sorteio já existiam;
+     aqui a Mesa dá a palavra, o tempo corre no telão (amarelo no último minuto, vermelho quando acaba) e cada
+     fala fica registrada (s.falas), entrando na ata e nos capítulos do vídeo. Liga/desliga e tempos padrão:
+     Configurações › Sessão plenária (d.cfg.cronometro). Os tempos são do Regimento: a Câmara ajusta. */
+  const FALA_FASES = { expediente: 'Oradores do Expediente', explicacoes: 'Explicações Pessoais', livre: 'Uso da palavra', aparte: 'Aparte' };
+  const CRON_PADRAO = { ligado: true, expediente: 5, explicacoes: 5, livre: 3, aparte: 1, aviso: 1 };
+  const cfgCron = d => Object.assign({}, CRON_PADRAO, ((d || dados()).cfg || {}).cronometro || {});
+  const usado = x => !x ? 0 : Math.max(0, (x.acumulado || 0) + (x.pausado || !x.inicio ? 0 : (Date.now() - new Date(x.inicio)) / 1000));
+  const mmss = t => { const n = Math.abs(Math.round(t)); return `${t < 0 ? '+' : ''}${Math.floor(n / 60)}:${pad(n % 60)}`; };
+  function telaOrador(s, o) {
+    const d = dados(); const cf = cfgCron(d); if (!cf.ligado) return '';
+    const x = s.orador;
+    if (!o && !x) return '';
+    if (x) {
+      const resta = x.dur - usado(x); const cls = resta < 0 ? 'esg' : resta <= cf.aviso * 60 ? 'fim' : '';
+      return `<div class="lgt-card lgpl-orador ${cls}" data-lgpl-cron><div class="lgvr-card-cab"><h3>${ic('usuarios')} Com a palavra</h3><span class="lgvr-tag t-${x.pausado ? 'av' : 'vo'}">${x.pausado ? 'Pausado' : 'Falando'}</span></div>
+        <div class="lgpl-or-g"><div><b class="lgpl-or-nome">${esc(nomeVer(x.vid))}</b><small>${esc(FALA_FASES[x.fase] || '')}${x.aparteDe ? ' · no tempo de ' + esc(nomeVer(x.aparteDe)) : ''} · ${Math.round(x.dur / 60)} min</small></div>
+        <div class="lgpl-or-tempo" aria-live="off"><span data-lgpl-resta>${mmss(resta)}</span><small>${resta < 0 ? 'tempo esgotado' : 'restam'}</small></div></div>
+        ${o ? `<div class="lgt-acoes"><button class="lgt-btn" type="button" onclick="lgplCron('${s.id}','pausa')">${x.pausado ? 'Continuar' : 'Pausar'}</button><button class="lgt-btn" type="button" onclick="lgplCron('${s.id}','mais')">+1 min</button><button class="lgt-btn" type="button" onclick="lgplAparte('${s.id}')">Conceder aparte</button><button class="lgt-btn primario" type="button" onclick="lgplCron('${s.id}','fim')">Encerrar a fala</button></div>` : ''}</div>`;
+    }
+    const t = s.tribuna || {}; const ja = new Set((s.falas || []).map(f => f.fase + ':' + f.vid));
+    const prox = ['expediente', 'explicacoes'].map(k => [k, ((t[k] || {}).ordem && t[k].ordem.length ? t[k].ordem : Object.keys((t[k] || {}).inscritos || {})).find(v => !ja.has(k + ':' + v))]).find(z => z[1]);
+    const falas = (s.falas || []).slice(-4).reverse();
+    return `<div class="lgt-card lgpl-orador"><div class="lgvr-card-cab"><h3>${ic('usuarios')} Dar a palavra</h3><span class="lgvr-sub">O tempo aparece no telão</span></div>
+      ${prox ? `<div class="lgvr-item"><div><b>Próximo da lista: ${esc(nomeVer(prox[1]))}</b><small>${esc(FALA_FASES[prox[0]])} · ${cf[prox[0]]} min</small></div><button class="lgt-btn primario" type="button" onclick="lgplDarPalavra('${s.id}','${prox[1]}','${prox[0]}',${cf[prox[0]]})">Dar a palavra</button></div>` : ''}
+      <div class="lgpl-or-form"><label><span class="lgt-rot">Vereador(a)</span><select id="lgpl-or-v">${comp().vereadores.map(v => `<option value="${v.id}">${esc(v.nome)}</option>`).join('')}</select></label>
+        <div><span class="lgt-rot" id="lgpl-or-fr">Momento</span><div class="lgpl-chips" role="radiogroup" aria-labelledby="lgpl-or-fr">${['expediente', 'explicacoes', 'livre'].map((k, i) => `<label><input type="radio" name="lgpl-or-f" value="${k}" ${i === 0 ? 'checked' : ''} onchange="document.querySelector('#lgpl-or-t${cf[k]}') && (document.querySelector('#lgpl-or-t${cf[k]}').checked=true)"><span>${FALA_FASES[k]}</span></label>`).join('')}</div></div>
+        <div><span class="lgt-rot" id="lgpl-or-tr">Tempo</span><div class="lgpl-chips" role="radiogroup" aria-labelledby="lgpl-or-tr">${[...new Set([1, 2, 3, 5, 10, 15, cf.expediente, cf.explicacoes, cf.livre].map(Number))].sort((a, b) => a - b).map(m => `<label><input type="radio" name="lgpl-or-t" id="lgpl-or-t${m}" value="${m}" ${m === cf.expediente ? 'checked' : ''}><span>${m} min</span></label>`).join('')}</div></div>
+        <button class="lgt-btn" type="button" onclick="lgplDarPalavraForm('${s.id}')">Começar a fala</button></div>
+      ${falas.length ? `<details class="lgpl-falas"><summary>Já falaram (${(s.falas || []).length})</summary><ul>${(s.falas || []).map(f => `<li>${hora(f.inicio)} · <b>${esc(nomeVer(f.vid))}</b> · ${esc(FALA_FASES[f.fase] || '')} · ${mmss(f.usado)} de ${Math.round(f.dur / 60)} min</li>`).join('')}</ul></details>` : ''}</div>`;
+  }
+  window.lgplDarPalavraForm = sid => { const v = $('#lgpl-or-v'), f = document.querySelector('input[name=lgpl-or-f]:checked'), t = document.querySelector('input[name=lgpl-or-t]:checked'); if (!v || !f || !t) return; lgplDarPalavra(sid, v.value, f.value, +t.value); };
+  window.lgplDarPalavra = (sid, vid, fase, min) => mexer(sid, s => { if (s.orador) fecharFala(s); s.orador = { vid, fase, dur: Math.max(1, Math.min(60, +min || 5)) * 60, inicio: new Date().toISOString(), acumulado: 0, pausado: false }; }, '');
+  function fecharFala(s) { const x = s.orador; if (!x) return; (s.falas = s.falas || []).push({ vid: x.vid, fase: x.fase, inicio: x.comeco || x.inicio, fim: new Date().toISOString(), dur: x.dur, usado: Math.round(usado(x)), aparteDe: x.aparteDe || '' });
+    const volta = x.volta; s.orador = null; if (volta) { volta.inicio = new Date().toISOString(); volta.pausado = false; s.orador = volta; } }
+  window.lgplCron = (sid, acao) => mexer(sid, s => { const x = s.orador; if (!x) return; x.comeco = x.comeco || x.inicio;
+    if (acao === 'pausa') { if (x.pausado) { x.inicio = new Date().toISOString(); x.pausado = false; } else { x.acumulado = usado(x); x.pausado = true; } }
+    else if (acao === 'mais') x.dur += 60;
+    else if (acao === 'fim') fecharFala(s); });
+  // aparte: pausa quem está falando e dá 1 minuto (padrão) a outro vereador; ao encerrar o aparte, o tempo do orador continua
+  window.lgplAparte = function (sid) {
+    const s0 = sessaoPorId(dados(), sid); if (!s0 || !s0.orador || !exigeOperador()) return; const cf = cfgCron();
+    UI().abrirModal(`<form class="lgt-form" novalidate><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Conceder aparte</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div><div class="lgt-campos">
+      <label class="cheio"><span>Quem pede o aparte</span><select name="vid">${comp().vereadores.filter(v => v.id !== s0.orador.vid).map(v => `<option value="${v.id}">${esc(v.nome)}</option>`).join('')}</select></label>
+      <p class="lgt-p cheio">O tempo de ${esc(nomeVer(s0.orador.vid))} fica parado e volta a correr quando o aparte terminar. Tempo do aparte: ${cf.aparte} min.</p></div>
+      <div class="lgt-modal-rod"><button type="button" class="lgt-btn" onclick="lgtFechar()">Cancelar</button><button type="submit" class="lgt-btn primario">Começar o aparte</button></div></form>`);
+    const f = $('#lgt-modal form'); f.onsubmit = e => { e.preventDefault(); const vid = f.vid.value; UI().fecharModal();
+      mexer(sid, s => { const x = s.orador; if (!x || x.fase === 'aparte') return; x.comeco = x.comeco || x.inicio; x.acumulado = usado(x); x.pausado = true;
+        s.orador = { vid, fase: 'aparte', aparteDe: x.vid, dur: cf.aparte * 60, inicio: new Date().toISOString(), acumulado: 0, pausado: false, volta: x }; }); };
+  };
+  // o relógio da tela anda sozinho (só redesenha o número; o resto da tela fica como está)
+  setInterval(() => { const el = document.querySelector('#view-lgpl [data-lgpl-cron]'); if (!el || el.offsetParent === null) return; const s = sessaoPorId(dados(), selId); const x = s && s.orador; if (!x) return;
+    const resta = x.dur - usado(x), cf = cfgCron(), sp = el.querySelector('[data-lgpl-resta]'); if (sp) sp.textContent = mmss(resta);
+    el.classList.toggle('fim', resta >= 0 && resta <= cf.aviso * 60); el.classList.toggle('esg', resta < 0); const sm = sp && sp.nextElementSibling; if (sm) sm.textContent = resta < 0 ? 'tempo esgotado' : 'restam'; }, 1000);
+  window.lgplCfgAPI = {
+    padrao: CRON_PADRAO, atual: () => cfgCron(),
+    pode: () => !!operador() || (window.lgNivelArea && lgNivelArea('legislativo') === 'edicao'),
+    salvar(c) { const d = dados(); d.cfg = d.cfg || {}; d.cfg.cronometro = Object.assign({}, CRON_PADRAO, c); return salvar(d) ? '' : 'Não foi possível salvar.'; }
   };
 
   /* ---- roteiro do Presidente e dos Secretários ---- */
@@ -458,7 +520,7 @@
       if (it.status !== 'votado') return `${cab} ${it.status === 'retirado' ? 'Retirado de pauta.' : 'Adiado; permanece na Ordem do Dia.'}`;
       const grupo = v => (it.nominal || []).filter(x => x.voto === rotVoto(it, v)).map(x => x.nome);
       return `${cab} Submetido a votação nominal (${QUORUNS[it.quorum].toLowerCase()}), resultado: ${it.resultado.toUpperCase()}, com ${it.placar.sim} voto(s) ${it.quorum === 'veto' ? 'pela rejeição do veto' : 'favorável(is)'}, ${it.placar.nao} ${it.quorum === 'veto' ? 'pela manutenção' : 'contrário(s)'} e ${it.placar.abst} abstenção(ões)${it.desempate ? `, com voto de desempate do Presidente (${it.desempate === 'Sim' ? 'favorável' : 'contrário'})` : ''}. ${grupo('Sim').length ? `Votaram ${it.quorum === 'veto' ? 'pela rejeição do veto' : 'SIM'}: ${grupo('Sim').join(', ')}. ` : ''}${grupo('Não').length ? `Votaram ${it.quorum === 'veto' ? 'pela manutenção' : 'NÃO'}: ${grupo('Não').join(', ')}. ` : ''}${grupo('Abstenção').length ? `Abstiveram-se: ${grupo('Abstenção').join(', ')}.` : ''}`.trim(); }).filter(Boolean);
-    return `ATA DA ${s.titulo.toUpperCase()} DA CÂMARA MUNICIPAL DE NEVES PAULISTA\n\nAos ${d.getDate()} dias do mês de ${MESES[d.getMonth()]} de ${d.getFullYear()}, às ${hora(s.abertura || s.quando)}, no ${s.local}, reuniu-se a Câmara Municipal de Neves Paulista, sob a presidência do Vereador ${pres.completo || pres.nome || '—'}.\n\nPRESENÇA: estiveram presentes os Vereadores ${pr.join(', ') || '—'}${aus.length ? `; ausente(s): ${aus.join(', ')}` : ''}. Havendo quórum regimental, o Presidente declarou aberta a sessão.\n\nEXPEDIENTE: ${s.expediente || 'Nada a registrar.'}\n\nORDEM DO DIA:\n${itens.join('\n\n') || 'Nenhuma matéria apreciada.'}\n\nENCERRAMENTO: nada mais havendo a tratar, o Presidente declarou encerrada a sessão às ${hora(s.encerramento || new Date().toISOString())}. E, para constar, foi lavrada a presente ata, que, lida e aprovada, será assinada na forma regimental.\n\nNeves Paulista, ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}.\n\n${pres.completo || pres.nome || ''}\nPresidente${sec ? `\n\n${sec}\n1º Secretário` : ''}`;
+    return `ATA DA ${s.titulo.toUpperCase()} DA CÂMARA MUNICIPAL DE NEVES PAULISTA\n\nAos ${d.getDate()} dias do mês de ${MESES[d.getMonth()]} de ${d.getFullYear()}, às ${hora(s.abertura || s.quando)}, no ${s.local}, reuniu-se a Câmara Municipal de Neves Paulista, sob a presidência do Vereador ${pres.completo || pres.nome || '—'}.\n\nPRESENÇA: estiveram presentes os Vereadores ${pr.join(', ') || '—'}${aus.length ? `; ausente(s): ${aus.join(', ')}` : ''}. Havendo quórum regimental, o Presidente declarou aberta a sessão.\n\nEXPEDIENTE: ${s.expediente || 'Nada a registrar.'}\n\n${(s.falas || []).length ? 'USO DA PALAVRA: ' + s.falas.map(f => `${nomeVer(f.vid)} (${(FALA_FASES[f.fase] || '').toLowerCase()}${f.aparteDe ? ' a ' + nomeVer(f.aparteDe) : ''}, ${mmss(f.usado)})`).join('; ') + '.\n\n' : ''}ORDEM DO DIA:\n${itens.join('\n\n') || 'Nenhuma matéria apreciada.'}\n\nENCERRAMENTO: nada mais havendo a tratar, o Presidente declarou encerrada a sessão às ${hora(s.encerramento || new Date().toISOString())}. E, para constar, foi lavrada a presente ata, que, lida e aprovada, será assinada na forma regimental.\n\nNeves Paulista, ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}.\n\n${pres.completo || pres.nome || ''}\nPresidente${sec ? `\n\n${sec}\n1º Secretário` : ''}`;
   }
   function telaAta(s, o) {
     const at = s.ata || { texto: gerarAta(s), status: 'rascunho' };
@@ -543,6 +605,8 @@
         `<div class="lgpl-botoes" role="group" aria-label="Seu voto">${['Sim', 'Não', 'Abstenção'].map(v => `<button type="button" data-edita class="lgpl-bv b-${v === 'Sim' ? 'sim' : v === 'Não' ? 'nao' : 'abs'} ${meuVoto === v ? 'on' : ''}" aria-pressed="${meuVoto === v}" onclick="lgplVotar('${s.id}','${v}')">${esc(rotVoto(it, v))}</button>`).join('')}</div>
         <small>${meuVoto ? `Seu voto: <b>${esc(rotVoto(it, meuVoto))}</b>. Você pode mudar até o encerramento da votação.` : 'Toque na sua opção.'}</small>`}</div>`;
     }
+    const orx = s.status === 'aberta' && s.orador && cfgCron(d).ligado ? `<p class="lgpl-vor">${s.orador.vid === a.v.id ? '<b>Você está com a palavra</b>' : 'Com a palavra: <b>' + esc(nomeVer(s.orador.vid)) + '</b>'} · ${mmss(s.orador.dur - usado(s.orador))}</p>` : '';
+    acao = orx + acao;
     return `<div class="lgt-card lgpl-vcard ${s.status === 'aberta' ? 'aovivo' : ''}"><div class="lgvr-card-cab"><h3>${ic('votacao')} ${esc(s.titulo)}</h3><span class="lgvr-tag t-${EST_CLS[s.status]}">${s.status === 'convocada' ? 'Você foi convocado(a)' : ESTADOS[s.status]}</span></div>
       <p class="lgt-p">${esc(dataLonga(s.quando))} às ${hora(s.quando)} · ${esc(s.local)} · ${presentes(s).length} de ${totalVer()} presentes</p>
       ${acao}${trib}${voto}${pauta ? `<details ${s.status !== 'aberta' ? 'open' : ''}><summary>Pauta (${s.itens.length})</summary><ol class="lgpl-vpauta">${pauta}</ol></details>` : ''}
@@ -571,6 +635,12 @@
     .lgpl-trib-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.lgpl-trib{border:1px solid var(--ds-borda,#dde2e7);border-radius:var(--ds-raio,9px);padding:10px 12px}.lgpl-trib h4{margin:0;font-size:var(--ds-fs-2,14px)}
     .lgpl-ordem,.lgpl-insc{margin:8px 0;padding-left:20px}.lgpl-vtrib{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.lgpl-vista{display:block;color:var(--ds-texto-2,#5b6670)}
     .lgpl-roteiro summary{cursor:pointer;padding:4px 0}.lgpl-rot-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}.lgpl-rot-g label{display:grid;gap:4px}.lgpl-rot-g textarea{width:100%;font:inherit;border:1px solid var(--ds-borda-campo,#8b95a1);border-radius:var(--ds-raio-p,6px);padding:8px;background:var(--ds-superficie,#fff);color:inherit}
+    .lgpl-orador .lgpl-or-g{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:6px 0 12px}.lgpl-or-nome{display:block;font-size:22px;line-height:1.2}.lgpl-orador small{color:var(--ds-texto-2,#5b6670)}
+    .lgpl-or-tempo{text-align:right}.lgpl-or-tempo span{display:block;font:800 44px/1 var(--v32-font,inherit);font-variant-numeric:tabular-nums;color:#2fbf71}.lgpl-orador.fim .lgpl-or-tempo span{color:#b7791f}.lgpl-orador.esg .lgpl-or-tempo span{color:#d63c41}.lgpl-orador.esg{border-color:#d63c41!important}
+    .lgpl-or-form{display:grid;gap:10px;margin-top:8px}.lgpl-or-form select{height:var(--ds-alt-campo,40px);border:1px solid var(--ds-borda-campo,#8b95a1);border-radius:var(--ds-raio-p,6px);padding:0 8px;font:inherit;background:var(--ds-superficie,#fff);color:inherit;max-width:100%}.lgpl-or-form label{display:grid;gap:4px}
+    .lgpl-chips{display:flex;flex-wrap:wrap;gap:6px}.lgpl-chips label{display:inline-flex!important;cursor:pointer}.lgpl-chips input{position:absolute;opacity:0;width:1px;height:1px}.lgpl-chips span{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid var(--ds-borda-campo,#8b95a1);font-weight:600;font-size:13px}
+    .lgpl-chips input:checked+span{background:var(--ds-acao,#1f4e79);border-color:var(--ds-acao,#1f4e79);color:#fff}.lgpl-chips input:focus-visible+span{outline:3px solid #e2aa1c;outline-offset:2px}
+    .lgpl-falas{margin-top:10px}.lgpl-falas ul{margin:6px 0 0;padding-left:18px;font-size:13px}.lgpl-vor{margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--lg28-inset,#f2f4f7);font-size:14px}
     .lgpl-em{margin:6px 0;padding-left:20px}.lgpl-em-nova{display:grid;gap:6px;margin-top:6px}.lgpl-red textarea{width:100%}`;
   document.head.appendChild(cssx);
   window.lgplPresentes = presentes;

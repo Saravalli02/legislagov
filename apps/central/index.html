@@ -829,6 +829,30 @@ function ligarMensagens(){document.querySelectorAll('[data-ff]').forEach(b=>b.on
   document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=async()=>{try{await api('admin/fale/acao',{metodo:'POST',corpo:{id:b.dataset.fs,acao:'status',status:b.dataset.v}})}catch(e){}carregarFale()});
   document.querySelectorAll('[data-fa]').forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta mensagem? Não dá para desfazer.'))return;try{await api('admin/fale/acao',{metodo:'POST',corpo:{id:b.dataset.fa,acao:'apagar'}})}catch(e){}carregarFale()});
   document.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>responderFale(b.dataset.fr))}
+/* ===================== Chamados das Câmaras (31/12/2026) =====================
+   A Câmara abre o chamado no painel (menu Suporte). Aqui a GR responde e muda a situação; a resposta aparece
+   no painel da Câmara, no sino de quem abriu. Tempo em milissegundos (diferente do Fale, que usa segundos). */
+let CHAM=null,CHF='aberto';
+const CHST={aberto:['Esperando a GR','off susp'],respondido:['Respondido','on'],resolvido:['Resolvido','off']};
+const CHURG={normal:'Normal',alta:'Urgente',parado:'Sistema parado'};
+const quandoMs=t=>quando((+t||0)/1000);
+async function carregarChamados(){try{CHAM=await api('chamados')}catch(e){CHAM={itens:[],erro:e.message}}desenharBadges();const b=$('#chBox');if(b){b.innerHTML=painelChamados();ligarChamados()}}
+function painelChamados(){if(!CHAM)return '<div class="vazio">Carregando os chamados…</div>';const it=CHAM.itens||[],c=k=>k==='todos'?it.length:it.filter(x=>x.status===k).length,l=CHF==='todos'?it:it.filter(x=>x.status===CHF);
+  return `<h2 style="margin:26px 0 4px">Chamados das Câmaras</h2><p class="sub">Abertos pelos usuários logados no painel do LegislaGov (menu <b>Ajuda › Suporte da GR</b>). A conversa fica guardada no sistema da Câmara.</p>
+  <div class="ffil">${[['aberto','Esperando a GR'],['respondido','Respondidos'],['resolvido','Resolvidos'],['todos','Todos']].map(([k,t])=>`<button class="btn ${CHF===k?'pri':''}" data-chf="${k}">${t} (${c(k)})</button>`).join('')}</div>
+  <div class="fl">${l.length?l.map(x=>`<section class="horta fm"><div class="fm-top"><span class="fm-ic">${di(x.urgencia==='parado'?'alerta':'mensagem')}</span><div style="flex:1;min-width:0"><b>${esc(x.assunto)}</b><span class="st ${(CHST[x.status]||CHST.aberto)[1]}">${(CHST[x.status]||CHST.aberto)[0]}</span>${x.urgencia&&x.urgencia!=='normal'?`<span class="st off susp">${esc(CHURG[x.urgencia]||x.urgencia)}</span>`:''}
+      <small>${esc(x.camaraNome)} · ${esc((x.por||{}).nome||'')} · ${esc(x.area||'')} · aberto em ${quandoMs(x.em)}</small></div></div>
+      <p class="fm-msg">${esc(x.texto)}</p>${(x.msgs||[]).map(m=>`<div class="${m.de==='gr'?'fm-resp':'fm-msg'}"><small style="display:block">${m.de==='gr'?'GR · ':''}${esc(m.nome||m.login||'')} em ${quandoMs(m.em)}:</small>${esc(m.texto)}</div>`).join('')}
+      <div class="acoes"><button class="btn pri" data-chr="${esc(x.camara)}|${esc(x.id)}">Responder</button>${x.status!=='resolvido'?`<button class="btn" data-chs="${esc(x.camara)}|${esc(x.id)}" data-v="resolvido">Marcar como resolvido</button>`:`<button class="btn" data-chs="${esc(x.camara)}|${esc(x.id)}" data-v="aberto">Reabrir</button>`}</div></section>`).join('')
+    :`<div class="vazio">${CHAM.erro?esc(CHAM.erro):CHF==='aberto'?'Nenhum chamado esperando resposta.':'Nada aqui.'}</div>`}</div>`}
+function ligarChamados(){document.querySelectorAll('[data-chf]').forEach(b=>b.onclick=()=>{CHF=b.dataset.chf;$('#chBox').innerHTML=painelChamados();ligarChamados()});
+  document.querySelectorAll('[data-chs]').forEach(b=>b.onclick=async()=>{const[camara,id]=b.dataset.chs.split('|');try{await api('chamados/responder',{metodo:'POST',corpo:{camara,id,status:b.dataset.v}});toastC('Situação atualizada')}catch(e){toastC(e.message)}carregarChamados()});
+  document.querySelectorAll('[data-chr]').forEach(b=>b.onclick=()=>{const[camara,id]=b.dataset.chr.split('|');const x=(CHAM.itens||[]).find(y=>y.camara===camara&&y.id===id);if(!x)return;
+    modal(`<h2>Responder chamado</h2><p class="dica"><b>${esc(x.assunto)}</b> · ${esc(x.camaraNome)} · ${esc((x.por||{}).nome||'')}</p><div class="fm-msg" style="margin:0 0 10px">${esc(x.texto)}</div>
+      <label>Resposta<textarea id="chT" rows="7"></textarea></label><label>Depois de responder<select id="chS"><option value="respondido">Respondido (a Câmara confere)</option><option value="resolvido">Resolvido</option></select></label><div id="chE" class="msg"></div>
+      <div class="rod"><button class="btn pri" id="chOk">Enviar resposta</button><button class="btn" id="chC">Cancelar</button></div>`,f=>{$('#chC',f).onclick=fechar;
+      $('#chOk',f).onclick=async()=>{const t=$('#chT',f).value.trim();if(!t){$('#chE',f).textContent='Escreva a resposta.';return}$('#chOk',f).disabled=true;
+        try{await api('chamados/responder',{metodo:'POST',corpo:{camara,id,texto:t,status:$('#chS',f).value}});fechar();toastC('Resposta enviada. A Câmara vê no painel.');carregarChamados()}catch(e){$('#chE',f).textContent=e.message;$('#chOk',f).disabled=false}}})})}
 const preencheFale=(t,x)=>t.replace(/\{nome\}/g,(x.nome||'').split(' ')[0]||'tudo bem').replace(/\{sistema\}/g,x.sistemaNome||'sistema');
 function responderFale(id){const x=(FALE.itens||[]).find(y=>y.id===id);if(!x)return;const mods=FALE.modelos||[];
   const pad=mods.find(m=>m.id===({erro:'erro-vendo',sugestao:'sug-avaliar',ajuda:'ajuda'}[x.tipo]))||mods[0]||{texto:''};
@@ -1012,7 +1036,7 @@ const MENU=[['inicio','Início',svg('inicio'),'Resumo do dia: avisos, conectados
   ['personalizados','Personalizados',svg('personalizados'),'Sistemas sob medida: Rural e Barbearia'],
   ['usuarios','Clientes e usuários',svg('usuarios'),'Todas as contas de todos os sistemas, separadas por sistema'],
   ['conectados','Conectados',svg('conectados'),'Quem está usando agora e o histórico de entradas e saídas'],
-  ['mensagens','Mensagens',svg('mensagens'),'“Fale com o desenvolvedor” de todos os sistemas'],
+  ['mensagens','Mensagens',svg('mensagens'),'“Fale com o desenvolvedor” de todos os sistemas e chamados das Câmaras'],
   ['gastos','Gastos e vencimentos',svg('gastos'),'Seu assessor de contas: o que pagar, quando e quanto'],
   ['ferramentas','Ferramentas',svg('ferramentas'),'Venda rápida, chaves, demonstrações, robô do WhatsApp e mais'],
   ['materiais','Materiais comerciais','','Flyers e apresentações para mandar aos clientes'],
@@ -1022,7 +1046,7 @@ const MENU=[['inicio','Início',svg('inicio'),'Resumo do dia: avisos, conectados
 const GRUPO_MENU={legislagov:'Sistemas',conectados:'Operação',gastos:'Financeiro',ferramentas:'Sistema'};
 const MENU_ANT={restaurante:'gr',acougue:'gr',rural:'personalizados'};
 function badgesMenu(){const a=P&&P.admin,b={};if(a){const n=(a.alertas||0)+(a.vencimentos||0);if(n)b.admin=[n,(a.criticos?'crit':'')];}
-  if(FALE&&FALE.novas)b.mensagens=[FALE.novas,'crit'];if(P&&P.aparelhosPend)b.usuarios=[P.aparelhosPend,''];if(a&&a.vencimentos)b.gastos=[a.vencimentos,'crit'];return b}
+  {const nm=((FALE&&FALE.novas)||0)+((CHAM?(CHAM.itens||[]).filter(x=>x.status==='aberto').length:(P&&P.chamadosAbertos))||0);if(nm)b.mensagens=[nm,'crit'];}if(P&&P.aparelhosPend)b.usuarios=[P.aparelhosPend,''];if(a&&a.vencimentos)b.gastos=[a.vencimentos,'crit'];return b}
 /* app no computador: botão Instalar (quando o navegador deixa) e Atualizar (busca a versão nova na hora) */
 let INSTALAR=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALAR=e;const b=$('#instBt');if(b)b.hidden=false});
 async function atualizarApp(){const b=$('#atuBt');if(b){b.disabled=true;b.querySelector('span').textContent='Atualizando…'}
@@ -1086,7 +1110,7 @@ async function carregarCadastros(){const el=document.getElementById('cadBox');if
   el.querySelectorAll('[data-rec]').forEach(b=>b.onclick=async()=>{if(!confirm('Recusar esta conta? A pessoa não vai conseguir entrar.'))return;
     try{await api('admin/rest/cadastro/recusar',{metodo:'POST',corpo:{id:b.dataset.rec}});carregarCadastros()}catch(e){alert(e.message)}})}
 const POS_MENU={inicio:()=>carregarInicio(),usuarios:()=>{carregarSistemas();carregarSocios();carregarCadastros()},gastos:()=>carregarGastos(),admin:()=>carregarAdmin(),
-  conectados:()=>{CX_ABA==='hist'?carregarHistorico():carregarConectados()},gr:()=>{if(FICHA)carregarFicha()},legislagov:()=>{if(FICHA)carregarFicha()},clinicas:()=>{if(FICHA)carregarFicha()},personalizados:()=>{if(FICHA)carregarFicha()},config:()=>ligarConfig(),mensagens:()=>{ligarMensagens()},ferramentas:()=>{}};
+  conectados:()=>{CX_ABA==='hist'?carregarHistorico():carregarConectados()},gr:()=>{if(FICHA)carregarFicha()},legislagov:()=>{if(FICHA)carregarFicha()},clinicas:()=>{if(FICHA)carregarFicha()},personalizados:()=>{if(FICHA)carregarFicha()},config:()=>ligarConfig(),mensagens:()=>{ligarMensagens();carregarChamados()},ferramentas:()=>{}};
 function painelDoMenu(k){
   if(k==='inicio')return painelInicio();
   if(FICHA&&['gr','legislagov','clinicas','personalizados'].includes(k))return painelFicha();
@@ -1102,7 +1126,7 @@ function painelDoMenu(k){
     <div id="admc"><div class="vazio">Carregando os sistemas…</div></div>`;
   if(k==='conectados')return painelConectados();
   if(k==='gastos')return `<div id="gaBox"><div class="vazio">Carregando os gastos…</div></div>`;
-  if(k==='mensagens')return `<div id="faleBox">${painelMensagens()}</div><div id="recBox"></div>`;
+  if(k==='mensagens')return `<div id="faleBox">${painelMensagens()}</div><div id="chBox">${painelChamados()}</div><div id="recBox"></div>`;
   if(k==='admin')return `<div id="admBox"><div class="vazio">Carregando…</div></div>`;
   return '';
 }
@@ -1138,6 +1162,7 @@ async function carregarInicio(){
     d.alertas.forEach(a=>it.push({ic:a.nivel==='critico'?'er':'av',t:a.titulo,s:a.texto||'',ir:'admin'}))}
   if(P.aparelhosPend)it.push({ic:'ap',t:P.aparelhosPend+' aparelho(s) esperando liberação',s:'libere ou recuse em Segurança',fn:'ap'});
   if(FALE&&FALE.novas)it.push({ic:'msg',t:FALE.novas+' mensagem(ns) nova(s)',s:'Fale com o desenvolvedor',ir:'mensagens'});
+  if(P.chamadosAbertos)it.push({ic:'msg',t:P.chamadosAbertos+' chamado(s) de Câmara esperando resposta',s:'Mensagens › Chamados das Câmaras',ir:'mensagens'});
   box.innerHTML=it.length?`<div class="fazer">${it.slice(0,8).map(x=>`<button class="fz" ${x.ir?`data-ir="${x.ir}"`:'data-fz="ap"'}><span class="fzi ${x.ic}">${di(x.ic==='ap'?'celular':x.ic==='msg'?'mensagem':'alerta')}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="ac-seta">›</span></button>`).join('')}</div>`:'<div class="vazio">Nada pendente. </div>';
   box.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>irMenu(b.dataset.ir));box.querySelectorAll('[data-fz]').forEach(b=>b.onclick=()=>telaAparelhos())}
 /* ---------- GR Saúde: hospitais, módulos contratados e quem acessa cada módulo ---------- */

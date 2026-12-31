@@ -57,6 +57,15 @@ h1{font-size:clamp(26px,4vw,72px);margin:1vh 0 .6vh;line-height:1.05}
 footer{display:flex;justify-content:space-between;color:var(--mut);font-size:clamp(11px,1vw,17px)}
 footer button{background:transparent;border:1px solid var(--linha);color:var(--mut);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
 footer button:hover{color:var(--tx);border-color:var(--mut)}
+.orador{align-items:center;justify-content:center;text-align:center;gap:1.4vh}
+.orador .ft{width:22vh;height:22vh;min-width:120px;min-height:120px;border-radius:50%;overflow:hidden;background:#1d2026;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:7vh;color:var(--mut);border:4px solid var(--linha)}
+.orador .ft img{width:100%;height:100%;object-fit:cover}
+.orador .nome{font-size:clamp(28px,4.4vw,80px);font-weight:900;line-height:1.05;margin:0}
+.orador .fase{color:var(--mut);font-size:clamp(14px,1.6vw,30px);margin:0}
+.tempo{font-variant-numeric:tabular-nums;font-weight:900;font-size:clamp(70px,13vw,240px);line-height:1;color:var(--sim)}
+.orador.fim .tempo{color:var(--ouro)}.orador.esg .tempo{color:var(--nao)}.orador.esg .ft{border-color:var(--nao)}.orador.fim .ft{border-color:var(--ouro)}
+.tempo-r{font-size:clamp(14px,1.5vw,28px);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.orador.esg .tempo-r{color:var(--nao)}
 @media(max-width:900px){main{grid-template-columns:1fr}.ver{display:grid;grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.vivo{animation:none}}
 </style>
@@ -87,7 +96,7 @@ footer button:hover{color:var(--tx);border-color:var(--mut)}
   const ini = n => String(n).split(' ').filter(x => x.length > 1).map(x => x[0]).slice(0, 2).join('').toUpperCase();
   const QN = { simples: 'Maioria simples', absoluta: 'Maioria absoluta', dois_tercos: 'Dois terços', veto: 'Apreciação de veto' };
   const rot = (it, v) => it.quorum === 'veto' ? ({ Sim: 'DERRUBAR', 'Não': 'MANTER', 'Abstenção': 'ABST.' })[v] : ({ Sim: 'SIM', 'Não': 'NÃO', 'Abstenção': 'ABST.' })[v];
-  function render() {
+  let render = function () {
     const d = ler('lgpl_v1', { sessoes: [] }); const c = ler('lgv_camara_v1', { vereadores: [] }); const prots = ler('legislagov_protocolos_v2_neves-paulista-sp', []);
     const P = id => prots.find(p => p.id === id);
     const h = new Date(); h.setHours(0, 0, 0, 0);
@@ -100,7 +109,15 @@ footer button:hover{color:var(--tx);border-color:var(--mut)}
     const ult = [...s.itens].filter(i => i.status === 'votado').sort((a, b) => new Date(b.fimVotacao || 0) - new Date(a.fimVotacao || 0))[0];
     const mostra = it || (ult && (Date.now() - new Date(ult.fimVotacao || 0)) < 5 * 60e3 ? ult : null);
     let esquerda;
-    if (mostra) {
+    const cron = Object.assign({ ligado: true, aviso: 1 }, ((d.cfg || {}).cronometro) || {});
+    if (s.orador && cron.ligado && s.status === 'aberta' && !(it && it.status === 'votacao')) {
+      const x = s.orador; const nm = (c.vereadores.find(v => v.id === x.vid) || {}).nome || ''; const f = foto(x.vid);
+      const FF = { expediente: 'Oradores do Expediente', explicacoes: 'Explicações Pessoais', livre: 'Uso da palavra', aparte: 'Aparte' };
+      const de = x.aparteDe ? ' a ' + ((c.vereadores.find(v => v.id === x.aparteDe) || {}).nome || '') : '';
+      esquerda = `<section class="painel orador" id="orador" data-dur="${+x.dur || 0}" data-acum="${+x.acumulado || 0}" data-ini="${esc(x.inicio || '')}" data-pausa="${x.pausado ? 1 : 0}" data-aviso="${+cron.aviso || 1}"><div class="kicker"><i class="vivo"></i> Com a palavra</div>
+        <span class="ft">${f ? `<img src="${esc(f)}" alt="" onerror="this.parentNode.textContent='${ini(nm)}'">` : ini(nm)}</span><p class="nome">${esc(nm)}</p><p class="fase">${esc(FF[x.fase] || '')}${esc(de)}${x.pausado ? ' · tempo pausado' : ''}</p>
+        <div class="tempo" id="tempo">--:--</div><div class="tempo-r" id="tempo-r">restam</div></section>`;
+    } else if (mostra) {
       const p = P(mostra.pid) || {}; const vot = mostra.votos || {};
       const conta = v => Object.values(vot).filter(x => x === v).length;
       const sec = mostra.tipoVot === 'secreta', simb = mostra.tipoVot === 'simbolica';
@@ -125,13 +142,20 @@ footer button:hover{color:var(--tx);border-color:var(--mut)}
       return `<li class="${pres[v.id] ? 'p' : ''}"><span class="f">${f ? `<img src="${esc(f)}" alt="" onerror="this.parentNode.textContent='${ini(v.nome)}'">` : ini(v.nome)}</span><span class="nm"><b>${esc(v.nome)}</b><small>${esc(v.partido || '')}${v.id === presId ? ' · Presidente' : ''}</small></span><span class="v ${cls}">${tx}</span></li>`;
     }).join('');
     main.innerHTML = esquerda + `<section class="painel lado"><h2>Vereadores <small>${np} de ${total} presentes</small></h2><ul class="ver">${lista}</ul></section>`;
-  }
+  };
   try { const b = IMG.brasao; const im = document.querySelector('header img'); if (im && b) { im.src = /^data:/.test(b.local) ? b.local : (b.remoto || ('../' + b.local)); } } catch (e) { }
   function relogio() { const d = new Date(); document.getElementById('relogio').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
   window.tela = () => { const el = document.documentElement; if (!document.fullscreenElement) el.requestFullscreen && el.requestFullscreen(); else document.exitFullscreen && document.exitFullscreen(); };
   addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') tela(); });
   addEventListener('storage', render);
-  render(); relogio(); setInterval(relogio, 1000); setInterval(render, 2500);
+  /* cronômetro do orador: anda a cada segundo, sem esperar o redesenho da tela */
+  function cronometro() { const el = document.getElementById('orador'); if (!el) return; const dur = +el.dataset.dur, ac = +el.dataset.acum, ini = el.dataset.ini, pa = el.dataset.pausa === '1';
+    const usado = ac + (pa || !ini ? 0 : (Date.now() - new Date(ini)) / 1000); const r = dur - usado; const n = Math.abs(Math.round(r));
+    document.getElementById('tempo').textContent = `${r < 0 ? '+' : ''}${Math.floor(n / 60)}:${pad(n % 60)}`;
+    document.getElementById('tempo-r').textContent = r < 0 ? 'tempo esgotado' : pa ? 'pausado' : 'restam';
+    el.classList.toggle('fim', r >= 0 && r <= (+el.dataset.aviso || 1) * 60); el.classList.toggle('esg', r < 0); }
+  const _render = render; render = function () { _render(); cronometro(); };
+  render(); relogio(); setInterval(relogio, 1000); setInterval(cronometro, 1000); setInterval(render, 2500);
 })();
 </script>
 </body>

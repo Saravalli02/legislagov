@@ -532,7 +532,7 @@
           <label><span class="lgt-rot">Sessão</span><select ${pode ? '' : 'disabled'} onchange="lgfxYt('${esc(v.id)}','sessao',this.value)"><option value="">Automático (pela data ${sAuto ? sAuto.split('-').reverse().join('/') : ''})</option>${sessoes.map(x => `<option value="${x.id}" ${a.sessao === x.id ? 'selected' : ''}>${esc(x.titulo)} · ${new Date(x.quando).toLocaleDateString('pt-BR')}</option>`).join('')}</select></label>
           <label><span class="lgt-rot">Resumo no site ${a.resumo ? '(editado)' : '(automático)'}</span><textarea rows="4" ${pode ? '' : 'disabled'} onchange="lgfxYt('${esc(v.id)}','resumo',this.value)">${esc(a.resumo || auto)}</textarea></label>
           ${blocoFala(v, a, d, pode)}
-          <div class="lgt-acoes">${pode ? `${a.resumo ? `<button class="lgt-mini" type="button" onclick="lgfxYt('${esc(v.id)}','resumo','')">Voltar ao automático</button>` : ''}<button class="lgt-mini" type="button" onclick="lgfxYt('${esc(v.id)}','oculto',${a.oculto ? 'false' : 'true'})">${a.oculto ? 'Mostrar no site' : 'Esconder do site'}</button>` : ''}<a class="lgt-mini" href="../video.html?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">Ver no site</a><a class="lgt-mini" href="${esc(v.url)}" target="_blank" rel="noopener">YouTube</a></div></div></article>`; }).join('')}</div>` : '<div class="lgt-card"><p class="lgt-p">Nenhum vídeo lido ainda. Se o site estiver aberto pelo servidor da Câmara, os vídeos aparecem aqui em poucos minutos.</p></div>'}`;
+          <div class="lgt-acoes">${pode ? `${a.resumo ? `<button class="lgt-mini" type="button" onclick="lgfxYt('${esc(v.id)}','resumo','')">Voltar ao automático</button>` : ''}<button class="lgt-mini" type="button" onclick="lgfxYt('${esc(v.id)}','oculto',${a.oculto ? 'false' : 'true'})">${a.oculto ? 'Mostrar no site' : 'Esconder do site'}</button>` : ''}<button class="lgt-mini" type="button" onclick="lgfxYtCapitulos('${esc(v.id)}')">Capítulos para o YouTube</button><a class="lgt-mini" href="../video.html?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">Ver no site</a><a class="lgt-mini" href="${esc(v.url)}" target="_blank" rel="noopener">YouTube</a></div></div></article>`; }).join('')}</div>` : '<div class="lgt-card"><p class="lgt-p">Nenhum vídeo lido ainda. Se o site estiver aberto pelo servidor da Câmara, os vídeos aparecem aqui em poucos minutos.</p></div>'}`;
     if (window.lgofAoVivoCartao) lgofAoVivoCartao('#lgof-av-slot');
   }
   function blocoFala(v, a, d, pode) {
@@ -554,6 +554,37 @@
     } catch (e) { UI().aviso('Sem conexão com o servidor.', 'erro'); }
   };
   window.lgfxYt = function (id, campo, v) { if (!(window.lgNivelArea && lgNivelArea('site') === 'edicao')) return; const aj = ler(AJ, {}) || {}; aj[id] = { ...(aj[id] || {}) }; if (v === '' || v === false || v === 'false') delete aj[id][campo]; else aj[id][campo] = v === 'true' ? true : v; gravar(AJ, aj); UI().aviso('Salvo. O site já mostra a mudança.'); if (!['resumo', 'falaTexto'].includes(campo) || v === '') desenhar(); };
+  /* Capítulos para o YouTube (31/12/2026, pesquisa de concorrentes: edital de Orlândia/SP pede vídeo com capítulos por tema).
+     Monta o texto "0:00 Abertura / 12:30 PL 027/2026 …" com os horários que o sistema já guarda (abertura, oradores com o
+     cronômetro e início de cada votação). A Câmara cola na descrição do vídeo; o YouTube e o nosso site viram capítulos. */
+  function capitulosDoVideo(v) {
+    const s = window.lgtvSessaoDoVideo ? lgtvSessaoDoVideo(v) : null; if (!s) return { s: null, linhas: [] };
+    const prots = (() => { try { return protocolos; } catch (e) { return ler('legislagov_protocolos_v2_neves-paulista-sp', []) || []; } })(); const comp = ler('lgv_camara_v1', { vereadores: [] }) || { vereadores: [] };
+    const nome = id => ((comp.vereadores || []).find(x => x.id === id) || {}).nome || 'Vereador(a)';
+    const aj = (ler(AJ, {}) || {})[v.id] || {}; let base = new Date(s.abertura || s.quando);
+    if (/^\d{1,2}:\d{2}$/.test(aj.inicio || '')) { const [h, m] = aj.inicio.split(':').map(Number); base = new Date(s.abertura || s.quando); base.setHours(h, m, 0, 0); }
+    const seg = iso => { const t = Math.round((new Date(iso) - base) / 1000); return t >= 0 && t < 6 * 3600 ? t : null; };
+    const out = [{ t: 0, n: 'Abertura da sessão' }];
+    (s.falas || []).forEach(f => { const t = seg(f.inicio); if (t != null) out.push({ t, n: `${f.fase === 'explicacoes' ? 'Explicações Pessoais' : f.fase === 'aparte' ? 'Aparte' : f.fase === 'livre' ? 'Uso da palavra' : 'Tribuna'}: ${nome(f.vid)}` }); });
+    (s.itens || []).forEach(i => { const t = window.lgtvSegItem ? lgtvSegItem(v, s, i) : null; if (t == null) return; const p = prots.find(x => x.id === i.pid) || {}; const em = String(p.ementa || '').replace(/\s+/g, ' ').trim();
+      out.push({ t, n: `${p.numero || 'Matéria'}${em ? ' – ' + (em.length > 60 ? em.slice(0, 57).trim() + '…' : em) : ''}${i.resultado ? ' (' + String(i.resultado).toLowerCase() + ')' : ''}` }); });
+    if (s.encerramento) { const t = seg(s.encerramento); if (t != null) out.push({ t, n: 'Encerramento' }); }
+    out.sort((a, b) => a.t - b.t);
+    const lim = []; out.forEach(c => { if (!lim.length || c.t - lim[lim.length - 1].t >= 10) lim.push(c); });   // o YouTube pede 10 s entre capítulos
+    return { s, linhas: lim.map(c => `${window.lgtvFmtSeg ? lgtvFmtSeg(c.t) : c.t} ${c.n}`) };
+  }
+  window.lgfxYtCapitulos = function (id) {
+    const v = ((ytEstado || ler('lgtv_cache_v1', null) || {}).videos || []).find(x => x.id === id); if (!v) return;
+    const r = capitulosDoVideo(v); const txt = r.linhas.join('\n'); const ok = r.linhas.length >= 3;
+    UI().abrirModal(`<div class="lgt-form"><div class="lgt-modal-cab"><h2 id="lgt-modal-t">Capítulos para o YouTube</h2><button type="button" class="lgt-x" onclick="lgtFechar()" aria-label="Fechar">×</button></div>
+      <div class="lgt-campos"><div class="cheio">${!r.s ? '<p class="lgt-p">Este vídeo ainda não está ligado a uma sessão. Escolha a sessão no cartão do vídeo e tente de novo.</p>' : `
+      <p class="lgt-p">${esc(r.s.titulo)} · ${r.linhas.length} capítulo(s), com os horários da abertura, dos oradores e das votações. Confira e ajuste se precisar.</p>
+      <textarea id="lgfx-cap" rows="${Math.min(14, r.linhas.length + 2)}" aria-label="Texto dos capítulos" style="width:100%;font:13px/1.5 ui-monospace,monospace">${esc(txt)}</textarea>
+      ${ok ? '' : '<p class="lgvr-regra"><span>O YouTube só mostra capítulos com 3 ou mais marcações. Faltam horários desta sessão (votações feitas pelo sistema ou oradores com o cronômetro).</span></p>'}
+      <p class="lgvr-regra"><span>No YouTube Studio: Conteúdo › escolha o vídeo › Detalhes › Descrição › cole no fim e salve. Se a gravação não começou na abertura, preencha antes o “Horário em que o vídeo começa”.</span></p>`}</div></div>
+      <div class="lgt-modal-rod"><button type="button" class="lgt-btn" onclick="lgtFechar()">Fechar</button>${r.s ? `<button type="button" class="lgt-btn primario" onclick="lgfxCopiarCap()">Copiar</button>` : ''}</div></div>`);
+  };
+  window.lgfxCopiarCap = async function () { const el = document.getElementById('lgfx-cap'); if (!el) return; try { await navigator.clipboard.writeText(el.value); UI().aviso('Capítulos copiados. Agora cole na descrição do vídeo no YouTube.'); } catch (e) { el.select(); try { document.execCommand('copy'); UI().aviso('Capítulos copiados.'); } catch (x) { UI().aviso('Selecione o texto e copie com Ctrl+C.', 'erro'); } } };
   window.lgfxYtNoticias = v => { const c = ler('lgt_site_cfg_v1', {}) || {}; c.youtubeNoticias = !!v; gravar('lgt_site_cfg_v1', c); UI().aviso(v ? 'Os vídeos aparecem também em Notícias.' : 'Os vídeos não aparecem mais em Notícias.'); };
 
   /* =====================================================================
